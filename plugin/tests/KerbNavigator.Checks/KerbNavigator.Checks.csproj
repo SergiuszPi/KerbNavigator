@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Проверки доменного слоя всех вкладок одним консольным прогоном, без игры.
+
+    Консольное приложение, а не xunit, намеренно - как было в обоих плагинах:
+      • запускается где угодно одной командой, без тестового раннера;
+      • вывод ✓/✗ читается глазами;
+      • не тянет ссылок на Unity, потому что проверяет только Domain.
+
+    Сверка маршрутов читает shared/vectors.json - эталонные векторы, общие с
+    сайтом KerbPathFinder.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>KerbNavigator.Checks</RootNamespace>
+    <AssemblyName>KerbNavigator.Checks</AssemblyName>
+    <!-- Инструмент разработчика, в GameData ему не место. -->
+    <DeployToKSP>false</DeployToKSP>
+
+    <!--
+      Общие настройки запрещают копировать зависимости в вывод - это нужно
+      плагину, чтобы в GameData не уехали сборки игры. Консольной утилите
+      наоборот: без Newtonsoft.Json рядом она не запускается.
+    -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\KerbNavigator.Domain\KerbNavigator.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Чужой распаковщик для проверки архива логов: в игре его нет, здесь есть. -->
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,280 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Threading;
+using KerbNavigator.Domain.Launch;
+using UnityEngine;
+
+namespace KerbNavigator.Launch
+{
+    /// <summary>
+    /// Пусковые окна для обеих вкладок: Kerb Window Finder и Kerb Path Finder
+    /// берут их отсюда (2026-10-26). Одно окно считается один раз, и числа на
+    /// вкладках совпадают - посчитанные порознь, они расходились бы на метр в
+    /// секунду из-за разного «сейчас» у поиска.
+    /// <para>
+    /// Поиск окна - тысячи задач Ламберта, десятки и сотни миллисекунд на
+    /// пару. Он идёт в пуле потоков, по одной паре за раз: кадр игры не ждёт.
+    /// Потоку отдаются только объекты домена, собранные заранее, - к типам
+    /// игры он не прикасается. Найденное окно хранится, пока не закроется или
+    /// пока время не пойдёт назад (загрузка сохранения).
+    /// </para>
+    /// <para>
+    /// Очередь - порядок просьб: вкладки каждый кадр просят нужные им окна по
+    /// важности, и первое недостающее уходит в поток, когда он свободен.
+    /// </para>
+    /// </summary>
+    internal static class WindowStore
+    {
+        private const string Tag = "[KerbNavigator]";
+
+        /// <summary>Найденное окно. <c>Window == null</c> - окна нет, искать снова незачем.</summary>
+        internal sealed class Entry
+        {
+            public LaunchWindow Window;
+
+            /// <summary>Окно не раньше заданного момента, а не ближайшее от «сейчас».</summary>
+            public bool Later;
+
+            /// <summary>Когда считали - по часам игры.</summary>
+            public double ComputedAt;
+        }
+
+        /// <summary>Поиск окна одной пары в пуле потоков.</summary>
+        private sealed class Job
+        {
+            public string Key;
+            public int Generation;
+            public TransferLeg Leg;
+            public WindowCost Cost;
+            public double Start;
+            public double Clock;
+            public bool Later;
+            public LaunchWindow Result;
+            public string Error;
+
+            // volatile: запись результата видна главному потоку раньше флага.
+            private volatile bool _done;
+
+            public bool Done
+            {
+                get { return _done; }
+            }
+
+            public void Run(object state)
+            {
+                try
+                {
+                    Result = WindowFinder.Next(Leg, Start, Cost);
+                }
+                catch (Exception e)
+                {
+                    Error = e.ToString();
+                }
+                _done = true;
+            }
+        }
+
+        private static readonly Dictionary<string, Entry> Windows = new Dictionary<string, Entry>();
+        private static Job _job;
+
+        /// <summary>Номер игры: окно, досчитанное после выхода в главное меню, - про прежнюю систему.</summary>
+        private static int _generation;
+
+        private static Dictionary<string, LaunchBody> _bodies;
+
+        /// <summary>Имя тела в нижнем регистре → имя игры: у Path Finder тела так и называются.</summary>
+        private static Dictionary<string, string> _ids;
+
+        /// <summary>Растёт с каждым найденным окном - вкладкам пора пересобрать надписи.</summary>
+        public static int Version { get; private set; }
+
+        /// <summary>
+        /// Выход в главное меню - конец игры: следующая может быть с другим
+        /// планетным паком и другим временем.
+        /// </summary>
+        public static void Reset()
+        {
+            _generation++;
+            Windows.Clear();
+            _bodies = null;
+            _ids = null;
+            Version++;
+        }
+
+        /// <summary>Тела игры для поиска окон - снимок на всю игру. <c>null</c> - игра ещё не готова.</summary>
+        public static Dictionary<string, LaunchBody> Bodies()
+        {
+            if (_bodies != null || !LaunchScan.Ready)
+            {
+                return _bodies;
+            }
+
+            Dictionary<string, LaunchBody> bodies;
+            try
+            {
+                bodies = LaunchScan.Bodies();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(Tag + " тела для окон запуска не собрались: " + e);
+                return null;
+            }
+            if (bodies.Count == 0)
+            {
+                return null;
+            }
+
+            _bodies = bodies;
+            _ids = new Dictionary<string, string>();
+            foreach (string id in bodies.Keys)
+            {
+                _ids[id.ToLowerInvariant()] = id;
+            }
+            return _bodies;
+        }
+
+        /// <summary>Забрать досчитанное окно. Можно звать сколько угодно раз за кадр.</summary>
+        public static void Pump()
+        {
+            if (_job == null || !_job.Done)
+            {
+                return;
+            }
+
+            Job job = _job;
+            _job = null;
+            if (job.Generation != _generation)
+            {
+                return;
+            }
+
+            if (job.Error != null)
+            {
+                Debug.LogWarning(Tag + " окно " + job.Key + " не посчиталось: " + job.Error);
+            }
+            Windows[job.Key] = new Entry { Window = job.Result, Later = job.Later, ComputedAt = job.Clock };
+            Version++;
+        }
+
+        /// <summary>Окно по ключу как есть, даже устаревшее; <c>null</c> - не считали.</summary>
+        public static Entry Find(string key)
+        {
+            Entry entry;
+            return key != null && Windows.TryGetValue(key, out entry) ? entry : null;
+        }
+
+        /// <summary>
+        /// Ближайшее окно пары: найдено и действует - <c>true</c>. Нет - уходит
+        /// в поток, если тот свободен, и <c>false</c>.
+        /// </summary>
+        public static bool Want(string key, TransferRoute route, WindowCost cost, double now)
+        {
+            return Want(key, route, cost, now, now);
+        }
+
+        /// <summary>Окно пары с отлётом не раньше <paramref name="notBefore"/>.</summary>
+        public static bool Want(string key, TransferRoute route, WindowCost cost, double now, double notBefore)
+        {
+            if (key == null)
+            {
+                return false;
+            }
+
+            Pump();
+            Entry entry;
+            if (Windows.TryGetValue(key, out entry) && Fresh(entry, now))
+            {
+                return true;
+            }
+            if (_job != null)
+            {
+                return false;
+            }
+
+            TransferLeg leg = LaunchScan.Leg(route);
+            if (leg == null)
+            {
+                Windows[key] = new Entry { ComputedAt = now };
+                Version++;
+                return true;
+            }
+
+            bool later = notBefore > now;
+            _job = new Job
+            {
+                Key = key, Generation = _generation, Leg = leg, Cost = cost,
+                Start = later ? notBefore : now, Clock = now, Later = later,
+            };
+            ThreadPool.QueueUserWorkItem(_job.Run);
+            return false;
+        }
+
+        /// <summary>
+        /// Окно перелёта между планетами для Kerb Path Finder - по сумме разгона
+        /// и торможения, как в списке Kerb Window Finder. Тела - именами Path
+        /// Finder, в нижнем регистре. <c>false</c> - окно ещё ищется;
+        /// <c>true</c> и <c>null</c> - окна нет.
+        /// </summary>
+        public static bool Planets(string fromId, string toId, double now, double notBefore,
+            out LaunchWindow window)
+        {
+            window = null;
+            Dictionary<string, LaunchBody> bodies = Bodies();
+            if (bodies == null)
+            {
+                return false;
+            }
+
+            string from, to;
+            if (fromId == null || toId == null
+                || !_ids.TryGetValue(fromId, out from) || !_ids.TryGetValue(toId, out to))
+            {
+                return true;
+            }
+
+            TransferRoute route = TransferRoute.Resolve(bodies, from, to);
+            if (route.Kind != RouteKind.Transfer)
+            {
+                return true;
+            }
+
+            string key = Key(route, now, notBefore);
+            if (!Want(key, route, WindowCost.Total, now, notBefore))
+            {
+                return false;
+            }
+
+            window = Windows[key].Window;
+            return true;
+        }
+
+        /// <summary>
+        /// Ключ окна пары по сумме. Ближайшее - «Откуда&gt;Куда», тот же, что у
+        /// списка Kerb Window Finder: окно одно на обе вкладки. Не раньше
+        /// заданного момента - обратный путь Kerb Path Finder, следующее окно
+        /// формы - с этим моментом, с точностью до минуты.
+        /// </summary>
+        public static string Key(TransferRoute route, double now, double notBefore)
+        {
+            string key = route.From.Id + ">" + route.To.Id;
+            return notBefore > now
+                ? key + "@" + Math.Floor(notBefore / 60.0).ToString(CultureInfo.InvariantCulture)
+                : key;
+        }
+
+        /// <summary>
+        /// Окно ещё годится. Ближайшее - пока не закрылось и время не пошло
+        /// назад; «не раньше» - пока время не пошло назад. Окна нет - и искать
+        /// снова незачем.
+        /// </summary>
+        private static bool Fresh(Entry entry, double now)
+        {
+            if (entry.Window == null)
+            {
+                return true;
+            }
+            return entry.Later ? now >= entry.ComputedAt : !LaunchClock.Stale(entry.Window, now);
+        }
+    }
+}

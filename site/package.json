@@ -1,0 +1,25 @@
+{
+  "name": "kerbpathfinder-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Планировщик Δv для Kerbal Space Program",
+  "scripts": {
+    "check": "npm run check:route && npm run check:transfer && npm run check:packs && npm run check:vectors",
+    "check:route": "tsx src/domain/route.check.ts",
+    "check:transfer": "tsx src/domain/transfer.check.ts",
+    "check:packs": "tsx src/domain/packs.check.ts",
+    "gen:opm": "tsx scripts/gen-opm.ts",
+    "typecheck": "tsc --noEmit",
+    "compare": "tsx scripts/compare-truth.ts",
+    "gen:vectors": "tsx scripts/gen-vectors.ts",
+    "check:vectors": "tsx src/domain/vectors.check.ts",
+    "gen:known": "tsx scripts/gen-known-dv.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "eslint": "^10.8.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

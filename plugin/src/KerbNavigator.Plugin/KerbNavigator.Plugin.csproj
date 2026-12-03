@@ -1,0 +1,138 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Интеграция с игрой: одна кнопка на панели, одно окно на IMGUI и пять
+    вкладок в нём - Kerb Spacecrafts Finder, Kerb Path Finder, Kerb Window
+    Finder, Kerb Maneuvers, Kerb Atlas. Код первых двух перенесён из
+    одноимённых плагинов, каждый в своё пространство имён
+    (KerbNavigator.Spacecrafts, KerbNavigator.PathFinder).
+
+    Ссылки на сборки игры помечены Private=false - в вывод они не копируются.
+    Иначе в GameData уехала бы копия Assembly-CSharp.dll на 10 МБ, что ломает
+    игру и нарушает лицензию.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>KerbNavigator</RootNamespace>
+    <AssemblyName>KerbNavigator</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KerbNavigator.Domain\KerbNavigator.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(KSPManaged)\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp-firstpass">
+      <HintPath>$(KSPManaged)\Assembly-CSharp-firstpass.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(KSPManaged)\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(KSPManaged)\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule">
+      <HintPath>$(KSPManaged)\UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!--
+      Напрямую не используется, но нужна компилятору: у AddModApplication есть
+      перегрузка с Animator, и разрешение перегрузок требует знать этот тип.
+    -->
+    <Reference Include="UnityEngine.AnimationModule">
+      <HintPath>$(KSPManaged)\UnityEngine.AnimationModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(KSPManaged)\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>$(KSPManaged)\UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!--
+      Кнопки центра отслеживания - Unity UI: с них снимаются значки, см.
+      Spacecrafts/Bridge/TrackingIconCapture.cs. UIModule - ради Canvas в
+      сигнатурах Graphic, ImageConversion - чтение и запись PNG.
+    -->
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(KSPManaged)\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>$(KSPManaged)\UnityEngine.UIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>$(KSPManaged)\UnityEngine.ImageConversionModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!--
+      Rigidbody деталей: исполнитель манёвра перед ускорением времени ждёт,
+      пока аппарат перестанет вращаться и гнуться (Part.rb.angularVelocity).
+    -->
+    <Reference Include="UnityEngine.PhysicsModule">
+      <HintPath>$(KSPManaged)\UnityEngine.PhysicsModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!--
+      Harmony - мод HarmonyKSP (GameData/000_Harmony): правка выбора тел тура,
+      Tours/TourPatch.cs. В игре зависимость необязательная: без Harmony плагин
+      работает, а дальние туры только снимаются с предложения. В вывод не
+      копируется - библиотека общая для всех модов.
+    -->
+    <Reference Include="0Harmony">
+      <HintPath>$(KSPGameData)\000_Harmony\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Внятная ошибка вместо «нет пространства имён HarmonyLib». -->
+  <Target Name="CheckHarmony" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(KSPGameData)\000_Harmony\0Harmony.dll')"
+           Text="Не найден $(KSPGameData)\000_Harmony\0Harmony.dll - поставьте мод HarmonyKSP: плагин собирается с ним." />
+  </Target>
+
+  <!--
+    Копирование в GameData после сборки. Не фатально при отказе: папка Steam
+    может быть защищена от записи, и это не повод валить сборку.
+  -->
+  <Target Name="DeployToKSP" AfterTargets="Build" Condition="'$(DeployToKSP)' == 'true' AND Exists('$(KSPGameData)')">
+    <PropertyGroup>
+      <ModDeployDir>$(KSPGameData)\$(ModName)\Plugins</ModDeployDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(ModDeployDir)" ContinueOnError="true" />
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)KerbNavigator.Domain.dll"
+          DestinationFolder="$(ModDeployDir)"
+          ContinueOnError="true" />
+    <Message Importance="high" Text="Плагин скопирован в $(ModDeployDir)" />
+
+    <!--
+      KerbNavigator заменяет оба прежних плагина, и вместе с ними грузиться не
+      должен: у них те же сценарный модуль и модуль судна под теми же
+      именами (KerbSpaceCraftsFinderScenario, LandingLog), и игра завела бы
+      по два узла на одно имя. Удалять чужие файлы сборка не берётся -
+      только предупреждает.
+    -->
+    <Warning Condition="Exists('$(KSPGameData)\KerbPathFinder\Plugins\KerbPathFinder.dll')"
+             Text="В GameData остался прежний плагин KerbPathFinder - удалите $(KSPGameData)\KerbPathFinder\Plugins, KerbNavigator его заменяет." />
+    <Warning Condition="Exists('$(KSPGameData)\KerbSpaceCraftsFinder\Plugins\KerbSpaceCraftsFinder.dll')"
+             Text="В GameData остался прежний плагин KerbSpaceCraftsFinder - удалите $(KSPGameData)\KerbSpaceCraftsFinder\Plugins, KerbNavigator его заменяет." />
+    <!--
+      До 2026-10-29 мод назывался KerbInfo и выкладывался в свою папку. Там
+      те же классы - и тот же журнал полётов в PluginData: его сначала
+      скопировать, потом удалять.
+    -->
+    <Warning Condition="Exists('$(KSPGameData)\KerbInfo\Plugins\KerbInfo.dll')"
+             Text="В GameData остался мод под прежним именем KerbInfo - скопируйте $(KSPGameData)\KerbInfo\PluginData в $(KSPGameData)\$(ModName)\PluginData и удалите $(KSPGameData)\KerbInfo: KerbNavigator его заменяет." />
+  </Target>
+
+</Project>

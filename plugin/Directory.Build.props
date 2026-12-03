@@ -1,0 +1,52 @@
+<Project>
+
+  <!--
+    Общие настройки всех проектов плагина.
+
+    Путь к игре у каждой машины свой, поэтому он лежит не здесь, а в файле KSP.local.props в корне
+    репозитория (в git он не попадает, образец - KSP.local.props.example). Кроме него путь
+    переопределяется переменной окружения или ключом сборки:
+        set KSPRoot=<папка игры>
+        dotnet build /p:KSPRoot="<папка игры>"
+
+    Автокопирование в GameData отключается так:
+        dotnet build /p:DeployToKSP=false
+  -->
+
+  <Import Project="$(MSBuildThisFileDirectory)..\KSP.local.props" Condition="Exists('$(MSBuildThisFileDirectory)..\KSP.local.props')" />
+
+  <PropertyGroup>
+    <KSPRoot Condition="'$(KSPRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Kerbal Space Program</KSPRoot>
+    <KSPManaged>$(KSPRoot)\KSP_x64_Data\Managed</KSPManaged>
+    <KSPGameData>$(KSPRoot)\GameData</KSPGameData>
+    <ModName>KerbNavigator</ModName>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      KSP 1.12.5 - Unity 2019.4 и Mono уровня .NET Framework 4.7.2.
+      LangVersion пришпилен к 7.3 намеренно: иначе легко написать синтаксис
+      C# 9+, который скомпилируется, но упадёт в игре на загрузке мода.
+      См. KSP-PLUGIN-LESSONS.md §1.
+    -->
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <FileVersion>0.1.0.0</FileVersion>
+    <Authors>Kerb Navigator</Authors>
+    <Product>KerbNavigator</Product>
+    <DebugType>portable</DebugType>
+    <DeployToKSP Condition="'$(DeployToKSP)' == ''">true</DeployToKSP>
+    <!-- Сборки игры в вывод не копируем, они и так есть у игрока. -->
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <!-- Внятная ошибка вместо десятка "тип не найден". -->
+  <Target Name="CheckKSPPath" BeforeTargets="ResolveAssemblyReferences"
+          Condition="'$(MSBuildProjectName)' == 'KerbNavigator.Plugin'">
+    <Error Condition="!Exists('$(KSPManaged)')"
+           Text="Не найдены сборки KSP: $(KSPManaged). Укажите путь к игре через свойство KSPRoot." />
+  </Target>
+
+</Project>

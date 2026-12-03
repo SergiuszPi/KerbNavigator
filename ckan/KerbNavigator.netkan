@@ -1,0 +1,29 @@
+{
+    "spec_version": "v1.34",
+    "identifier": "KerbNavigator",
+    "name": "Kerb Navigator",
+    "abstract": "One window: spacecraft finder, delta-v route planner, launch windows, maneuver nodes with autopilots, body atlas",
+    "author": "SergiuszPi",
+    "license": "GPL-3.0",
+    "$kref": "#/ckan/github/SergiuszPi/KerbNavigator",
+    "$vref": "#/ckan/ksp-avc",
+    "tags": [
+        "plugin",
+        "information",
+        "control"
+    ],
+    "resources": {
+        "homepage": "https://github.com/SergiuszPi/KerbNavigator",
+        "repository": "https://github.com/SergiuszPi/KerbNavigator",
+        "bugtracker": "https://github.com/SergiuszPi/KerbNavigator/issues"
+    },
+    "recommends": [
+        { "name": "Harmony2" }
+    ],
+    "install": [
+        {
+            "find": "KerbNavigator",
+            "install_to": "GameData"
+        }
+    ]
+}

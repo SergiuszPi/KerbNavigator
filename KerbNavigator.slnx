@@ -1,0 +1,33 @@
+<Solution>
+  <Folder Name="/Документы/">
+    <File Path="AGENTS.md" />
+    <File Path="CLAUDE.md" />
+    <File Path="DEVELOPMENT.md" />
+    <File Path="KSP-PLUGIN-LESSONS.md" />
+    <File Path=".gitignore" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/KerbPathFinder.DEVELOPMENT.md" />
+    <File Path="docs/KerbPathFinder.README.md" />
+    <File Path="docs/KerbSpaceCraftsFinder.DEVELOPMENT.md" />
+    <File Path="docs/KerbSpaceCraftsFinder.README.md" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/ApiExplorer/ApiExplorer.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <File Path="shared/README.md" />
+    <File Path="shared/vectors.json" />
+  </Folder>
+  <Folder Name="/plugin/">
+    <File Path="plugin/Directory.Build.props" />
+    <File Path="plugin/README.md" />
+  </Folder>
+  <Folder Name="/plugin/src/">
+    <Project Path="plugin/src/KerbNavigator.Domain/KerbNavigator.Domain.csproj" />
+    <Project Path="plugin/src/KerbNavigator.Plugin/KerbNavigator.Plugin.csproj" />
+  </Folder>
+  <Folder Name="/plugin/tests/">
+    <Project Path="plugin/tests/KerbNavigator.Checks/KerbNavigator.Checks.csproj" />
+  </Folder>
+</Solution>

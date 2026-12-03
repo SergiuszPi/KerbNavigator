@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+KSP.local.props
+
+# Релиз и данные игрока
+release/
+GameData/
+PluginData/
+*.zip

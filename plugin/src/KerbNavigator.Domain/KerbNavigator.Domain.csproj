@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Доменный слой всех трёх вкладок, каждая в своём пространстве имён:
+      PathFinder  - граф перелётов, поиск маршрута, разбор на шаги;
+      Spacecrafts - вид аппарата, порядок тел, избранное, справка о теле, оценка Δv;
+      Atlas       - статьи о телах системы и разбор их параметров.
+
+    Пространства имён раздельные, а не общее: у вкладок есть одноимённые
+    типы (BodyRow, DeltaVSource), и пришли они из двух плагинов, где каждый
+    был у себя хозяином.
+
+    ВАЖНО: здесь НЕТ ссылок на Unity и KSP - и это не вкусовщина, а граница.
+    Данные приходят снаружи простыми типами, поэтому слой проверяется
+    консольным прогоном за секунды, а не перезапуском игры за три минуты.
+    Если сюда захочется добавить using UnityEngine - значит логика уехала не
+    туда, ей место в KerbNavigator.Plugin.
+  -->
+
+  <PropertyGroup>
+    <RootNamespace>KerbNavigator.Domain</RootNamespace>
+    <AssemblyName>KerbNavigator.Domain</AssemblyName>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,9 @@
+<Project>
+  <!--
+    Образец личных настроек машины. Скопировать в KSP.local.props (он в .gitignore и в git не попадает)
+    и вписать свои пути. Читает plugin/Directory.Build.props.
+  -->
+  <PropertyGroup>
+    <KSPRoot>C:\Program Files (x86)\Steam\steamapps\common\Kerbal Space Program</KSPRoot>
+  </PropertyGroup>
+</Project>

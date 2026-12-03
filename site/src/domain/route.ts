@@ -1,0 +1,397 @@
+/**
+ * ПОСТРОЕНИЕ МАРШРУТА: поиск пути по графу и разбор его на шаги.
+ *
+ * Чистые функции, ни одного импорта из React. Всё тестируется без рендеринга.
+ *
+ * Главное отличие от стороннего планировщика: здесь шаги НЕ схлопываются.
+ * Один шаг = одно ребро графа = один манёвр, который игрок выполняет
+ * отдельным узлом. Коррекция наклонения тоже отдельный шаг, а не диапазон,
+ * подмешанный в соседний.
+ */
+
+import { getBody, type BodyId } from '../data/bodies';
+import {
+  GRAPH,
+  TRANSFER_HUB,
+  describeNode,
+  isDownward,
+  maneuverFrom,
+  otherEnd,
+  parseNode,
+  type Edge,
+  type Graph,
+  type ManeuverKind,
+  type NodeId,
+} from './graph';
+
+export interface RouteOptions {
+  /** Включить аэроторможение там, где оно возможно. */
+  readonly aerobraking: boolean;
+  /**
+   * Считать обратный путь.
+   * ВАЖНО: обратный путь - это не зеркало прямого. При включённом
+   * аэроторможении захват у исходного тела бесплатен, поэтому возврат
+   * зачастую в разы дешевле, чем в стороннем планировщике.
+   */
+  readonly returnTrip: boolean;
+}
+
+export const DEFAULT_OPTIONS: RouteOptions = {
+  aerobraking: true,
+  returnTrip: false,
+};
+
+export interface Step {
+  /** Тип манёвра - определяет иконку и формулировку. */
+  readonly kind: ManeuverKind;
+  /** Откуда, человекочитаемо. */
+  readonly from: string;
+  /** Куда. */
+  readonly to: string;
+  /**
+   * Идентификатор ребра графа, породившего шаг.
+   *
+   * Нужен эталонным векторам: подписи `from` и `to` человекочитаемые и
+   * локализованные, опираться на них в контракте между TypeScript и C#
+   * нельзя. Одно ребро может дать несколько шагов - составное ребро
+   * прямого перелёта и вынесенная коррекция плоскости.
+   */
+  readonly edgeId: string;
+  /** В чьей системе происходит - для цвета строки. */
+  readonly body: BodyId;
+  /** Минимальная цена, м/с. */
+  readonly dv: number;
+  /**
+   * Максимальная цена, м/с. Отличается от dv ТОЛЬКО у шагов plane-change.
+   * У всех остальных шагов dvMax === dv - никаких диапазонов.
+   */
+  readonly dvMax: number;
+  /** Исходная цена до применения аэроторможения. */
+  readonly dvBeforeAerobraking?: number;
+  /** Шаг обнулён аэроторможением. */
+  readonly aerobraked: boolean;
+  /** Шаг относится к обратному пути. */
+  readonly isReturn: boolean;
+}
+
+export interface Route {
+  readonly from: NodeId;
+  readonly to: NodeId;
+  readonly steps: readonly Step[];
+  /** Сумма без коррекций плоскости. */
+  readonly totalMin: number;
+  /** Сумма со всеми коррекциями плоскости. */
+  readonly totalMax: number;
+  /** Сколько сэкономило аэроторможение, м/с. */
+  readonly aerobrakingSavings: number;
+  /**
+   * Маршрут содержит приближение.
+   * Возникает при перелёте между двумя планетами минуя Kerbin: карта Δv
+   * такие переходы не описывает, и сумма получается завышенной.
+   */
+  readonly approximate: boolean;
+  readonly options: RouteOptions;
+}
+
+// ---------------------------------------------------------------------------
+// Поиск пути
+// ---------------------------------------------------------------------------
+
+/** Стоимость ребра с учётом настроек. Коррекция плоскости сюда НЕ входит. */
+function edgeCost(edge: Edge, from: NodeId, opts: RouteOptions): number {
+  if (opts.aerobraking && edge.aerobrakeableDown && isDownward(edge, from)) {
+    return 0;
+  }
+  return edge.dv;
+}
+
+/**
+ * Дейкстра. Узлов меньше сотни, так что обычная очередь с линейным выбором
+ * минимума быстрее любой кучи и читается лучше.
+ */
+function shortestPath(
+  graph: Graph,
+  from: NodeId,
+  to: NodeId,
+  opts: RouteOptions,
+): { path: NodeId[]; edges: Edge[] } | null {
+  if (from === to) return { path: [from], edges: [] };
+
+  const dist = new Map<NodeId, number>([[from, 0]]);
+  const prev = new Map<NodeId, { node: NodeId; edge: Edge }>();
+  const unvisited = new Set<NodeId>(graph.nodes);
+
+  while (unvisited.size > 0) {
+    let current: NodeId | null = null;
+    let best = Infinity;
+    for (const node of unvisited) {
+      const d = dist.get(node) ?? Infinity;
+      if (d < best) {
+        best = d;
+        current = node;
+      }
+    }
+    if (current === null || best === Infinity) break;
+    if (current === to) break;
+
+    unvisited.delete(current);
+
+    for (const edge of graph.adjacency.get(current) ?? []) {
+      const next = otherEnd(edge, current);
+      if (!unvisited.has(next)) continue;
+      const candidate = best + edgeCost(edge, current, opts);
+      if (candidate < (dist.get(next) ?? Infinity)) {
+        dist.set(next, candidate);
+        prev.set(next, { node: current, edge });
+      }
+    }
+  }
+
+  if (!dist.has(to)) return null;
+
+  const path: NodeId[] = [to];
+  const edges: Edge[] = [];
+  let cursor = to;
+  while (cursor !== from) {
+    const step = prev.get(cursor);
+    if (!step) return null;
+    edges.unshift(step.edge);
+    path.unshift(step.node);
+    cursor = step.node;
+  }
+  return { path, edges };
+}
+
+// ---------------------------------------------------------------------------
+// Разбор пути на шаги
+// ---------------------------------------------------------------------------
+
+function toSteps(
+  path: NodeId[],
+  edges: Edge[],
+  opts: RouteOptions,
+  isReturn: boolean,
+  graph: Graph,
+): Step[] {
+  const steps: Step[] = [];
+  // Тела берём из графа, а не из стокового справочника: при подключённом
+  // планетном паке набор другой, и у Eeloo в OPM своя орбита и родитель.
+  const bodies = graph.bodyById;
+  const lookup = (id: BodyId) => bodies.get(id) ?? getBody(id);
+
+  for (let i = 0; i < edges.length; i++) {
+    const edge = edges[i];
+    const from = path[i];
+    const to = path[i + 1];
+
+    const aerobraked =
+      opts.aerobraking && edge.aerobrakeableDown && isDownward(edge, from);
+    const dv = aerobraked ? 0 : edge.dv;
+
+    // Нулевое служебное ребро (Kerbin ↔ хаб) в маршруте не показываем.
+    if (edge.dv === 0 && !aerobraked) continue;
+
+    // Составное ребро разворачивается в свои манёвры: прямой перелёт между
+    // спутниками - это отлёт, коррекция и захват в трёх разных местах.
+    if (edge.breakdown) {
+      for (const sub of edge.breakdown(edge.a === from)) {
+        steps.push({
+          kind: sub.kind,
+          edgeId: edge.id,
+          from: sub.from,
+          to: sub.to,
+          body: sub.at,
+          dv: sub.dv,
+          dvMax: sub.dvMax ?? sub.dv,
+          aerobraked: false,
+          isReturn,
+        });
+      }
+      continue;
+    }
+
+    steps.push({
+      kind: maneuverFrom(edge, from),
+      edgeId: edge.id,
+      from: describeNode(from, bodies),
+      to: describeNode(to, bodies),
+      body: edge.body,
+      dv,
+      dvMax: dv,
+      dvBeforeAerobraking: aerobraked ? edge.dv : undefined,
+      aerobraked,
+      isReturn,
+    });
+
+    // Коррекция плоскости - ОТДЕЛЬНЫМ шагом сразу после перехода.
+    // Это единственное место, где появляется диапазон.
+    //
+    // Считается только при движении К телу: чтобы выйти на его орбиту, надо
+    // совпасть с её плоскостью. На обратном пути платить не за что - корабль
+    // падает в колодец исходного тела и тормозит об атмосферу, наклонение
+    // подхода роли не играет. Сторонний планировщик берёт коррекцию
+    // симметрично и потому завышает возврат вдвое.
+    if (edge.planeChange && !isDownward(edge, from)) {
+      const target = parseNode(to)?.body ?? edge.body;
+      const body = lookup(target);
+      steps.push({
+        kind: 'plane-change',
+        edgeId: edge.id,
+        from: `наклонение ${body.orbit?.inclination ?? 0}°`,
+        to: body.name,
+        body: target,
+        dv: 0,
+        dvMax: edge.planeChange,
+        aerobraked: false,
+        isReturn,
+      });
+    }
+  }
+
+  return steps;
+}
+
+/** Проходит ли путь между двумя планетами минуя Kerbin. */
+function isApproximate(path: NodeId[]): boolean {
+  const hubIndex = path.indexOf(TRANSFER_HUB);
+  if (hubIndex === -1) return false;
+  return !path.some((n) => parseNode(n)?.body === 'kerbin');
+}
+
+/**
+ * Маршрут прошёл через ребро с приближённой оценкой.
+ *
+ * Это про прямые перелёты между спутниками: `buildSiblingEdge` помечает
+ * эксцентричные орбиты и троянские пары, где переход Хомана вырождается.
+ * Раньше флаг вычислялся, ставился на ребро - и не читался никем, поэтому
+ * Polta → Priax показывался как точный. Нашлось при сверке с портом на C#.
+ */
+function hasApproximateEdge(edges: Edge[]): boolean {
+  return edges.some((e) => e.approximate);
+}
+
+// ---------------------------------------------------------------------------
+// Публичный API
+// ---------------------------------------------------------------------------
+
+/**
+ * Построить маршрут между двумя узлами.
+ * Возвращает null, если пути нет (например, выбрана поверхность газового гиганта).
+ */
+export function findRoute(
+  from: NodeId,
+  to: NodeId,
+  options: Partial<RouteOptions> = {},
+  graph: Graph = GRAPH,
+): Route | null {
+  const opts: RouteOptions = { ...DEFAULT_OPTIONS, ...options };
+
+  const outbound = shortestPath(graph, from, to, opts);
+  if (!outbound) return null;
+
+  const steps: Step[] = toSteps(outbound.path, outbound.edges, opts, false, graph);
+  let approximate = isApproximate(outbound.path)
+    || hasApproximateEdge(outbound.edges);
+
+  if (opts.returnTrip) {
+    // Обратный путь считается ЗАНОВО, а не отражается: направление рёбер
+    // меняется, и аэроторможение начинает работать в другую сторону.
+    const inbound = shortestPath(graph, to, from, opts);
+    if (inbound) {
+      steps.push(...toSteps(inbound.path, inbound.edges, opts, true, graph));
+      approximate = approximate
+        || isApproximate(inbound.path)
+        || hasApproximateEdge(inbound.edges);
+    }
+  }
+
+  const totalMin = steps.reduce((sum, s) => sum + s.dv, 0);
+  const totalMax = steps.reduce((sum, s) => sum + s.dvMax, 0);
+  const aerobrakingSavings = steps.reduce(
+    (sum, s) => sum + (s.dvBeforeAerobraking ?? 0),
+    0,
+  );
+
+  return {
+    from,
+    to,
+    steps,
+    totalMin,
+    totalMax,
+    aerobrakingSavings,
+    approximate,
+    options: opts,
+  };
+}
+
+/**
+ * Маршрут через промежуточные точки: Kerbin → Mun → Minmus.
+ *
+ * Каждый участок ищется отдельно, поэтому промежуточная точка - это
+ * настоящая остановка (корабль выходит на её орбиту или садится),
+ * а не просто гравитационный манёвр по пути.
+ *
+ * @param via узлы-остановки по порядку. Пустой массив = обычный findRoute.
+ */
+export function findRouteVia(
+  from: NodeId,
+  via: readonly NodeId[],
+  to: NodeId,
+  options: Partial<RouteOptions> = {},
+  graph: Graph = GRAPH,
+): Route | null {
+  const opts: RouteOptions = { ...DEFAULT_OPTIONS, ...options };
+  const legs = [from, ...via, to];
+
+  const steps: Step[] = [];
+  let approximate = false;
+
+  for (let i = 0; i < legs.length - 1; i++) {
+    if (legs[i] === legs[i + 1]) continue;
+    // Возврат приклеивается один раз в конце, а не на каждом участке.
+    const leg = findRoute(legs[i], legs[i + 1], { ...opts, returnTrip: false }, graph);
+    if (!leg) return null;
+    steps.push(...leg.steps);
+    approximate = approximate || leg.approximate;
+  }
+
+  if (opts.returnTrip) {
+    const back = findRoute(to, from, { ...opts, returnTrip: false }, graph);
+    if (back) {
+      steps.push(...back.steps.map((s) => ({ ...s, isReturn: true })));
+      approximate = approximate || back.approximate;
+    }
+  }
+
+  return {
+    from,
+    to,
+    steps,
+    totalMin: steps.reduce((sum, s) => sum + s.dv, 0),
+    totalMax: steps.reduce((sum, s) => sum + s.dvMax, 0),
+    aerobrakingSavings: steps.reduce(
+      (sum, s) => sum + (s.dvBeforeAerobraking ?? 0),
+      0,
+    ),
+    approximate,
+    options: opts,
+  };
+}
+
+/** Форматирование Δv для интерфейса: «930 м/с» либо «0 – 340 м/с». */
+export function formatDv(min: number, max: number): string {
+  const round = (v: number) => Math.round(v).toLocaleString('ru-RU');
+  return min === max ? `${round(min)} м/с` : `${round(min)} – ${round(max)} м/с`;
+}
+
+/** Формулировка шага для интерфейса. */
+export const MANEUVER_LABEL: Record<ManeuverKind, string> = {
+  ascent: 'Взлёт',
+  descent: 'Посадка',
+  ejection: 'Отлётный манёвр',
+  capture: 'Торможение для захвата',
+  circularize: 'Скругление орбиты',
+  transfer: 'Межпланетный перелёт',
+  'orbit-raise': 'Переход на другую орбиту',
+  'plane-change': 'Коррекция наклонения',
+};

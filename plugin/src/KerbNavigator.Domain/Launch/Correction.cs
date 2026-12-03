@@ -1,0 +1,227 @@
+using System;
+using System.Collections.Generic;
+
+namespace KerbNavigator.Domain.Launch
+{
+    /// <summary>
+    /// Узел коррекции в пути - кнопка «Исправить траекторию» (2026-10-27).
+    /// Узел разгона - мгновенный импульс, а долгий разгон от него уходит: у
+    /// автора разгон к Плоцку длился 18,5 минуты на витке в 31. После разгона -
+    /// ещё в сфере тела отлёта или уже вокруг центра - встречи с целью может не
+    /// быть, и её возвращает небольшой импульс.
+    /// </summary>
+    public static class Correction
+    {
+        /// <summary>Шагов золотого сечения по моменту прибытия.</summary>
+        private const int ArrivalSteps = 24;
+
+        /// <summary>Насколько можно сдвинуть прибытие - доля оставшегося пути в обе стороны.</summary>
+        private const double ArrivalSpan = 0.15;
+
+        /// <summary>Докуда идёт сетка прибытия - доля пути до сближения в обе стороны.</summary>
+        private const double GridSpan = 0.3;
+
+        /// <summary>Точек сетки в каждую сторону: от края к сближению шаг делится пополам.</summary>
+        private const int ArrivalRungs = 13;
+
+        /// <summary>Цена, с которой начинается не сошедшееся наведение: дороже любого сошедшегося.</summary>
+        private const double NotAimed = 1e12;
+
+        /// <summary>
+        /// Импульс в момент <paramref name="burnTime"/>, после которого аппарат
+        /// приходит к цели с перицентром на её низкой орбите. Прибытие - у встречи
+        /// нынешнего пути с целью, а если её нет, у того из сближений
+        /// (<see cref="Aiming.Passes"/>), где импульс меньше, и сдвигается туда, где он
+        /// ещё меньше: золотым сечением в пределах 15 % пути до самого близкого
+        /// сближения и сеткой в пределах 30 % пути до каждого. В каждой точке -
+        /// наведение <see cref="Aiming.Refine"/>.
+        /// Сторона облёта - по r × v цели вокруг центра: орбита у цели прямая.
+        /// <c>null</c> - путь из сферы тела отлёта не выходит.
+        /// </summary>
+        public static EjectionPlan Plan(EjectionLeg leg, double burnTime)
+        {
+            Vec3 r, v;
+            leg.Parking(burnTime, out r, out v);
+
+            List<ApproachPass> passes = Aiming.Passes(leg, burnTime, r, v);
+            if (passes == null)
+            {
+                return null;
+            }
+            ApproachPass nearest = Aiming.Nearest(passes);
+
+            Vec3 target, targetSpeed;
+            leg.To(nearest.Time, out target, out targetSpeed);
+            var search = new ArrivalSearch
+            {
+                Leg = leg, BurnTime = burnTime, Position = r, Velocity = v, North = Vec3.Cross(target, targetSpeed),
+            };
+
+            // Сначала - прибытие в момент самого близкого сближения: от нуля, путь и так рядом.
+            Vec3 middle = new Vec3();
+            search.Try(nearest.Time, ref middle);
+            double span = ArrivalSpan * (nearest.Time - burnTime);
+            search.Narrow(nearest.Time - span, nearest.Time + span, middle);
+
+            // Цена от момента прибытия идёт зубцами: где перелёт близок к 180°, плоскость пути
+            // переворачивается. Золотое сечение на всём размахе там теряется: на Джул → Мохо с
+            // недобором 1 % оно нашло 1 735 м/с при 136 на 30 суток раньше сближения. А самое
+            // близкое сближение не самое дешёвое: у Джула к Илу с промахом 1 % это 11 Гм через 61
+            // сутки, 7 300 м/с, а не 31 Гм через 6 006 суток, 80 м/с (2026-11-04). Поэтому у каждого
+            // сближения сетка: от края к нему шаг делится пополам, там долины бывают уже суток.
+            search.GridAll(passes);
+
+            // Ньютон от соседней точки у 180° срывается, а вокруг центра импульс сразу даёт задача
+            // Ламберта: Кербин → Плоцк с недобором 1 % - 38 м/с вместо 1 996, на 21 % пути позже
+            // сближения. Но она целит в центр цели, а точка прицеливания у 180° бывает по другую
+            // сторону плоскости, поэтому это вторая сетка, а не замена: Нейдон → Мохо 3,8 м/с есть только в первой.
+            if (leg.From == null)
+            {
+                search.Direct = true;
+                search.GridAll(passes);
+            }
+
+            return new EjectionPlan
+            {
+                BurnTime = burnTime,
+                DeltaV = search.Best,
+                NodeDeltaV = Ejection.ToNode(r, v, search.Best),
+                Aimed = Aiming.Converged(leg, search.BestMiss),
+                Miss = double.IsNaN(search.BestMiss) ? double.MaxValue : search.BestMiss,
+                Arrival = search.BestArrival,
+                Closest = nearest.Distance,
+            };
+        }
+
+        /// <summary>Поиск момента прибытия, где импульс меньше; помнит лучший.</summary>
+        private sealed class ArrivalSearch
+        {
+            public EjectionLeg Leg;
+            public double BurnTime;
+            public Vec3 Position;
+            public Vec3 Velocity;
+            public Vec3 North;
+
+            /// <summary>Наводить от решения задачи Ламберта, а не от данного импульса.</summary>
+            public bool Direct;
+
+            public Vec3 Best;
+            public double BestMiss = double.NaN;
+            public double BestArrival;
+            private double _bestCost = double.MaxValue;
+
+            private double _gridCost = double.MaxValue;
+            private Vec3 _gridBest;
+            private double _gridLo;
+            private double _gridHi;
+
+            /// <summary>Наведение на момент <paramref name="arrival"/> от импульса <paramref name="dv"/>; возвращает цену.</summary>
+            public double Try(double arrival, ref Vec3 dv)
+            {
+                if (Direct)
+                {
+                    FromLambert(arrival, ref dv);
+                }
+                double miss = Aiming.Refine(Leg, BurnTime, Position, Velocity, arrival, North, ref dv);
+                double cost = Aiming.Converged(Leg, miss) ? dv.Length : NotAimed + (double.IsNaN(miss) ? NotAimed : miss);
+                if (cost < _bestCost)
+                {
+                    Best = dv;
+                    BestMiss = miss;
+                    BestArrival = arrival;
+                    _bestCost = cost;
+                }
+                return cost;
+            }
+
+            /// <summary>Вокруг центра импульс на этот момент прибытия даёт задача Ламберта: Ньютон от него не срывается.</summary>
+            private void FromLambert(double arrival, ref Vec3 dv)
+            {
+                if (Leg.From != null)
+                {
+                    return;
+                }
+                Vec3 target, targetSpeed, v1, v2;
+                Leg.To(arrival, out target, out targetSpeed);
+                if (Lambert.Solve(Position, target, arrival - BurnTime, Leg.CenterMu, Vec3.Cross(Position, Velocity), out v1, out v2))
+                {
+                    dv = v1 - Velocity;
+                }
+            }
+
+            /// <summary>Сетка у каждого сближения и золотое сечение между соседями лучшей точки.</summary>
+            public void GridAll(List<ApproachPass> passes)
+            {
+                _gridCost = double.MaxValue;
+                foreach (ApproachPass pass in passes)
+                {
+                    Grid(pass.Time);
+                }
+                Narrow(_gridLo, _gridHi, _gridBest);
+            }
+
+            /// <summary>Сетка в обе стороны от сближения: каждая точка наводится от соседней, что ближе к нему.</summary>
+            private void Grid(double pass)
+            {
+                double span = GridSpan * (pass - BurnTime);
+                double finest = span * Math.Pow(0.5, ArrivalRungs - 1);
+                Vec3 middle = new Vec3();
+                Remember(Try(pass, ref middle), middle, pass - finest, pass + finest);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vec3 from = middle;
+                    double inner = pass;
+                    for (int rung = ArrivalRungs - 1; rung >= 0; rung--)
+                    {
+                        double t = pass + side * span * Math.Pow(0.5, rung);
+                        double outer = rung > 0 ? pass + side * span * Math.Pow(0.5, rung - 1) : t;
+                        Vec3 dv = from;
+                        double cost = Try(t, ref dv);
+                        Remember(cost, dv, Math.Min(inner, outer), Math.Max(inner, outer));
+                        if (cost < NotAimed)
+                        {
+                            from = dv;
+                        }
+                        inner = t;
+                    }
+                }
+            }
+
+            private void Remember(double cost, Vec3 dv, double lo, double hi)
+            {
+                if (cost < _gridCost)
+                {
+                    _gridCost = cost;
+                    _gridBest = dv;
+                    _gridLo = lo;
+                    _gridHi = hi;
+                }
+            }
+
+
+            /// <summary>Золотое сечение между моментами; каждая точка наводится от лучшей из прошлой пары.</summary>
+            public void Narrow(double lo, double hi, Vec3 warm)
+            {
+                for (int i = 0; i < ArrivalSteps; i++)
+                {
+                    double t1 = lo + 0.382 * (hi - lo);
+                    double t2 = lo + 0.618 * (hi - lo);
+                    Vec3 dv1 = warm;
+                    Vec3 dv2 = warm;
+                    double cost1 = Try(t1, ref dv1);
+                    double cost2 = Try(t2, ref dv2);
+                    if (cost1 < cost2)
+                    {
+                        hi = t2;
+                        warm = dv1;
+                    }
+                    else
+                    {
+                        lo = t1;
+                        warm = dv2;
+                    }
+                }
+            }
+        }
+    }
+}
