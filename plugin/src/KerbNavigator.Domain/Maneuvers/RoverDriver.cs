@@ -259,6 +259,58 @@ namespace KerbNavigator.Domain.Maneuvers
     }
 
     /// <summary>
+    /// Маршруты ровера по телам (2026-12-03, сообщение автора со снимком). Широта и долгота - на теле, а страница держала один
+    /// список и брала тело у активного аппарата: точка, поставленная на Дюне, после смены аппарата на другое тело рисовалась
+    /// крестиком «1» на его поверхности (на карте звёздного неба - у значка Кербина), «422 км» считались по его радиусу, а
+    /// «Ехать» повёз бы другой ровер к чужим координатам. Теперь список с полями широты и долготы принадлежит телу: смена тела
+    /// убирает их на полку, а возврат на то же тело (другой ровер на Дюне, тот же снова) их возвращает.
+    /// </summary>
+    public sealed class RouteShelf
+    {
+        private sealed class Saved
+        {
+            public List<RoverPoint> Route;
+            public string Latitude;
+            public string Longitude;
+        }
+
+        private readonly Dictionary<string, Saved> _saved = new Dictionary<string, Saved>();
+        private string _body;
+
+        /// <summary>
+        /// Аппарат теперь у тела <paramref name="body"/>. Это то же тело, что и прошлый раз, или первое - ничего не меняется,
+        /// <c>false</c>. Иначе список и поля прежнего тела уходят на полку, а на их место встаёт то, что лежало у нового
+        /// (или пусто), и <c>true</c>.
+        /// </summary>
+        public bool Switch(string body, List<RoverPoint> route, ref string latitude, ref string longitude)
+        {
+            if (body == null || body == _body)
+            {
+                return false;
+            }
+            string was = _body;
+            _body = body;
+            if (was == null)
+            {
+                return false;
+            }
+            _saved[was] = new Saved { Route = new List<RoverPoint>(route), Latitude = latitude, Longitude = longitude };
+            route.Clear();
+            latitude = string.Empty;
+            longitude = string.Empty;
+            Saved back;
+            if (_saved.TryGetValue(body, out back))
+            {
+                route.AddRange(back.Route);
+                latitude = back.Latitude;
+                longitude = back.Longitude;
+                _saved.Remove(body);
+            }
+            return true;
+        }
+    }
+
+    /// <summary>
     /// Автопилот ровера (2026-11-03, просьба автора: ездить по планетам без ручного управления, а
     /// чужим автопилотом он недоволен). Ровер едет по точкам маршрута; всё, что здесь, - математика,
     /// мост к игре - <c>RoverPilot</c>.

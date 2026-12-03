@@ -24,6 +24,9 @@ namespace KerbNavigator.Maneuvers
 
         private readonly List<RoverPoint> _route = new List<RoverPoint>();
 
+        /// <summary>Маршруты других тел: точки и поля принадлежат телу, у которого аппарат (<see cref="RouteShelf"/>).</summary>
+        private readonly RouteShelf _shelf = new RouteShelf();
+
         /// <summary>Сколько пройденных точек уже ушло из <see cref="_route"/> за эту поездку.</summary>
         private int _dropped;
 
@@ -341,6 +344,18 @@ namespace KerbNavigator.Maneuvers
             // Пройденные точки уходят из списка и с карты (2026-11-13, сообщение автора): прежде после «Остановить» на
             // пути ко второй точке «Ехать» везло обратно к первой. Пока ровер едет, список правкой не трогают - поля
             // бледные, поэтому его начало совпадает с началом маршрута водителя.
+            // Список и поля принадлежат телу (2026-12-03, снимок автора): точка с Дюны после смены аппарата на корабль у
+            // другого тела рисовалась крестиком «1» на его карте, а «Ехать» повёз бы к чужим координатам. Пока ровер
+            // едет, аппарат не меняют: поездку стерёг бы тот же водитель.
+            Vessel here = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
+            if (here != null && here.mainBody != null && !_pilot.Running
+                && _shelf.Switch(here.mainBody.bodyName, _route, ref _latitude, ref _longitude))
+            {
+                _dropped = 0;
+                _message = null;
+                Debug.Log("[KerbNavigator] ровер: аппарат у тела " + here.mainBody.bodyName + ", маршрут и поля - этого тела (точек " + _route.Count + ")");
+            }
+
             int removed = RoverRoute.DropPassed(_route, _pilot.Passed, ref _dropped);
             if (removed > 0)
             {

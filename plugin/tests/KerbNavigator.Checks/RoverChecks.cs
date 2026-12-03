@@ -26,6 +26,7 @@ namespace KerbNavigator.Checks
             CheckLimits();
             CheckDrives();
             CheckRestart();
+            CheckRouteShelf();
             CheckObstacles();
             CheckMapRay();
             CheckMapSurface();
@@ -531,6 +532,37 @@ namespace KerbNavigator.Checks
                 restartAfter: 700.0, keepPassed: true);
             True(string.Format("{0}: вернулся к первой точке, ближе {1:0} м", old.Title, old.Back), old.Restarted && old.Back < 100.0);
             True(string.Format("{0}: дольше на {1:0} с", old.Title, old.Time - ride.Time), old.Time > ride.Time + 60.0);
+        }
+
+        /// <summary>
+        /// Маршрут принадлежит телу (2026-12-03, снимок автора): точка, поставленная ровером на Дюне, после смены аппарата на
+        /// корабль у другого тела рисовалась крестиком «1» на его карте, а «Ехать» повёз бы к чужим координатам.
+        /// </summary>
+        private static void CheckRouteShelf()
+        {
+            var shelf = new RouteShelf();
+            var list = new List<RoverPoint>();
+            string latitude = string.Empty, longitude = string.Empty;
+
+            True("Полка: первое тело ничего не меняет", !shelf.Switch("Duna", list, ref latitude, ref longitude));
+            list.Add(new RoverPoint(15.763, -77.159));
+            latitude = "10";
+            longitude = "20";
+            True("Полка: то же тело - список и поля на месте",
+                !shelf.Switch("Duna", list, ref latitude, ref longitude) && list.Count == 1 && latitude == "10" && longitude == "20");
+
+            True("Полка: другое тело - да", shelf.Switch("Kerbin", list, ref latitude, ref longitude));
+            True("Полка: у Кербина список и поля пусты, точек Дюны нет", list.Count == 0 && latitude == string.Empty && longitude == string.Empty);
+
+            list.Add(new RoverPoint(-1.0, 2.0));
+            latitude = "3";
+            True("Полка: обратно на Дюну - её точка и поля вернулись",
+                shelf.Switch("Duna", list, ref latitude, ref longitude) && list.Count == 1 && Same(list[0], new RoverPoint(15.763, -77.159))
+                && latitude == "10" && longitude == "20");
+            True("Полка: и на Кербин - его точка и поле вернулись",
+                shelf.Switch("Kerbin", list, ref latitude, ref longitude) && list.Count == 1 && Same(list[0], new RoverPoint(-1.0, 2.0))
+                && latitude == "3" && longitude == string.Empty);
+            True("Полка: тела нет - ничего не меняется", !shelf.Switch(null, list, ref latitude, ref longitude) && list.Count == 1);
         }
 
         private static bool Same(RoverPoint a, RoverPoint b)
