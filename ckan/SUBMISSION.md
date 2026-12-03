@@ -1,0 +1,76 @@
+# Заявка в CKAN (KSP-CKAN/NetKAN)
+
+Состояние на 2026-12-03: **не отправлена.** Ждём, пока на GitHub исправится список Contributors (см. ниже).
+
+## Что готово
+
+- `ckan/KerbNavigator.netkan` - файл заявки в формате YAML, сверен с правилами ревьюеров NetKAN
+  (`.claude/skills/netkan-pr-review` в репозитории NetKAN).
+- Релиз [v0.1.0](https://github.com/SergiuszPi/KerbNavigator/releases/tag/v0.1.0): архив с `GameData/KerbNavigator/`,
+  `KerbNavigator.version` внутри архива (CKAN читает по нему версию и совместимость) и в корне репозитория.
+- GitHub определил лицензию как GPL-3.0, CKAN возьмёт её сам.
+
+## Почему файл именно такой
+
+| Поле | Почему |
+|---|---|
+| YAML, без `spec_version` | Ревьюеры просят YAML, а `spec_version` пишет бот при сборке |
+| `$kref` из GitHub | Версия, ссылка на архив, лицензия, репозиторий и баг-трекер берутся из релиза и репозитория |
+| `$vref: ksp-avc` | В архиве есть свой `.version`, по нему считается совместимость с KSP (1.12.5) |
+| `x_netkan_version_edit` | Тег `v0.1.0` превращается в версию `0.1.0` |
+| Нет блока `install` | Идентификатор совпадает с единственной папкой `GameData/KerbNavigator`, установка по умолчанию подходит |
+| Нет `license`, `author`, `abstract` | GitHub даёт их сам (ревьюеры не любят повторы) |
+| `tags: plugin, control, information` | Из принятого списка: есть DLL, автопилоты, справочные вкладки |
+| `suggests: Harmony2` | Не `depends` и не `recommends`: без Harmony мод работает целиком, только не правит выбор тел для туров (`HarmonyCheck.cs`). Идентификатор в каталоге есть, запись помечена `frozen` (не обновляется), для зависимости это допустимо |
+| `homepage` | Темы на форуме KSP нет, поэтому страница репозитория |
+
+Проверить `netkan.exe` у себя я не смог: его надо скачивать, а запускается он под Mono. Проверку сделает CI в самой
+заявке (проверка Inflate).
+
+## Что сделать перед отправкой
+
+1. Убедиться, что на странице Contributors остался только `SergiuszPi` (сейчас API показывает `noreply`).
+2. По желанию поправить описание репозитория: CKAN берёт его как краткое описание мода. Сейчас оно начинается с
+   «Kerb Navigator: a KSP 1.12.5 mod - …», лучше без названия и без «mod».
+3. По желанию завести тему на форуме KSP и указать её в `homepage` (ревьюеры предпочитают форум).
+
+## Отправка
+
+```bash
+gh repo fork KSP-CKAN/NetKAN --clone=false
+git clone https://github.com/SergiuszPi/NetKAN.git <папка>
+cd <папка>
+git switch -c add-kerbnavigator
+cp <репозиторий>/ckan/KerbNavigator.netkan NetKAN/KerbNavigator.netkan
+git add NetKAN/KerbNavigator.netkan
+git commit -m "Add Kerb Navigator"
+git push -u origin add-kerbnavigator
+gh pr create --repo KSP-CKAN/NetKAN --title "Add Kerb Navigator" --body-file <файл с текстом ниже>
+```
+
+Файл кладётся в `NetKAN/KerbNavigator.netkan`. Все вклады в NetKAN идут под CC0: это относится к самому файлу
+метаданных, а не к моду.
+
+## Текст pull request
+
+```markdown
+Adds **Kerb Navigator**, my own mod (I am the owner of the GitHub repository).
+
+- Repository: https://github.com/SergiuszPi/KerbNavigator
+- Release: https://github.com/SergiuszPi/KerbNavigator/releases/tag/v0.1.0
+- License: GPL-3.0 (detected by GitHub; `LICENSE` is in the repository and in the release ZIP)
+- Game: KSP 1.12.5 only. The ZIP ships `GameData/KerbNavigator/KerbNavigator.version`, so `$vref` is used.
+
+What it is: one in-game window with five tabs - spacecraft finder, delta-v route planner, launch windows,
+maneuver nodes with autopilots (ascent, landing, rover, rendezvous, docking) and a body atlas.
+Interface and help are in 10 languages.
+
+Notes for review:
+
+- `suggests: Harmony2` and not `depends`: the plugin has a guard (`HarmonyCheck.cs`) and works fully without Harmony.
+  Without it only the optional patch to the tour body choice is skipped: far tours are simply not offered.
+- The main DLL references `0Harmony`, but only inside methods that run when Harmony is present.
+- No `install` stanza: the identifier equals the only GameData folder.
+- Tags: `plugin` (ships a DLL), `control` (autopilots), `information` (finder, planner, atlas).
+- There is no forum thread yet, so `homepage` is the GitHub repository.
+```
