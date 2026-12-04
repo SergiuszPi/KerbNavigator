@@ -43,6 +43,7 @@ a:hover { text-decoration-thickness: 2px; }
 .top nav { display: flex; gap: 16px; margin-left: auto; font-size: 14px; }
 .top nav a { color: var(--muted); text-decoration: none; }
 .top nav a:hover { color: var(--text); }
+.langs { display: flex; gap: 8px; }
 .lang { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
 
 /* Первый экран */
@@ -95,7 +96,7 @@ section h2 { margin: 0 0 18px; font-size: 26px; }
   .tab { grid-template-columns: 1fr; }
   .tab:nth-child(even) .shot { order: 0; }
   .top nav { display: none; }
-  .lang { margin-left: auto; }
+  .langs { margin-left: auto; }
 }
 
 /* Установка */
