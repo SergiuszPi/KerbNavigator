@@ -64,6 +64,19 @@ namespace KerbNavigator.Spacecrafts
         private const float IconButtonSize = TrackingIcons.ButtonSize;
 
         /// <summary>
+        /// На сколько ниже места, что дала раскладка, рисуются значки подвала (2026-12-04, снимок автора: верх значков
+        /// был выше верха «Закрыть»). Значок берёт место через <c>GetRect</c> без стиля, у него нет отступа, а «Закрыть» -
+        /// <c>GUILayout.Button</c> со стилем скина, и раскладка сдвигает его на верхний отступ этого стиля. Величину
+        /// скина не знаем (у разных скинов и масштабов разная), поэтому берём её из самой раскладки: после «Закрыть»
+        /// сравниваем его верх с верхом значков и со следующего кадра рисуем значки на этой же высоте. Меняется
+        /// только место рисования и нажатия, а размер и порядок в раскладке прежние, так что кадр не рассинхронизируется.
+        /// </summary>
+        private float _footerShift;
+
+        /// <summary>Верх значков по раскладке в последнем кадре; меньше нуля - ещё не рисовались.</summary>
+        private float _iconRowTop = -1f;
+
+        /// <summary>
         /// Список пересобирается раз в секунду, пока окно открыто, а не по
         /// событиям игры. Так он сам переживает всё сразу: переименование,
         /// смену сферы влияния, стыковку, разрушение, - без подписки на десяток
@@ -1621,6 +1634,13 @@ namespace KerbNavigator.Spacecrafts
             {
                 _pendingClose = true;
             }
+
+            // Верх «Закрыть» по раскладке - образец для значков (см. _footerShift). Только в Repaint:
+            // в проходе Layout прямоугольники ещё не расставлены.
+            if (Event.current.type == EventType.Repaint && _iconRowTop >= 0f)
+            {
+                _footerShift = GUILayoutUtility.GetLastRect().y - _iconRowTop;
+            }
             GUILayout.EndHorizontal();
         }
 
@@ -1636,6 +1656,11 @@ namespace KerbNavigator.Spacecrafts
         {
             Rect rect = GUILayoutUtility.GetRect(IconButtonSize, IconButtonSize,
                 GUILayout.Width(IconButtonSize), GUILayout.Height(IconButtonSize));
+            if (Event.current.type == EventType.Repaint)
+            {
+                _iconRowTop = rect.y;
+            }
+            rect.y += _footerShift;
 
             bool was = GUI.enabled;
             GUI.enabled = was && enabled;
