@@ -2508,7 +2508,7 @@ Z + x·sin φ + y·S = 0 и вертикальная скорость V + a·sin
 
 ```
 KerbNavigator.slnx
-LICENSE, README.md                     GPL-3.0 и описание для GitHub (2026-12-03)
+LICENSE, README.md, README.ru.md       GPL-3.0 и описание для GitHub (2026-12-03); README.md английский, README.ru.md русский (2026-12-04)
 KerbNavigator.version                  файл версии KSP-AVC: по нему CKAN и игра проверяют версию и совместимость
 ckan/KerbNavigator.netkan              черновик метаданных для KSP-CKAN/NetKAN (отправляется туда pull request-ом)
 tools/build-web.mjs                    страницы web/ на десяти языках из таблицы строк: node tools/build-web.mjs; новый язык - строки в T и пара в LANGS; он же рисует web/img/space.svg - фон первого экрана

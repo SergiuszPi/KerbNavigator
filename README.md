@@ -1,63 +1,64 @@
 # Kerb Navigator
 
-Мод для Kerbal Space Program 1.12.5: одно окно и пять вкладок для планирования полётов и управления ими.
-До 2026-10-29 назывался Kerb Info. Страница мода: https://sergiuszpi.github.io/KerbNavigator/
+A mod for Kerbal Space Program 1.12.5: one window and five tabs for planning flights and flying them.
+Called Kerb Info until 2026-10-29. Mod page: https://sergiuszpi.github.io/KerbNavigator/
 
-**English:** a Kerbal Space Program 1.12.5 mod with one window and five tabs - a spacecraft finder, a delta-v route
-planner, launch windows with a countdown, maneuver nodes with autopilots (ascent, landing, rover, rendezvous and
-docking) and a body atlas. The interface and in-game help are in 10 languages: English, Russian, Polish, German,
-French, Spanish, Italian, Portuguese, Japanese and Chinese.
+**English** | [Русский](README.ru.md). The interface and in-game help are in 10 languages: English, Russian, Polish,
+German, French, Spanish, Italian, Portuguese, Japanese and Chinese.
 
-## Вкладки
+## Tabs
 
-| Вкладка | Что делает |
+| Tab | What it does |
 |---|---|
-| Kerb Spacecrafts Finder | Список аппаратов: поиск, переход к аппарату, уборка мусора и старых сохранений |
-| Kerb Path Finder | Планировщик Δv: маршрут между телами с учётом пусковых окон |
-| Kerb Window Finder | Пусковые окна с обратным отсчётом |
-| Kerb Maneuvers | Узлы манёвров и их исполнение; автопилоты взлёта, посадки, ровера, сближения и стыковки |
-| Kerb Atlas | Справочник по телам: параметры из игры, описание, отметка «Посещено» |
+| Kerb Spacecrafts Finder | A list of your vessels: search, jump to a vessel, cleanup of debris and old saves |
+| Kerb Path Finder | A delta-v planner: a route between bodies with launch windows taken into account |
+| Kerb Window Finder | Launch windows with a countdown |
+| Kerb Maneuvers | Maneuver nodes and their execution; autopilots for ascent, landing, rover, rendezvous and docking |
+| Kerb Atlas | A body reference: parameters from the game, a description, a "Visited" mark |
 
-Работает со стоковой системой и с планетными паками: числа для тел пака считаются по данным вашей игры.
+Works with the stock system and with planet packs: the numbers for a pack's bodies are computed from your game's data.
 
-## Состояние
+## Status
 
-Версия 0.1.0, ранняя. Расчёты проверяются автоматически (консольный прогон модели без игры), но не всё проверено
-в самой игре, особенно автопилоты. Список того, что ещё не проверено, - в `DEVELOPMENT.md`, §8. Автопилоты не
-заменяют внимания игрока: следите за аппаратом и сохраняйтесь перед сложными манёврами.
+Version 0.1.0, early. The calculations are checked automatically (a console run of the model without the game), but
+not everything has been verified in the game itself, especially the autopilots. The list of what is still unverified
+is in `DEVELOPMENT.md` (in Russian), section 8. Autopilots do not replace the player's attention: watch the vessel and
+save before complex maneuvers.
 
-## Установка
+## Installation
 
-1. Скачайте `KerbNavigator-<версия>.zip` со страницы [Releases](https://github.com/SergiuszPi/KerbNavigator/releases).
-2. Скопируйте папку `GameData/KerbNavigator` из архива в `GameData` вашей игры.
-3. Желательно поставьте [HarmonyKSP](https://github.com/KSPModdingLibs/HarmonyKSP) (папка `GameData/000_Harmony`).
-   Без него мод работает, но не правит выбор тел для туров: дальние туры просто снимаются с предложения.
+1. Download `KerbNavigator-<version>.zip` from the Assets list on the [Releases](https://github.com/SergiuszPi/KerbNavigator/releases) page.
+   GitHub adds "Source code (zip)" and "Source code (tar.gz)" by itself: those are the sources and contain no DLLs.
+2. Copy the `GameData/KerbNavigator` folder from the archive into your game's `GameData`.
+3. Installing [HarmonyKSP](https://github.com/KSPModdingLibs/HarmonyKSP) (the `GameData/000_Harmony` folder) is
+   recommended. Without it the mod works, but it does not patch the choice of bodies for tourist contracts: distant
+   tours are simply withdrawn from the offer.
 
-Установка через [CKAN](https://github.com/KSP-CKAN/CKAN) - после включения мода в каталог.
+Installation through [CKAN](https://github.com/KSP-CKAN/CKAN) will be possible once the mod is added to its catalog.
 
-## Сборка из исходников
+## Building from source
 
-Нужны .NET SDK и установленная KSP 1.12.5. Плагин: C# 7.3, net472.
+You need the .NET SDK and an installed KSP 1.12.5. Plugin: C# 7.3, net472.
 
 ```bash
-# путь к игре: свойство KSPRoot (plugin/Directory.Build.props) или файл KSP.local.props
-dotnet build KerbNavigator.slnx -c Release -p:DeployToKSP=false   # сборка без выкладки
-dotnet build KerbNavigator.slnx -c Release                        # сборка с выкладкой в GameData
-dotnet run --project plugin/tests/KerbNavigator.Checks -c Release # проверки домена
+# game path: the KSPRoot property (plugin/Directory.Build.props) or the KSP.local.props file
+dotnet build KerbNavigator.slnx -c Release -p:DeployToKSP=false   # build without deploying
+dotnet build KerbNavigator.slnx -c Release                        # build and deploy into GameData
+dotnet run --project plugin/tests/KerbNavigator.Checks -c Release # domain checks
 ```
 
-Устройство и правила проекта - в `AGENTS.md`, спецификация - в `DEVELOPMENT.md`, список проверок в игре - в
-`plugin/README.md`. Релизный архив собирает `tools/pack-release.sh`.
+The project's structure and rules are in `AGENTS.md`, the specification is in `DEVELOPMENT.md`, and the list of
+in-game checks is in `plugin/README.md`. These documents are written in Russian. The release archive is built by
+`tools/pack-release.sh`.
 
-## Поддержка
+## Support
 
-Ошибки и предложения - в [Issues](https://github.com/SergiuszPi/KerbNavigator/issues). К сообщению об ошибке
-приложите строки `[KerbNavigator]` из `KSP.log` в папке игры.
+Bugs and suggestions go to [Issues](https://github.com/SergiuszPi/KerbNavigator/issues). With a bug report, please
+attach the `[KerbNavigator]` lines from `KSP.log` in the game folder.
 
-Мод бесплатный. Если он вам пригодился, автору можно сказать спасибо: [Buy Me a Coffee](https://buymeacoffee.com/sergiuszpi).
-_English:_ the mod is free; if you find it useful, you can [buy the author a coffee](https://buymeacoffee.com/sergiuszpi).
+The mod is free. If you find it useful, you can say thanks to the author: [Buy Me a Coffee](https://buymeacoffee.com/sergiuszpi).
 
-## Лицензия
+## License
 
-[GNU GPL v3.0](LICENSE). Kerbal Space Program - товарный знак правообладателя; Kerb Navigator - неофициальный
-фанатский мод и не связан с Squad, Intercept Games и Take-Two.
+[GNU GPL v3.0](LICENSE). Kerbal Space Program is a trademark of its owner; Kerb Navigator is an unofficial fan mod and is
+not affiliated with Squad, Intercept Games or Take-Two.
