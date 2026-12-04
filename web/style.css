@@ -85,7 +85,9 @@ section h2 { margin: 0 0 18px; font-size: 26px; }
 .tab h3 { margin: 0 0 8px; font-size: 20px; }
 .tab p { margin: 0; color: var(--muted); }
 .shot { margin: 0; }
-.shot img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); }
+/* Снимки окна не растягиваем выше их натурального размера: узкие вроде меню языков стали бы мутными. */
+.shot img { display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); }
+.shot.small img { max-width: 220px; }
 /* Если снимка ещё нет, блок с описанием занимает всю ширину. */
 .tab.noshot { grid-template-columns: 1fr; }
 
