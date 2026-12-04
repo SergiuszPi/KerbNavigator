@@ -1,6 +1,6 @@
 # Заявка в CKAN (KSP-CKAN/NetKAN)
 
-Состояние на 2026-12-03: **не отправлена.** Ждём, пока на GitHub исправится список Contributors (см. ниже).
+Состояние на 2026-12-04: **отправлена**, pull request [KSP-CKAN/NetKAN#11968](https://github.com/KSP-CKAN/NetKAN/pull/11968). Ждём проверки CI и ответа ревьюеров NetKAN.
 
 ## Что готово
 
