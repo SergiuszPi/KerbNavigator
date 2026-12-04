@@ -634,6 +634,7 @@ namespace KerbNavigator
             try
             {
                 _settings.Update();
+                SupportLink.Update();
                 TourFilter.Update();
             }
             catch (Exception e)

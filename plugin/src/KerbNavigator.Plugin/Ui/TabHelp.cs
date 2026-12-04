@@ -99,6 +99,7 @@ namespace KerbNavigator.Ui
                 GUILayout.Label(section.Body, styles.Paragraph, GUILayout.Width(width));
                 GUILayout.Space(4f);
             }
+            SupportLink.DrawInHelp(styles, width);
             GUILayout.EndScrollView();
 
             styles.DrawSeparator();

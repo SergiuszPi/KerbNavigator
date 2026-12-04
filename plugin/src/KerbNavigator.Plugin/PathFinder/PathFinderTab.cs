@@ -1718,6 +1718,7 @@ namespace KerbNavigator.PathFinder
                 GUILayout.Label(section.Body, _styles.Paragraph);
                 GUILayout.Space(4f);
             }
+            global::KerbNavigator.Ui.SupportLink.DrawInHelp(_styles.SectionHeader, _styles.Paragraph, _styles.Button);
 
             GUILayout.EndScrollView();
 

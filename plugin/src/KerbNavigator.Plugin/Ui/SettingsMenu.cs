@@ -10,7 +10,8 @@ namespace KerbNavigator.Ui
     /// только в системе родной планеты» (<see cref="TourPatch"/>,
     /// <see cref="TourFilter"/>), с пояснением и счётчиком снятых туров; с 2026-11-02 -
     /// «Включить отладку» (<see cref="DebugMode"/>) и кнопка «Скачать логи»
-    /// (<see cref="LogDownload"/>), что с архивом - строкой под ней.
+    /// (<see cref="LogDownload"/>), что с архивом - строкой под ней; с 2026-12-04 внизу - «Поддержать автора»
+    /// (<see cref="SupportLink"/>): кнопка со ссылкой и «Больше не показывать».
     /// <para>
     /// Устроено как меню языков у хозяина окна: рисуется абсолютными
     /// координатами и последним - поверх вкладки, а клик при открытом меню
@@ -36,6 +37,8 @@ namespace KerbNavigator.Ui
         private bool _toggleTours;
         private bool _toggleDebug;
         private bool _downloadLogs;
+        private bool _openSupport;
+        private bool _hideSupport;
 
         /// <summary>Места частей меню.</summary>
         private struct Parts
@@ -48,6 +51,9 @@ namespace KerbNavigator.Ui
             public Rect DebugHint;
             public Rect Download;
             public Rect LogStatus;
+            public Rect SupportText;
+            public Rect SupportOpen;
+            public Rect SupportHide;
         }
 
         public bool Open { get; set; }
@@ -70,6 +76,16 @@ namespace KerbNavigator.Ui
                 _downloadLogs = false;
                 _logs.Start();
             }
+            if (_openSupport)
+            {
+                _openSupport = false;
+                SupportLink.RequestOpen();
+            }
+            if (_hideSupport)
+            {
+                _hideSupport = false;
+                SupportLink.RequestHide();
+            }
             _logs.Update();
         }
 
@@ -89,6 +105,14 @@ namespace KerbNavigator.Ui
             else if (parts.Download.Contains(e.mousePosition))
             {
                 _downloadLogs = !_logs.Busy;
+            }
+            else if (parts.SupportOpen.Contains(e.mousePosition))
+            {
+                _openSupport = true;
+            }
+            else if (parts.SupportHide.Contains(e.mousePosition))
+            {
+                _hideSupport = true;
             }
             else if (!parts.Panel.Contains(e.mousePosition))
             {
@@ -138,6 +162,15 @@ namespace KerbNavigator.Ui
             {
                 GUI.Label(parts.LogStatus, _logs.Status, styles.MutedLabel);
             }
+
+            GUI.Label(parts.SupportText, SupportLink.T(SupportLink.Hidden ? "thanks" : "text"), styles.MutedLabel);
+            if (!SupportLink.Hidden)
+            {
+                styles.Button.Draw(parts.SupportOpen, new GUIContent(SupportLink.T("button")),
+                    parts.SupportOpen.Contains(mouse), false, false, false);
+                styles.Button.Draw(parts.SupportHide, new GUIContent(SupportLink.T("hide")),
+                    parts.SupportHide.Contains(mouse), false, false, false);
+            }
         }
 
         /// <summary>
@@ -175,7 +208,22 @@ namespace KerbNavigator.Ui
             float statusHeight = status != null ? styles.MutedLabel.CalcHeight(new GUIContent(status), text) : 0f;
             parts.LogStatus = new Rect(parts.Hint.x, parts.Download.yMax + 4f, text, statusHeight);
 
-            parts.Panel = new Rect(x, y, Width, parts.LogStatus.yMax + Pad - y);
+            // «Поддержать автора»: пояснение и две кнопки; после «Больше не показывать» - одна благодарность.
+            bool supportHidden = SupportLink.Hidden;
+            string supportText = SupportLink.T(supportHidden ? "thanks" : "text");
+            float supportHeight = styles.MutedLabel.CalcHeight(new GUIContent(supportText), text);
+            parts.SupportText = new Rect(parts.Hint.x, parts.LogStatus.yMax + Gap, text, supportHeight);
+            float bottom = parts.SupportText.yMax;
+            if (!supportHidden)
+            {
+                Vector2 open = styles.Button.CalcSize(new GUIContent(SupportLink.T("button")));
+                parts.SupportOpen = new Rect(parts.Hint.x, bottom + 4f, Mathf.Min(open.x, text), open.y);
+                Vector2 hide = styles.Button.CalcSize(new GUIContent(SupportLink.T("hide")));
+                parts.SupportHide = new Rect(parts.Hint.x, parts.SupportOpen.yMax + 4f, Mathf.Min(hide.x, text), hide.y);
+                bottom = parts.SupportHide.yMax;
+            }
+
+            parts.Panel = new Rect(x, y, Width, bottom + Pad - y);
             return parts;
         }
 
