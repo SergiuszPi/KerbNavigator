@@ -100,7 +100,12 @@ namespace KerbNavigator.Maneuvers
 
         public string CompactTitle
         {
-            get { return T("rvrTitle"); }
+            // 2026-12-04, просьба автора: в окне поверх игры видно, чей это ровер. Дефис, не длинное тире.
+            get
+            {
+                Vessel vessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
+                return vessel == null ? T("rvrTitle") : T("rvrTitle") + " - " + vessel.vesselName;
+            }
         }
 
         public string CompactSettings

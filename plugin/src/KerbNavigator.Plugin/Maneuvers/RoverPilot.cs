@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using CommNet;
 using KerbNavigator.Domain.Maneuvers;
 using KerbNavigator.Ui;
 using ModuleWheels;
@@ -314,6 +315,11 @@ namespace KerbNavigator.Maneuvers
                 Finish(FinalKey(_driver.State));
                 return;
             }
+            if (SignalLost())
+            {
+                Finish("rvrNoSignal");
+                return;
+            }
             if (_vessel.packed || !_sensed)
             {
                 return;
@@ -548,6 +554,21 @@ namespace KerbNavigator.Maneuvers
                 what, _driver.State, _driver.Index + 1, _driver.Count, _driver.ToPoint, _driver.ToEnd, _sensors.Speed, _driver.TargetSpeed,
                 _driver.Limit, _sensors.Heading, _driver.Offset, _sensors.YawRate, _command.Steer, _command.Throttle, _command.Brake,
                 _sensors.Pitch, _sensors.Roll, _sensors.Grounded, _sensors.Power, _driver.Flips, _driver.NearObstacles, _rocks.Found));
+        }
+
+        /// <summary>
+        /// Беспилотный ровер потерял связь с центром управления (2026-12-04, просьба автора). С кербонавтом
+        /// на борту автопилот едет дальше: ровером может править сам кербонавт. Без CommNet в сохранении связь
+        /// не считается, как в <c>VesselTip.ReadComms</c>. <see cref="Finish"/> уже включает тормоза.
+        /// </summary>
+        private bool SignalLost()
+        {
+            if (!CommNetScenario.CommNetEnabled || _vessel.GetCrewCount() > 0)
+            {
+                return false;
+            }
+            CommNetVessel node = _vessel.Connection;
+            return node != null && !node.IsConnected;
         }
 
         private void Finish(string outcome)
