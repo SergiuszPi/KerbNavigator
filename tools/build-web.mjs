@@ -2,7 +2,7 @@
 //   node tools/build-web.mjs
 // Английская страница лежит в корне web/index.html, остальные в web/<код>/index.html. Зачем генератор
 // (2026-12-04): страниц стало десять, по числу языков окна; руками они расходились бы. Снимки окна берутся из
-// web/img/<код>/, а если папки языка нет - из web/img/en/ (английское окно). Результат кладётся в git,
+// web/img/<код>/<файл>.png, а если такого файла нет - из web/img/en/ (английское окно). Результат кладётся в git,
 // сборка GitHub Pages скрипт не запускает.
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -422,8 +422,8 @@ function page(code) {
   const t = T[code];
   const home = code === 'en';
   const up = home ? '' : '../';
-  // Снимки языка, а если для него нет папки, английские.
-  const shots = existsSync(join(root, 'img', code)) ? code : 'en';
+  // Снимок языка, а если такого файла нет (папки языка или одного снимка), английский.
+  const shot = (file) => (existsSync(join(root, 'img', code, `${file}.png`)) ? code : 'en');
 
   const alternates = LANGS.filter(([c]) => c !== code)
     .map(([c]) => `  <link rel="alternate" hreflang="${c}" href="${c === 'en' ? up || './' : `${up}${c}/`}">`)
@@ -438,7 +438,7 @@ function page(code) {
             <h3>${title}</h3>
             <p>${t[key]}</p>
           </div>
-          <figure class="shot"><img src="${up}img/${shots}/${file}.png" alt="${t.alt(title)}" loading="lazy" ${ONERR}></figure>
+          <figure class="shot"><img src="${up}img/${shot(file)}/${file}.png" alt="${t.alt(title)}" loading="lazy" ${ONERR}></figure>
         </article>
 `).join('\n');
 
@@ -506,7 +506,7 @@ ${tabs}
             <h3>${t.l2h}</h3>
             <p>${t.l2p}</p>
           </div>
-          <figure class="shot"><img src="${up}img/${shots}/atlas-help.png" alt="${t.l2alt}" loading="lazy" ${ONERR}></figure>
+          <figure class="shot"><img src="${up}img/${shot('atlas-help')}/atlas-help.png" alt="${t.l2alt}" loading="lazy" ${ONERR}></figure>
         </article>
       </div>
     </section>
