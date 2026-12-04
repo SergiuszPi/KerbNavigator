@@ -43,6 +43,9 @@ namespace KerbNavigator.Maneuvers
             public AlarmTypeBase Alarm;
             public Vessel Vessel;
             public ManeuverNode Node;
+
+            /// <summary>Будильник взлёта в плоскость цели (2026-12-04): не этап сближения, узел ему не ищем.</summary>
+            public bool Ascent;
         }
 
         /// <summary>Свои будильники этой сцены: за ними следит <see cref="Watch"/>. После загрузки сцены список пуст.</summary>
@@ -156,7 +159,7 @@ namespace KerbNavigator.Maneuvers
             }
             foreach (Entry own in Watched)
             {
-                if (own.Node == null && own.Vessel == vessel && !own.Alarm.Triggered)
+                if (own.Node == null && !own.Ascent && own.Vessel == vessel && !own.Alarm.Triggered)
                 {
                     return own.Alarm;
                 }
@@ -173,6 +176,40 @@ namespace KerbNavigator.Maneuvers
         /// <param name="burnStart">Начало манёвра этапа по плану, UT (<see cref="PauseReminder.StageStart"/>).</param>
         /// <param name="title">Название будильника в «Будильнике» игры.</param>
         public static AlarmTypeBase CreateStage(Vessel vessel, double burnStart, string title)
+        {
+            return CreateRaw(vessel, burnStart, title, false);
+        }
+
+        /// <summary>
+        /// «Напомнить» перед взлётом в плоскость цели (2026-12-04, просьба автора: плоскость пройдёт над стартом через
+        /// 18 суток, столько ждать у экрана не хочется): тот же будильник по времени, что у этапа, за
+        /// <see cref="PauseReminder.Margin"/> до <paramref name="launchAt"/>, но помеченный как взлёт, чтобы сближение не
+        /// приняло его за свой этап.
+        /// </summary>
+        /// <param name="launchAt">Когда плоскость цели пройдёт над стартом, UT.</param>
+        public static AlarmTypeBase CreateAscent(Vessel vessel, double launchAt, string title)
+        {
+            return CreateRaw(vessel, launchAt, title, true);
+        }
+
+        /// <summary>Свой будильник взлёта этого аппарата, ещё не сработавший. <c>null</c> - нет.</summary>
+        public static AlarmTypeBase MineAscent(Vessel vessel)
+        {
+            if (vessel == null)
+            {
+                return null;
+            }
+            foreach (Entry own in Watched)
+            {
+                if (own.Ascent && own.Vessel == vessel && !own.Alarm.Triggered)
+                {
+                    return own.Alarm;
+                }
+            }
+            return null;
+        }
+
+        private static AlarmTypeBase CreateRaw(Vessel vessel, double burnStart, string title, bool ascent)
         {
             double now = Planetarium.GetUniversalTime();
             double lead = burnStart - now;
@@ -205,10 +242,10 @@ namespace KerbNavigator.Maneuvers
                 Debug.LogWarning(Tag + " не удалось поставить напоминание к этапу: будильник его не принял");
                 return null;
             }
-            Watched.Add(new Entry { Alarm = alarm, Vessel = vessel, Node = null });
+            Watched.Add(new Entry { Alarm = alarm, Vessel = vessel, Node = null, Ascent = ascent });
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                "{0} напоминание к этапу «{1}»: манёвр через {2:0} с (по плану), пауза через {3:0} с ({4})",
-                Tag, title, lead, alarm.ut - now, vessel.vesselName));
+                "{0} напоминание к {5} «{1}»: манёвр через {2:0} с (по плану), пауза через {3:0} с ({4})",
+                Tag, title, lead, alarm.ut - now, vessel.vesselName, ascent ? "взлёту" : "этапу"));
             return alarm;
         }
 
@@ -239,7 +276,7 @@ namespace KerbNavigator.Maneuvers
                 }
                 if (own.Node == null)
                 {
-                    if (stage && own.Vessel == active && active != null)
+                    if (!own.Ascent && stage && own.Vessel == active && active != null)
                     {
                         ToNode(i, executor, active);
                     }

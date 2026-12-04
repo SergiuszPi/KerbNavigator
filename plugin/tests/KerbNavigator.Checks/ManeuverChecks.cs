@@ -56,6 +56,8 @@ namespace KerbNavigator.Checks
             CheckRendezvous();
             CheckDocking();
             CheckLongBurn();
+            CheckPlaneBurn();
+            CheckSurface();
             CheckBurnTail();
             CheckWarpTurn();
             CheckBurnSides();
@@ -6155,6 +6157,141 @@ namespace KerbNavigator.Checks
             True("этап через 4 д 5 ч - кнопка есть",
                 PauseReminder.Offered(false, false, PauseReminder.StageStart(4.0 * 21600.0 + 5.0 * 3600.0, 1.6, 10.0, 60.0,
                     345.0)));
+        }
+
+        /// <summary>
+        /// Поворот плоскости долгим разгоном (2026-12-04, вылет «Рудовоза» у Мохо): 72,57° с круговой орбиты 18 км, радиус
+        /// 250 км, g 2,698 м/с², узел 938,9 м/с, разгон 199 с при 4,72 м/с² (числа журнала 23:34 и 23:39). Прежнее
+        /// направление «как узел относительно орбиты» (<see cref="Ejection.FromNode"/>) на модели уводит перицентр под
+        /// поверхность; остаток до плоскости цели (<see cref="PlaneBurn.ToGo"/>), разгон кончается у линии узлов, - нет.
+        /// Тяга постоянная, расход массы не считается: проверяется направление, а не ступени.
+        /// </summary>
+        private static void CheckPlaneBurn()
+        {
+            Console.WriteLine("Поворот плоскости долгим разгоном (2026-12-04):");
+            double body = 250000.0;
+            double mu = 2.698 * body * body;
+            foreach (double accel in new[] { 4.72, 3.0 })
+            {
+                foreach (double angle in new[] { 72.57, 30.0 })
+                {
+                    double radius = body + 18000.0;
+                    double speed = Math.Sqrt(mu / radius);
+                    double turn = angle * Math.PI / 180.0;
+                    Vec3 node = new Vec3(0.0, speed * Math.Sin(turn), speed * (Math.Cos(turn) - 1.0));
+                    string name = string.Format("{0:0.##}° при {1:0.##} м/с²: ", angle, accel);
+
+                    // Узел на линии узлов: положение (r, 0, 0), скорость по +Y, плоскость цели повёрнута вокруг X.
+                    Vec3 rNode = new Vec3(radius, 0.0, 0.0);
+                    Vec3 vNode = new Vec3(0.0, speed, 0.0);
+                    Vec3 vAfter = new Vec3(0.0, speed * Math.Cos(turn), speed * Math.Sin(turn));
+                    True(name + "узел распознан как поворот плоскости", PlaneBurn.IsTurn(rNode, vNode, vAfter));
+                    True(name + "разгон по орбите - не поворот", !PlaneBurn.IsTurn(rNode, vNode, vNode * 1.2));
+                    Vec3 normal = PlaneBurn.Normal(rNode, vAfter);
+
+                    double duration = node.Length / accel;
+                    // Старый путь: тяга с долями узла относительно орбиты, по пути.
+                    Vec3 r, v;
+                    double tiltOld, periapsisOld;
+                    Fly(rNode, vNode, mu, node, normal, accel, duration, false, out r, out v, out tiltOld, out periapsisOld);
+                    // Новый путь: остаток до плоскости цели; кончается у линии узлов.
+                    double tiltNew, periapsisNew;
+                    Fly(rNode, vNode, mu, node, normal, accel, duration, true, out r, out v, out tiltNew, out periapsisNew);
+                    Console.WriteLine(string.Format("    по узлу: перицентр {0:0.0} км, плоскость {1:0.0}°; по остатку: перицентр {2:0.0} км, плоскость {3:0.0}°",
+                        (periapsisOld - body) / 1000.0, tiltOld, (periapsisNew - body) / 1000.0, tiltNew));
+                    if (angle > 70.0)
+                    {
+                        True(name + "по узлу относительно орбиты перицентр уходит под поверхность (старый путь)", periapsisOld < body);
+                    }
+                    True(name + "по остатку перицентр выше 1 км над поверхностью", periapsisNew > body + 1000.0);
+                    Near(name + "по остатку плоскость цели достигнута, °", tiltNew, angle, 2.0);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Узел, после которого орбита уходит в поверхность, не исполняется (2026-12-05, просьба автора после вылета
+        /// «Рудовоза»): Мох, радиус 250 км, g 2,698 м/с².
+        /// </summary>
+        private static void CheckSurface()
+        {
+            Console.WriteLine("Орбита после узла и поверхность (2026-12-05):");
+            double body = 250000.0;
+            double mu = 2.698 * body * body;
+            double radius = body + 18000.0;
+            double circular = Math.Sqrt(mu / radius);
+            double peri;
+            Vec3 r = new Vec3(radius, 0.0, 0.0);
+            True("круговая орбита 18 км - не в поверхность",
+                !SurfaceCheck.Hits(r, new Vec3(0.0, circular, 0.0), mu, body, out peri));
+            True("скорость 320 м/с (вылет «Рудовоза») - в поверхность",
+                SurfaceCheck.Hits(r, new Vec3(0.0, 320.0, 0.0), mu, body, out peri));
+            Near("перицентр при 320 м/с, км над поверхностью", (peri - body) / 1000.0, -203.0, 40.0);
+            True("гипербола вверх с низкой орбиты - не в поверхность",
+                !SurfaceCheck.Hits(r, new Vec3(300.0, 1.5 * circular, 0.0), mu, body, out peri));
+            True("падение по радиусу к поверхности - в поверхность",
+                SurfaceCheck.Hits(r, new Vec3(-600.0, 100.0, 0.0), mu, body, out peri));
+            True("разгон по орбите вверх - не в поверхность",
+                !SurfaceCheck.Hits(r, new Vec3(0.0, 1.1 * circular, 0.0), mu, body, out peri));
+        }
+
+        /// <summary>
+        /// Разгон на модели (<c>accel</c> - постоянное ускорение тяги, шаг 0,05 с). <c>toGo</c> - направление по остатку
+        /// до плоскости цели, конец - остаток меньше 0,5 м/с; иначе - по долям узла относительно орбиты, конец -
+        /// отдано Δv узла. Начало за половину длительности узла до него, как у исполнителя (перебор 2026-12-04: за 0,5
+        /// длительности плоскость выходит на цель с точностью до градуса, за 0,8 - перелёт на 3-5°, за 0 - недолёт на 5°).
+        /// <c>tilt</c> - угол между плоскостью до разгона и после.
+        /// </summary>
+        private static void Fly(Vec3 rNode, Vec3 vNode, double mu, Vec3 node, Vec3 normal, double accel, double duration,
+            bool toGo, out Vec3 r, out Vec3 v, out double tilt, out double periapsis)
+        {
+            double omega = vNode.Length / rNode.Length;
+            Vec3 vAfter = new Vec3(0.0, 0.0, 0.0);
+            Vec3 hTarget = normal * Vec3.Cross(rNode, vNode).Length;
+            vAfter = Vec3.Cross(hTarget, rNode) / (rNode.Length * rNode.Length);
+            double energy = PlaneBurn.Energy(rNode, vAfter, mu);
+            double momentum = PlaneBurn.Momentum(rNode, vAfter);
+            double lead = 0.5 * duration;
+            double a0 = -omega * lead;
+            // Орбита до разгона - в плоскости XY, движение против часовой: положение (R cos a, R sin a, 0).
+            double radius = rNode.Length;
+            r = new Vec3(radius * Math.Cos(a0), radius * Math.Sin(a0), 0.0);
+            v = new Vec3(-vNode.Length * Math.Sin(a0), vNode.Length * Math.Cos(a0), 0.0);
+            Vec3 h0 = Vec3.Cross(r, v);
+            double step = 0.05;
+            double spent = 0.0;
+            double limit = 3.0 * node.Length;
+            while (spent < limit)
+            {
+                Vec3 push;
+                if (toGo)
+                {
+                    Vec3 remaining;
+                    if (!PlaneBurn.ToGo(r, v, normal, mu, energy, momentum, out remaining) || remaining.Length < 0.5)
+                    {
+                        break;
+                    }
+                    push = remaining * (accel / remaining.Length);
+                }
+                else
+                {
+                    if (spent >= node.Length)
+                    {
+                        break;
+                    }
+                    push = Ejection.FromNode(r, v, node);
+                    push = push * (accel / push.Length);
+                }
+                Vec3 a1 = push - r * (mu / Math.Pow(r.Length, 3));
+                Vec3 rMid = r + v * (0.5 * step);
+                Vec3 vMid = v + a1 * (0.5 * step);
+                Vec3 a2 = push - rMid * (mu / Math.Pow(rMid.Length, 3));
+                r = r + vMid * step;
+                v = v + a2 * step;
+                spent += accel * step;
+            }
+            tilt = PlaneBurn.Degrees(h0, Vec3.Cross(r, v));
+            periapsis = OrbitShape.Of(r, v, mu, 0.0).Periapsis;
         }
 
         private static void Near(string title, double actual, double expected, double tolerance)

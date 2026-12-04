@@ -56,6 +56,17 @@ namespace KerbNavigator.Maneuvers
         private bool? _pendingToPlane;
         private readonly PilotButtons _buttons = new PilotButtons();
 
+        /// <summary>
+        /// «Напомнить» перед взлётом в плоскость цели (2026-12-04, просьба автора: плоскость пройдёт над стартом через
+        /// 18 суток). Своя кнопка страницы, не вкладки: к узлам она отношения не имеет.
+        /// </summary>
+        private readonly RemindButton _remind = new RemindButton();
+
+        /// <summary>Когда плоскость цели пройдёт над стартом, UT; не число - кнопки нет.</summary>
+        private double _planeAt = double.NaN;
+
+        private bool _remindFailed;
+
         // --- Надписи - собирает Update.
         private string _hint;
         private string _status;
@@ -150,6 +161,9 @@ namespace KerbNavigator.Maneuvers
         {
             _pilot.Abandon();
             _buttons.Forget();
+            _remind.Forget();
+            _planeAt = double.NaN;
+            _remindFailed = false;
             _filledFor = null;
             _message = null;
             _wasFlying = false;
@@ -188,6 +202,10 @@ namespace KerbNavigator.Maneuvers
             {
                 _circularize = _pendingCircularize.Value;
                 _pendingCircularize = null;
+            }
+            if (_remind.Take())
+            {
+                Remind();
             }
             if (_buttons.TakeStart(Underway))
             {
@@ -343,6 +361,8 @@ namespace KerbNavigator.Maneuvers
         {
             _hint = null;
             _preview = null;
+            _planeAt = double.NaN;
+            _remind.Visible = false;
             _planeInclination = PlaneInclination();
             if (!_pilot.Running)
             {
@@ -364,8 +384,10 @@ namespace KerbNavigator.Maneuvers
                 if (_hint == null && settings != null && settings.ToPlane)
                 {
                     _preview = Preview(settings, name, duration);
+                    _remind.Visible = !double.IsNaN(_planeAt) && PauseReminder.Offered(false, false, _planeAt - Planetarium.GetUniversalTime());
                 }
             }
+            RefreshRemind(duration);
             _status = Status(execStatus, name, duration);
 
             // После итога - и почему кнопка бледна; пока скругляет исполнитель,
@@ -382,6 +404,43 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
+        /// <summary>
+        /// Нажата «Напомнить»: пауза игры за 5 минут до того, как плоскость цели пройдёт над стартом, в «Будильнике»
+        /// (<see cref="NodeReminder.CreateAscent"/>). Время - с прошлого обновления надписей, не старше секунды.
+        /// </summary>
+        private void Remind()
+        {
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            ITargetable target = Target();
+            if (vessel == null || target == null || double.IsNaN(_planeAt) || NodeReminder.MineAscent(vessel) != null)
+            {
+                return;
+            }
+            string title = vessel.GetDisplayName() + " -> " + string.Format(T("ascAlarm"), target.GetDisplayName());
+            _remindFailed = NodeReminder.CreateAscent(vessel, _planeAt, title) == null;
+        }
+
+        /// <summary>
+        /// Строка и бледность кнопки: свой будильник - когда сработает; не поставился - «см. KSP.log». Название цели в
+        /// названии будильника - как у игры, не переведённое.
+        /// </summary>
+        private void RefreshRemind(Func<double, string> duration)
+        {
+            AlarmTypeBase own = NodeReminder.MineAscent(FlightGlobals.ActiveVessel);
+            if (own != null && !_pilot.Running)
+            {
+                _remind.Visible = true;
+                string line = string.Format(T("ascRemindSet"), duration(own.ut - Planetarium.GetUniversalTime()));
+                _remind.Hint = line;
+                _remind.Line = line;
+            }
+            else
+            {
+                _remind.Hint = null;
+                _remind.Line = _remind.Visible && _remindFailed ? T("remindFailed") : null;
+            }
+        }
+
         /// <summary>Настройки взлёта строкой компактного окна.</summary>
         private static string CompactLine(AscentSettings settings, Func<string, string> name)
         {
@@ -394,7 +453,7 @@ namespace KerbNavigator.Maneuvers
         /// Окно взлёта в плоскость цели, пока не нажали: когда она пройдёт над
         /// стартом и каким курсом, а не проходит - сколько останется.
         /// </summary>
-        private static string Preview(AscentSettings settings, Func<string, string> name, Func<double, string> duration)
+        private string Preview(AscentSettings settings, Func<string, string> name, Func<double, string> duration)
         {
             Vessel vessel = FlightGlobals.ActiveVessel;
             Orbit plane = settings.Plane.GetOrbit();
@@ -402,6 +461,7 @@ namespace KerbNavigator.Maneuvers
             string target = TargetName(settings.Plane, name);
             if (window.Reachable)
             {
+                _planeAt = Planetarium.GetUniversalTime() + window.Wait;
                 return string.Format(T("ascPlaneNext"), target, duration(window.Wait), Degrees(window.Azimuth),
                     Degrees(plane.inclination));
             }
@@ -577,12 +637,14 @@ namespace KerbNavigator.Maneuvers
             GUILayout.FlexibleSpace();
             ManeuversTab.DrawClose(styles, host);
             GUILayout.EndHorizontal();
+            _remind.DrawRow(styles, width);
 
             string line = _status ?? (_pilot.Running ? null : _hint ?? _preview);
             if (line != null)
             {
                 GUILayout.Label(line, styles.MutedLabel, GUILayout.Width(width));
             }
+            _remind.DrawLine(styles, width);
         }
 
         private static string T(string key)

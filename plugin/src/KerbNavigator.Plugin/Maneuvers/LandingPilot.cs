@@ -770,7 +770,9 @@ namespace KerbNavigator.Maneuvers
             NodePlanner.StateOf(_vessel.orbit)(time, out r, out v);
             NodePlanner.RemoveAll(_vessel);
             NodePlanner.Place(_vessel, new List<NodePlan> { new NodePlan(time, r, v, dv) });
+            _executor.AllowSurface = true;
             string error = _executor.Start();
+            _executor.AllowSurface = false;
             if (error != null)
             {
                 NodePlanner.RemoveAll(_vessel);

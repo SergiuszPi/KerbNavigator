@@ -2248,7 +2248,7 @@ namespace KerbNavigator.Maneuvers
                 }
             }
 
-            string exec = _executor.Running ? null : Busy(_executor) ?? ManeuverExecutor.Blocker();
+            string exec = _executor.Running ? null : Busy(_executor) ?? ManeuverExecutor.Blocker() ?? ManeuverExecutor.SurfaceBlocker(false);
             _executeHint = exec != null ? T(exec) : null;
             _removeHint = NodePlanner.Count(vessel) > 0 ? null : T("noNodes");
             _execStatus = ExecStatus(now);

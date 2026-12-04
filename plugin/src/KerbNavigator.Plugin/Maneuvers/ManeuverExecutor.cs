@@ -139,6 +139,22 @@ namespace KerbNavigator.Maneuvers
         private BurnWatch _watch;
         private LongBurnWatch _longWatch;
 
+        /// <summary>
+        /// Узел - поворот плоскости, и разгон долгий (2026-12-04, вылет «Рудовоза»): тяга по остатку скорости до плоскости
+        /// цели (<see cref="PlaneBurn.ToGo"/>), а не по долям узла относительно орбиты. Плоскость цели, энергия и момент
+        /// плана - орбиты после узла, в осях орбит игры.
+        /// </summary>
+        private bool _turn;
+
+        /// <summary>
+        /// Узел может вести в поверхность (2026-12-05): сход и посадка (<c>LandingPilot</c>) для того и строят узлы. У остальных
+        /// такой узел не исполняется (<see cref="SurfaceBlocker"/>). Ставит автопилот на время <see cref="Start"/>.
+        /// </summary>
+        public bool AllowSurface { get; set; }
+        private Vec3 _turnNormal;
+        private double _turnEnergy;
+        private double _turnMomentum;
+
         /// <summary>Скорость в точке узла до долгого разгона, м/с: по ней остаток показывается в Δv узла.</summary>
         private double _nodeSpeed;
 
@@ -296,6 +312,29 @@ namespace KerbNavigator.Maneuvers
                    && APSkillExtensions.AvailableAtLevel(VesselAutopilot.AutopilotMode.Maneuver, vessel);
         }
 
+        /// <summary>
+        /// Орбита после узла уходит в поверхность (<see cref="SurfaceCheck"/>) - <c>execSurface</c>, узел не исполняется,
+        /// пока автопилот не разрешил (<see cref="AllowSurface"/>). Участок плана игры сразу после узла; нет участка -
+        /// проверять нечего.
+        /// </summary>
+        public static string SurfaceBlocker(bool allow)
+        {
+            Vessel vessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
+            ManeuverNode node = vessel != null ? NextNode(vessel) : null;
+            Orbit plan = node != null ? node.nextPatch : null;
+            if (allow || plan == null || plan.referenceBody == null)
+            {
+                return null;
+            }
+            double periapsis;
+            if (!SurfaceCheck.Hits(V(plan.getRelativePositionAtUT(node.UT)), V(plan.getOrbitalVelocityAtUT(node.UT)),
+                plan.referenceBody.gravParameter, plan.referenceBody.Radius, out periapsis))
+            {
+                return null;
+            }
+            return "execSurface";
+        }
+
         /// <summary>Начать; <c>null</c> - начали, иначе ключ строки, почему нет.</summary>
         public string Start()
         {
@@ -304,16 +343,22 @@ namespace KerbNavigator.Maneuvers
             {
                 return blocker;
             }
-
+            blocker = SurfaceBlocker(AllowSurface);
+            if (blocker != null)
+            {
+                Debug.Log("[KerbNavigator] узел не исполняется: орбита после него уходит в поверхность (" + blocker + ")");
+                return blocker;
+            }
             _vessel = FlightGlobals.ActiveVessel;
             _node = NextNode(_vessel);
             double thrust, isp;
             AutoStaging.Engines(_vessel, _engines, out thrust, out isp);
             _enginesAt = Time.realtimeSinceStartup;
 
-            Vector3d burn = _node.GetBurnVector(_vessel.orbit);
+            Vector3d burn = BurnVector();
             double deltaV = burn.magnitude;
             Long = false;
+            _turn = false;
             _staged = false;
             _startedAt = Time.realtimeSinceStartup;
             Estimate(deltaV);
@@ -361,7 +406,8 @@ namespace KerbNavigator.Maneuvers
                 deltaV, Duration, BurnStart - Planetarium.GetUniversalTime(),
                 Enough ? string.Empty : ", ступеням Δv не хватит",
                 Igniting ? ", двигатели включит ступень" : string.Empty,
-                Long ? string.Format(", разгон долгий - {0:0}° витка, потратит {1:0} м/с: тяга по орбите, конец по энергии",
+                Long && _turn ? string.Format(", разгон долгий - {0:0}° витка, поворот плоскости: тяга по остатку до плоскости цели", Arc)
+                : Long ? string.Format(", разгон долгий - {0:0}° витка, потратит {1:0} м/с: тяга по орбите, конец по энергии",
                     Arc, Predicted) : string.Empty,
                 Current == Phase.Coast ? ", разворот - за час до начала, до того ускорение с нынешней осью" : string.Empty));
             return null;
@@ -428,6 +474,7 @@ namespace KerbNavigator.Maneuvers
                 Current = Phase.Idle;
                 Igniting = false;
                 Long = false;
+                _turn = false;
                 if (Active == this)
                 {
                     Active = null;
@@ -451,7 +498,7 @@ namespace KerbNavigator.Maneuvers
         /// </summary>
         internal Vector3d NavballDirection()
         {
-            return Aim(_node.GetBurnVector(_vessel.orbit)).normalized * Remaining;
+            return Aim(BurnVector()).normalized * Remaining;
         }
 
         /// <summary>Каждый кадр: фазы, ускорение времени, проверки.</summary>
@@ -468,7 +515,7 @@ namespace KerbNavigator.Maneuvers
                 return;
             }
             double now = Planetarium.GetUniversalTime();
-            Vector3d burn = _node.GetBurnVector(_vessel.orbit);
+            Vector3d burn = BurnVector();
             if (Current != Phase.Burn)
             {
                 // В разгоне остаток считает шаг физики - у долгого он по энергии.
@@ -631,7 +678,7 @@ namespace KerbNavigator.Maneuvers
                     {
                         _watch = new BurnWatch(Remaining);
                         Planned = Remaining;
-                        if (Long)
+                        if (Long && !_turn)
                         {
                             // Предел - с запасом от расхода по модели: долгий разгон
                             // тратит больше Δv узла, и это не поломка.
@@ -697,7 +744,7 @@ namespace KerbNavigator.Maneuvers
             // Хвост обычного разгона (Burn.FinalRemaining) - доля остатка вдоль
             // оси. У долгого хвоста нет: остаток - по энергии, ось держит Steer.
             double tail = double.NaN;
-            if (Long && _longWatch != null)
+            if (Long && !_turn && _longWatch != null)
             {
                 aim = LongAim();
                 double energy = Energy();
@@ -712,7 +759,7 @@ namespace KerbNavigator.Maneuvers
             }
             else
             {
-                Vector3d burn = _node.GetBurnVector(_vessel.orbit);
+                Vector3d burn = BurnVector();
                 aim = burn;
                 remaining = burn.magnitude;
                 verdict = _watch.Step(V(burn), V(facing), _throttle, step);
@@ -791,7 +838,7 @@ namespace KerbNavigator.Maneuvers
             {
                 return;
             }
-            Vector3d aim = Long ? LongAim() : _node.GetBurnVector(_vessel.orbit);
+            Vector3d aim = Long && !_turn ? LongAim() : BurnVector();
             if (Current != Phase.Burn)
             {
                 aim = Settle(aim);
@@ -910,6 +957,7 @@ namespace KerbNavigator.Maneuvers
             if (!Long && Burn.IsLong(Burn.LongerSide(_node.UT - BurnStart, Duration), NodeRate()))
             {
                 Long = true;
+                DetectTurn();
                 _alignFrom = double.NaN;
                 _aligned = false;
             }
@@ -1052,10 +1100,61 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
+        /// <summary>
+        /// Остаток разгона, мировые оси: у узла - остаток игры (<c>ManeuverNode.GetBurnVector</c>), у долгого поворота
+        /// плоскости (<see cref="_turn"/>) - скорость до плоскости цели (<see cref="PlaneBurn.ToGo"/>) в точке орбиты:
+        /// нынешней в разгоне, на начало разгона до него, как у <see cref="LongAim"/>. Осей орбит игры в мировые -
+        /// перестановкой xzy.
+        /// </summary>
+        private Vector3d BurnVector()
+        {
+            if (!_turn)
+            {
+                return _node.GetBurnVector(_vessel.orbit);
+            }
+            double now = Planetarium.GetUniversalTime();
+            double ut = Current == Phase.Burn ? now : Math.Max(now, BurnStart);
+            Vec3 left;
+            if (!PlaneBurn.ToGo(V(_vessel.orbit.getRelativePositionAtUT(ut)), V(_vessel.orbit.getOrbitalVelocityAtUT(ut)),
+                _turnNormal, _vessel.mainBody.gravParameter, _turnEnergy, _turnMomentum, out left))
+            {
+                return _node.GetBurnVector(_vessel.orbit);
+            }
+            return new Vector3d(left.X, left.Z, left.Y);
+        }
+
+        /// <summary>
+        /// Разгон стал долгим: если узел только поворачивает плоскость (<see cref="PlaneBurn.IsTurn"/>), цель - плоскость
+        /// плана, а не доли узла. Вылет «Рудовоза» у Мохо 2026-12-04: поворот на 72,57° за 199 с вёл тягу «как узел
+        /// относительно орбиты», скорость упала с 793 до 320 м/с, и аппарат упал на поверхность.
+        /// </summary>
+        private void DetectTurn()
+        {
+            Orbit plan = _node.nextPatch;
+            if (plan == null || _node.patch == null)
+            {
+                return;
+            }
+            Vec3 position = V(plan.getRelativePositionAtUT(_node.UT));
+            Vec3 before = V(_node.patch.getOrbitalVelocityAtUT(_node.UT));
+            Vec3 after = V(plan.getOrbitalVelocityAtUT(_node.UT));
+            if (!PlaneBurn.IsTurn(position, before, after))
+            {
+                return;
+            }
+            _turn = true;
+            _turnNormal = PlaneBurn.Normal(position, after);
+            _turnEnergy = PlaneBurn.Energy(position, after, _vessel.mainBody.gravParameter);
+            _turnMomentum = PlaneBurn.Momentum(position, after);
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] узел - поворот плоскости: долгий разгон ведётся по остатку скорости до плоскости плана, "
+                + "энергия {0:0} Дж/кг, момент {1:0} м²/с", _turnEnergy, _turnMomentum));
+        }
+
         /// <summary>Куда тянуть: у обычного разгона - остаток узла, у долгого - направление узла относительно орбиты.</summary>
         private Vector3d Aim(Vector3d burn)
         {
-            return Long ? LongAim() : burn;
+            return Long && !_turn ? LongAim() : burn;
         }
 
         /// <summary>
@@ -1161,6 +1260,7 @@ namespace KerbNavigator.Maneuvers
             Igniting = false;
             Staging = null;
             Long = false;
+            _turn = false;
             _vessel = null;
             _node = null;
             _throttle = 0f;
@@ -1219,7 +1319,7 @@ namespace KerbNavigator.Maneuvers
                 CheckLong();
             }
             Predicted = double.NaN;
-            if (Long && stages != null)
+            if (Long && !_turn && stages != null)
             {
                 EstimateLong(stages);
             }
