@@ -1,15 +1,15 @@
 /* Страница мода Kerb Navigator. Без внешних шрифтов, скриптов и счётчиков: ничего не грузится со сторонних адресов. */
 :root {
-  color-scheme: dark;
-  --bg: #0f1318;
-  --panel: #171d25;
-  --panel-2: #1d2530;
-  --line: #2a3441;
-  --text: #e4e9ef;
-  --muted: #9aa7b5;
-  --accent: #5ec4ff;
-  --accent-ink: #06121c;
-  --warn: #f2c14e;
+  color-scheme: light;
+  --bg: #f5f7fa;
+  --panel: #ffffff;
+  --panel-2: #eaeff5;
+  --line: #d3dbe5;
+  --text: #1a2230;
+  --muted: #556375;
+  --accent: #0a66c2;
+  --accent-ink: #ffffff;
+  --warn: #c98a0b;
   --radius: 12px;
 }
 
@@ -34,7 +34,7 @@ a:hover { text-decoration-thickness: 2px; }
   position: sticky;
   top: 0;
   z-index: 5;
-  background: rgba(15, 19, 24, 0.92);
+  background: rgba(245, 247, 250, 0.92);
   backdrop-filter: blur(6px);
   border-bottom: 1px solid var(--line);
 }
@@ -43,8 +43,50 @@ a:hover { text-decoration-thickness: 2px; }
 .top nav { display: flex; gap: 16px; margin-left: auto; font-size: 14px; }
 .top nav a { color: var(--muted); text-decoration: none; }
 .top nav a:hover { color: var(--text); }
-.langs { display: flex; gap: 8px; }
-.lang { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
+
+/* Выбор языка: выпадающий список на <details>, без скриптов. */
+.langs { position: relative; font-size: 14px; }
+.langs summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  padding: 5px 12px;
+  user-select: none;
+}
+.langs summary::-webkit-details-marker { display: none; }
+.langs summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-2px) rotate(45deg);
+}
+.langs[open] summary::after { transform: translateY(1px) rotate(-135deg); }
+.langs summary:hover, .langs[open] summary { border-color: var(--accent); }
+.langs ul {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 10;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  min-width: 140px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(20, 30, 50, 0.15);
+}
+.langs li a { display: block; padding: 7px 12px; border-radius: 6px; color: var(--text); text-decoration: none; }
+.langs li a:hover { background: var(--panel-2); }
+.langs li a[aria-current] { font-weight: 700; color: var(--accent); }
 
 /* Первый экран */
 .hero { padding: 64px 0 40px; }
