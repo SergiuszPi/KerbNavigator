@@ -2495,6 +2495,7 @@ KerbNavigator.version                  файл версии KSP-AVC: по не�
 ckan/KerbNavigator.netkan              черновик метаданных для KSP-CKAN/NetKAN (отправляется туда pull request-ом)
 tools/pack-release.sh                  сборка релизного zip из чистого коммита: две DLL, версия, лицензия, README
 web/                                   страница мода для GitHub Pages: index.html (английский), ru/index.html, pl/index.html, style.css, img/ (снимки окна, см. img/README.md)
+.github/FUNDING.yml                     кнопка «Sponsor» на GitHub: buy_me_a_coffee
 .github/workflows/pages.yml            выкладка web/ на GitHub Pages при пуше в master
 plugin/
   Directory.Build.props                net472, C# 7.3, путь к игре, автовыкладка

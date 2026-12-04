@@ -54,6 +54,9 @@ dotnet run --project plugin/tests/KerbNavigator.Checks -c Release # провер
 Ошибки и предложения - в [Issues](https://github.com/SergiuszPi/KerbNavigator/issues). К сообщению об ошибке
 приложите строки `[KerbNavigator]` из `KSP.log` в папке игры.
 
+Мод бесплатный. Если он вам пригодился, автору можно сказать спасибо: [Buy Me a Coffee](https://buymeacoffee.com/sergiuszpi).
+_English:_ the mod is free; if you find it useful, you can [buy the author a coffee](https://buymeacoffee.com/sergiuszpi).
+
 ## Лицензия
 
 [GNU GPL v3.0](LICENSE). Kerbal Space Program - товарный знак правообладателя; Kerb Navigator - неофициальный
