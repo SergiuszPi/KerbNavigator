@@ -8,7 +8,7 @@
 | `spacecrafts.png` | Вкладка Kerb Spacecrafts Finder со списком аппаратов |
 | `path.png` | Вкладка Kerb Path Finder с готовым маршрутом |
 | `windows.png` | Вкладка Kerb Window Finder |
-| `maneuvers.png` | Вкладка Kerb Maneuvers (узел манёвра или автопилот). **Нет только `en/`:** английский снимок автор ещё не сделал |
+| `maneuvers.png` | Вкладка Kerb Maneuvers (узел манёвра или автопилот). Есть во всех трёх папках |
 | `atlas.png` | Вкладка Kerb Atlas со статьёй о теле |
 | `atlas-help.png` | Справка вкладки (кнопка «?») |
 
