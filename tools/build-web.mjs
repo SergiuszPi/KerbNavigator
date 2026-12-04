@@ -60,7 +60,8 @@ const T = {
     bugP: `Open an issue on <a href="${ISSUES}">GitHub</a>. For a bug report, attach the <code>[KerbNavigator]</code> lines from <code>KSP.log</code> in your game folder.`,
     buildH: 'Build from source',
     buildP: `You need the .NET SDK and an installed KSP 1.12.5. The build steps are in the <a href="${README}">README</a>.`,
-    coffee: `Kerb Navigator is free. If it is useful to you, you can <a href="${COFFEE}">buy the author a coffee</a>.`,
+    navSupport: 'Support', coffeeBtn: 'Buy me a coffee', supportH: 'Support the author',
+    supportP: 'Kerb Navigator is free. If it is useful to you, you can buy the author a coffee.',
     license: `Kerb Navigator is licensed under the <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program is a trademark of its owner. Kerb Navigator is an unofficial fan mod and is not affiliated with Squad, Intercept Games or Take-Two.',
   },
@@ -98,7 +99,8 @@ const T = {
     bugP: `Откройте обращение на <a href="${ISSUES}">GitHub</a>. К сообщению об ошибке приложите строки <code>[KerbNavigator]</code> из <code>KSP.log</code> в папке игры.`,
     buildH: 'Сборка из исходников',
     buildP: `Нужны .NET SDK и установленная KSP 1.12.5. Шаги сборки - в <a href="${README}">README</a>.`,
-    coffee: `Kerb Navigator бесплатный. Если мод пригодился, автору можно <a href="${COFFEE}">сказать спасибо чашкой кофе</a>.`,
+    navSupport: 'Поддержать', coffeeBtn: 'Угостить автора кофе', supportH: 'Поддержать автора',
+    supportP: 'Kerb Navigator бесплатный. Если мод пригодился, автору можно сказать спасибо чашкой кофе.',
     license: `Kerb Navigator распространяется под лицензией <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program - товарный знак правообладателя. Kerb Navigator - неофициальный фанатский мод и не связан с Squad, Intercept Games и Take-Two.',
   },
@@ -136,7 +138,8 @@ const T = {
     bugP: `Otwórz zgłoszenie na <a href="${ISSUES}">GitHubie</a>. Do zgłoszenia błędu dołącz wiersze <code>[KerbNavigator]</code> z pliku <code>KSP.log</code> w folderze gry.`,
     buildH: 'Budowanie ze źródeł',
     buildP: `Potrzebne są .NET SDK i zainstalowana KSP 1.12.5. Kroki budowania są w <a href="${README}">README</a>.`,
-    coffee: `Kerb Navigator jest darmowy. Jeśli ci się przydał, możesz <a href="${COFFEE}">postawić autorowi kawę</a>.`,
+    navSupport: 'Wesprzyj', coffeeBtn: 'Postaw autorowi kawę', supportH: 'Wesprzyj autora',
+    supportP: 'Kerb Navigator jest darmowy. Jeśli ci się przydał, możesz postawić autorowi kawę.',
     license: `Kerb Navigator jest udostępniany na licencji <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program jest znakiem towarowym właściciela praw. Kerb Navigator jest nieoficjalnym modem fanowskim i nie jest związany ze Squad, Intercept Games ani Take-Two.',
   },
@@ -174,7 +177,8 @@ const T = {
     bugP: `Eröffne ein Issue auf <a href="${ISSUES}">GitHub</a>. Hänge bei einem Fehlerbericht die <code>[KerbNavigator]</code>-Zeilen aus <code>KSP.log</code> im Spielordner an.`,
     buildH: 'Aus dem Quellcode bauen',
     buildP: `Du brauchst das .NET SDK und ein installiertes KSP 1.12.5. Die Bauschritte stehen in der <a href="${README}">README</a>.`,
-    coffee: `Kerb Navigator ist kostenlos. Wenn es dir nützt, kannst du <a href="${COFFEE}">dem Autor einen Kaffee spendieren</a>.`,
+    navSupport: 'Unterstützen', coffeeBtn: 'Einen Kaffee spendieren', supportH: 'Autor unterstützen',
+    supportP: 'Kerb Navigator ist kostenlos. Wenn es dir nützt, kannst du dem Autor einen Kaffee spendieren.',
     license: `Kerb Navigator steht unter der <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program ist eine Marke des Rechteinhabers. Kerb Navigator ist eine inoffizielle Fan-Mod und steht in keiner Verbindung zu Squad, Intercept Games oder Take-Two.',
   },
@@ -212,7 +216,8 @@ const T = {
     bugP: `Ouvrez un ticket sur <a href="${ISSUES}">GitHub</a>. Pour un rapport de bug, joignez les lignes <code>[KerbNavigator]</code> de <code>KSP.log</code> dans le dossier du jeu.`,
     buildH: 'Compiler depuis les sources',
     buildP: `Il faut le SDK .NET et KSP 1.12.5 installé. Les étapes de compilation sont dans le <a href="${README}">README</a>.`,
-    coffee: `Kerb Navigator est gratuit. S'il vous est utile, vous pouvez <a href="${COFFEE}">offrir un café à l'auteur</a>.`,
+    navSupport: 'Soutenir', coffeeBtn: 'Offrir un café', supportH: "Soutenir l'auteur",
+    supportP: "Kerb Navigator est gratuit. S'il vous est utile, vous pouvez offrir un café à l'auteur.",
     license: `Kerb Navigator est distribué sous licence <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program est une marque de son détenteur. Kerb Navigator est un mod de fan non officiel, sans lien avec Squad, Intercept Games ou Take-Two.',
   },
@@ -250,7 +255,8 @@ const T = {
     bugP: `Abre una incidencia en <a href="${ISSUES}">GitHub</a>. Para un informe de error, adjunta las líneas <code>[KerbNavigator]</code> de <code>KSP.log</code> en la carpeta del juego.`,
     buildH: 'Compilar desde el código fuente',
     buildP: `Necesitas el SDK de .NET y KSP 1.12.5 instalado. Los pasos de compilación están en el <a href="${README}">README</a>.`,
-    coffee: `Kerb Navigator es gratuito. Si te resulta útil, puedes <a href="${COFFEE}">invitar un café al autor</a>.`,
+    navSupport: 'Apoyar', coffeeBtn: 'Invitar un café', supportH: 'Apoyar al autor',
+    supportP: 'Kerb Navigator es gratuito. Si te resulta útil, puedes invitar un café al autor.',
     license: `Kerb Navigator se distribuye bajo la licencia <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program es una marca de su titular. Kerb Navigator es un mod no oficial de aficionados y no está vinculado con Squad, Intercept Games ni Take-Two.',
   },
@@ -288,7 +294,8 @@ const T = {
     bugP: `Apri una segnalazione su <a href="${ISSUES}">GitHub</a>. Per la segnalazione di un errore, allega le righe <code>[KerbNavigator]</code> di <code>KSP.log</code> nella cartella del gioco.`,
     buildH: 'Compilare dai sorgenti',
     buildP: `Servono l'SDK .NET e KSP 1.12.5 installato. I passi di compilazione sono nel <a href="${README}">README</a>.`,
-    coffee: `Kerb Navigator è gratuito. Se ti è utile, puoi <a href="${COFFEE}">offrire un caffè all'autore</a>.`,
+    navSupport: 'Sostieni', coffeeBtn: 'Offri un caffè', supportH: "Sostieni l'autore",
+    supportP: "Kerb Navigator è gratuito. Se ti è utile, puoi offrire un caffè all'autore.",
     license: `Kerb Navigator è distribuito con licenza <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program è un marchio del suo titolare. Kerb Navigator è una mod amatoriale non ufficiale e non è affiliata a Squad, Intercept Games o Take-Two.',
   },
@@ -326,7 +333,8 @@ const T = {
     bugP: `Abra uma issue no <a href="${ISSUES}">GitHub</a>. Para um relatório de erro, anexe as linhas <code>[KerbNavigator]</code> do <code>KSP.log</code> na pasta do jogo.`,
     buildH: 'Compilar a partir do código-fonte',
     buildP: `Você precisa do SDK do .NET e do KSP 1.12.5 instalado. Os passos de compilação estão no <a href="${README}">README</a>.`,
-    coffee: `O Kerb Navigator é gratuito. Se for útil para você, pode <a href="${COFFEE}">oferecer um café ao autor</a>.`,
+    navSupport: 'Apoiar', coffeeBtn: 'Oferecer um café', supportH: 'Apoiar o autor',
+    supportP: 'O Kerb Navigator é gratuito. Se for útil para você, pode oferecer um café ao autor.',
     license: `O Kerb Navigator é distribuído sob a licença <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program é uma marca registrada de seu titular. O Kerb Navigator é um mod não oficial de fãs e não tem vínculo com a Squad, a Intercept Games ou a Take-Two.',
   },
@@ -364,7 +372,8 @@ const T = {
     bugP: `<a href="${ISSUES}">GitHub</a> で issue を作成してください。不具合の報告には、ゲームフォルダの <code>KSP.log</code> にある <code>[KerbNavigator]</code> の行を添付してください。`,
     buildH: 'ソースからビルド',
     buildP: `.NET SDK とインストール済みの KSP 1.12.5 が必要です。ビルド手順は <a href="${README}">README</a> にあります。`,
-    coffee: `Kerb Navigator は無料です。役に立ったら、<a href="${COFFEE}">作者にコーヒーをごちそう</a>してもらえると嬉しいです。`,
+    navSupport: '応援', coffeeBtn: 'コーヒーをごちそうする', supportH: '作者を応援する',
+    supportP: 'Kerb Navigator は無料です。役に立ったら、作者にコーヒーをごちそうしてもらえると嬉しいです。',
     license: `Kerb Navigator は <a href="${LICENSE}">GNU GPL v3.0</a> のもとで配布されています。`,
     trademark: 'Kerbal Space Program は権利者の商標です。Kerb Navigator は非公式のファン MOD であり、Squad、Intercept Games、Take-Two とは関係ありません。',
   },
@@ -402,7 +411,8 @@ const T = {
     bugP: `请在 <a href="${ISSUES}">GitHub</a> 上提交 issue。报告错误时，请附上游戏文件夹中 <code>KSP.log</code> 里带有 <code>[KerbNavigator]</code> 的行。`,
     buildH: '从源代码构建',
     buildP: `需要 .NET SDK 和已安装的 KSP 1.12.5。构建步骤见 <a href="${README}">README</a>。`,
-    coffee: `Kerb Navigator 是免费的。如果它对你有帮助，可以<a href="${COFFEE}">请作者喝杯咖啡</a>。`,
+    navSupport: '支持', coffeeBtn: '请作者喝杯咖啡', supportH: '支持作者',
+    supportP: 'Kerb Navigator 是免费的。如果它对你有帮助，可以请作者喝杯咖啡。',
     license: `Kerb Navigator 以 <a href="${LICENSE}">GNU GPL v3.0</a> 许可发布。`,
     trademark: 'Kerbal Space Program 是其权利人的商标。Kerb Navigator 是非官方的玩家模组，与 Squad、Intercept Games 和 Take-Two 无关。',
   },
@@ -461,6 +471,7 @@ ${alternates}
       <a href="#tabs">${t.navTabs}</a>
       <a href="#install">${t.navInstall}</a>
       <a href="#help">${t.navHelp}</a>
+      <a class="support-link" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.navSupport}</a>
     </nav>
     <details class="langs">
       <summary>${name}</summary>
@@ -480,6 +491,7 @@ ${menu}
         <div class="buttons">
           <a class="btn primary" href="${REL}">${t.download}</a>
           <a class="btn" href="${REPO}">${t.source}</a>
+          <a class="btn coffee" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.coffeeBtn}</a>
         </div>
         <p class="meta">${t.meta}</p>
       </div>
@@ -547,12 +559,19 @@ ${tabs}
         </div>
       </div>
     </section>
+
+    <section class="support" id="support">
+      <div>
+        <h2>${t.supportH}</h2>
+        <p>${t.supportP}</p>
+      </div>
+      <a class="btn coffee" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.coffeeBtn}</a>
+    </section>
   </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>${t.coffee}</p>
     <p>${t.license}</p>
     <p>${t.trademark}</p>
   </div>

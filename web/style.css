@@ -15,7 +15,9 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+/* scroll-padding-top: шапка липкая и перекрывает верх раздела, к которому ведёт якорь (2026-12-04, снимок автора:
+   заглавная буква заголовка наполовину под шапкой). */
+html { scroll-behavior: smooth; scroll-padding-top: 32px; }
 
 body {
   margin: 0;
@@ -44,6 +46,9 @@ a:hover { text-decoration-thickness: 2px; }
 .top nav { display: flex; gap: 16px; margin-left: auto; font-size: 14px; }
 .top nav a { color: var(--muted); text-decoration: none; }
 .top nav a:hover { color: var(--text); }
+/* Ссылка «Поддержать» (2026-12-04, просьба автора: ссылка внизу страницы была незаметна). */
+.top nav a.support-link { color: #9a5b00; font-weight: 600; }
+.top nav a.support-link:hover { color: #6e4100; }
 
 /* Выбор языка: выпадающий список на <details>, без скриптов. */
 .langs { position: relative; font-size: 14px; }
@@ -112,6 +117,8 @@ a:hover { text-decoration-thickness: 2px; }
 .hero .btn { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
 .hero .btn:hover { border-color: #5ec4ff; }
 .hero .btn.primary { background: #5ec4ff; border-color: #5ec4ff; color: #06121c; }
+.hero .btn.coffee { background: transparent; border-color: #ffdd00; color: #ffdd00; }
+.hero .btn.coffee:hover { background: rgba(255, 221, 0, 0.14); border-color: #ffdd00; }
 .hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.1; margin: 0 0 14px; }
 .lead { font-size: 19px; color: var(--muted); max-width: 640px; margin: 0 0 26px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -186,6 +193,13 @@ code, kbd {
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
 .card h3 { margin: 0 0 8px; font-size: 18px; }
 .card p { margin: 0; color: var(--muted); }
+
+/* Блок «Поддержать автора» перед подвалом: жёлтая кнопка в цвете Buy Me a Coffee. */
+section.support { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+section.support h2 { margin-bottom: 6px; }
+section.support p { margin: 0; color: var(--muted); max-width: 640px; }
+.btn.coffee { background: #ffdd00; border-color: #ffdd00; color: #1a1a1a; }
+.btn.coffee:hover { background: #ffe94d; border-color: #e6c700; }
 
 footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 14px; }
 footer p { margin: 6px 0; }
