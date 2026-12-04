@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kerb Navigator - 适用于 KSP 1.12.5 的规划与自动驾驶窗口</title>
+  <meta name="description" content="Kerb Navigator 是 Kerbal Space Program 1.12.5 的模组：载具查找、Δv 航线规划、发射窗口、带自动驾驶的机动节点和天体图鉴，全部集中在一个窗口里。">
+  <link rel="alternate" hreflang="en" href="../">
+  <link rel="alternate" hreflang="ru" href="../ru/">
+  <link rel="alternate" hreflang="pl" href="../pl/">
+  <link rel="alternate" hreflang="de" href="../de/">
+  <link rel="alternate" hreflang="fr" href="../fr/">
+  <link rel="alternate" hreflang="es" href="../es/">
+  <link rel="alternate" hreflang="it" href="../it/">
+  <link rel="alternate" hreflang="pt" href="../pt/">
+  <link rel="alternate" hreflang="ja" href="../ja/">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Kerb Navigator</a>
+    <nav>
+      <a href="#tabs">标签页</a>
+      <a href="#install">安装</a>
+      <a href="#help">帮助</a>
+    </nav>
+    <details class="langs">
+      <summary>中文</summary>
+      <ul>
+        <li><a href="../" hreflang="en">English</a></li>
+        <li><a href="../ru/" hreflang="ru">Русский</a></li>
+        <li><a href="../pl/" hreflang="pl">Polski</a></li>
+        <li><a href="../de/" hreflang="de">Deutsch</a></li>
+        <li><a href="../fr/" hreflang="fr">Français</a></li>
+        <li><a href="../es/" hreflang="es">Español</a></li>
+        <li><a href="../it/" hreflang="it">Italiano</a></li>
+        <li><a href="../pt/" hreflang="pt">Português</a></li>
+        <li><a href="../ja/" hreflang="ja">日本語</a></li>
+        <li><a href="../zh/" hreflang="zh" aria-current="true">中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Kerb <span>Navigator</span></h1>
+      <p class="lead">一个窗口，从规划飞行到执行飞行：查找载具、用 Δv 估算航线、抓住发射窗口、创建机动节点并交给自动驾驶执行。适用于 Kerbal Space Program 1.12.5。</p>
+      <div class="buttons">
+        <a class="btn primary" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">下载</a>
+        <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator">GitHub 源代码</a>
+      </div>
+      <p class="meta">免费开源 (GPL-3.0)。界面和帮助支持 10 种语言：英语、俄语、波兰语、德语、法语、西班牙语、意大利语、葡萄牙语、日语、中文。</p>
+    </div>
+
+    <section id="tabs">
+      <h2>五个标签页，一个窗口</h2>
+      <div class="tabs">
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Spacecrafts Finder</h3>
+            <p>你的载具列表，支持搜索、跳转到载具，以及清理残骸和旧存档。</p>
+          </div>
+          <figure class="shot"><img src="../img/en/spacecrafts.png" alt="Kerb Spacecrafts Finder 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Path Finder</h3>
+            <p>Δv 规划器：为天体之间的航线逐步估算成本，并考虑发射窗口。适用于原版星系和行星包：行星包中天体的数值根据你的游戏计算得出。</p>
+          </div>
+          <figure class="shot"><img src="../img/en/path.png" alt="Kerb Path Finder 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Window Finder</h3>
+            <p>带倒计时的发射窗口：下一次转移何时开启、需要多少代价。</p>
+          </div>
+          <figure class="shot"><img src="../img/en/windows.png" alt="Kerb Window Finder 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Maneuvers</h3>
+            <p>机动节点及其执行，以及上升、着陆、漫游车驾驶、交会和对接的自动驾驶。在生涯和科学模式中，功能随科技树解锁。</p>
+          </div>
+          <figure class="shot"><img src="../img/en/maneuvers.png" alt="Kerb Maneuvers 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Atlas</h3>
+            <p>天体参考：从你的游戏中读取的参数、每个天体的简短介绍，以及“已访问”标记。</p>
+          </div>
+          <figure class="shot"><img src="../img/en/atlas.png" alt="Kerb Atlas 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="languages">
+      <h2>使用你的语言</h2>
+      <div class="tabs">
+        <article class="tab">
+          <div>
+            <h3>十种语言</h3>
+            <p>用窗口标题栏中的按钮切换语言：英语、俄语、波兰语、德语、法语、西班牙语、意大利语、葡萄牙语、日语和中文。界面切换的同时，每个标签页的帮助也会一起切换。</p>
+          </div>
+          <figure class="shot small"><img src="../img/languages.png" alt="Kerb Navigator 的语言菜单" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+        <article class="tab">
+          <div>
+            <h3>每个标签页都有帮助</h3>
+            <p>标题栏中的“?”按钮会打开当前标签页的说明：它显示什么、如何读取数字，以及每个控件的作用。帮助提供全部十种语言。</p>
+          </div>
+          <figure class="shot"><img src="../img/en/atlas-help.png" alt="Kerb Atlas 标签页的内置帮助" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>安装</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>手动安装</h3>
+          <ol class="steps">
+            <li>从 <a href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Releases</a> 下载 <code>KerbNavigator-&lt;版本&gt;.zip</code>。</li>
+            <li>把压缩包中的 <code>GameData/KerbNavigator</code> 文件夹复制到游戏的 <code>GameData</code> 文件夹中。</li>
+            <li>推荐：安装 <a href="https://github.com/KSPModdingLibs/HarmonyKSP">HarmonyKSP</a> (<code>GameData/000_Harmony</code>)。没有它模组也能运行，只是会跳过一项可选的修改：远途旅游合约不会被提供。</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>通过 CKAN</h3>
+          <p>把模组加入 <a href="https://github.com/KSP-CKAN/CKAN">CKAN</a> 的申请已提交。通过后，你就可以在 CKAN 客户端中安装和更新 Kerb Navigator。</p>
+        </div>
+      </div>
+      <div class="note"><strong>早期版本。</strong>计算会自动检查，但并非所有内容都已在游戏中验证，尤其是自动驾驶。执行复杂机动前请先存档，并留意你的载具。</div>
+    </section>
+
+    <section id="help">
+      <h2>帮助与反馈</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>发现错误或有想法？</h3>
+          <p>请在 <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a> 上提交 issue。报告错误时，请附上游戏文件夹中 <code>KSP.log</code> 里带有 <code>[KerbNavigator]</code> 的行。</p>
+        </div>
+        <div class="card">
+          <h3>从源代码构建</h3>
+          <p>需要 .NET SDK 和已安装的 KSP 1.12.5。构建步骤见 <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Kerb Navigator 是免费的。如果它对你有帮助，可以<a href="https://buymeacoffee.com/sergiuszpi">请作者喝杯咖啡</a>。</p>
+    <p>Kerb Navigator 以 <a href="https://github.com/SergiuszPi/KerbNavigator/blob/master/LICENSE">GNU GPL v3.0</a> 许可发布。</p>
+    <p>Kerbal Space Program 是其权利人的商标。Kerb Navigator 是非官方的玩家模组，与 Squad、Intercept Games 和 Take-Two 无关。</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kerb Navigator - Planungs- und Autopilot-Fenster für KSP 1.12.5</title>
+  <meta name="description" content="Kerb Navigator ist eine Mod für Kerbal Space Program 1.12.5: Raumschiff-Suche, Delta-v-Routenplaner, Startfenster, Manöverknoten mit Autopiloten und ein Himmelskörper-Atlas in einem Fenster.">
+  <link rel="alternate" hreflang="en" href="../">
+  <link rel="alternate" hreflang="ru" href="../ru/">
+  <link rel="alternate" hreflang="pl" href="../pl/">
+  <link rel="alternate" hreflang="fr" href="../fr/">
+  <link rel="alternate" hreflang="es" href="../es/">
+  <link rel="alternate" hreflang="it" href="../it/">
+  <link rel="alternate" hreflang="pt" href="../pt/">
+  <link rel="alternate" hreflang="ja" href="../ja/">
+  <link rel="alternate" hreflang="zh" href="../zh/">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Kerb Navigator</a>
+    <nav>
+      <a href="#tabs">Reiter</a>
+      <a href="#install">Installation</a>
+      <a href="#help">Hilfe</a>
+    </nav>
+    <details class="langs">
+      <summary>Deutsch</summary>
+      <ul>
+        <li><a href="../" hreflang="en">English</a></li>
+        <li><a href="../ru/" hreflang="ru">Русский</a></li>
+        <li><a href="../pl/" hreflang="pl">Polski</a></li>
+        <li><a href="../de/" hreflang="de" aria-current="true">Deutsch</a></li>
+        <li><a href="../fr/" hreflang="fr">Français</a></li>
+        <li><a href="../es/" hreflang="es">Español</a></li>
+        <li><a href="../it/" hreflang="it">Italiano</a></li>
+        <li><a href="../pt/" hreflang="pt">Português</a></li>
+        <li><a href="../ja/" hreflang="ja">日本語</a></li>
+        <li><a href="../zh/" hreflang="zh">中文</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Kerb <span>Navigator</span></h1>
+      <p class="lead">Ein Fenster, um Flüge zu planen und auszuführen: ein Raumschiff finden, eine Route in Delta-v bewerten, ein Startfenster erwischen, Manöverknoten bauen und sie dem Autopiloten überlassen. Für Kerbal Space Program 1.12.5.</p>
+      <div class="buttons">
+        <a class="btn primary" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Herunterladen</a>
+        <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator">Quellcode auf GitHub</a>
+      </div>
+      <p class="meta">Kostenlos und Open Source (GPL-3.0). Oberfläche und Hilfe in 10 Sprachen: Englisch, Russisch, Polnisch, Deutsch, Französisch, Spanisch, Italienisch, Portugiesisch, Japanisch, Chinesisch.</p>
+    </div>
+
+    <section id="tabs">
+      <h2>Fünf Reiter, ein Fenster</h2>
+      <div class="tabs">
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Spacecrafts Finder</h3>
+            <p>Eine Liste deiner Raumschiffe mit Suche, Sprung zum Schiff und Aufräumen von Trümmern und alten Spielständen.</p>
+          </div>
+          <figure class="shot"><img src="../img/en/spacecrafts.png" alt="Reiter Kerb Spacecrafts Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Path Finder</h3>
+            <p>Ein Delta-v-Planer: eine Route zwischen Himmelskörpern, Schritt für Schritt bewertet, unter Berücksichtigung der Startfenster. Funktioniert mit dem Standardsystem und mit Planetenpaketen - die Zahlen für Körper aus dem Paket werden aus deinem Spiel berechnet.</p>
+          </div>
+          <figure class="shot"><img src="../img/en/path.png" alt="Reiter Kerb Path Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Window Finder</h3>
+            <p>Startfenster mit Countdown: wann sich der nächste Transfer öffnet und was er kostet.</p>
+          </div>
+          <figure class="shot"><img src="../img/en/windows.png" alt="Reiter Kerb Window Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Maneuvers</h3>
+            <p>Manöverknoten und ihre Ausführung sowie Autopiloten für Aufstieg, Landung, Rover, Rendezvous und Andocken. Im Karriere- und Wissenschaftsmodus werden die Funktionen mit dem Technologiebaum freigeschaltet.</p>
+          </div>
+          <figure class="shot"><img src="../img/en/maneuvers.png" alt="Reiter Kerb Maneuvers" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Atlas</h3>
+            <p>Ein Nachschlagewerk zu den Himmelskörpern: Parameter aus deinem Spiel, eine kurze Geschichte zu jedem Körper und eine Markierung „Besucht“.</p>
+          </div>
+          <figure class="shot"><img src="../img/en/atlas.png" alt="Reiter Kerb Atlas" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="languages">
+      <h2>In deiner Sprache</h2>
+      <div class="tabs">
+        <article class="tab">
+          <div>
+            <h3>Zehn Sprachen</h3>
+            <p>Die Sprache wechselst du mit der Schaltfläche in der Fensterkopfzeile: Englisch, Russisch, Polnisch, Deutsch, Französisch, Spanisch, Italienisch, Portugiesisch, Japanisch und Chinesisch. Mit der Oberfläche ändert sich auch die Hilfe jedes Reiters.</p>
+          </div>
+          <figure class="shot small"><img src="../img/languages.png" alt="Das Sprachmenü von Kerb Navigator" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+        <article class="tab">
+          <div>
+            <h3>Hilfe in jedem Reiter</h3>
+            <p>Die Schaltfläche „?“ in der Kopfzeile öffnet eine Erklärung des aktuellen Reiters: was er zeigt, wie man die Zahlen liest und was jedes Element tut. Die Hilfe gibt es in allen zehn Sprachen.</p>
+          </div>
+          <figure class="shot"><img src="../img/en/atlas-help.png" alt="Die eingebaute Hilfe des Reiters Kerb Atlas" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Installation</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Von Hand</h3>
+          <ol class="steps">
+            <li>Lade <code>KerbNavigator-&lt;Version&gt;.zip</code> von <a href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Releases</a> herunter.</li>
+            <li>Kopiere den Ordner <code>GameData/KerbNavigator</code> aus dem Archiv in den Ordner <code>GameData</code> deines Spiels.</li>
+            <li>Empfohlen: Installiere <a href="https://github.com/KSPModdingLibs/HarmonyKSP">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Ohne es funktioniert die Mod weiter, überspringt aber einen optionalen Eingriff: weite Touren werden einfach nicht angeboten.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Mit CKAN</h3>
+          <p>Ein Antrag, die Mod zu <a href="https://github.com/KSP-CKAN/CKAN">CKAN</a> hinzuzufügen, ist offen. Sobald er angenommen ist, kannst du Kerb Navigator über den CKAN-Client installieren und aktualisieren.</p>
+        </div>
+      </div>
+      <div class="note"><strong>Frühe Version.</strong> Die Berechnungen werden automatisch geprüft, aber nicht alles ist im Spiel selbst verifiziert, vor allem die Autopiloten. Speichere vor komplexen Manövern und behalte dein Schiff im Auge.</div>
+    </section>
+
+    <section id="help">
+      <h2>Hilfe und Feedback</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Fehler gefunden oder eine Idee?</h3>
+          <p>Eröffne ein Issue auf <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a>. Hänge bei einem Fehlerbericht die <code>[KerbNavigator]</code>-Zeilen aus <code>KSP.log</code> im Spielordner an.</p>
+        </div>
+        <div class="card">
+          <h3>Aus dem Quellcode bauen</h3>
+          <p>Du brauchst das .NET SDK und ein installiertes KSP 1.12.5. Die Bauschritte stehen in der <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Kerb Navigator ist kostenlos. Wenn es dir nützt, kannst du <a href="https://buymeacoffee.com/sergiuszpi">dem Autor einen Kaffee spendieren</a>.</p>
+    <p>Kerb Navigator steht unter der <a href="https://github.com/SergiuszPi/KerbNavigator/blob/master/LICENSE">GNU GPL v3.0</a>.</p>
+    <p>Kerbal Space Program ist eine Marke des Rechteinhabers. Kerb Navigator ist eine inoffizielle Fan-Mod und steht in keiner Verbindung zu Squad, Intercept Games oder Take-Two.</p>
+  </div>
+</footer>
+</body>
+</html>
