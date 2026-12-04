@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38" width="38" height="38">
+  <!-- Значок кнопки мода на панели игры (plugin/src/KerbNavigator.Plugin/Ui/ModIcon.cs), перерисованный вектором:
+       голубая планета, наклонное кольцо, в планете прорезана буква «i». Размеры те же, что в коде. Кольцо темнее игрового (там #d9d9e6): на светлом фоне страницы бледное кольцо не видно. -->
+  <defs>
+    <clipPath id="back"><rect x="0" y="0" width="38" height="19"/></clipPath>
+    <clipPath id="front"><rect x="0" y="19" width="38" height="19"/></clipPath>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="38" height="38">
+      <rect width="38" height="38" fill="#fff"/>
+      <rect x="17.3" y="15.8" width="3.4" height="7.8" fill="#000"/>
+      <circle cx="19" cy="13" r="2" fill="#000"/>
+      <g transform="rotate(-18 19 19)" clip-path="url(#front)">
+        <ellipse cx="19" cy="19" rx="17.6" ry="6" fill="none" stroke="#000" stroke-width="3.6"/>
+      </g>
+    </mask>
+  </defs>
+  <g mask="url(#cut)">
+    <g transform="rotate(-18 19 19)" clip-path="url(#back)">
+      <ellipse cx="19" cy="19" rx="17.6" ry="6" fill="none" stroke="#8d98ad" stroke-width="1.4"/>
+    </g>
+    <circle cx="19" cy="19" r="10.8" fill="#6bb8ff"/>
+  </g>
+  <g transform="rotate(-18 19 19)" clip-path="url(#front)">
+    <ellipse cx="19" cy="19" rx="17.6" ry="6" fill="none" stroke="#8d98ad" stroke-width="1.4"/>
+  </g>
+</svg>

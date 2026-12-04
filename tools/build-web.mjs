@@ -450,12 +450,13 @@ function page(code) {
   <title>${t.title}</title>
   <meta name="description" content="${t.desc}">
 ${alternates}
+  <link rel="icon" type="image/svg+xml" href="${up}img/icon.svg">
   <link rel="stylesheet" href="${up}style.css">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#">Kerb Navigator</a>
+    <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="${up}img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
       <a href="#tabs">${t.navTabs}</a>
       <a href="#install">${t.navInstall}</a>
