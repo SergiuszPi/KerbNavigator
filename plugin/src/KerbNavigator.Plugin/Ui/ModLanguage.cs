@@ -88,9 +88,26 @@ namespace KerbNavigator.Ui
             get { return Current == Game; }
         }
 
+        /// <summary>
+        /// Подпись на кнопке языка в заголовке (2026-12-04): язык назван на себе, как в списке под ней, но коротко - кнопка
+        /// 44 пикселя. Раньше там стояли латинские коды (<see cref="Codes"/>), и при китайском окне кнопка говорила «ZH»,
+        /// а список под ней - «中文»: автор принял это за ошибку. Кириллица и иероглифы - на тех же шрифте и стиле, что и
+        /// список, поэтому глифы есть.
+        /// </summary>
+        public static readonly string[] ShortNames =
+        {
+            "EN", "РУ", "PL", "DE", "FR", "ES", "IT", "PT", "日本", "中文",
+        };
+
+        /// <summary>Латинский код языка (<see cref="Codes"/>); на кнопке языка его заменила <see cref="ShortName"/>.</summary>
         public static string Code
         {
             get { return Codes[(int)Current]; }
+        }
+
+        public static string ShortName
+        {
+            get { return ShortNames[(int)Current]; }
         }
 
         /// <summary>Идентификаторы языков KSP - их ровно девять, польского нет.</summary>

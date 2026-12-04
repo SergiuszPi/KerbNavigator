@@ -975,7 +975,7 @@ namespace KerbNavigator
             {
                 _langPickerOpen = true;
             }
-            GUI.Label(langRect, ModLanguage.Code, _styles.CloseGlyph);
+            GUI.Label(langRect, ModLanguage.ShortName, LanguageGlyph());
 
             // Шестерёнка - меню настроек (2026-10-30), левее всех: язык, «?» и
             // крестик остались на своих местах.
@@ -1141,6 +1141,29 @@ namespace KerbNavigator
                 }
             }
             return -1;
+        }
+
+        private GUIStyle _languageGlyph;
+        private WindowStyles _languageGlyphOf;
+
+        /// <summary>
+        /// Стиль подписи кнопки языка. Два иероглифа жирным кеглем 22 занимают все 44 пикселя кнопки, поэтому для них
+        /// кегль меньше; латиница и кириллица - обычный <see cref="WindowStyles.CloseGlyph"/>. Копия стиля заводится один
+        /// раз на набор стилей окна: новый <see cref="GUIStyle"/> каждый кадр - лишний мусор.
+        /// </summary>
+        private GUIStyle LanguageGlyph()
+        {
+            if (ModLanguage.Current != Lang.Japanese && ModLanguage.Current != Lang.Chinese)
+            {
+                return _styles.CloseGlyph;
+            }
+            if (_languageGlyph == null || _languageGlyphOf != _styles)
+            {
+                _languageGlyph = new GUIStyle(_styles.CloseGlyph);
+                _languageGlyph.fontSize = 17;
+                _languageGlyphOf = _styles;
+            }
+            return _languageGlyph;
         }
 
         /// <summary>
