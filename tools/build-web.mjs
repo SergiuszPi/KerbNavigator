@@ -472,17 +472,21 @@ ${menu}
 </header>
 
 <main>
-  <div class="wrap">
-    <div class="hero">
-      <h1>Kerb <span>Navigator</span></h1>
-      <p class="lead">${t.lead}</p>
-      <div class="buttons">
-        <a class="btn primary" href="${REL}">${t.download}</a>
-        <a class="btn" href="${REPO}">${t.source}</a>
+  <div class="hero-band">
+    <div class="wrap">
+      <div class="hero">
+        <h1>Kerb <span>Navigator</span></h1>
+        <p class="lead">${t.lead}</p>
+        <div class="buttons">
+          <a class="btn primary" href="${REL}">${t.download}</a>
+          <a class="btn" href="${REPO}">${t.source}</a>
+        </div>
+        <p class="meta">${t.meta}</p>
       </div>
-      <p class="meta">${t.meta}</p>
     </div>
+  </div>
 
+  <div class="wrap">
     <section id="tabs">
       <h2>${t.h2tabs}</h2>
       <div class="tabs">
@@ -558,9 +562,121 @@ ${tabs}
 `;
 }
 
+// Фон первого экрана: web/img/space.svg. Рисуется здесь, а не лежит файлом, чтобы его можно было переделать и пересобрать
+// (2026-12-04). Рисунок свой: звёзды, три планеты, кольцевая планета в духе значка мода и космонавт, нарисованный с нуля.
+// Ничего из файлов игры и ничего от Squad здесь нет: на странице сказано, что мод неофициальный.
+function spaceSvg() {
+  // Детерминированные звёзды: страница пересобирается без случайных изменений в git.
+  let seed = 20261204;
+  const rnd = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  let stars = '';
+  for (let i = 0; i < 230; i++) {
+    const x = (rnd() * 1600).toFixed(1);
+    const y = (rnd() * 520).toFixed(1);
+    const r = (0.4 + rnd() * rnd() * 1.6).toFixed(2);
+    const o = (0.25 + rnd() * 0.75).toFixed(2);
+    stars += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${o}"/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 520" preserveAspectRatio="xMaxYMid slice">
+  <defs>
+    <radialGradient id="sky" cx="75%" cy="45%" r="85%">
+      <stop offset="0" stop-color="#1b2a52"/>
+      <stop offset="0.55" stop-color="#0d1530"/>
+      <stop offset="1" stop-color="#070b1a"/>
+    </radialGradient>
+    <radialGradient id="blue" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#9fd4ff"/>
+      <stop offset="0.5" stop-color="#4f9be6"/>
+      <stop offset="1" stop-color="#1e4a8a"/>
+    </radialGradient>
+    <radialGradient id="red" cx="35%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#ffb27a"/>
+      <stop offset="0.55" stop-color="#d9622b"/>
+      <stop offset="1" stop-color="#7a2a12"/>
+    </radialGradient>
+    <radialGradient id="teal" cx="30%" cy="25%" r="85%">
+      <stop offset="0" stop-color="#5fd0c0"/>
+      <stop offset="0.55" stop-color="#1f7f86"/>
+      <stop offset="1" stop-color="#0c3a4d"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="35%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#e3e6ee"/>
+      <stop offset="1" stop-color="#7d8396"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0.7" stop-color="#5ec4ff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#5ec4ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b7bd0"/>
+      <stop offset="1" stop-color="#10183a"/>
+    </linearGradient>
+    <clipPath id="upper"><rect x="-300" y="-300" width="600" height="300"/></clipPath>
+    <clipPath id="lower"><rect x="-300" y="0" width="600" height="300"/></clipPath>
+  </defs>
+  <rect width="1600" height="520" fill="url(#sky)"/>
+  ${stars}
+  <g fill="none" stroke="#5ec4ff" stroke-opacity="0.14" stroke-width="1.2">
+    <ellipse cx="1300" cy="250" rx="520" ry="150" transform="rotate(-8 1300 250)"/>
+    <ellipse cx="1300" cy="250" rx="360" ry="100" transform="rotate(-8 1300 250)"/>
+  </g>
+
+  <!-- большая бирюзовая планета в правом нижнем углу -->
+  <circle cx="1500" cy="560" r="215" fill="url(#glow)"/>
+  <circle cx="1500" cy="560" r="190" fill="url(#teal)"/>
+  <g clip-path="circle(190px at 1500px 560px)" fill="#fff" opacity="0.12">
+    <ellipse cx="1480" cy="420" rx="230" ry="9"/>
+    <ellipse cx="1500" cy="455" rx="250" ry="14"/>
+  </g>
+
+  <!-- планета с кольцом, как на значке мода -->
+  <g transform="translate(1290 150) rotate(-18)">
+    <g clip-path="url(#upper)"><ellipse rx="128" ry="34" fill="none" stroke="#d9d9e6" stroke-opacity="0.7" stroke-width="5"/></g>
+    <circle r="74" fill="url(#blue)"/>
+    <ellipse cx="-8" cy="-10" rx="70" ry="6" fill="#fff" opacity="0.1"/>
+    <ellipse cx="-4" cy="18" rx="72" ry="8" fill="#0b2f66" opacity="0.18"/>
+    <g clip-path="url(#lower)"><ellipse rx="128" ry="34" fill="none" stroke="#d9d9e6" stroke-opacity="0.95" stroke-width="5"/></g>
+  </g>
+
+  <!-- красная планета и луна -->
+  <circle cx="930" cy="410" r="40" fill="url(#red)"/>
+  <ellipse cx="930" cy="400" rx="40" ry="4" fill="#fff" opacity="0.12"/>
+  <circle cx="1090" cy="82" r="17" fill="url(#moon)"/>
+  <circle cx="1084" cy="78" r="3.5" fill="#6d7386" opacity="0.5"/>
+  <circle cx="1097" cy="90" r="2.2" fill="#6d7386" opacity="0.5"/>
+
+  <!-- космонавт: свой рисунок, белый скафандр с оранжевой отделкой -->
+  <g transform="translate(1085 300) rotate(-16) scale(1.35)">
+    <rect x="-30" y="-8" width="14" height="46" rx="6" fill="#c9cfdc" transform="rotate(8 -23 15)"/>
+    <rect x="-22" y="4" width="14" height="34" rx="7" fill="#e8ecf4" transform="rotate(-64 -15 10)"/>
+    <rect x="-24" y="-12" width="48" height="56" rx="18" fill="#f1f3f8"/>
+    <rect x="-12" y="2" width="24" height="16" rx="4" fill="#ff8a3d"/>
+    <circle cx="-5" cy="10" r="2.4" fill="#fff"/><circle cx="5" cy="10" r="2.4" fill="#5ec4ff"/>
+    <rect x="9" y="-2" width="14" height="34" rx="7" fill="#e8ecf4" transform="rotate(36 16 15)"/>
+    <circle cx="28" cy="36" r="6" fill="#ff8a3d"/>
+    <rect x="-18" y="40" width="15" height="34" rx="7" fill="#e8ecf4" transform="rotate(10 -10 42)"/>
+    <rect x="3" y="40" width="15" height="34" rx="7" fill="#e8ecf4" transform="rotate(-14 10 42)"/>
+    <rect x="-22" y="68" width="19" height="11" rx="5" fill="#ff8a3d" transform="rotate(10 -12 70)"/>
+    <rect x="3" y="68" width="19" height="11" rx="5" fill="#ff8a3d" transform="rotate(-14 12 70)"/>
+    <circle cx="0" cy="-30" r="30" fill="#f7f8fb"/>
+    <ellipse cx="2" cy="-30" rx="22" ry="19" fill="url(#visor)"/>
+    <ellipse cx="-6" cy="-37" rx="8" ry="4" fill="#fff" opacity="0.45" transform="rotate(-24 -6 -37)"/>
+    <rect x="-3" y="-64" width="6" height="12" rx="3" fill="#ff8a3d"/>
+  </g>
+</svg>
+`;
+}
+
 for (const [code] of LANGS) {
   const dir = code === 'en' ? root : join(root, code);
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'index.html'), page(code), 'utf8');
 }
-console.log(`Страниц: ${LANGS.length}`);
+mkdirSync(join(root, 'img'), { recursive: true });
+writeFileSync(join(root, 'img', 'space.svg'), spaceSvg(), 'utf8');
+console.log(`Страниц: ${LANGS.length}, фон: img/space.svg`);

@@ -2511,7 +2511,7 @@ KerbNavigator.slnx
 LICENSE, README.md                     GPL-3.0 и описание для GitHub (2026-12-03)
 KerbNavigator.version                  файл версии KSP-AVC: по нему CKAN и игра проверяют версию и совместимость
 ckan/KerbNavigator.netkan              черновик метаданных для KSP-CKAN/NetKAN (отправляется туда pull request-ом)
-tools/build-web.mjs                    страницы web/ на десяти языках из таблицы строк: node tools/build-web.mjs; новый язык - строки в T и пара в LANGS
+tools/build-web.mjs                    страницы web/ на десяти языках из таблицы строк: node tools/build-web.mjs; новый язык - строки в T и пара в LANGS; он же рисует web/img/space.svg - фон первого экрана
 tools/pack-release.sh                  сборка релизного zip из чистого коммита: две DLL, версия, лицензия, README
 web/                                   страница мода для GitHub Pages на десяти языках: index.html (английский), <код языка>/index.html, style.css, img/ (снимки окна, см. img/README.md). Страницы собирает tools/build-web.mjs, руками их не править
 .github/FUNDING.yml                     кнопка «Sponsor» на GitHub: buy_me_a_coffee
