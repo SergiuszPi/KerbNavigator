@@ -1,7 +1,7 @@
 # Kerb Navigator
 
 Мод для Kerbal Space Program 1.12.5: одно окно и пять вкладок для планирования полётов и управления ими.
-До 2026-10-29 назывался Kerb Info.
+До 2026-10-29 назывался Kerb Info. Страница мода: https://sergiuszpi.github.io/KerbNavigator/
 
 **English:** a Kerbal Space Program 1.12.5 mod with one window and five tabs - a spacecraft finder, a delta-v route
 planner, launch windows with a countdown, maneuver nodes with autopilots (ascent, landing, rover, rendezvous and

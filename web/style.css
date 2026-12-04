@@ -1,0 +1,125 @@
+/* Страница мода Kerb Navigator. Без внешних шрифтов, скриптов и счётчиков: ничего не грузится со сторонних адресов. */
+:root {
+  color-scheme: dark;
+  --bg: #0f1318;
+  --panel: #171d25;
+  --panel-2: #1d2530;
+  --line: #2a3441;
+  --text: #e4e9ef;
+  --muted: #9aa7b5;
+  --accent: #5ec4ff;
+  --accent-ink: #06121c;
+  --warn: #f2c14e;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+a { color: var(--accent); }
+a:hover { text-decoration-thickness: 2px; }
+
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+/* Шапка */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: rgba(15, 19, 24, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.top .wrap { display: flex; align-items: center; gap: 18px; min-height: 52px; }
+.brand { font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: 0.2px; }
+.top nav { display: flex; gap: 16px; margin-left: auto; font-size: 14px; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a:hover { color: var(--text); }
+.lang { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
+
+/* Первый экран */
+.hero { padding: 64px 0 40px; }
+.hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.1; margin: 0 0 14px; }
+.hero h1 span { color: var(--accent); }
+.lead { font-size: 19px; color: var(--muted); max-width: 640px; margin: 0 0 26px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+  display: inline-block;
+  padding: 11px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--panel);
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.meta { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+
+/* Секции */
+section { padding: 36px 0; border-top: 1px solid var(--line); }
+section h2 { margin: 0 0 18px; font-size: 26px; }
+
+/* Вкладки */
+.tabs { display: grid; gap: 20px; }
+.tab {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.tab:nth-child(even) .shot { order: -1; }
+.tab h3 { margin: 0 0 8px; font-size: 20px; }
+.tab p { margin: 0; color: var(--muted); }
+.shot { margin: 0; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); }
+/* Если снимка ещё нет, блок с описанием занимает всю ширину. */
+.tab.noshot { grid-template-columns: 1fr; }
+
+@media (max-width: 720px) {
+  .tab { grid-template-columns: 1fr; }
+  .tab:nth-child(even) .shot { order: 0; }
+  .top nav { display: none; }
+  .lang { margin-left: auto; }
+}
+
+/* Установка */
+.steps { margin: 0; padding-left: 22px; }
+.steps li { margin: 8px 0; }
+code, kbd {
+  font: 14px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.note {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--warn);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 18px 0 0;
+}
+.note.info { border-left-color: var(--accent); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 720px) { .cols { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+.card h3 { margin: 0 0 8px; font-size: 18px; }
+.card p { margin: 0; color: var(--muted); }
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 14px; }
+footer p { margin: 6px 0; }

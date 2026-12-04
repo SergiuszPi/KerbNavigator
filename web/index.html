@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kerb Navigator - a planning and autopilot window for KSP 1.12.5</title>
+  <meta name="description" content="Kerb Navigator is a Kerbal Space Program 1.12.5 mod: spacecraft finder, delta-v route planner, launch windows, maneuver nodes with autopilots and a body atlas in one window.">
+  <link rel="alternate" hreflang="ru" href="ru/">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Kerb Navigator</a>
+    <nav>
+      <a href="#tabs">Tabs</a>
+      <a href="#install">Install</a>
+      <a href="#help">Help</a>
+    </nav>
+    <a class="lang" href="ru/" hreflang="ru">Русский</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Kerb <span>Navigator</span></h1>
+      <p class="lead">One window for planning flights and flying them: find a spacecraft, price a route in delta-v, catch a launch window, build maneuver nodes and let the autopilot fly them. For Kerbal Space Program 1.12.5.</p>
+      <div class="buttons">
+        <a class="btn primary" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Download</a>
+        <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator">Source on GitHub</a>
+      </div>
+      <p class="meta">Free and open source (GPL-3.0). Interface and help in 10 languages: English, Russian, Polish, German, French, Spanish, Italian, Portuguese, Japanese, Chinese.</p>
+    </div>
+
+    <section id="tabs">
+      <h2>Five tabs, one window</h2>
+      <div class="tabs">
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Spacecrafts Finder</h3>
+            <p>A list of your vessels with search, a jump to the vessel, and cleanup of debris and old saves.</p>
+          </div>
+          <figure class="shot"><img src="img/spacecrafts.png" alt="Kerb Spacecrafts Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Path Finder</h3>
+            <p>A delta-v planner: a route between bodies priced step by step, with launch windows taken into account. Works with the stock system and with planet packs - numbers for pack bodies are computed from your game.</p>
+          </div>
+          <figure class="shot"><img src="img/path.png" alt="Kerb Path Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Window Finder</h3>
+            <p>Launch windows with a countdown, so you know when the next transfer opens and what it costs.</p>
+          </div>
+          <figure class="shot"><img src="img/windows.png" alt="Kerb Window Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Maneuvers</h3>
+            <p>Maneuver nodes and their execution, plus autopilots for ascent, landing, rover driving, rendezvous and docking. Features unlock with the tech tree in career and science modes.</p>
+          </div>
+          <figure class="shot"><img src="img/maneuvers.png" alt="Kerb Maneuvers tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab">
+          <div>
+            <h3>Kerb Atlas</h3>
+            <p>A reference for the bodies: parameters read from your game, a short story of each body, and a "Visited" mark.</p>
+          </div>
+          <figure class="shot"><img src="img/atlas.png" alt="Kerb Atlas tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>By hand</h3>
+          <ol class="steps">
+            <li>Download <code>KerbNavigator-&lt;version&gt;.zip</code> from <a href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Releases</a>.</li>
+            <li>Copy the <code>GameData/KerbNavigator</code> folder from the archive into the <code>GameData</code> folder of your game.</li>
+            <li>Recommended: install <a href="https://github.com/KSPModdingLibs/HarmonyKSP">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Without it the mod still works, it only skips one optional patch: far tours are simply not offered.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>With CKAN</h3>
+          <p>A request to add the mod to <a href="https://github.com/KSP-CKAN/CKAN">CKAN</a> is open. Once it is accepted, you will be able to install and update Kerb Navigator from the CKAN client.</p>
+        </div>
+      </div>
+      <div class="note"><strong>Early version.</strong> The calculations are checked automatically, but not everything is verified in the game yet, autopilots most of all. Save before complex maneuvers and keep an eye on your vessel.</div>
+    </section>
+
+    <section id="help">
+      <h2>Help and feedback</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Found a bug or have an idea?</h3>
+          <p>Open an issue on <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a>. For a bug report, attach the <code>[KerbNavigator]</code> lines from <code>KSP.log</code> in your game folder.</p>
+        </div>
+        <div class="card">
+          <h3>Build from source</h3>
+          <p>You need the .NET SDK and an installed KSP 1.12.5. The build steps are in the <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Kerb Navigator is licensed under the <a href="https://github.com/SergiuszPi/KerbNavigator/blob/master/LICENSE">GNU GPL v3.0</a>.</p>
+    <p>Kerbal Space Program is a trademark of its owner. Kerb Navigator is an unofficial fan mod and is not affiliated with Squad, Intercept Games or Take-Two.</p>
+  </div>
+</footer>
+</body>
+</html>
