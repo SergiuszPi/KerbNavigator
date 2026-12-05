@@ -75,6 +75,12 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Когда плоскость цели пройдёт над стартом - пока взлёт не начат; <c>null</c> - без плоскости.</summary>
         private string _preview;
 
+        // --- Расчёт до запуска (2026-12-05): «Рассчитать» показывает Δv, «Выполнить» запускает.
+        private bool _pendingCalc;
+        private string _calcLine;
+        private string _calcFor;
+        private bool _calcEnough;
+
         /// <summary>Наклонение плоскости цели - его показывает бледное поле в плоскость цели; плоскости нет - прочерк.</summary>
         private string _planeInclination = "-";
 
@@ -207,12 +213,80 @@ namespace KerbNavigator.Maneuvers
             {
                 Remind();
             }
+            if (_pendingCalc)
+            {
+                _pendingCalc = false;
+                Calculate(busy);
+            }
+            // Поля менялись после расчёта - он больше не про них.
+            if (_calcLine != null && (_calcFor != SettingsKey() || _pilot.Running))
+            {
+                _calcLine = null;
+                _calcEnough = false;
+            }
             if (_buttons.TakeStart(Underway))
             {
                 Begin(name, busy);
             }
 
             Refresh(execStatus, name, busy, duration);
+        }
+
+        /// <summary>Поля и галочки одной строкой: расчёт годится, пока она та же.</summary>
+        private string SettingsKey()
+        {
+            return string.Join("|", new[] { _altitude, _inclination, _toPlane.ToString(), _turnSpeed, _turnStart, _turnEnd,
+                _autoStage.ToString(), _limitAoa.ToString(), _circularize.ToString() });
+        }
+
+        /// <summary>
+        /// Нажата «Рассчитать» (2026-12-05, просьба автора: до взлёта показать, сколько нужно Δv, и только потом «Выполнить»).
+        /// Нижняя граница без потерь на тяжесть и воздух (<see cref="LaunchBudget"/>): точнее модели взлёта нет,
+        /// поэтому «Выполнить» закрыта, только когда не хватает и этого.
+        /// </summary>
+        private void Calculate(string busy)
+        {
+            _message = null;
+            _calcLine = null;
+            _calcEnough = false;
+            if (busy != null)
+            {
+                _message = T(busy);
+                return;
+            }
+            AscentSettings settings;
+            string error = Settings(out settings);
+            if (error != null)
+            {
+                _message = error;
+                return;
+            }
+            Vessel vessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
+            if (vessel == null)
+            {
+                return;
+            }
+            CelestialBody body = vessel.mainBody;
+            double spin = LaunchBudget.Spin(body.Radius, body.rotates ? body.rotationPeriod : 0.0, vessel.latitude, settings.Inclination);
+            double minimum = LaunchBudget.Minimum(body.gravParameter, body.Radius, settings.Altitude, spin);
+            VesselDeltaV data = vessel.VesselDeltaV;
+            double have = data != null && data.IsReady && data.TotalDeltaVActual > 0.0 ? data.TotalDeltaVActual : double.PositiveInfinity;
+            _calcEnough = have >= minimum;
+            string budget = double.IsInfinity(have) ? T("lndPrevUnknown") : Speed(have);
+            _calcLine = string.Format(T(body.atmosphere ? "ascPrevAir" : "ascPrev"), Speed(minimum), ManeuversTab.Km(settings.Altitude), budget);
+            if (!_calcEnough)
+            {
+                _calcLine += " " + T("ascPrevShort");
+            }
+            _calcFor = SettingsKey();
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] взлёт: расчёт: не меньше {0:0.0} м/с до {1:0.0} км над уровнем моря, вращение тела {2:0.0} м/с, у аппарата {3:0.0} м/с",
+                minimum, settings.Altitude / 1000.0, spin, have));
+        }
+
+        private static string Speed(double value)
+        {
+            return string.Format(KerbNavigator.Domain.Atlas.AtlasText.Numbers(KerbNavigator.Atlas.AtlasTab.Language), T("speed"), value);
         }
 
         /// <summary>Нажата «Взлёт»: начать.</summary>
@@ -618,7 +692,12 @@ namespace KerbNavigator.Maneuvers
 
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && PilotButtons.CanStart(Underway, _hint);
-            if (GUILayout.Button(T("ascLaunch"), styles.Button))
+            if (GUILayout.Button(T("lndCalc"), styles.Button))
+            {
+                _pendingCalc = true;
+            }
+            GUI.enabled = was && PilotButtons.CanStart(Underway, _hint) && _calcLine != null && _calcEnough;
+            if (GUILayout.Button(T("lndRun"), styles.Button))
             {
                 _buttons.PressStart();
             }
@@ -640,6 +719,10 @@ namespace KerbNavigator.Maneuvers
             _remind.DrawRow(styles, width);
 
             string line = _status ?? (_pilot.Running ? null : _hint ?? _preview);
+            if (!_pilot.Running && _calcLine != null)
+            {
+                line = line != null ? _calcLine + "\n" + line : _calcLine;
+            }
             if (line != null)
             {
                 GUILayout.Label(line, styles.MutedLabel, GUILayout.Width(width));

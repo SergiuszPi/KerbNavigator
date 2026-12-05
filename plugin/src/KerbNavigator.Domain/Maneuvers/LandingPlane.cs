@@ -197,6 +197,15 @@ namespace KerbNavigator.Domain.Maneuvers
             {
                 choice.Way = PlaneWay.Direct;
                 choice.Deorbit = direct;
+                // Цена торможения и посадки нужна окну до запуска (2026-12-05, «Рассчитать»): сход и всё после него.
+                Path onward = Measure(orbit, earliest, site);
+                if (onward.Lands)
+                {
+                    choice.Landing = onward.Retro + BrakeSpare * onward.Brake + FinalTime * orbit.Mu / (radius * radius);
+                    choice.PathRetro = onward.Retro;
+                    choice.PathBrake = onward.Brake;
+                    choice.PathLands = true;
+                }
                 return choice;
             }
 

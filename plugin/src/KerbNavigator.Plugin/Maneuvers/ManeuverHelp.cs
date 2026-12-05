@@ -203,6 +203,12 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Все узлы подряд",
                     "С этой галочкой «Выполнить манёвр» после выполненного узла сразу берётся за следующий - например, за оба "
                     + "узла гомановского перехода. Остановилось с ошибкой или нажато «Остановить» - дальше не идёт."),
+                new HelpSection("Расчёт перед запуском",
+                    "«Взлёт» и «Посадка» сначала считают, потом исполняют. «Рассчитать» показывает, сколько нужно Δv и хватит ли, ничего не запуская и не ставя на карту. "
+                    + "У посадки - сход, поворот плоскости, торможение, промах по расчёту и предупреждение, если двигатели включены, но в flameout: игра не считает их работающими, пока им не дали тягу. "
+                    + "У взлёта - нижняя граница до орбиты без потерь на тяжесть и воздух: у Кербина на 80 км около 2400 м/с при обычных 3400. "
+                    + "«Выполнить» открывается после расчёта и закрыта, если Δv не хватает; у взлёта - если не хватает даже границы. Изменили поле или галочку - расчёт устарел, нажмите «Рассчитать» снова. "
+                    + "Расчёт - модель, не полёт: после запуска автопилот считает сам и поправляет."),
                 new HelpSection("Взлёт",
                     "Автопилот выводит на орбиту по классическому профилю. От старта - вертикально, пока "
                     + "аппарат не наберёт скорость из строки «Начало разворота» или не поднимется над точкой старта на высоту оттуда же - что раньше; затем ось плавно ложится к "
@@ -379,7 +385,7 @@ namespace KerbNavigator.Maneuvers
                     + "функция открыта: иначе её было бы не получить. Остальные вкладки справочные и открыты всегда."),
 
                 new HelpSection("Компактное окно",
-                    "Нажали «Сесть», «Взлёт», «Ехать», «Стыковаться», «Выполнить» у сближения или «Выполнить манёвр», и автопилот начал работу: основное окно "
+                    "Нажали «Выполнить» у взлёта или посадки, «Ехать», «Стыковаться», «Выполнить» у сближения или «Выполнить манёвр», и автопилот начал работу: основное окно "
                     + "скрывается, вместо него компактное - настройки одной строкой, «Остановить», «Развернуть» и что "
                     + "делает автопилот. У сближения там же «Выполнить все этапы»: галочку можно менять на ходу. "
                     + "У «Выполнить манёвр» в строке настроек - Δv узла и сколько проработают двигатели, а галочка там - «Выполнять все узлы подряд»: "
@@ -598,6 +604,12 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("All nodes in a row",
                     "With this box ticked, “Execute maneuver” goes on to the next node as soon as one is done - for example "
                     + "both nodes of a Hohmann transfer. If it stopped with an error or “Stop” was pressed, it does not go on."),
+                new HelpSection("Calculation before launch",
+                    "Ascent and Landing calculate first and execute after. Calculate shows how much Δv is needed and whether the vessel has it, without starting anything or placing anything on the map. "
+                    + "For landing it shows the deorbit burn, the plane turn, the braking, the miss by the calculation, and a warning when engines are on but in flameout: the game does not count them as running until they are given thrust. "
+                    + "For ascent it shows the lower bound to orbit without gravity and air losses: about 2400 m/s to 80 km at Kerbin against the usual 3400. "
+                    + "Execute opens after the calculation and stays unavailable if Δv is short; for ascent, if even the lower bound is short. Changing a field or a checkbox makes the calculation stale: press Calculate again. "
+                    + "The calculation is a model, not a flight: after the start the autopilot calculates and corrects on its own."),
                 new HelpSection("Ascent",
                     "The autopilot flies to orbit along the classic profile. From the pad it goes straight up "
                     + "until it reaches the “Turn start” speed or that height above the launch site, whichever comes first; then the axis leans smoothly to the horizon and "
@@ -796,7 +808,7 @@ namespace KerbNavigator.Maneuvers
                     + "always open."),
 
                 new HelpSection("Compact window",
-                    "When you press “Land”, “Launch”, “Drive”, “Dock”, “Execute” in Rendezvous or “Execute maneuver” and the autopilot starts, the main "
+                    "When you press “Execute” in Ascent or Landing, “Drive”, “Dock”, “Execute” in Rendezvous or “Execute maneuver” and the autopilot starts, the main "
                     + "window hides and a compact one takes its place: the settings in one line, “Stop”, “Expand” and "
                     + "what the autopilot is doing. In Rendezvous it also has “Execute all stages”, which you can change "
                     + "on the way. For “Execute maneuver” the settings line shows the node's Δv and how long the engines will run, and the checkbox there is “Execute all nodes in a row”: "
@@ -1008,6 +1020,12 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Wszystkie węzły po kolei",
                     "Z zaznaczonym polem „Wykonaj manewr” po wykonanym węźle od razu bierze się za następny - na przykład za "
                     + "oba węzły transferu Hohmanna. Jeśli zatrzymało się z błędem albo naciśnięto „Zatrzymaj”, dalej nie idzie."),
+                new HelpSection("Obliczenie przed startem",
+                    "„Start” i „Lądowanie” najpierw liczą, potem wykonują. „Oblicz” pokazuje, ile Δv trzeba i czy statek ją ma, niczego nie uruchamiając i nie stawiając na mapie. "
+                    + "Dla lądowania - zejście, obrót płaszczyzny, hamowanie, chybienie według obliczeń i ostrzeżenie, gdy silniki są włączone, ale w flameout: gra nie uważa ich za pracujące, dopóki nie dostaną ciągu. "
+                    + "Dla startu - dolna granica do orbity bez strat na grawitację i powietrze: przy Kerbinie na 80 km około 2400 m/s wobec zwykłych 3400. "
+                    + "„Wykonaj” otwiera się po obliczeniu i jest niedostępne, gdy brakuje Δv; przy starcie - gdy brakuje nawet tej granicy. Zmiana pola lub pola wyboru unieważnia obliczenie: naciśnij „Oblicz” ponownie. "
+                    + "Obliczenie to model, nie lot: po starcie autopilot liczy i poprawia sam."),
                 new HelpSection("Start",
                     "Autopilot wyprowadza na orbitę klasycznym profilem. Od startu - pionowo, aż statek "
                     + "osiągnie prędkości z „Początku zwrotu” albo nie wzniesie się na tamtą wysokość nad miejsce startu - co nastąpi wcześniej; potem oś płynnie kładzie się ku "
@@ -1197,7 +1215,7 @@ namespace KerbNavigator.Maneuvers
                     + "funkcja jest otwarta: inaczej nie dałoby się jej zdobyć. Pozostałe karty są informacyjne i zawsze otwarte."),
 
                 new HelpSection("Kompaktowe okno",
-                    "Gdy naciśniesz „Ląduj”, „Start”, „Jedź”, „Dokuj”, „Wykonaj” w Spotkaniu albo „Wykonaj manewr” i autopilot zacznie pracę, główne okno "
+                    "Gdy naciśniesz „Wykonaj” przy starcie lub lądowaniu, „Jedź”, „Dokuj”, „Wykonaj” w Spotkaniu albo „Wykonaj manewr” i autopilot zacznie pracę, główne okno "
                     + "się chowa, a zamiast niego pojawia się kompaktowe: ustawienia w jednym wierszu, „Zatrzymaj”, "
                     + "„Rozwiń” i to, co robi autopilot. W Spotkaniu jest tam też „Wykonaj wszystkie etapy” - można to "
                     + "zmieniać w locie. Przy „Wykonaj manewr” w wierszu ustawień jest Δv węzła i czas pracy silników, a pole wyboru to „Wykonuj wszystkie węzły po kolei”: "
@@ -1431,6 +1449,12 @@ namespace KerbNavigator.Maneuvers
                     "Mit diesem Haken geht „Manöver ausführen“ nach einem fertigen Knoten gleich zum nächsten über - etwa zu "
                     + "beiden Knoten eines Hohmann-Transfers. Hat es mit einem Fehler angehalten oder wurde „Anhalten“ "
                     + "gedrückt, geht es nicht weiter."),
+                new HelpSection("Berechnung vor dem Start",
+                    "„Aufstieg“ und „Landung“ rechnen zuerst und führen danach aus. „Berechnen“ zeigt, wie viel Δv nötig ist und ob das Fahrzeug sie hat, ohne etwas zu starten oder auf die Karte zu legen. "
+                    + "Bei der Landung: Abstiegsimpuls, Ebenendrehung, Bremsen, Verfehlung laut Rechnung und eine Warnung, wenn Triebwerke an, aber im Flameout sind: das Spiel zählt sie erst als laufend, wenn sie Schub bekommen. "
+                    + "Beim Aufstieg: die untere Grenze bis zur Umlaufbahn ohne Schwerkraft- und Luftverluste, bei Kerbin auf 80 km etwa 2400 m/s gegenüber üblichen 3400. "
+                    + "„Ausführen“ öffnet sich nach der Berechnung und bleibt gesperrt, wenn Δv fehlt; beim Aufstieg, wenn sogar die Grenze fehlt. Wird ein Feld oder Häkchen geändert, ist die Berechnung veraltet: erneut „Berechnen“ drücken. "
+                    + "Die Berechnung ist ein Modell, kein Flug: nach dem Start rechnet und korrigiert der Autopilot selbst."),
                 new HelpSection("Aufstieg",
                     "Der Autopilot fliegt nach dem klassischen Profil in den Orbit. Vom Start an senkrecht, "
                     + "bis das Fahrzeug die Geschwindigkeit aus „Beginn der Wende“ oder die Höhe von dort über dem Startplatz erreicht, je nachdem, was zuerst eintritt; dann neigt sich die Achse "
@@ -1640,7 +1664,7 @@ namespace KerbNavigator.Maneuvers
                     + "Funktion offen: sonst wäre sie nie zu bekommen. Die übrigen Karten sind Nachschlagewerke und immer offen."),
 
                 new HelpSection("Kompaktes Fenster",
-                    "Wenn du „Landen“, „Start“, „Fahren“, „Andocken“, beim Rendezvous „Ausführen“ oder „Manöver ausführen“ drückst und der Autopilot loslegt, "
+                    "Wenn du „Ausführen“ bei Aufstieg oder Landung, „Fahren“, „Andocken“, beim Rendezvous „Ausführen“ oder „Manöver ausführen“ drückst und der Autopilot loslegt, "
                     + "verschwindet das Hauptfenster, und ein kompaktes tritt an seine Stelle: die Einstellungen in einer "
                     + "Zeile, „Anhalten“, „Aufklappen“ und was der Autopilot gerade tut. Beim Rendezvous steht dort auch "
                     + "„Alle Etappen ausführen“, das sich unterwegs ändern lässt. Bei „Manöver ausführen“ zeigt die Einstellungszeile das Δv des Knotens und die Laufzeit der Triebwerke, das Häkchen dort ist „Alle Knoten nacheinander ausführen“: "
@@ -1878,6 +1902,12 @@ namespace KerbNavigator.Maneuvers
                     "Avec cette case cochée, « Exécuter la manœuvre » passe au nœud suivant dès qu'un nœud est fait - par "
                     + "exemple les deux nœuds d'un transfert de Hohmann. S'il s'est arrêté sur une erreur ou si « Arrêter » a "
                     + "été pressé, il ne continue pas."),
+                new HelpSection("Calcul avant le lancement",
+                    "« Décollage » et « Atterrissage » calculent d'abord, exécutent ensuite. « Calculer » montre le Δv nécessaire et si le vaisseau l'a, sans rien lancer ni poser sur la carte. "
+                    + "Pour l'atterrissage : sortie d'orbite, changement de plan, freinage, écart selon le calcul et un avertissement si des moteurs sont allumés mais en flameout : le jeu ne les compte pas comme actifs tant qu'ils n'ont pas reçu de poussée. "
+                    + "Pour le décollage : la borne basse jusqu'à l'orbite sans pertes de gravité ni d'air, vers 80 km chez Kerbin environ 2400 m/s contre 3400 d'habitude. "
+                    + "« Exécuter » s'ouvre après le calcul et reste indisponible si le Δv manque ; au décollage, si même la borne manque. Changer un champ ou une case périme le calcul : appuyez de nouveau sur « Calculer ». "
+                    + "Le calcul est un modèle, pas un vol : après le départ l'autopilote calcule et corrige lui-même."),
                 new HelpSection("Décollage",
                     "Le pilote automatique met en orbite selon le profil classique. Depuis le pas de tir, "
                     + "il monte à la verticale jusqu'à la vitesse de « Début du virage » ou jusqu'à son altitude au-dessus du site de lancement, selon ce qui arrive en premier ; puis l'axe "
@@ -2086,7 +2116,7 @@ namespace KerbNavigator.Maneuvers
                     + "sinon on ne pourrait jamais l'obtenir. Les autres onglets sont de référence et toujours ouverts."),
 
                 new HelpSection("Fenêtre compacte",
-                    "Quand vous appuyez sur « Atterrir », « Décoller », « Rouler », « S'amarrer », « Exécuter » du rendez-vous ou « Exécuter la manœuvre » et que le pilote "
+                    "Quand vous appuyez sur « Exécuter » du décollage ou de l'atterrissage, « Rouler », « S'amarrer », « Exécuter » du rendez-vous ou « Exécuter la manœuvre » et que le pilote "
                     + "automatique démarre, la fenêtre principale se cache et une fenêtre compacte la remplace : les "
                     + "réglages sur une ligne, « Arrêter », « Agrandir » et ce que fait le pilote. Au rendez-vous, on y "
                     + "trouve aussi « Exécuter toutes les étapes », modifiable en route. Pour « Exécuter la manœuvre », la ligne des réglages indique le Δv du nœud et la durée de marche des moteurs, et la case y est « Exécuter tous les nœuds à la suite » : "
@@ -2315,6 +2345,12 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Todos los nodos seguidos",
                     "Con esta casilla marcada, «Ejecutar maniobra» pasa al nodo siguiente en cuanto termina uno; por ejemplo, "
                     + "a los dos nodos de una transferencia de Hohmann. Si se detuvo por un error o se pulsó «Detener», no sigue."),
+                new HelpSection("Cálculo antes del inicio",
+                    "«Despegue» y «Aterrizaje» primero calculan y después ejecutan. «Calcular» muestra cuánto Δv hace falta y si la nave lo tiene, sin iniciar nada ni poner nada en el mapa. "
+                    + "En el aterrizaje: salida de órbita, giro de plano, frenada, error según el cálculo y un aviso si hay motores encendidos pero en flameout: el juego no los cuenta como activos hasta que reciben empuje. "
+                    + "En el despegue: el límite inferior hasta la órbita sin pérdidas por gravedad ni aire, en Kerbin a 80 km unos 2400 m/s frente a los 3400 habituales. "
+                    + "«Ejecutar» se abre tras el cálculo y no está disponible si falta Δv; en el despegue, si falta incluso el límite. Cambiar un campo o una casilla deja el cálculo obsoleto: pulse «Calcular» de nuevo. "
+                    + "El cálculo es un modelo, no un vuelo: tras el inicio el piloto automático calcula y corrige por sí solo."),
                 new HelpSection("Despegue",
                     "El piloto automático pone en órbita con el perfil clásico. Desde la plataforma sube "
                     + "en vertical hasta la velocidad de «Inicio del giro» o hasta su altura sobre el punto de lanzamiento, lo que llegue antes; luego el eje se "
@@ -2514,7 +2550,7 @@ namespace KerbNavigator.Maneuvers
                     + "está abierta: si no, no se podría conseguir nunca. Las demás pestañas son de consulta y siempre están abiertas."),
 
                 new HelpSection("Ventana compacta",
-                    "Al pulsar «Aterrizar», «Despegar», «Conducir», «Acoplar», «Ejecutar» del encuentro o «Ejecutar maniobra» y arrancar el piloto automático, la "
+                    "Al pulsar «Ejecutar» del despegue o aterrizaje, «Conducir», «Acoplar», «Ejecutar» del encuentro o «Ejecutar maniobra» y arrancar el piloto automático, la "
                     + "ventana principal se oculta y en su lugar aparece una compacta: los ajustes en una línea, "
                     + "«Detener», «Expandir» y lo que hace el piloto. En el encuentro también está «Ejecutar todas las "
                     + "etapas», que se puede cambiar sobre la marcha. En «Ejecutar maniobra» la línea de ajustes muestra el Δv del nodo y cuánto funcionarán los motores, y la casilla es «Ejecutar todos los nodos seguidos»: "
@@ -2742,6 +2778,12 @@ namespace KerbNavigator.Maneuvers
                     "Con questa casella spuntata, «Esegui manovra» passa al nodo seguente appena uno è fatto: per esempio ai "
                     + "due nodi di un trasferimento di Hohmann. Se si è fermato per un errore o è stato premuto «Ferma», non "
                     + "prosegue."),
+                new HelpSection("Calcolo prima dell'avvio",
+                    "«Decollo» e «Atterraggio» prima calcolano, poi eseguono. «Calcola» mostra quanto Δv serve e se il veicolo lo ha, senza avviare nulla né mettere nulla sulla mappa. "
+                    + "Per l'atterraggio: uscita dall'orbita, rotazione del piano, frenata, errore secondo il calcolo e un avviso se ci sono motori accesi ma in flameout: il gioco non li conta come attivi finché non ricevono spinta. "
+                    + "Per il decollo: il limite inferiore fino all'orbita senza perdite di gravità e aria, a Kerbin a 80 km circa 2400 m/s contro i soliti 3400. "
+                    + "«Esegui» si apre dopo il calcolo e resta non disponibile se manca Δv; al decollo, se manca anche il limite. Cambiare un campo o una casella rende il calcolo obsoleto: premi di nuovo «Calcola». "
+                    + "Il calcolo è un modello, non un volo: dopo l'avvio l'autopilota calcola e corregge da solo."),
                 new HelpSection("Decollo",
                     "Il pilota automatico porta in orbita con il profilo classico. Dalla rampa sale in "
                     + "verticale fino alla velocità di «Inizio della virata» o alla sua quota sopra il punto di lancio, quale arriva prima; poi l'asse si piega "
@@ -2941,7 +2983,7 @@ namespace KerbNavigator.Maneuvers
                     + "altrimenti non si potrebbe mai ottenere. Le altre schede sono di consultazione e sempre aperte."),
 
                 new HelpSection("Finestra compatta",
-                    "Premendo «Atterra», «Decolla», «Guida», «Aggancia», «Esegui» del rendezvous o «Esegui manovra», quando il pilota automatico parte la "
+                    "Premendo «Esegui» di decollo o atterraggio, «Guida», «Aggancia», «Esegui» del rendezvous o «Esegui manovra», quando il pilota automatico parte la "
                     + "finestra principale si nasconde e al suo posto compare quella compatta: le impostazioni in una "
                     + "riga, «Ferma», «Espandi» e cosa sta facendo il pilota. Nel rendezvous c'è anche «Esegui tutte le "
                     + "fasi», modificabile durante il volo. Per «Esegui manovra» la riga delle impostazioni mostra il Δv del nodo e per quanto funzioneranno i motori, e la casella è «Esegui tutti i nodi di seguito»: "
@@ -3152,6 +3194,12 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Todos os nós em sequência",
                     "Com esta caixa marcada, “Executar manobra” passa ao nó seguinte assim que um termina - por exemplo, aos "
                     + "dois nós de uma transferência de Hohmann. Se parou com um erro ou se “Parar” foi pressionado, não continua."),
+                new HelpSection("Cálculo antes do início",
+                    "«Decolagem» e «Pouso» primeiro calculam e depois executam. «Calcular» mostra quanto Δv é preciso e se a nave o tem, sem iniciar nada nem pôr nada no mapa. "
+                    + "No pouso: saída de órbita, rotação do plano, frenagem, erro pelo cálculo e um aviso se há motores ligados mas em flameout: o jogo não os conta como ativos até receberem empuxo. "
+                    + "Na decolagem: o limite inferior até a órbita sem perdas de gravidade e de ar, em Kerbin a 80 km cerca de 2400 m/s contra os habituais 3400. "
+                    + "«Executar» abre depois do cálculo e fica indisponível se falta Δv; na decolagem, se falta até o limite. Mudar um campo ou uma caixa deixa o cálculo desatualizado: toque em «Calcular» de novo. "
+                    + "O cálculo é um modelo, não um voo: após o início o piloto automático calcula e corrige sozinho."),
                 new HelpSection("Decolagem",
                     "O piloto automático leva à órbita pelo perfil clássico. Da plataforma sobe na "
                     + "vertical até a velocidade de «Início da curva» ou a altura dela acima do ponto de lançamento, o que vier primeiro; depois o eixo deita "
@@ -3344,7 +3392,7 @@ namespace KerbNavigator.Maneuvers
                     + "para obtê-la. As outras abas são de consulta e ficam sempre abertas."),
 
                 new HelpSection("Janela compacta",
-                    "Ao apertar “Pousar”, “Decolar”, “Dirigir”, “Acoplar”, “Executar” do encontro ou “Executar manobra” e o piloto automático começar, a janela "
+                    "Ao apertar “Executar” na decolagem ou no pouso, “Dirigir”, “Acoplar”, “Executar” do encontro ou “Executar manobra” e o piloto automático começar, a janela "
                     + "principal se esconde e em seu lugar aparece uma compacta: os ajustes em uma linha, “Parar”, "
                     + "“Expandir” e o que o piloto está fazendo. No encontro há também “Executar todas as etapas”, que pode "
                     + "ser mudado durante o voo. Em “Executar manobra” a linha de ajustes mostra o Δv do nó e quanto tempo os motores vão funcionar, e a caixa é “Executar todos os nós em sequência”: "
@@ -3531,6 +3579,12 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("すべてのノードを順に",
                     "このチェックを入れると、「マニューバーを実行」は1つのノードを終えるとすぐ次のノードに取りかかります。たとえば"
                     + "ホーマン遷移の2つのノードです。エラーで止まったときや「停止」を押したときは続けません。"),
+                new HelpSection("起動前の計算",
+                    "「上昇」と「着陸」は先に計算し、後で実行します。「計算」は必要な Δv と機体にあるかどうかを、何も始めず地図にも置かずに表示します。 "
+                    + "着陸では軌道離脱、軌道面の変更、減速、計算上のずれ、そして点火済みなのにフレームアウトのエンジンがある場合の警告を出します。推力を出すまでゲームは作動中と数えません。 "
+                    + "上昇では重力と空気の損失を除いた軌道までの下限を出します。ケルビン 80 km で約 2400 m/s、通常は 3400 です。 "
+                    + "「実行」は計算後に開き、Δv が足りないと使えません。上昇ではこの下限すら足りない場合です。欄やチェックを変えると計算は古くなるので、もう一度「計算」を押してください。 "
+                    + "計算はモデルであり飛行ではありません。開始後は自動操縦が自分で計算して補正します。"),
                 new HelpSection("上昇",
                     "オートパイロットは古典的なプロファイルで軌道へ上昇します。発射台からは、「ターン開始」"
                     + "の速度か発射地点からの高さの早いほうまで垂直に上昇し、その後、機軸をなめらかに水平へ倒して「ターン終了」（海面"
@@ -3691,7 +3745,7 @@ namespace KerbNavigator.Maneuvers
                     + "常に開いています。"),
 
                 new HelpSection("コンパクトウィンドウ",
-                    "「着陸」「発射」「走行」「ドッキング」、ランデブーの「実行」、または「マニューバーを実行」を押してオートパイロットが始まると、メインウィンドウが隠れ、"
+                    "「実行」（上昇と着陸）「走行」「ドッキング」、ランデブーの「実行」、または「マニューバーを実行」を押してオートパイロットが始まると、メインウィンドウが隠れ、"
                     + "代わりにコンパクトウィンドウが開きます。内容は1行の設定、「停止」「展開」、オートパイロットの状況です。"
                     + "ランデブーでは「すべての段階を実行」もあり、途中で変更できます。「マニューバーを実行」では、設定の行にノードのΔvとエンジンの作動時間が表示され、チェックボックスは「すべてのノードを順に実行」です。"
                     + "次のノードも同じウィンドウで続き、ノードの間にメインウィンドウは戻りません。「停止」は推力を止め、ノードは残ります。「展開」を押すと、マニューバーを"
@@ -3838,6 +3892,12 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("依次执行所有节点",
                     "勾选后，“执行机动”完成一个节点会立即接着执行下一个-例如霍曼转移的两个节点。如果因错误停止或按了“停止”，就"
                     + "不再继续。"),
+                new HelpSection("启动前的计算",
+                    "“上升”和“着陆”先计算，再执行。“计算”显示需要多少 Δv、飞行器是否够用，不会启动任何东西，也不在地图上放置任何东西。 "
+                    + "着陆时显示离轨、轨道面转向、减速、按计算的偏差，以及发动机已点火却处于熄火（flameout）时的警告：在给推力之前，游戏不把它们算作工作中。 "
+                    + "上升时显示到轨道的下限，不含重力和空气损失：凯尔巴 80 km 约 2400 m/s，通常是 3400。 "
+                    + "“执行”在计算后开启，Δv 不足时不可用；上升时是连下限都不足。改动字段或勾选后计算作废：请再按“计算”。 "
+                    + "计算是模型，不是飞行：启动后自动驾驶自己计算并修正。"),
                 new HelpSection("上升",
                     "自动驾驶按经典剖面上升入轨。从发射台起垂直上升，直到达到“转弯开始”的速度或发射点以上的该高度（先到者为准）；然后"
                     + "机轴平滑地倒向地平线，到“转弯结束”（海平面以上的高度）时变为水平；曲线形状为 50.8 %。"
@@ -3959,7 +4019,7 @@ namespace KerbNavigator.Maneuvers
                     + "科技树且其中没有该节点，功能保持开放：否则永远无法获得。其他选项卡是参考工具，始终开放。"),
 
                 new HelpSection("紧凑窗口",
-                    "按下“着陆”“发射”“行驶”“对接”、交会的“执行”或“执行机动”且自动驾驶开始后，主窗口隐藏，改为显示紧凑窗口：一行设置、“停止”“展开”"
+                    "按下“执行”（上升或着陆）“行驶”“对接”、交会的“执行”或“执行机动”且自动驾驶开始后，主窗口隐藏，改为显示紧凑窗口：一行设置、“停止”“展开”"
                     + "以及自动驾驶正在做什么。交会时还有“执行全部阶段”，途中可以更改。“执行机动”时，设置行显示节点的 Δv 和发动机工作时间，复选框是“依次执行所有节点”："
                     + "下一个节点在同一窗口继续，节点之间不回到主窗口；“停止”切断推力，节点保留。“展开”在机动继续时回到主窗口，那里的"
                     + "“停止”旁会出现“收起”。机动结束、失败或被停止时，紧凑窗口消失，主窗口带着结果返回。自动驾驶拒绝开始时，"

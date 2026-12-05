@@ -36,6 +36,12 @@ namespace KerbNavigator.Maneuvers
         private bool _pendingFromTarget;
         private bool _pendingPick;
 
+        // --- Расчёт до запуска (2026-12-05): «Рассчитать» считает и показывает Δv, «Выполнить» запускает.
+        private bool _pendingCalc;
+        private LandingPreview _preview;
+        private string _previewFor;
+        private string _previewLine;
+
         /// <summary>Выбор точки щелчком по карте (2026-12-05).</summary>
         private readonly SurfacePicker _picker = new SurfacePicker("посадка");
         private bool _canPick;
@@ -207,6 +213,17 @@ namespace KerbNavigator.Maneuvers
                 _chutes = _pendingChutes.Value;
                 _pendingChutes = null;
             }
+            if (_pendingCalc)
+            {
+                _pendingCalc = false;
+                Calculate(busy);
+            }
+            // Поля менялись после расчёта - он больше не про них.
+            if (_preview != null && (_previewFor != SettingsKey() || _pilot.Running))
+            {
+                _preview = null;
+                _previewLine = null;
+            }
             if (_buttons.TakeStart(Underway))
             {
                 Begin(busy);
@@ -233,7 +250,96 @@ namespace KerbNavigator.Maneuvers
                 : null;
         }
 
-        /// <summary>Нажата «Сесть»: начать.</summary>
+        /// <summary>Поля и галочки одной строкой: расчёт годится, пока она та же.</summary>
+        private string SettingsKey()
+        {
+            return string.Join("|", new[] { _touchdown, _toPoint.ToString(), _latitude, _longitude, _autoStage.ToString(),
+                _gear.ToString(), _chutes.ToString() });
+        }
+
+        /// <summary>Нажата «Рассчитать»: сколько нужно Δv и хватит ли, ничего не запуская.</summary>
+        private void Calculate(string busy)
+        {
+            _message = null;
+            _preview = null;
+            _previewLine = null;
+            if (busy != null)
+            {
+                _message = T(busy);
+                return;
+            }
+            LandingSettings settings;
+            string error = Settings(out settings);
+            if (error != null)
+            {
+                _message = error;
+                return;
+            }
+            string trouble;
+            LandingPreview preview;
+            try
+            {
+                preview = _pilot.Preview(settings, out trouble);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[KerbNavigator] посадка: расчёт: " + e);
+                _message = T("lndPrevFail");
+                return;
+            }
+            if (preview == null)
+            {
+                _message = trouble == "lndPointDear" ? TooDear() : T(trouble);
+                return;
+            }
+            _preview = preview;
+            _previewFor = SettingsKey();
+            _previewLine = PreviewLine(preview);
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] посадка: расчёт: сход {0:0.0} м/с, поворот {1:0.0} м/с, торможение {2:0.0} м/с, всего {3:0.0} из {4:0.0} м/с, "
+                + "промах {5:0} м, тяга {6:0} кН, двигателей в flameout {7}",
+                preview.Deorbit, preview.Turn, preview.Brake, preview.Total, preview.Budget, preview.Miss, preview.Thrust, preview.Flameout));
+        }
+
+        /// <summary>Расчёт текстом: сход, торможение, всего из имеющегося, чего не хватает.</summary>
+        private string PreviewLine(LandingPreview p)
+        {
+            if (p.Descending)
+            {
+                return T("lndPrevDescend");
+            }
+            string budget = double.IsInfinity(p.Budget) ? T("lndPrevUnknown") : Speed(p.Budget);
+            string line = string.Format(T(p.Air ? "lndPrevAir" : "lndPrev"), Speed(p.Deorbit), Speed(p.Brake), Speed(p.Total), budget);
+            if (p.Turn > 0.0)
+            {
+                line += " " + string.Format(T("lndPrevTurn"), Speed(p.Turn), ManeuversTab.Number(p.TurnAngle, "0.0"));
+            }
+            if (p.Waits)
+            {
+                line += " " + T("lndPrevWait");
+            }
+            if (!double.IsNaN(p.Miss))
+            {
+                line += " " + string.Format(T("lndPrevMiss"), Height(p.Miss));
+            }
+            if (!p.Enough)
+            {
+                line += " " + T("lndPrevShort");
+            }
+            if (p.Flameout > 0)
+            {
+                line += "\n" + string.Format(T("lndPrevFlame"), p.Flameout);
+            }
+            return line;
+        }
+
+        /// <summary>«Выполнить» годна: расчёт сделан для этих полей и Δv хватает.</summary>
+        private bool CanRun
+        {
+            get { return _preview != null && _preview.Enough; }
+        }
+
+        /// <summary>Нажата «Выполнить»: начать.</summary>
         private void Begin(string busy)
         {
             _message = null;
@@ -516,7 +622,12 @@ namespace KerbNavigator.Maneuvers
 
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && PilotButtons.CanStart(Underway, _hint);
-            if (GUILayout.Button(T("lndLand"), styles.Button))
+            if (GUILayout.Button(T("lndCalc"), styles.Button))
+            {
+                _pendingCalc = true;
+            }
+            GUI.enabled = was && PilotButtons.CanStart(Underway, _hint) && CanRun;
+            if (GUILayout.Button(T("lndRun"), styles.Button))
             {
                 _buttons.PressStart();
             }
@@ -537,6 +648,10 @@ namespace KerbNavigator.Maneuvers
             GUILayout.EndHorizontal();
 
             string line = _status ?? (_pilot.Running ? null : _hint);
+            if (!_pilot.Running && _previewLine != null)
+            {
+                line = line != null ? _previewLine + "\n" + line : _previewLine;
+            }
             if (line != null)
             {
                 GUILayout.Label(line, styles.MutedLabel, GUILayout.Width(width));

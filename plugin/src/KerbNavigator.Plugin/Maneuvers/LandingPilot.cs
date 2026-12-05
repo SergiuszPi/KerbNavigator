@@ -8,6 +8,49 @@ using UnityEngine;
 
 namespace KerbNavigator.Maneuvers
 {
+    /// <summary>Что показать до запуска посадки (<see cref="LandingPilot.Preview"/>): сколько нужно Δv и хватит ли.</summary>
+    internal sealed class LandingPreview
+    {
+        /// <summary>Сход, м/с; у посадки в точку - с боком.</summary>
+        public double Deorbit;
+
+        /// <summary>Поворот плоскости перед сходом, м/с; ноль - не нужен.</summary>
+        public double Turn;
+
+        /// <summary>Угол поворота, °.</summary>
+        public double TurnAngle;
+
+        /// <summary>Торможение, последние метры и запас, м/с; с воздухом - ноль: тормозит воздух.</summary>
+        public double Brake;
+
+        public double Total;
+
+        /// <summary>Δv аппарата по игре, м/с; бесконечность - игра не сказала.</summary>
+        public double Budget;
+
+        /// <summary>Промах по расчёту, м; <c>NaN</c> - не в точку.</summary>
+        public double Miss;
+
+        /// <summary>Тяга двигателей, которые расчёт видит, кН.</summary>
+        public double Thrust;
+
+        public bool Air;
+
+        /// <summary>Ждать, пока точка сама подойдёт к плоскости, вместо поворота.</summary>
+        public bool Waits;
+
+        /// <summary>Уже спускаемся: сход не нужен.</summary>
+        public bool Descending;
+
+        /// <summary>Двигателей включено, но в flameout: игра их не считает работающими, пока им не дадут тягу (2026-12-05, Мохо).</summary>
+        public int Flameout;
+
+        public bool Enough
+        {
+            get { return Total <= Budget; }
+        }
+    }
+
     /// <summary>Настройки посадки - из полей подвкладки «Посадка».</summary>
     internal sealed class LandingSettings
     {
@@ -475,6 +518,108 @@ namespace KerbNavigator.Maneuvers
             double thrust, isp;
             AutoStaging.Engines(vessel, null, out thrust, out isp);
             return thrust > 0.0 || AutoStaging.IgniteBlocker(vessel) == null ? null : "lndNoEngines";
+        }
+
+        /// <summary>
+        /// Расчёт без запуска (2026-12-05, просьба автора: сначала показать, сколько нужно Δv, и только потом «Выполнить»).
+        /// Ничего не ставит на карту, не берёт управление и не трогает узлы; поля пилота, которые читают расчёты места,
+        /// заполняются так же, как в <see cref="Start"/>, и тот перезаписывает их при запуске. <c>null</c> и ключ
+        /// строки в <paramref name="trouble"/> - расчёт не вышел.
+        /// </summary>
+        public LandingPreview Preview(LandingSettings settings, out string trouble)
+        {
+            trouble = Running ? "execBusy" : Blocker(settings);
+            if (trouble != null)
+            {
+                return null;
+            }
+            _settings = settings;
+            _vessel = FlightGlobals.ActiveVessel;
+            _body = _vessel.mainBody;
+            _deorbitTarget = Descent.DeorbitPeriapsis(_body.atmosphere, _body.atmosphereDepth, _body.Radius);
+            _bottom = Bottom(_vessel);
+            _atmosphere = null;
+            double thrust, isp;
+            AutoStaging.Engines(_vessel, _engines, out thrust, out isp);
+            Pending(_vessel, _pending);
+            _siteHeight = settings.ToPoint ? _body.TerrainAltitude(settings.Latitude, settings.Longitude, !_body.ocean) : 0.0;
+
+            var preview = new LandingPreview { Budget = DeltaVLeft(), Miss = double.NaN, Thrust = thrust, Air = _body.atmosphere };
+            foreach (ModuleEngines engine in _vessel.FindPartModulesImplementing<ModuleEngines>())
+            {
+                preview.Flameout += engine.EngineIgnited && engine.flameout ? 1 : 0;
+            }
+            double now = Planetarium.GetUniversalTime();
+            OrbitShape shape = NodePlanner.Shape(_vessel.orbit, now);
+            double radius = _body.Radius;
+            double gravity = _body.gravParameter / (radius * radius);
+            if (_vessel.orbit.PeA <= _deorbitTarget + DeorbitSlack)
+            {
+                preview.Descending = true;
+                return preview;
+            }
+
+            if (settings.ToPoint && !_body.atmosphere)
+            {
+                PlaneChoice choice = LandingPlane.Choose(shape, now + NodeLead, NodeLead, now, Axis(), Rate(), radius, LanderNow(),
+                    Ground(), TargetAxes(), radius + _deorbitTarget, preview.Budget);
+                if (choice.Way == PlaneWay.TooDear)
+                {
+                    trouble = "lndPointDear";
+                    Plane = choice;
+                    return null;
+                }
+                if (choice.Way == PlaneWay.NoPlan || !choice.PathLands)
+                {
+                    trouble = "lndPointNoPlan";
+                    return null;
+                }
+                preview.Deorbit = choice.Deorbit.DeltaV.Length;
+                preview.Turn = choice.Way == PlaneWay.Turn ? choice.Cost : 0.0;
+                preview.Brake = Math.Max(0.0, choice.Landing - choice.PathRetro);
+                preview.Miss = choice.Deorbit.Miss;
+                preview.Waits = choice.Way == PlaneWay.Wait;
+                preview.TurnAngle = choice.Way == PlaneWay.Turn ? choice.Angle : 0.0;
+            }
+            else if (settings.ToPoint)
+            {
+                // С воздухом сход идёт без бока: сходит и затормозит воздух, а двигатели нужны только у земли.
+                _atmosphere = new LandingAtmosphere(_body, Density);
+                _atmosphere.Mass = _vessel.totalMass;
+                _atmosphere.Measure(_vessel);
+                _atmosphere.Engines(ThrustAt);
+                DeorbitPlan plan = PointLanding.Deorbit(shape, now + NodeLead, now, Axis(), Rate(), radius, LanderNow(), Ground(),
+                    TargetAxes(), radius + _deorbitTarget, AirNow());
+                _atmosphere = null;
+                if (!plan.Found && plan.DeltaV.Length <= 0.0)
+                {
+                    trouble = "lndPointNoPlan";
+                    return null;
+                }
+                preview.Deorbit = plan.DeltaV.Length;
+                preview.Miss = plan.Miss;
+            }
+            else
+            {
+                // Где угодно: сход в ближайшей точке орбиты, торможение - скорость у перицентра схода и последние метры.
+                Vec3 r, v, dv;
+                shape.StateAt(now + NodeLead, out r, out v);
+                if (OrbitBurn.ToPeriapsis(r, v, shape.Mu, radius + _deorbitTarget, out dv) != PlanTrouble.None)
+                {
+                    trouble = "lndPointNoPlan";
+                    return null;
+                }
+                preview.Deorbit = dv.Length;
+                if (!_body.atmosphere)
+                {
+                    Vec3 after = v + dv;
+                    double rp = radius + _deorbitTarget;
+                    double a = 1.0 / (2.0 / r.Length - after.Length * after.Length / shape.Mu);
+                    preview.Brake = Math.Sqrt(Math.Max(0.0, shape.Mu * (2.0 / rp - 1.0 / a))) + 30.0 * gravity;
+                }
+            }
+            preview.Total = preview.Deorbit + preview.Turn + preview.Brake;
+            return preview;
         }
 
         /// <summary>Начать; <c>null</c> - начали, иначе ключ строки, почему нет.</summary>

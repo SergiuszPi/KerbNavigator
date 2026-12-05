@@ -41,6 +41,7 @@ namespace KerbNavigator.Checks
             CheckEjection();
             CheckAim();
             CheckMoonToMoon();
+            CheckLaunchBudget();
 
             Console.WriteLine(new string('=', 70));
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -862,6 +863,26 @@ namespace KerbNavigator.Checks
         private const double MunSphere = 2429559.1;
         private const double MinmusSphere = 2247428.4;
         private const double PlockMu = 51844895008.2;
+
+        /// <summary>
+        /// Нижняя граница Δv до орбиты (2026-12-05): числа посчитаны вручную по vis-viva. Кербин, 80 км, с экватора на восток:
+        /// лифт 2500,7 - вращение 174,5 + скругление 72,6 = 2398,8; Муна, 14 км: 580,2 - 9,0 + 9,4 = 580,6.
+        /// </summary>
+        private static void CheckLaunchBudget()
+        {
+            Console.WriteLine("Δv до орбиты (нижняя граница)");
+            double kerbinMu = 3.5316e12, kerbinR = 600000.0, kerbinT = 21549.425;
+            double spin = Domain.Launch.LaunchBudget.Spin(kerbinR, kerbinT, 0.0, 0.0);
+            Near("вращение Кербина на экваторе, м/с", spin, 174.9, 1.0);
+            Near("Кербин, 80 км, на восток", Domain.Launch.LaunchBudget.Minimum(kerbinMu, kerbinR, 80000.0, spin), 2399.0, 5.0);
+            double munMu = 6.5138398e10, munR = 200000.0, munT = 138984.38;
+            double munSpin = Domain.Launch.LaunchBudget.Spin(munR, munT, 0.0, 0.0);
+            Near("Муна, 14 км, на восток", Domain.Launch.LaunchBudget.Minimum(munMu, munR, 14000.0, munSpin), 580.6, 2.0);
+            Near("без вращения дороже на его скорость", Domain.Launch.LaunchBudget.Minimum(kerbinMu, kerbinR, 80000.0, 0.0) - Domain.Launch.LaunchBudget.Minimum(kerbinMu, kerbinR, 80000.0, spin), spin, 0.5);
+            Near("полярная орбита: вращение не помогает", Domain.Launch.LaunchBudget.Spin(kerbinR, kerbinT, 0.0, 90.0), 0.0, 0.5);
+            True("против вращения (i = 180) вращение мешает", Domain.Launch.LaunchBudget.Spin(kerbinR, kerbinT, 0.0, 180.0) < -170.0);
+            Near("высота ноль - ноль", Domain.Launch.LaunchBudget.Minimum(kerbinMu, kerbinR, 0.0, 0.0), 0.0, 0.001);
+        }
 
         /// <summary>
         /// Узел с Муны к Минмусу (2026-11-12). Случай из игры автора: «Space-Hotel-20» на
