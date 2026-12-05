@@ -685,6 +685,23 @@ namespace KerbNavigator.Maneuvers
                 lander.Thrust, lander.Mass, lander.Acceleration, lander.Isp, running ? "работают" : "ступень включит",
                 running ? _engines.Count : _pending.Count, _engines.Count, _pending.Count,
                 _body.gravParameter / (_body.Radius * _body.Radius), Ground()));
+
+            // Все двигатели аппарата по состоянию (2026-12-05): у «Рудовоза» 20 из 24 были включены, но без топлива на входе
+            // (flameout), игра не считает их работающими, а в журнале было видно только «работающих 0».
+            int total = 0, ignited = 0, flameout = 0, off = 0, disabled = 0, independent = 0;
+            foreach (ModuleEngines engine in _vessel.FindPartModulesImplementing<ModuleEngines>())
+            {
+                total++;
+                ignited += engine.EngineIgnited ? 1 : 0;
+                flameout += engine.flameout ? 1 : 0;
+                off += engine.EngineIgnited ? 0 : 1;
+                disabled += engine.isEnabled ? 0 : 1;
+                independent += engine.independentThrottle ? 1 : 0;
+            }
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] посадка в точку: двигателей на аппарате {0}: включено {1}, выключено {2}, без топлива на входе (flameout) {3}, "
+                + "отключено {4}, с отдельной тягой {5}",
+                total, ignited, off, flameout, disabled, independent));
         }
 
         /// <summary>Что решено про плоскость - для журнала.</summary>
