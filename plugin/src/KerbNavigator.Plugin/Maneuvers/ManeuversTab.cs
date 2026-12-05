@@ -510,6 +510,9 @@ namespace KerbNavigator.Maneuvers
             _dockingPage.Run();
             _roverPage.Run();
             // Выбор точки ровера на карте ждёт щелчка каждый кадр и сам отменяется, когда подвкладку не видно (2026-11-06).
+            // То же у посадки в точку (2026-12-05).
+            _landingPage.Pick(Shown && _page == Page.Landing && !_help.Open && !Compact,
+                Host != null && Host.WindowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)));
             _roverPage.Pick(Shown && _page == Page.Rover && !_help.Open && !Compact,
                 Host != null && Host.WindowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)));
             RunExecutor();
@@ -3055,13 +3058,18 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Метки ровера на карте и подсказка у курсора, пока выбирают точку (2026-11-06).</summary>
         public override void DrawOverlay()
         {
-            if (_page != Page.Rover || _help.Open)
+            if ((_page != Page.Rover && _page != Page.Landing) || _help.Open)
             {
                 return;
             }
             if (_styles == null || _styles.IsStale)
             {
                 _styles = new WindowStyles();
+            }
+            if (_page == Page.Landing)
+            {
+                _landingPage.DrawOverlay(_styles, 0.55f * Host.WindowWidth);
+                return;
             }
             _roverPage.DrawOverlay(_styles, 0.55f * Host.WindowWidth);
         }

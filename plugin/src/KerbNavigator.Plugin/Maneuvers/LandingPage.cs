@@ -34,6 +34,11 @@ namespace KerbNavigator.Maneuvers
         private bool? _pendingChutes;
         private bool? _pendingToPoint;
         private bool _pendingFromTarget;
+        private bool _pendingPick;
+
+        /// <summary>Выбор точки щелчком по карте (2026-12-05).</summary>
+        private readonly SurfacePicker _picker = new SurfacePicker("посадка");
+        private bool _canPick;
         private readonly PilotButtons _buttons = new PilotButtons();
 
         /// <summary>Цель игры на поверхности этого тела - её координаты можно взять; <c>null</c> - нет такой.</summary>
@@ -116,6 +121,23 @@ namespace KerbNavigator.Maneuvers
             _pilot.Abandon();
             _buttons.Forget();
             _message = null;
+            _picker.Reset();
+            _pendingPick = false;
+        }
+
+        /// <summary>
+        /// Выбор точки на карте - каждый кадр, при любом состоянии окна. <paramref name="shown"/> - подвкладка
+        /// на экране: ушла с него - выбор отменяется. Пока идёт посадка, выбирать нельзя.
+        /// </summary>
+        public void Pick(bool shown, bool overWindow)
+        {
+            _picker.Step(shown && !_pilot.Running && _toPoint, overWindow);
+        }
+
+        /// <summary>Подсказка у курсора на карте, пока выбирают точку.</summary>
+        public void DrawOverlay(WindowStyles styles, float tipWidth)
+        {
+            _picker.DrawTip(styles, tipWidth);
         }
 
         /// <summary>
@@ -148,6 +170,27 @@ namespace KerbNavigator.Maneuvers
                     _latitude = ManeuversTab.Number(target.latitude, "0.0000");
                     _longitude = ManeuversTab.Number(target.longitude, "0.0000");
                 }
+            }
+            _canPick = SurfacePicker.CanPick;
+            if (_pendingPick)
+            {
+                _pendingPick = false;
+                if (!_pilot.Running)
+                {
+                    _picker.Toggle();
+                }
+            }
+            // Щелчок по карте новее, чем цель игры, которую поля взяли бы сами.
+            SurfaceHit? picked = _picker.Take();
+            if (picked.HasValue)
+            {
+                _latitude = ManeuversTab.Number(picked.Value.Latitude, "0.0000");
+                _longitude = ManeuversTab.Number(picked.Value.Longitude, "0.0000");
+            }
+            string pickMessage = _picker.TakeMessage();
+            if (pickMessage != null)
+            {
+                _message = T(pickMessage);
             }
             if (_pendingAutoStage.HasValue)
             {
@@ -434,6 +477,11 @@ namespace KerbNavigator.Maneuvers
                 _longitude = ManeuversTab.DrawField(styles, "lndLongitude", T("lndLongitude"), _longitude, "°", width);
                 GUILayout.BeginHorizontal(GUILayout.Width(width));
                 bool could = GUI.enabled;
+                GUI.enabled = could && (_canPick || _picker.Active);
+                if (GUILayout.Button(_picker.Active ? T("rvrPickCancel") : T("rvrFromMap"), styles.Button))
+                {
+                    _pendingPick = true;
+                }
                 GUI.enabled = could && _targetName != null;
                 if (GUILayout.Button(T("lndFromTarget"), styles.Button))
                 {
