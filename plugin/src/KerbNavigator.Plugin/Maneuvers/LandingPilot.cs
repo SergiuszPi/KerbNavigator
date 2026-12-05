@@ -390,6 +390,9 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Почему исполнитель не выполнил узел посадки - его ключ строки.</summary>
         public string ExecError { get; private set; }
 
+        /// <summary>Сколько узлу не хватило до плана, м/с, когда исполнитель встал: 2026-12-05 в окне оставалось «осталось {0}».</summary>
+        public double ExecRemaining { get; private set; }
+
         public bool Running
         {
             get { return Current != Phase.Idle; }
@@ -976,6 +979,7 @@ namespace KerbNavigator.Maneuvers
             if (!_executor.Done)
             {
                 ExecError = _executor.Outcome;
+                ExecRemaining = _executor.Remaining;
                 Finish("lndPointExec");
                 return;
             }

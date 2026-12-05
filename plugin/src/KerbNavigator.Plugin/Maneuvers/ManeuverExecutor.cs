@@ -224,6 +224,9 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Сколько осталось разогнаться, м/с; у долгого разгона - по энергии орбиты.</summary>
         public double Remaining { get; private set; }
 
+        /// <summary>Когда в следующий раз писать строку разгона с отладкой (<see cref="BurnProbe"/>).</summary>
+        private double _probeAt;
+
         /// <summary>Угол между осью аппарата и направлением разгона, °.</summary>
         public double Angle { get; private set; }
 
@@ -692,6 +695,7 @@ namespace KerbNavigator.Maneuvers
                             // узле 1 774 и 1 709 на навболе (2026-10-30).
                             _nodeSpeed = _vessel.orbit.getOrbitalVelocityAtUT(_node.UT).magnitude;
                         }
+                        BurnProbe.Start(_vessel, Remaining, Angle);
                         // Тяга растёт от нуля, а не встаёт сразу на полную.
                         _throttle = 0f;
                         Current = Phase.Burn;
@@ -708,6 +712,11 @@ namespace KerbNavigator.Maneuvers
                     break;
 
                 case Phase.Burn:
+                    if (DebugMode.On && now >= _probeAt)
+                    {
+                        _probeAt = now + 1.0;
+                        BurnProbe.Tick(_vessel, Remaining, Angle, _throttle);
+                    }
                     if (!CheckThrust())
                     {
                         return;

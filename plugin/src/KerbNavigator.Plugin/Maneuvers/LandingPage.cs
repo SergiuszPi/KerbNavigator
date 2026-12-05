@@ -498,7 +498,7 @@ namespace KerbNavigator.Maneuvers
                 case "lndDonePoint":
                     return string.Format(T("lndDonePoint"), Speed(_pilot.TouchdownSpeed), Height(_pilot.PointDistance));
                 case "lndPointExec":
-                    return string.Format(T("lndPointExec"), T(_pilot.ExecError ?? "execStopped"));
+                    return string.Format(T("lndPointExec"), string.Format(T(_pilot.ExecError ?? "execStopped"), Speed(_pilot.ExecRemaining)));
                 case "lndPointDear":
                     return TooDear();
                 default:
