@@ -659,6 +659,7 @@ namespace KerbNavigator.Maneuvers
             _noseOff = 180.0;
             _vessel.OnFlyByWire += Steer;
             _vessel.OnFlyByWire += Drive;
+            ThrustReference.Take(this, _vessel);
 
             _throttle = 0f;
             _want = 0.0;
@@ -1176,6 +1177,7 @@ namespace KerbNavigator.Maneuvers
                 double ignoredThrust, ignoredIsp;
                 AutoStaging.Engines(_vessel, _engines, out ignoredThrust, out ignoredIsp);
                 Pending(_vessel, _pending);
+                ThrustReference.Take(this, _vessel);
                 _enginesAt = Time.realtimeSinceStartup;
                 double quiet = _hold.QuietAccel(_vessel);
                 if (!double.IsNaN(quiet))
@@ -2082,6 +2084,7 @@ namespace KerbNavigator.Maneuvers
 
         private void Detach()
         {
+            ThrustReference.Give(this);
             if (_vessel != null)
             {
                 _vessel.OnFlyByWire -= Steer;

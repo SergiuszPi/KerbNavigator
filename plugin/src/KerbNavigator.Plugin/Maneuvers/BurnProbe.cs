@@ -17,7 +17,8 @@ namespace KerbNavigator.Maneuvers
         /// Момент тяги вокруг центра масс, кН·м, и тяга, кН: по каждому работающему двигателю на полном рычаге.
         /// <paramref name="lever"/> - плечо суммарной тяги, м; <paramref name="tilt"/> - угол суммарной тяги к носу аппарата, °.
         /// </summary>
-        public static double EngineTorque(Vessel vessel, out double thrust, out double lever, out double tilt, out int engines)
+        public static double EngineTorque(Vessel vessel, out double thrust, out double lever, out double tilt, out int engines,
+            out Vector3d direction)
         {
             Vector3d com = vessel.CoMD;
             Vector3d torque = Vector3d.zero;
@@ -44,6 +45,7 @@ namespace KerbNavigator.Maneuvers
             }
             lever = sum.magnitude > 1e-9 ? torque.magnitude / sum.magnitude : 0.0;
             tilt = sum.magnitude > 1e-9 ? Vector3d.Angle(sum, vessel.ReferenceTransform.up) : 0.0;
+            direction = sum.magnitude > 1e-9 ? sum.normalized : Vector3d.zero;
             return torque.magnitude;
         }
 
@@ -52,14 +54,18 @@ namespace KerbNavigator.Maneuvers
         {
             double thrust, lever, tilt;
             int engines;
-            double torque = EngineTorque(vessel, out thrust, out lever, out tilt, out engines);
+            Vector3d direction;
+            double torque = EngineTorque(vessel, out thrust, out lever, out tilt, out engines, out direction);
+            Part reference = vessel.GetReferenceTransformPart();
+            Vector3d local = vessel.ReferenceTransform.InverseTransformDirection((Vector3)direction);
             Vector3 moi = vessel.MOI;
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
                 "[KerbNavigator] разгон: начало, осталось {0:0.0} м/с, до оси {1:0.0}°, двигателей {2}, тяга {3:0} кН, масса {4:0.0} т, "
                 + "момент тяги {5:0.0} кН·м (плечо {6:0.00} м, суммарная тяга {7:0.0}° от носа), момент инерции {8:0} / {9:0} / {10:0} т·м², "
-                + "вращение при полной тяге около {11:0.00} °/с²",
+                + "вращение при полной тяге около {11:0.00} °/с²; управление от {12}, тяга в его осях ({13:0.00}, {14:0.00}, {15:0.00})",
                 remaining, angle, engines, thrust, vessel.GetTotalMass(), torque, lever, tilt, moi.x, moi.y, moi.z,
-                torque / System.Math.Max(1e-6, System.Math.Min(moi.x, moi.z)) * Rad));
+                torque / System.Math.Max(1e-6, System.Math.Min(moi.x, moi.z)) * Rad,
+                reference != null && reference.partInfo != null ? reference.partInfo.name : "?", local.x, local.y, local.z));
         }
 
         /// <summary>Раз в секунду с отладкой: остаток, угол, рычаг, вращение.</summary>

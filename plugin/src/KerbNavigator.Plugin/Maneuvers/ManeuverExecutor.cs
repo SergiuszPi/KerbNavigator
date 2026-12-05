@@ -369,6 +369,7 @@ namespace KerbNavigator.Maneuvers
 
             _vessel.OnFlyByWire += Drive;
             _vessel.OnPreAutopilotUpdate += Steer;
+            ThrustReference.Take(this, _vessel);
             HoldMode();
             Angle = Vector3d.Angle(_vessel.ReferenceTransform.up, Aim(burn));
             _alignFrom = Angle;
@@ -546,6 +547,7 @@ namespace KerbNavigator.Maneuvers
             {
                 double ignoredThrust, ignoredIsp;
                 AutoStaging.Engines(_vessel, _engines, out ignoredThrust, out ignoredIsp);
+                ThrustReference.Take(this, _vessel);
                 _enginesAt = Time.realtimeSinceStartup;
             }
 
@@ -695,6 +697,7 @@ namespace KerbNavigator.Maneuvers
                             // узле 1 774 и 1 709 на навболе (2026-10-30).
                             _nodeSpeed = _vessel.orbit.getOrbitalVelocityAtUT(_node.UT).magnitude;
                         }
+                        ThrustReference.Take(this, _vessel);
                         BurnProbe.Start(_vessel, Remaining, Angle);
                         // Тяга растёт от нуля, а не встаёт сразу на полную.
                         _throttle = 0f;
@@ -1206,6 +1209,7 @@ namespace KerbNavigator.Maneuvers
 
         private void Detach()
         {
+            ThrustReference.Give(this);
             if (_vessel != null)
             {
                 _vessel.OnFlyByWire -= Drive;
