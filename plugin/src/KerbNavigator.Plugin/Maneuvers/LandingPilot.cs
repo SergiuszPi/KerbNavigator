@@ -640,6 +640,7 @@ namespace KerbNavigator.Maneuvers
             }
             double now = Planetarium.GetUniversalTime();
             Budget = DeltaVLeft();
+            LogCraft();
             Plane = LandingPlane.Choose(NodePlanner.Shape(_vessel.orbit, now), Math.Max(now + NodeLead, _deorbitFrom), NodeLead, now,
                 Axis(), Rate(), _body.Radius, LanderNow(), Ground(), TargetAxes(), _body.Radius + _deorbitTarget, Budget);
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
@@ -669,6 +670,23 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
+        /// <summary>
+        /// Какой аппарат видит расчёт схода (2026-12-05): тяга, масса, ускорение, откуда двигатели - работающие или
+        /// ступени, которая их включит. Мохо, 238 т по сохранению и 24 двигателя: «сход не нашёлся и с поворотом»,
+        /// а в журнале не было ни тяги, ни массы, и модель нельзя было повторить.
+        /// </summary>
+        private void LogCraft()
+        {
+            Lander lander = LanderNow();
+            bool running = AutoStaging.MaxThrust(_engines) > 0.0;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] посадка в точку: аппарат для расчёта: тяга {0:0} кН, масса {1:0.0} т, {2:0.00} м/с², Isp {3:0} с, "
+                + "двигатели {4} ({5} шт.; работающих {6}, ступени {7}), g тела {8:0.00}, радиус площадки {9:0} м",
+                lander.Thrust, lander.Mass, lander.Acceleration, lander.Isp, running ? "работают" : "ступень включит",
+                running ? _engines.Count : _pending.Count, _engines.Count, _pending.Count,
+                _body.gravParameter / (_body.Radius * _body.Radius), Ground()));
+        }
+
         /// <summary>Что решено про плоскость - для журнала.</summary>
         private string PlaneLine(double now)
         {
@@ -693,7 +711,10 @@ namespace KerbNavigator.Maneuvers
                             ? "никогда"
                             : string.Format(CultureInfo.InvariantCulture, "через {0:0} с", Plane.NextPass - now));
                 default:
-                    return "сход не нашёлся и с поворотом";
+                    return string.Format(CultureInfo.InvariantCulture,
+                        "сход не нашёлся и с поворотом: {0}; путь {1}, дуга {2:0.0}°, сход {3:0} м/с, торможение {4:0} м/с, вариантов {5}, проверено {6}, остаётся {7:0} м/с",
+                        Plane.Why, Plane.PathLands ? "садится" : "не садится", Plane.PathArc * 180.0 / Math.PI, Plane.PathRetro, Plane.PathBrake,
+                        Plane.Options, Plane.Tried, Plane.Spare);
             }
         }
 

@@ -60,6 +60,20 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Когда точка в следующий раз в плоскости орбиты; <c>NaN</c> - никогда: широта больше наклонения.</summary>
         public double NextPass;
+
+        /// <summary>Почему плана нет, для журнала (2026-12-05: Мохо, 238 т, 24 двигателя - «сход не нашёлся и с поворотом», а журнал молчал о причине).</summary>
+        public string Why;
+
+        /// <summary>Сколько вариантов поворота и ожидания предложено, сколько проверено и сколько Δv остаётся на них после схода и торможения, м/с.</summary>
+        public int Options;
+        public int Tried;
+        public double Spare;
+
+        /// <summary>Путь после схода без поворота: садится ли, дуга до остановки, рад, Δv схода и торможения, м/с.</summary>
+        public bool PathLands;
+        public double PathArc;
+        public double PathRetro;
+        public double PathBrake;
     }
 
     /// <summary>
@@ -168,6 +182,7 @@ namespace KerbNavigator.Domain.Maneuvers
             var choice = new PlaneChoice
             {
                 Way = PlaneWay.NoPlan,
+                Why = "орбита не замкнута",
                 Latitude = Math.Abs(Math.Asin(Math.Max(-1.0, Math.Min(1.0, Vec3.Dot(t, axis))))) * 180.0 / Math.PI,
                 Reach = Math.Min(inclination, 180.0 - inclination),
                 NextPass = NextPass(orbit.Normal, axis, rate, t, reference, earliest),
@@ -188,17 +203,27 @@ namespace KerbNavigator.Domain.Maneuvers
             // Орбита задевает площадку: витков впереди нет.
             if (orbit.Periapsis < radius + ground)
             {
+                choice.Why = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "перицентр {0:0} м ниже площадки {1:0} м", orbit.Periapsis - radius, ground);
                 return choice;
             }
             Path path = Measure(orbit, earliest, site);
+            choice.PathLands = path.Lands;
+            choice.PathArc = path.Arc;
+            choice.PathRetro = path.Retro;
+            choice.PathBrake = path.Brake;
             if (!path.Lands)
             {
+                choice.Why = "путь после схода не садится (Measure)";
                 return choice;
             }
             choice.Landing = path.Retro + BrakeSpare * path.Brake + FinalTime * orbit.Mu / (radius * radius);
             double spare = budget - choice.Landing;
+            choice.Spare = spare;
 
             List<Option> options = Options(orbit, earliest, path, site);
+            choice.Options = options.Count;
+            choice.Why = options.Count == 0 ? "вариантов поворота и ожидания нет" : "ни один вариант не прошёл проверку";
             double cheapest = double.PositiveInfinity;
             double soon = double.PositiveInfinity;
             foreach (Option option in options)
@@ -223,6 +248,7 @@ namespace KerbNavigator.Domain.Maneuvers
                     continue;
                 }
                 affordable = true;
+                choice.Tried++;
                 if (option.Price >= bestPrice)
                 {
                     break;
@@ -257,6 +283,7 @@ namespace KerbNavigator.Domain.Maneuvers
             {
                 choice.Way = PlaneWay.TooDear;
                 choice.Cost = cheapest;
+                choice.Why = "поворот не по карману";
             }
             return choice;
         }
