@@ -213,6 +213,12 @@ namespace KerbNavigator.Maneuvers
         public bool Igniting { get; private set; }
 
         /// <summary>
+        /// На аппарате нет электричества (2026-12-05): маховики не работают, SAS не поворачивает, и окно молча стояло на
+        /// «Разворот к узлу: 159,2°» (Space-Hotel-20 в тени, заряд 0 из 40965). Проверяется раз в секунду.
+        /// </summary>
+        public bool NoPower { get; private set; }
+
+        /// <summary>
         /// Что с выгоревшей ступенью - ключ строки: <c>execStage</c> - переключаю,
         /// <c>execStageLocked</c> - жду, пока снимут блокировку; <c>null</c> - тяга есть.
         /// </summary>
@@ -548,6 +554,15 @@ namespace KerbNavigator.Maneuvers
                 double ignoredThrust, ignoredIsp;
                 AutoStaging.Engines(_vessel, _engines, out ignoredThrust, out ignoredIsp);
                 ThrustReference.Take(this, _vessel);
+                double charge, chargeMax;
+                _vessel.GetConnectedResourceTotals(PartResourceLibrary.ElectricityHashcode, out charge, out chargeMax, true);
+                bool noPower = chargeMax > 0.0 && charge < 0.01;
+                if (noPower && !NoPower)
+                {
+                    Debug.Log("[KerbNavigator] нет электричества: заряд " + charge.ToString("0.0", CultureInfo.InvariantCulture)
+                        + " из " + chargeMax.ToString("0", CultureInfo.InvariantCulture) + ", маховики не повернут аппарат");
+                }
+                NoPower = noPower;
                 _enginesAt = Time.realtimeSinceStartup;
             }
 

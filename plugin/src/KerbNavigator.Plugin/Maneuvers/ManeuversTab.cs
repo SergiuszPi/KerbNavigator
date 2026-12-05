@@ -2861,7 +2861,8 @@ namespace KerbNavigator.Maneuvers
         /// </summary>
         private string ExecStatus(double now)
         {
-            string note = (_executor.Igniting ? T("execWillIgnite") : string.Empty) + LongNote();
+            string note = (_executor.Igniting ? T("execWillIgnite") : string.Empty) + LongNote()
+                + (_executor.NoPower ? T("execNoPower") : string.Empty);
             switch (_executor.Current)
             {
                 case ManeuverExecutor.Phase.Coast:
