@@ -139,6 +139,9 @@ namespace KerbNavigator.Maneuvers
         private BurnWatch _watch;
         private LongBurnWatch _longWatch;
 
+        /// <summary>Причина, по которой модели долгого разгона нет, - последняя названная в журнале (SayLongWhy).</summary>
+        private string _longWhy;
+
         /// <summary>
         /// Узел - поворот плоскости, и разгон долгий (2026-12-04, вылет «Рудовоза»): тяга по остатку скорости до плоскости
         /// цели (<see cref="PlaneBurn.ToGo"/>), а не по долям узла относительно орбиты. Плоскость цели, энергия и момент
@@ -399,6 +402,7 @@ namespace KerbNavigator.Maneuvers
             _stalled = false;
             _watch = null;
             _longWatch = null;
+            _longWhy = null;
             Delivered = 0.0;
             Planned = deltaV;
             _noThrustAt = -1f;
@@ -417,8 +421,8 @@ namespace KerbNavigator.Maneuvers
                 Enough ? string.Empty : ", ступеням Δv не хватит",
                 Igniting ? ", двигатели включит ступень" : string.Empty,
                 Long && _turn ? string.Format(", разгон долгий - {0:0}° витка, поворот плоскости: тяга по остатку до плоскости цели", Arc)
-                : Long ? string.Format(", разгон долгий - {0:0}° витка, потратит {1:0} м/с: тяга по орбите, конец по энергии",
-                    Arc, Predicted) : string.Empty,
+                : Long ? string.Format(", разгон долгий - {0:0}° витка, потратит {1}: тяга по орбите, конец по энергии",
+                    Arc, double.IsNaN(Predicted) ? "не посчитано (причина ниже)" : Predicted.ToString("0", CultureInfo.InvariantCulture) + " м/с") : string.Empty,
                 Current == Phase.Coast ? ", разворот - за час до начала, до того ускорение с нынешней осью" : string.Empty));
             return null;
         }
@@ -1088,6 +1092,7 @@ namespace KerbNavigator.Maneuvers
             Orbit plan = _node.nextPatch;
             if (plan == null)
             {
+                SayLongWhy("у узла нет следующего участка орбиты");
                 return;
             }
             double now = Planetarium.GetUniversalTime();
@@ -1095,15 +1100,31 @@ namespace KerbNavigator.Maneuvers
             OrbitShape shape = OrbitShape.Of(V(orbit.getRelativePositionAtUT(now)), V(orbit.getOrbitalVelocityAtUT(now)),
                 _vessel.mainBody.gravParameter, now);
             double start, duration, used;
+            string why;
             if (!LongBurn.Plan(shape, V(plan.getRelativePositionAtUT(_node.UT)), V(plan.getOrbitalVelocityAtUT(_node.UT)),
-                V(_node.DeltaV), stages, BurnStart, out start, out duration, out used))
+                V(_node.DeltaV), stages, BurnStart, out start, out duration, out used, out why))
             {
+                SayLongWhy(why);
                 return;
             }
             double lag = Burn.SpoolLag(duration);
             BurnStart = start - lag;
             Duration = duration + lag;
             Predicted = used;
+        }
+
+        /// <summary>
+        /// Почему модели долгого разгона нет (2026-12-06): «потратит NaN м/с» в строке запуска ничего не объясняло. Оценка
+        /// повторяется раз в несколько секунд, поэтому строка - только когда причина новая.
+        /// </summary>
+        private void SayLongWhy(string why)
+        {
+            if (why == _longWhy)
+            {
+                return;
+            }
+            _longWhy = why;
+            Debug.Log("[KerbNavigator] долгий разгон: модели нет, начало по половине Δv - " + why);
         }
 
         private static Vec3 V(Vector3d v)

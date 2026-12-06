@@ -55,16 +55,41 @@ namespace KerbNavigator.Domain.Maneuvers
         public static bool Plan(OrbitShape orbit, Vec3 planPosition, Vec3 planVelocity, Vec3 node,
             IList<BurnStage> stages, double guess, out double start, out double duration, out double used)
         {
+            string why;
+            return Plan(orbit, planPosition, planVelocity, node, stages, guess, out start, out duration, out used, out why);
+        }
+
+        /// <summary>
+        /// То же, но с причиной отказа (2026-12-06): «Heights» дал долгий разгон 917 м/с, в журнале «потратит NaN», и из пяти
+        /// мест, где модель молча возвращала <c>false</c>, не было видно, какое сработало.
+        /// </summary>
+        public static bool Plan(OrbitShape orbit, Vec3 planPosition, Vec3 planVelocity, Vec3 node,
+            IList<BurnStage> stages, double guess, out double start, out double duration, out double used, out string why)
+        {
+            why = null;
             start = guess;
             duration = double.NaN;
             used = double.NaN;
-            if (!orbit.Closed || stages == null || stages.Count == 0 || node.Length <= 0.0)
+            if (!orbit.Closed)
             {
+                why = "нынешняя орбита незамкнута";
+                return false;
+            }
+            if (stages == null || stages.Count == 0)
+            {
+                why = "ступеней с Δv нет";
+                return false;
+            }
+            if (node.Length <= 0.0)
+            {
+                why = "узел нулевой";
                 return false;
             }
             OrbitShape plan = OrbitShape.Of(planPosition, planVelocity, orbit.Mu, orbit.Time);
             if (plan.Eccentricity < MinEccentricity)
             {
+                why = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "орбита по плану почти круговая (эксцентриситет {0:0.000}), «вдаль» не определено", plan.Eccentricity);
                 return false;
             }
             Vec3 far = plan.Far;
@@ -78,6 +103,8 @@ namespace KerbNavigator.Domain.Maneuvers
             double miss, time, spent;
             if (!Miss(orbit, t, node, energy, stages, far, normal, out miss, out time, out spent))
             {
+                why = "модель разгона не кончилась с предполагаемого начала: ступеням не хватило Δv или отдано больше "
+                    + MaxOverrun.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " Δv узла";
                 return false;
             }
             double slope = rate;
@@ -90,6 +117,7 @@ namespace KerbNavigator.Domain.Maneuvers
                 double nextMiss, nextTime, nextSpent;
                 if (!Miss(orbit, next, node, energy, stages, far, normal, out nextMiss, out nextTime, out nextSpent))
                 {
+                    why = "модель разгона не кончилась при подборе начала (сдвиг " + shift.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " с)";
                     return false;
                 }
                 // Наклон - поворот «вдаль» на секунду сдвига; не того знака - по угловой скорости.
@@ -102,6 +130,8 @@ namespace KerbNavigator.Domain.Maneuvers
             }
             if (Math.Abs(miss) >= Tolerance)
             {
+                why = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "подбор начала не сошёлся за {0} шагов: промах {1:0.00}°", Iterations, miss * 180.0 / Math.PI);
                 return false;
             }
             start = t;

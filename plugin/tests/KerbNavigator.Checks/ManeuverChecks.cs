@@ -4060,6 +4060,14 @@ namespace KerbNavigator.Checks
             True("почти круговой план - начало по половине Δv",
                 !LongBurn.Plan(OrbitShape.Of(low, lowSpeed, KerbinMu, 0.0), low, lowSpeed * 1.01,
                     new Vec3(0.0, 0.0, 22.0), new[] { Steady(1.0) }, 100.0, out start, out duration, out spent));
+            // Причина отказа названа (2026-12-06): «потратит NaN» в журнале не говорил, какой из отказов сработал.
+            string why;
+            LongBurn.Plan(OrbitShape.Of(low, lowSpeed, KerbinMu, 0.0), low, lowSpeed * 1.01,
+                new Vec3(0.0, 0.0, 22.0), new[] { Steady(1.0) }, 100.0, out start, out duration, out spent, out why);
+            True("почти круговой план - причина названа: " + why, why != null && why.Contains("почти круговая"));
+            LongBurn.Plan(OrbitShape.Of(low, lowSpeed, KerbinMu, 0.0), low, lowSpeed * 1.01,
+                new Vec3(0.0, 0.0, 22.0), new BurnStage[0], 100.0, out start, out duration, out spent, out why);
+            True("нет ступеней - причина названа: " + why, why != null && why.Contains("ступеней"));
         }
 
         /// <summary>
