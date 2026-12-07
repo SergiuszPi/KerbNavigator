@@ -2,6 +2,12 @@
 
 Состояние на 2026-12-04: **отправлена**, pull request [KSP-CKAN/NetKAN#11968](https://github.com/KSP-CKAN/NetKAN/pull/11968). Ждём проверки CI и ответа ревьюеров NetKAN.
 
+2026-12-07: выпущен релиз [v0.2.0](https://github.com/SergiuszPi/KerbNavigator/releases/tag/v0.2.0) со всеми правками после
+0.1.0. Заявку менять не нужно: `$kref` указывает на репозиторий, и бот CKAN берёт последний релиз GitHub сам, после
+слияния заявки - каждый новый. В CKAN попадает только релиз с архивом, коммиты в `master` - нет. Новый релиз:
+поднять версию в `plugin/Directory.Build.props`, `KerbNavigator.version`, `README.md` и `README.ru.md`, собрать
+`tools/pack-release.sh` из чистой копии `master`, тег `v<версия>` и релиз с архивом.
+
 ## Что готово
 
 - `ckan/KerbNavigator.netkan` - файл заявки в формате YAML, сверен с правилами ревьюеров NetKAN
