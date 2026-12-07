@@ -105,6 +105,17 @@ function edgeCost(edge: Edge, from: NodeId, opts: RouteOptions): number {
   return edge.dv;
 }
 
+/** Планета, в чьей системе тело: сама планета или родитель спутника. */
+function planetOf(graph: Graph, id: BodyId | undefined): BodyId | undefined {
+  let body = id !== undefined ? graph.bodyById.get(id) : undefined;
+  while (body && body.parent !== null) {
+    const parent = graph.bodyById.get(body.parent);
+    if (!parent || parent.parent === null) break;
+    body = parent;
+  }
+  return body?.id ?? id;
+}
+
 /**
  * Дейкстра. Узлов меньше сотни, так что обычная очередь с линейным выбором
  * минимума быстрее любой кучи и читается лучше.
@@ -120,6 +131,21 @@ function shortestPath(
   const dist = new Map<NodeId, number>([[from, 0]]);
   const prev = new Map<NodeId, { node: NodeId; edge: Edge }>();
   const unvisited = new Set<NodeId>(graph.nodes);
+
+  // Прямое ребро между планетами - только между планетой отлёта и планетой
+  // цели (2026-12-07, так же в плагине: RouteFinder.ShortestPath). Kerbin →
+  // Dres шёл через Duna: захват у неё атмосферой бесплатен, а прямое ребро
+  // Duna → Dres - точный переход Хомана против чисел карты с запасом у пути
+  // через хаб. Крюк выходил дешевле на 100 м/с и стоил игроку ожидания окна
+  // у Duna 2 года. Остановку у третьей планеты задают через findRouteVia.
+  const planetFrom = planetOf(graph, parseNode(from)?.body);
+  const planetTo = planetOf(graph, parseNode(to)?.body);
+  const thirdPlanet = (edge: Edge): boolean => {
+    if (!edge.breakdown || graph.bodyById.get(edge.body)?.parent !== null) return false;
+    const a = parseNode(edge.a)?.body;
+    const b = parseNode(edge.b)?.body;
+    return !((a === planetFrom && b === planetTo) || (a === planetTo && b === planetFrom));
+  };
 
   while (unvisited.size > 0) {
     let current: NodeId | null = null;
@@ -139,6 +165,7 @@ function shortestPath(
     for (const edge of graph.adjacency.get(current) ?? []) {
       const next = otherEnd(edge, current);
       if (!unvisited.has(next)) continue;
+      if (thirdPlanet(edge)) continue;
       const candidate = best + edgeCost(edge, current, opts);
       if (candidate < (dist.get(next) ?? Infinity)) {
         dist.set(next, candidate);

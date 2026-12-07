@@ -5038,6 +5038,63 @@
       "totalMaxReference": 1990
     },
     {
+      "name": "kerbin-dres-no-detour",
+      "checks": "Без остановок к третьей планете не заходит: через Duna с бесплатным аэроторможением и прямым ребром к Dres было дешевле на 100 м/с (2026-12-07), путь обязан идти через хаб.",
+      "pack": "stock",
+      "from": "kerbin:low",
+      "to": "dres:low",
+      "options": {
+        "aerobraking": true,
+        "returnTrip": false
+      },
+      "approximate": false,
+      "stepCount": 4,
+      "steps": [
+        {
+          "kind": "ejection",
+          "edgeId": "kerbin:low->kerbin:elliptical",
+          "body": "kerbin",
+          "aerobraked": false,
+          "isReturn": false,
+          "isRange": false,
+          "dvReference": 950,
+          "dvMaxReference": 950
+        },
+        {
+          "kind": "transfer",
+          "edgeId": "system:transfer->dres:intercept",
+          "body": "dres",
+          "aerobraked": false,
+          "isReturn": false,
+          "isRange": false,
+          "dvReference": 610,
+          "dvMaxReference": 610
+        },
+        {
+          "kind": "plane-change",
+          "edgeId": "system:transfer->dres:intercept",
+          "body": "dres",
+          "aerobraked": false,
+          "isReturn": false,
+          "isRange": true,
+          "dvReference": 0,
+          "dvMaxReference": 1010
+        },
+        {
+          "kind": "capture",
+          "edgeId": "dres:low->dres:intercept",
+          "body": "dres",
+          "aerobraked": false,
+          "isReturn": false,
+          "isRange": false,
+          "dvReference": 1290,
+          "dvMaxReference": 1290
+        }
+      ],
+      "totalMinReference": 2850,
+      "totalMaxReference": 3860
+    },
+    {
       "name": "kerbin-keostationary",
       "checks": "Синхронная орбита - узел, до которого сторонний планировщик не дошёл.",
       "pack": "stock",

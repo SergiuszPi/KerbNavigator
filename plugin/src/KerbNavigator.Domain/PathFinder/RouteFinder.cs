@@ -254,6 +254,32 @@ namespace KerbNavigator.Domain.PathFinder
         }
 
         /// <summary>
+        /// Прямое ребро между планетами, у которого хотя бы один конец - не
+        /// планета отлёта и не планета цели участка.
+        /// </summary>
+        private static bool IsThirdPlanetEdge(Edge edge, string rootId,
+                                              string planetFrom, string planetTo)
+        {
+            if (!edge.Composite || rootId == null || edge.BodyId != rootId)
+            {
+                return false;
+            }
+            string a = edge.A.BodyId, b = edge.B.BodyId;
+            return !(a == planetFrom && b == planetTo || a == planetTo && b == planetFrom);
+        }
+
+        /// <summary>Планета, в чьей системе тело: сама планета или родитель спутника.</summary>
+        private static string PlanetOf(IBodySet bodies, string id, string rootId)
+        {
+            IBodyData body = bodies != null ? bodies.ById(id) : null;
+            while (body != null && body.ParentId != null && body.ParentId != rootId)
+            {
+                body = bodies.ById(body.ParentId);
+            }
+            return body != null ? body.Id : id;
+        }
+
+        /// <summary>
         /// Узлов меньше сотни, поэтому обычный перебор с линейным выбором
         /// минимума быстрее приоритетной очереди и читается понятнее.
         /// </summary>
@@ -285,6 +311,17 @@ namespace KerbNavigator.Domain.PathFinder
                 ? graph.Bodies.Root.Id
                 : null;
 
+            // Прямое ребро между планетами - только между планетой отлёта и
+            // планетой цели (2026-12-07). Кербин → Дрес шёл через Дюну: захват
+            // у неё атмосферой бесплатен, а прямое ребро Дюна → Дрес - точный
+            // переход Хомана против чисел карты с запасом у пути через
+            // межпланетное пространство (захват у Дреса 1 290). Крюк выходил
+            // дешевле на 100 м/с и стоил игроку ожидания окна у Дюны 2 года.
+            // Остановку у третьей планеты игрок заказывает сам, отдельным
+            // участком. Внутри системы одной планеты крюк остаётся.
+            string planetFrom = PlanetOf(graph.Bodies, from.BodyId, rootId);
+            string planetTo = PlanetOf(graph.Bodies, to.BodyId, rootId);
+
             while (unvisited.Count > 0)
             {
                 bool found = false;
@@ -311,6 +348,7 @@ namespace KerbNavigator.Domain.PathFinder
                 {
                     NodeId next = edge.OtherEnd(current);
                     if (!unvisited.Contains(next)) continue;
+                    if (IsThirdPlanetEdge(edge, rootId, planetFrom, planetTo)) continue;
 
                     double candidate = best + EdgeCost(edge, current, opts, rootId);
                     double known;

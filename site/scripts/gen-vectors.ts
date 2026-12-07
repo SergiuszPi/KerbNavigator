@@ -95,6 +95,17 @@ const CASES: readonly Case[] = [
     checks: 'Перелёт между планетами минуя Kerbin - маршрут помечается приближённым.',
   },
   {
+    name: 'kerbin-dres-no-detour',
+    pack: 'stock',
+    from: 'kerbin:low',
+    to: 'dres:low',
+    options: { aerobraking: true, returnTrip: false },
+    checks:
+      'Без остановок к третьей планете не заходит: через Duna с бесплатным ' +
+      'аэроторможением и прямым ребром к Dres было дешевле на 100 м/с ' +
+      '(2026-12-07), путь обязан идти через хаб.',
+  },
+  {
     name: 'kerbin-keostationary',
     pack: 'stock',
     from: 'kerbin:surface',

@@ -55,6 +55,7 @@ namespace KerbNavigator.Checks
             CheckWindows(vectors);
             CheckMoonList(vectors);
             CheckDirectEdge(vectors);
+            CheckNoThirdPlanet(vectors);
 
             Console.WriteLine(new string('=', 70));
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -941,9 +942,11 @@ namespace KerbNavigator.Checks
                     graph, 0.0, found, legs),
                 "Ejection ike 180", "Capture duna aero 30", "Circularize duna aero 360", "TransferBurn duna 1500", "PlaneChange dres 0", "Capture dres 1300");
 
-            // Два перелёта подряд: прилёт к Дюне - по гиперболе, у него своя цена по окну.
-            ExpectSteps("Кербин → Дрес с аэроторможением через Дюну: как раньше",
-                TransferWindows.Apply(RouteFinder.Find(graph, ParseNode("kerbin:low"), ParseNode("dres:low"), aero), graph, 0.0, found, legs),
+            // Два перелёта подряд: прилёт к Дюне - по гиперболе, у него своя цена по окну. С 2026-12-07 сам
+            // Кербин → Дрес к Дюне не заходит (CheckNoThirdPlanet), поэтому остановку у неё задаёт игрок.
+            ExpectSteps("Кербин → Дюна → Дрес с аэроторможением: два окна подряд",
+                TransferWindows.Apply(RouteFinder.Find(graph,
+                    new[] { ParseNode("kerbin:low"), ParseNode("duna:low"), ParseNode("dres:low") }, aero), graph, 0.0, found, legs),
                 "TransferBurn kerbin 1071", "PlaneChange duna 0", "Capture duna aero 295", "Circularize duna aero 360",
                 "TransferBurn duna 1500", "PlaneChange dres 0", "Capture dres 1300");
 
@@ -1192,6 +1195,81 @@ namespace KerbNavigator.Checks
                 + (firstCircularized != null ? " (есть у " + firstCircularized + ")" : ""), circularized, 0.0);
             Expect(pack + ": состав строк от окна не зависит"
                 + (firstShape != null ? " (зависит у " + firstShape + ")" : ""), shapeDiffers, 0.0);
+        }
+
+        /// <summary>
+        /// Маршрут без остановок не заходит к третьей планете (2026-12-07). Прямое ребро Дюна ↔ Дрес -
+        /// точный переход Хомана, а путь Кербин → Дрес через межпланетное пространство идёт по числам карты Δv
+        /// с запасом: захват у Дреса 1 290. Кербин → Дюна с бесплатным аэроторможением и дальше прямым ребром
+        /// выходил на 100 м/с дешевле, и Дейкстра вела игрока к Дюне ждать окно 2 года ради этих 100 м/с.
+        /// Внутри системы одной планеты крюк остаётся: Кербин → Илу в OPM идёт через Текто по векторам сайта.
+        /// </summary>
+        private static void CheckNoThirdPlanet(JObject vectors)
+        {
+            Console.WriteLine("Маршрут без остановок не заходит к третьей планете:");
+            foreach (string packId in new[] { "stock", "opm" })
+            {
+                var bodies = new FixtureBodySet((JArray)vectors["bodies"][packId], "kerbin");
+                Graph graph = GraphBuilder.Build(bodies,
+                    new FixtureDeltaVSource((JArray)vectors["graphs"][packId]["edges"]));
+                string rootId = bodies.Root.Id;
+
+                int routes = 0, detours = 0;
+                string firstDetour = null;
+                foreach (IBodyData a in bodies.Bodies)
+                {
+                    foreach (IBodyData b in bodies.Bodies)
+                    {
+                        if (a.ParentId == null || b.ParentId == null || a.Id == b.Id)
+                        {
+                            continue;
+                        }
+                        var allowed = new HashSet<string> { PlanetOf(bodies, a.Id), PlanetOf(bodies, b.Id) };
+                        foreach (bool aerobraking in new[] { false, true })
+                        {
+                            Route route = RouteFinder.Find(graph, new NodeId(a.Id, NodeKind.Low), new NodeId(b.Id, NodeKind.Low),
+                                new RouteOptions { Aerobraking = aerobraking, ReturnTrip = true });
+                            if (route == null)
+                            {
+                                continue;
+                            }
+                            routes++;
+                            foreach (Step s in route.Steps)
+                            {
+                                if (s.BodyId != rootId && !allowed.Contains(PlanetOf(bodies, s.BodyId)))
+                                {
+                                    detours++;
+                                    firstDetour = firstDetour ?? a.Id + " → " + b.Id + (aerobraking ? " с аэро" : "")
+                                        + " через " + s.BodyId;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                Expect(packId + ": маршрутов " + routes + ", с третьей планетой"
+                    + (firstDetour != null ? " (например " + firstDetour + ")" : ""), detours, 0.0);
+            }
+
+            var stock = new FixtureBodySet((JArray)vectors["bodies"]["stock"], "kerbin");
+            Graph stockGraph = GraphBuilder.Build(stock,
+                new FixtureDeltaVSource((JArray)vectors["graphs"]["stock"]["edges"]));
+            ExpectSteps("Кербин → Дрес с аэроторможением: через межпланетное пространство",
+                RouteFinder.Find(stockGraph, ParseNode("kerbin:low"), ParseNode("dres:low"),
+                    new RouteOptions { Aerobraking = true, ReturnTrip = false }),
+                "Ejection kerbin 950", "Transfer dres 610", "PlaneChange dres 0-1010", "Capture dres 1290");
+            Console.WriteLine();
+        }
+
+        /// <summary>Планета, в чьей системе тело: сама планета или родитель спутника.</summary>
+        private static string PlanetOf(IBodySet bodies, string id)
+        {
+            IBodyData body = bodies.ById(id);
+            while (body != null && body.ParentId != null && body.ParentId != bodies.Root.Id)
+            {
+                body = bodies.ById(body.ParentId);
+            }
+            return body != null ? body.Id : id;
         }
 
         private static Step FirstOf(Route route, ManeuverKind kind)
