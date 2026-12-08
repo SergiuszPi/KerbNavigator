@@ -69,6 +69,7 @@ namespace KerbNavigator.Checks
             CheckCoastFirst();
             CheckLastWarp();
             CheckWarpNeighbours();
+            CheckLongVessel();
             CheckAoaGuard();
             CheckKicks();
             CheckMoonReturn();
@@ -4878,6 +4879,34 @@ namespace KerbNavigator.Checks
                 }
             }
             return Math.Sign(angle) * moments[moments.Length - 1];
+        }
+
+        /// <summary>
+        /// Длинная связка после ускорения (2026-12-08): DSM-Dres-People развалилась через 12 с после распаковки, на
+        /// доворот ~15° со скоростью SAS. Порог 40 м, доворот не быстрее 0,4°/с, покой до 30 с - в запасе перед разгоном.
+        /// </summary>
+        private static void CheckLongVessel()
+        {
+            Console.WriteLine("Длинная связка после ускорения:");
+            var line = new List<Vec3> { new Vec3(0.0, 0.0, 0.0), new Vec3(0.0, 75.5, 0.0), new Vec3(3.0, 40.0, 0.0) };
+            Near("длина - по самым дальним центрам деталей, м", LongVessel.Span(line), 75.5, 1e-9);
+            Near("наискось - тоже, м", LongVessel.Span(new List<Vec3> { new Vec3(0.0, 0.0, 0.0), new Vec3(30.0, 40.0, 0.0) }), 50.0, 1e-9);
+            Near("одна деталь - ноль", LongVessel.Span(new List<Vec3> { new Vec3(1.0, 2.0, 3.0) }), 0.0, 1e-12);
+            True("DSM-Dres-People одна, 75,5 м - длинная", LongVessel.Applies(75.5));
+            True("DSM-People-Sarnus, 43,7 м - длинная", LongVessel.Applies(43.7));
+            True("лендер DSM, 38,8 м - нет", !LongVessel.Applies(38.8));
+            True("рудовоз, 19,1 м - нет", !LongVessel.Applies(19.1));
+
+            // В журнале 12:56:48: уход 15°, разворот 0,58°/с - ускорение кончилось за 73 с до разгона.
+            Near("как было: запас 73 с (журнал 2026-12-08), с", Burn.WarpLead(15.0, 0.58), 5.0 + Burn.WarpMargin + 1.5 * 15.0 / 0.58, 1e-9);
+            Near("длинная: доворот 0,4°/с и покой до 30 с, с", LongVessel.WarpLead(15.0, 0.58),
+                Burn.WarpLead(15.0, 0.4) + LongVessel.HoldMax - Burn.SettleTime, 1e-9);
+            True(string.Format("длинная: запас {0:0} с - на {1:0} с больше прежнего", LongVessel.WarpLead(15.0, 0.58),
+                LongVessel.WarpLead(15.0, 0.58) - Burn.WarpLead(15.0, 0.58)), LongVessel.WarpLead(15.0, 0.58) > Burn.WarpLead(15.0, 0.58) + 40.0);
+            Near("медленнее 0,4°/с аппарат не ускоряется: 0,2 - его", LongVessel.WarpLead(15.0, 0.2),
+                Burn.WarpLead(15.0, 0.2) + LongVessel.HoldMax - Burn.SettleTime, 1e-9);
+            Near("скорость не измерена - 0,4°/с", LongVessel.WarpLead(15.0, double.NaN), LongVessel.WarpLead(15.0, 0.4), 1e-9);
+            Near("доворот 15° по 0,4°/с при 50 кадрах/с - за 37,5 с, кадров", 15.0 / LongVessel.Step(0.02), 1875.0, 1e-6);
         }
 
         /// <summary>

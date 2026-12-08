@@ -191,6 +191,24 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Ось, которую SAS держит при ускорении и выдержке после него (<see cref="Settle"/>); ноль - взять нынешнюю.</summary>
         private Vector3d _steerAim;
 
+        /// <summary>Длина аппарата по центрам деталей, м, - при запуске; от <see cref="LongVessel.MinLength"/> - длинная связка.</summary>
+        private double _span;
+        private bool _longVessel;
+
+        /// <summary>Длинная связка только что распакована: ось стоит, пока не успокоится (<see cref="LongVessel"/>).</summary>
+        private bool _holdCalm;
+
+        /// <summary>После распаковки длинной связки цель SAS идёт к узлу не быстрее <see cref="LongVessel.Rate"/>.</summary>
+        private bool _slowTurn;
+
+        /// <summary>Покой после распаковки - свой, не <see cref="_calm"/>: тот решает следующее ускорение.</summary>
+        private readonly CalmWatch _unpackCalm = new CalmWatch();
+        private double _unpackedAt = double.NaN;
+        private float _unpackRecordAt;
+
+        /// <summary>Куда смотрит разгон - последнее, что видел <see cref="Settle"/>; для журнала после распаковки.</summary>
+        private Vector3d _lastAim;
+
         /// <summary>Идёт ускорение до часа до разгона (<see cref="Phase.Coast"/>); сколько раз его просили.</summary>
         private bool _coastWarping;
         private int _coastTries;
@@ -404,6 +422,18 @@ namespace KerbNavigator.Maneuvers
             Calming = false;
             Swing = 0.0;
             WarpHeldBy = null;
+            _holdCalm = false;
+            _slowTurn = false;
+            _unpackedAt = double.NaN;
+            _span = Span(_vessel);
+            _longVessel = LongVessel.Applies(_span);
+            if (_longVessel)
+            {
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] длинная связка: {0:0.0} м, деталей {1} - после ускорения ось стоит до покоя (не дольше {2:0} с), "
+                    + "доворот не быстрее {3:0.0}°/с, второго ускорения нет",
+                    _span, _vessel.parts.Count, LongVessel.HoldMax, LongVessel.Rate));
+            }
 
             _throttle = 0f;
             _finished = false;
@@ -585,6 +615,7 @@ namespace KerbNavigator.Maneuvers
                 Estimate(Remaining);
             }
             HoldMode();
+            WatchUnpack(now);
 
             switch (Current)
             {
@@ -597,8 +628,7 @@ namespace KerbNavigator.Maneuvers
                             now >= BurnStart - Burn.TurnLead))
                         {
                             _coastWarping = false;
-                            _steerAim = Vector3d.zero;
-                            _settleUntil = now + Burn.SettleTime;
+                            Unpacked(now);
                             _calm.Reset();
                             if (!Burn.CoastFirst(BurnStart - now))
                             {
@@ -620,7 +650,12 @@ namespace KerbNavigator.Maneuvers
                         break;
                     }
                     SwingProbe.Feed(_vessel, _calm);
-                    if (WarpHeld())
+                    if (_holdCalm)
+                    {
+                        // Длинная связка только что распакована (LongVessel): сперва покой, потом снова ускорение.
+                        Calming = false;
+                    }
+                    else if (WarpHeld())
                     {
                         // Ускорение упаковало бы и распакованного соседа (WarpNeighbours): ждём обычным ходом времени.
                         Calming = false;
@@ -663,7 +698,7 @@ namespace KerbNavigator.Maneuvers
                         {
                             Current = Phase.Wait;
                         }
-                        else if (WarpHeld())
+                        else if (_holdCalm || WarpHeld())
                         {
                             Calming = false;
                             _calm.Disturb();
@@ -710,8 +745,7 @@ namespace KerbNavigator.Maneuvers
                     {
                         // Только что распакован: держать нынешнюю ось, пока детали
                         // улягутся, потом доворачивать (Settle).
-                        _settleUntil = now + Burn.SettleTime;
-                        _steerAim = Vector3d.zero;
+                        Unpacked(now);
                         Current = Phase.Wait;
                     }
                     break;
@@ -742,7 +776,7 @@ namespace KerbNavigator.Maneuvers
                         WarpHeldBy = null;
                         Current = Phase.Burn;
                     }
-                    else if (!WarpHeld() && LastWarpDue(now))
+                    else if (!_longVessel && !WarpHeld() && LastWarpDue(now))
                     {
                         Debug.Log(string.Format(CultureInfo.InvariantCulture,
                             "[KerbNavigator] развёрнут и спокоен за {0:0} с до разгона - ускоряю ещё раз, до {1:0} с: ось {2:0.00}°, изгиб {3:0.00}°",
@@ -920,12 +954,97 @@ namespace KerbNavigator.Maneuvers
             {
                 _steerAim = _vessel.ReferenceTransform.up;
             }
-            if (warping || Current == Phase.Coast || Planetarium.GetUniversalTime() < _settleUntil || aim.sqrMagnitude < 1e-12)
+            if (aim.sqrMagnitude > 1e-12)
             {
+                _lastAim = aim.normalized;
+            }
+            if (warping || Current == Phase.Coast || Planetarium.GetUniversalTime() < _settleUntil || _holdCalm
+                || aim.sqrMagnitude < 1e-12)
+            {
+                return _steerAim;
+            }
+            if (_slowTurn)
+            {
+                // Длинная связка после распаковки (LongVessel, 2026-12-08): цель SAS идёт к узлу не быстрее 0,4°/с,
+                // и SAS видит малую ошибку, а не весь уход за ускорение сразу.
+                Vector3d to = aim.normalized;
+                float step = (float)(LongVessel.Step(Time.deltaTime) * Math.PI / 180.0);
+                _steerAim = ((Vector3d)Vector3.RotateTowards(_steerAim, to, step, 0f)).normalized;
+                if (Vector3d.Angle(_steerAim, to) < 0.05)
+                {
+                    _slowTurn = false;
+                    Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                        "[KerbNavigator] доворот после ускорения кончился через {0:0} с после распаковки, до узла {1:0.0}°",
+                        Planetarium.GetUniversalTime() - _unpackedAt, Angle));
+                }
                 return _steerAim;
             }
             _steerAim = aim.normalized;
             return _steerAim;
+        }
+
+        /// <summary>
+        /// Аппарат только что распакован после ускорения: ось стоит <see cref="Burn.SettleTime"/>, а у длинной связки
+        /// (<see cref="LongVessel"/>, 2026-12-08) - пока не успокоится, потом доворот медленный.
+        /// </summary>
+        private void Unpacked(double now)
+        {
+            _settleUntil = now + Burn.SettleTime;
+            _steerAim = Vector3d.zero;
+            if (!_longVessel)
+            {
+                return;
+            }
+            _holdCalm = true;
+            _slowTurn = true;
+            _unpackCalm.Reset();
+            _unpackedAt = now;
+            _unpackRecordAt = 0f;
+        }
+
+        /// <summary>
+        /// Длинная связка после распаковки: покой (не меньше <see cref="Burn.SettleTime"/>, не дольше
+        /// <see cref="LongVessel.HoldMax"/>) и строка журнала раз в секунду <see cref="LongVessel.Record"/> с.
+        /// </summary>
+        private void WatchUnpack(double now)
+        {
+            if (double.IsNaN(_unpackedAt) || now - _unpackedAt > LongVessel.Record + LongVessel.HoldMax || _vessel.packed)
+            {
+                return;
+            }
+            SwingProbe.Feed(_vessel, _unpackCalm);
+            bool calm = _unpackCalm.Step(Time.deltaTime);
+            double since = now - _unpackedAt;
+            if (_holdCalm && now >= _settleUntil && (calm || since >= LongVessel.HoldMax))
+            {
+                _holdCalm = false;
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] после распаковки {0}: {1:0} с, размах {2:0.00}° (ось {3:0.00}°, изгиб {4:0.00}°) - доворачиваю не быстрее {5:0.0}°/с, до узла {6:0.0}°",
+                    calm ? "успокоился" : "не успокоился, доворачиваю как есть", since, _unpackCalm.Swing, _unpackCalm.QuietAxis,
+                    _unpackCalm.QuietBend, LongVessel.Rate, Angle));
+            }
+            if (since <= LongVessel.Record && Time.realtimeSinceStartup >= _unpackRecordAt)
+            {
+                _unpackRecordAt = Time.realtimeSinceStartup + 1f;
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] после распаковки {0:0.0} с: размах {1:0.00}° (ось {2:0.00}°, изгиб {3:0.00}°), скорость {4:0.00}°/с, "
+                    + "до узла {5:0.0}°, цель SAS от узла {6:0.0}°, {7}",
+                    since, _unpackCalm.Swing, _unpackCalm.QuietAxis, _unpackCalm.QuietBend, SwingRate(), Angle,
+                    _lastAim.sqrMagnitude > 0.5 && _steerAim.sqrMagnitude > 0.5 ? Vector3d.Angle(_steerAim, _lastAim) : double.NaN,
+                    _holdCalm ? "ось стоит" : _slowTurn ? "доворачиваю" : "на узле"));
+            }
+        }
+
+        /// <summary>Длина аппарата - наибольшее расстояние между центрами деталей, м (<see cref="LongVessel.Span"/>).</summary>
+        private static double Span(Vessel vessel)
+        {
+            var centres = new List<Vec3>(vessel.parts.Count);
+            for (int i = 0; i < vessel.parts.Count; i++)
+            {
+                Vector3 p = vessel.parts[i].transform.position;
+                centres.Add(new Vec3(p.x, p.y, p.z));
+            }
+            return LongVessel.Span(centres);
         }
 
         /// <summary>
@@ -1096,7 +1215,8 @@ namespace KerbNavigator.Maneuvers
             CelestialBody body = _vessel.mainBody;
             double drift = Burn.FrameDrift(RotatingSeconds(now, BurnStart - Burn.WarpMargin), body.rotationPeriod);
             double rate = _turnRate;
-            double lead = Burn.WarpLead(drift, rate);
+            // Длинная связка (LongVessel, 2026-12-08): после распаковки ждёт покоя до 30 с и доворачивает не быстрее 0,4°/с.
+            double lead = _longVessel ? LongVessel.WarpLead(drift, rate) : Burn.WarpLead(drift, rate);
             if (lead > Burn.SettleTime + Burn.WarpMargin + 1.0)
             {
                 Debug.Log(string.Format("[KerbNavigator] ускорение закончу за {0:0} с до разгона: за него аппарат уйдёт на " +
