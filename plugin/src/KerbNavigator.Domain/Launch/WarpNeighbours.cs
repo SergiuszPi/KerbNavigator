@@ -15,8 +15,16 @@ namespace KerbNavigator.Domain.Launch
     public static class WarpNeighbours
     {
         /// <summary>
-        /// Мешает ли сосед ускорению: распакован и длинный, по тому же порогу, что и свой аппарат
-        /// (<see cref="LongVessel.MinLength"/>, 40 м). До 2026-12-08 мешал сосед от 50 деталей, и отстыкованный от той
+        /// Длиннее стольких метров сосед мешает ускорению. 2026-12-08 автор поднял с 40 м (<see cref="LongVessel.MinLength"/>)
+        /// до 50 м, как у безопасного поворота (<see cref="LongVessel.SafeTurnLength"/>): DSM-People-Sarnus 43,7 м и отели
+        /// Space-Hotel 44-49 м ускорению больше не мешают, хотя Sarnus разваливался, - это выбор автора. Дюнолет 51-57 м
+        /// по-прежнему мешает.
+        /// </summary>
+        public const double MinLength = 50.0;
+
+        /// <summary>
+        /// Мешает ли сосед ускорению: распакован и длинный
+        /// (<see cref="MinLength"/>, с 2026-12-08 50 м; до того 40 м, как свой аппарат). Ещё раньше мешал сосед от 50 деталей, и отстыкованный от той
         /// же станции ускоритель DSM-Booster-ЖТ+ОК (120 деталей, 17.4 м, компактный и жёсткий) запретил ускорение за
         /// 4 ч 44 мин до разгона: автору пришлось бы ждать их при обычном ходе времени. Ломаются длинные гибкие связки,
         /// а не многодетальные: станция 67.8-85.6 м.
@@ -25,7 +33,7 @@ namespace KerbNavigator.Domain.Launch
         /// <param name="packed">Упакован ли он (на рельсах).</param>
         public static bool Blocks(double length, bool packed)
         {
-            return !packed && LongVessel.Applies(length);
+            return !packed && length >= MinLength;
         }
     }
 }

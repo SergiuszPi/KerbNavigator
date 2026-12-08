@@ -372,6 +372,9 @@ namespace KerbNavigator.Maneuvers
         private double _scaleMark;
         private double _scaleMarkAt;
 
+        /// <summary>Замер сопротивления - только через секунду после тяги (<see cref="ThrustQuiet"/>, 2026-12-08).</summary>
+        private ThrustQuiet _thrustQuiet = new ThrustQuiet();
+
         /// <summary>Торможение по последнему расчёту с воздухом: чем кончится и где остановится.</summary>
         private BrakeStop _stop;
         private Vec3 _stopPoint;
@@ -793,6 +796,7 @@ namespace KerbNavigator.Maneuvers
             _scaleSteady = false;
             _scaleMark = double.NaN;
             _scaleMarkAt = 0.0;
+            _thrustQuiet = new ThrustQuiet();
             _stop = new BrakeStop();
             Correcting = false;
             PointMiss = double.NaN;
@@ -2200,7 +2204,14 @@ namespace KerbNavigator.Maneuvers
         private void MeasureDrag(Vector3d surface, double speed)
         {
             double density = _vessel.atmDensity;
-            if (density <= 1e-6 || speed < 1.0 || _throttle > 0.01f)
+            // Сперва тишина после тяги: ручка нуль, а двигатель и сглаженное ускорение игры ещё тянут (ThrustQuiet).
+            if (!_thrustQuiet.Step(TimeWarp.fixedDeltaTime, _throttle, AutoStaging.Thrust(_engines)))
+            {
+                _scaleSteady = false;
+                _scaleMark = double.NaN;
+                return;
+            }
+            if (density <= 1e-6 || speed < 1.0)
             {
                 return;
             }

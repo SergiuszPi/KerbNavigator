@@ -35,7 +35,7 @@ namespace KerbNavigator.Domain.Launch
         /// С такой длины, м, безопасный поворот включается сам (<see cref="SafeTurn"/>): 2026-12-08 автор поднял с
         /// <see cref="MinLength"/> до 50 м. DSM-People-Sarnus 43,7 м и отели Space-Hotel 44-49 м теперь поворачиваются
         /// со скоростью SAS, пока автор не включит переключатель сам. Сосед при ускорении (<see cref="WarpNeighbours"/>)
-        /// по-прежнему от <see cref="MinLength"/>.
+        /// с того же дня тоже от 50 м (<see cref="WarpNeighbours.MinLength"/>).
         /// </summary>
         public const double SafeTurnLength = 50.0;
 

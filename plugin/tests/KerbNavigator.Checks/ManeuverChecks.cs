@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using KerbNavigator.Domain.Launch;
 using KerbNavigator.Domain.Maneuvers;
 
@@ -2848,6 +2849,7 @@ namespace KerbNavigator.Checks
             CheckAirPredict();
             CheckAirTrim();
             CheckAside();
+            CheckThrustQuiet();
             CheckBrakeDirection();
 
             // Сильная тяга в густом воздухе: падение гаснет раньше, чем набралась доля расчёта. Раньше
@@ -2956,6 +2958,73 @@ namespace KerbNavigator.Checks
             // Орбита выше атмосферы и не пересекает её - тоже.
             True("орбита не входит в атмосферу - не садится",
                 !PointLanding.Predict(orbit, 0.0, 0.0, axis, body.Rate, body.Radius, lander, AirSite, air).Lands);
+        }
+
+        /// <summary>
+        /// Замер сопротивления после поправки тягой (2026-12-08, Дюна, 20 т, 125 кН): сопротивление 0,2 м/с², тяга
+        /// против потока 6,25 м/с², ручка в нуль, а двигатель гаснет за 0,3 с (предположение: журнал этого не пишет),
+        /// и ускорение игры - среднее за 5 кадров по 0,02 с. Замер к расчёту сглаживается за 2 с, как в LandingPilot.
+        /// По прежнему правилу (мерить, как только ручка в нуле) он уходил вверх на проценты - в игре 5-13 %.
+        /// </summary>
+        private static void CheckThrustQuiet()
+        {
+            Console.WriteLine("Замер сопротивления после тяги:");
+            const double dt = 0.02, drag = 0.2, push = 6.25, fade = 0.3;
+            for (int rule = 0; rule < 2; rule++)
+            {
+                var quiet = new ThrustQuiet();
+                var frames = new Queue<double>();
+                double scale = 1.0;
+                bool disturbed = false;
+                for (int i = 0; i < 400; i++)
+                {
+                    double t = i * dt;
+                    double throttle = t < 2.0 ? 1.0 : 0.0;
+                    double share = t < 2.0 ? 1.0 : Math.Max(0.0, 1.0 - (t - 2.0) / fade);
+                    double thrust = push * share;
+                    frames.Enqueue(drag + thrust);
+                    if (frames.Count > 5)
+                    {
+                        frames.Dequeue();
+                    }
+                    double sum = 0.0;
+                    foreach (double f in frames)
+                    {
+                        sum += f;
+                    }
+                    double along = sum / frames.Count;
+                    bool measure = rule == 0 ? throttle <= 0.01 : quiet.Step(dt, throttle, thrust * 20.0);
+                    if (rule == 1 && quiet.Disturbed && t > 2.0)
+                    {
+                        disturbed = true;
+                    }
+                    if (measure)
+                    {
+                        scale += (along / drag - scale) * Math.Min(1.0, dt / 2.0);
+                    }
+                }
+                if (rule == 0)
+                {
+                    True(string.Format(CultureInfo.InvariantCulture, "прежнее правило: замер к расчёту ушёл на {0:0.0} % (в игре 5-13 %)",
+                        (scale - 1.0) * 100.0), scale - 1.0 > 0.05);
+                }
+                else
+                {
+                    True(string.Format(CultureInfo.InvariantCulture, "секунда тишины после тяги: замер к расчёту {0:0.0000} - не тронут",
+                        scale), Math.Abs(scale - 1.0) < 1e-9);
+                    True("в тишине окно «устоялся» начинается заново", disturbed);
+                }
+            }
+            var q = new ThrustQuiet();
+            q.Step(0.02, 0.0, 125.0);
+            True("ручка ноль, двигатель тянет 125 кН - не мерить", q.Disturbed);
+            for (int i = 0; i < 49; i++)
+            {
+                q.Step(0.02, 0.0, 0.0);
+            }
+            True("0,98 с без тяги - ещё рано", q.Disturbed);
+            True("1 с без тяги - мерить", q.Step(0.02, 0.0, 0.0));
+            True("тяга 5 Н (остаток расчёта) - не тяга", q.Step(0.02, 0.0, 0.005));
         }
 
         /// <summary>
@@ -5066,9 +5135,12 @@ namespace KerbNavigator.Checks
             Console.WriteLine("Сосед при ускорении времени:");
             True("станция 67.8 м, распакована - не ускорять", WarpNeighbours.Blocks(67.8, false));
             True("она же упакована - ускорение её не трогает", !WarpNeighbours.Blocks(67.8, true));
-            True("40 м, распакован - уже длинный", WarpNeighbours.Blocks(40.0, false));
+            True("50 м, распакован - уже длинный (с 2026-12-08, прежде 40)", WarpNeighbours.Blocks(50.0, false));
+            True("Дюнолет 51 м, распакован - не ускорять", WarpNeighbours.Blocks(51.0, false));
+            True("DSM-People-Sarnus 43.7 м - ускорять можно (прежде мешал)", !WarpNeighbours.Blocks(43.7, false));
+            True("Space-Hotel 49 м - ускорять можно", !WarpNeighbours.Blocks(49.0, false));
             True("ускоритель 120 деталей, 17.4 м - ускорять можно", !WarpNeighbours.Blocks(17.4, false));
-            True("39.9 м - ещё короткий", !WarpNeighbours.Blocks(39.9, false));
+            True("49.9 м - ещё короткий", !WarpNeighbours.Blocks(49.9, false));
             True("космонавт или флаг - одна деталь, длина 0", !WarpNeighbours.Blocks(0.0, false));
             True("длина не измерена - не мешает", !WarpNeighbours.Blocks(double.NaN, false));
             True("безопасный поворот, не выбирали: станция 67.8 м - включён", LongVessel.SafeTurn(null, 67.8));
