@@ -4925,6 +4925,10 @@ namespace KerbNavigator.Checks
             True("39.9 м - ещё короткий", !WarpNeighbours.Blocks(39.9, false));
             True("космонавт или флаг - одна деталь, длина 0", !WarpNeighbours.Blocks(0.0, false));
             True("длина не измерена - не мешает", !WarpNeighbours.Blocks(double.NaN, false));
+            True("безопасный поворот, не выбирали: станция 67.8 м - включён", LongVessel.SafeTurn(null, 67.8));
+            True("не выбирали: ускоритель 17.4 м - выключен", !LongVessel.SafeTurn(null, 17.4));
+            True("автор выключил у станции 67.8 м - выключен", !LongVessel.SafeTurn(false, 67.8));
+            True("автор включил у ускорителя 17.4 м - включён", LongVessel.SafeTurn(true, 17.4));
         }
 
         /// <summary>

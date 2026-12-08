@@ -49,6 +49,18 @@ namespace KerbNavigator.Domain.Launch
             return length >= MinLength;
         }
 
+        /// <summary>
+        /// Безопасный поворот (переключатель у «Выполнить манёвр», 2026-12-08, просьба автора): выбор автора, а пока его
+        /// нет - по длине (<see cref="Applies"/>). Станция 67,8 м разворачивалась к узлу на 92° почти 4 минуты игрового
+        /// времени, а игра на ней идёт вдвое медленнее часов: автор хочет решать сам, ломается ли его связка.
+        /// </summary>
+        /// <param name="choice">Что выбрал автор для этого аппарата; <c>null</c> - не выбирал.</param>
+        /// <param name="length">Длина аппарата, м (<see cref="Span"/>).</param>
+        public static bool SafeTurn(bool? choice, double length)
+        {
+            return choice ?? Applies(length);
+        }
+
         /// <summary>Длина - наибольшее расстояние между центрами деталей, м; пусто - ноль.</summary>
         public static double Span(IList<Vec3> centres)
         {

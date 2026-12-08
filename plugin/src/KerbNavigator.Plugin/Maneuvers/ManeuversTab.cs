@@ -237,6 +237,7 @@ namespace KerbNavigator.Maneuvers
         private NodeChoice? _pendingWhere;
         private bool _all;
         private bool? _pendingAll;
+        private bool? _pendingSafeTurn;
 
         // --- Возврат с луны (2026-11-01): перицентр у планеты и «Наклонение 0°».
         private bool _returnFlat;
@@ -802,6 +803,7 @@ namespace KerbNavigator.Maneuvers
         void ICompactPage.DrawCompactExtras(float width, WindowStyles styles)
         {
             DrawExecAll(styles);
+            DrawSafeTurn(styles, 0f);
         }
 
         private bool LoadSystem()
@@ -887,6 +889,15 @@ namespace KerbNavigator.Maneuvers
                 _homeShare = _pendingHomeShare.Value;
                 _pendingHomeShare = null;
                 _dirty = true;
+            }
+            if (_pendingSafeTurn.HasValue)
+            {
+                Vessel safeVessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
+                if (safeVessel != null)
+                {
+                    SafeTurnChoice.Set(safeVessel, _pendingSafeTurn.Value);
+                }
+                _pendingSafeTurn = null;
             }
             if (_pendingAll.HasValue)
             {
@@ -3734,6 +3745,7 @@ namespace KerbNavigator.Maneuvers
             }
 
             DrawExecAll(_styles);
+            DrawSafeTurn(_styles, width);
 
             // Подсказка - по кнопке под курсором в прошлом кадре: в разметке и в
             // отрисовке одного кадра текст тот же. Ходу исполнения она уступает,
@@ -3778,6 +3790,31 @@ namespace KerbNavigator.Maneuvers
             if (all != _all)
             {
                 _pendingAll = all;
+            }
+        }
+
+        /// <summary>
+        /// «Безопасный поворот» (<see cref="SafeTurnChoice"/>, 2026-12-08, просьба автора): у станции 67,8 м разворот
+        /// к узлу на 92° по 0,4°/с шёл около 4 минут игрового времени, автор хочет решать сам. В подписи - длина
+        /// аппарата, от неё зависит, включён ли он сам. Пояснение - только в основном окне
+        /// (<paramref name="noteWidth"/> больше нуля): компактное окно узкое. Исполнитель читает его каждый кадр.
+        /// </summary>
+        private void DrawSafeTurn(WindowStyles styles, float noteWidth)
+        {
+            Vessel vessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
+            if (vessel == null)
+            {
+                return;
+            }
+            bool on = SafeTurnChoice.On(vessel);
+            bool want = GUILayout.Toggle(on, string.Format(T("safeTurn"), SafeTurnChoice.Length(vessel)), styles.Toggle);
+            if (want != on)
+            {
+                _pendingSafeTurn = want;
+            }
+            if (noteWidth > 0f)
+            {
+                GUILayout.Label(T("safeTurnNote"), styles.MutedLabel, GUILayout.Width(noteWidth));
             }
         }
 

@@ -191,7 +191,10 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Ось, которую SAS держит при ускорении и выдержке после него (<see cref="Settle"/>); ноль - взять нынешнюю.</summary>
         private Vector3d _steerAim;
 
-        /// <summary>Длина аппарата по центрам деталей, м, - при запуске; от <see cref="LongVessel.MinLength"/> - длинная связка.</summary>
+        /// <summary>
+        /// Длина аппарата по центрам деталей, м, - при запуске. <see cref="_longVessel"/> - безопасный поворот включён
+        /// (<see cref="SafeTurnChoice"/>, 2026-12-08): до переключателя - сама длина от <see cref="LongVessel.MinLength"/>.
+        /// </summary>
         private double _span;
         private bool _longVessel;
 
@@ -425,15 +428,9 @@ namespace KerbNavigator.Maneuvers
             _holdCalm = false;
             _slowTurn = false;
             _unpackedAt = double.NaN;
-            _span = Span(_vessel);
-            _longVessel = LongVessel.Applies(_span);
-            if (_longVessel)
-            {
-                Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                    "[KerbNavigator] длинная связка: {0:0.0} м, деталей {1} - после ускорения ось стоит до покоя (не дольше {2:0} с), "
-                    + "доворот не быстрее {3:0.0}°/с, второго ускорения нет",
-                    _span, _vessel.parts.Count, LongVessel.HoldMax, LongVessel.Rate));
-            }
+            _span = SafeTurnChoice.Length(_vessel);
+            _longVessel = SafeTurnChoice.On(_vessel);
+            LogSafeTurn("при запуске");
 
             _throttle = 0f;
             _finished = false;
@@ -615,6 +612,7 @@ namespace KerbNavigator.Maneuvers
                 Estimate(Remaining);
             }
             HoldMode();
+            SyncSafeTurn();
             WatchUnpack(now);
 
             switch (Current)
@@ -984,11 +982,46 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Аппарат только что распакован после ускорения: ось стоит <see cref="Burn.SettleTime"/>, а у длинной связки
-        /// (<see cref="LongVessel"/>, 2026-12-08) - пока не успокоится, потом доворот медленный.
+        /// Переключатель «Безопасный поворот» (<see cref="SafeTurnChoice"/>, 2026-12-08) читается каждый кадр: автор
+        /// меняет его и на ходу. Выключил посреди покоя или медленного доворота - оба снимаются, цель SAS сразу на узле.
+        /// Включил - действует со следующей распаковки.
+        /// </summary>
+        private void SyncSafeTurn()
+        {
+            bool on = SafeTurnChoice.On(_vessel);
+            if (on == _longVessel)
+            {
+                return;
+            }
+            _longVessel = on;
+            if (!on)
+            {
+                _holdCalm = false;
+                _slowTurn = false;
+            }
+            LogSafeTurn("переключатель");
+        }
+
+        /// <summary>Строка журнала: включён ли безопасный поворот и что он делает.</summary>
+        private void LogSafeTurn(string why)
+        {
+            Debug.Log(_longVessel
+                ? string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] безопасный поворот ({0}): {1:0.0} м, деталей {2} - после ускорения ось стоит до покоя "
+                    + "(не дольше {3:0} с), доворот не быстрее {4:0.0}°/с, второго ускорения нет",
+                    why, _span, _vessel.parts.Count, LongVessel.HoldMax, LongVessel.Rate)
+                : string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] безопасный поворот выключен ({0}): {1:0.0} м, деталей {2} - поворот со скоростью SAS",
+                    why, _span, _vessel.parts.Count));
+        }
+
+        /// <summary>
+        /// Аппарат только что распакован после ускорения: ось стоит <see cref="Burn.SettleTime"/>, а при безопасном
+        /// повороте (<see cref="LongVessel"/>, 2026-12-08) - пока не успокоится, потом доворот медленный.
         /// </summary>
         private void Unpacked(double now)
         {
+            SyncSafeTurn();
             _settleUntil = now + Burn.SettleTime;
             _steerAim = Vector3d.zero;
             if (!_longVessel)
@@ -1035,23 +1068,11 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
-        /// <summary>Длина аппарата - наибольшее расстояние между центрами деталей, м (<see cref="LongVessel.Span"/>).</summary>
-        private static double Span(Vessel vessel)
-        {
-            var centres = new List<Vec3>(vessel.parts.Count);
-            for (int i = 0; i < vessel.parts.Count; i++)
-            {
-                Vector3 p = vessel.parts[i].transform.position;
-                centres.Add(new Vec3(p.x, p.y, p.z));
-            }
-            return LongVessel.Span(centres);
-        }
-
         /// <summary>
         /// Рядом распакован длинный чужой аппарат - ускорять нельзя (<see cref="WarpNeighbours"/>, 2026-12-08): ускорение
         /// упаковало бы и его, а распаковка рывком ломает слабые соединения. Станция DSM-Dres-People развалилась так у
-        /// сближения через 8 с после второго ускорения. Смену соседа пишет в журнал один раз. Длину соседа помнит, пока у него
-        /// то же число деталей: замер по всем парам деталей, у станции в 1000 деталей это полмиллиона пар, каждый кадр дорого.
+        /// сближения через 8 с после второго ускорения. Смену соседа пишет в журнал один раз. Длину соседа помнит
+        /// <see cref="SafeTurnChoice.Length"/>: замер по всем парам деталей каждый кадр дорог.
         /// </summary>
         private bool WarpHeld()
         {
@@ -1060,7 +1081,7 @@ namespace KerbNavigator.Maneuvers
             for (int i = 0; i < loaded.Count; i++)
             {
                 Vessel v = loaded[i];
-                if (v != null && v != _vessel && !v.packed && WarpNeighbours.Blocks(NeighbourSpan(v), v.packed))
+                if (v != null && v != _vessel && !v.packed && WarpNeighbours.Blocks(SafeTurnChoice.Length(v), v.packed))
                 {
                     near = v;
                     break;
@@ -1072,31 +1093,12 @@ namespace KerbNavigator.Maneuvers
                 Debug.Log(near != null
                     ? string.Format(CultureInfo.InvariantCulture,
                         "[KerbNavigator] не ускоряю время: рядом распакован «{0}», длина {1:0.0} м, деталей {2}, до него {3:0} м - ускорение упаковало бы и его",
-                        name, NeighbourSpan(near), near.parts.Count, Vector3d.Distance(near.GetWorldPos3D(), _vessel.GetWorldPos3D()))
+                        name, SafeTurnChoice.Length(near), near.parts.Count, Vector3d.Distance(near.GetWorldPos3D(), _vessel.GetWorldPos3D()))
                     : "[KerbNavigator] длинного соседа рядом больше нет - ускорять можно");
             }
             WarpHeldBy = name;
-            WarpHeldLength = near != null ? NeighbourSpan(near) : 0.0;
+            WarpHeldLength = near != null ? SafeTurnChoice.Length(near) : 0.0;
             return near != null;
-        }
-
-        /// <summary>Длины соседей, м, и при каком числе их деталей замерены (<see cref="NeighbourSpan"/>).</summary>
-        private readonly Dictionary<Guid, KeyValuePair<int, double>> _neighbourSpans = new Dictionary<Guid, KeyValuePair<int, double>>();
-
-        /// <summary>
-        /// Длина соседа, м. Замер заново, только когда у него сменилось число деталей (отстыковка, поломка): форма
-        /// аппарата между ними почти не меняется, а изгиб на доли метра порог 40 м не сдвигает.
-        /// </summary>
-        private double NeighbourSpan(Vessel v)
-        {
-            KeyValuePair<int, double> known;
-            if (_neighbourSpans.TryGetValue(v.id, out known) && known.Key == v.parts.Count)
-            {
-                return known.Value;
-            }
-            double span = Span(v);
-            _neighbourSpans[v.id] = new KeyValuePair<int, double>(v.parts.Count, span);
-            return span;
         }
 
         /// <summary>
