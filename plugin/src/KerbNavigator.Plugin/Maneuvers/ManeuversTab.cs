@@ -79,6 +79,9 @@ namespace KerbNavigator.Maneuvers
             Rendezvous,
             Docking,
             Rover,
+
+            /// <summary>Автопилот вертолёта (2026-12-08, просьба автора): пока только пояснение, что он в разработке (§10).</summary>
+            Helicopter,
         }
 
         internal enum Operation
@@ -109,13 +112,13 @@ namespace KerbNavigator.Maneuvers
         }
 
         private static readonly string[] PageKeys =
-            { "pageBuild", "pageAscent", "pageLanding", "pageRendezvous", "pageDocking", "pageRover" };
+            { "pageBuild", "pageAscent", "pageLanding", "pageRendezvous", "pageDocking", "pageRover", "pageHeli" };
 
-        /// <summary>Какая функция на какой подвкладке - в порядке <see cref="Page"/>.</summary>
-        private static readonly PluginFeature[] PageFeatures =
+        /// <summary>Какая функция на какой подвкладке - в порядке <see cref="Page"/>; <c>null</c> - наукой не закрыта (вертолёт: закрывать нечего).</summary>
+        private static readonly PluginFeature?[] PageFeatures =
         {
             PluginFeature.Nodes, PluginFeature.Ascent, PluginFeature.Landing, PluginFeature.Rendezvous,
-            PluginFeature.Docking, PluginFeature.Rover,
+            PluginFeature.Docking, PluginFeature.Rover, null,
         };
 
         /// <summary>Подпись ярлыка подвкладки, закрытой наукой.</summary>
@@ -3110,7 +3113,7 @@ namespace KerbNavigator.Maneuvers
             // Закрытая наукой подвкладка открывается: кнопки и переключатели видны, но не работают,
             // прокрутка и «Закрыть» - работают (2026-11-03, по просьбе автора).
             bool was = GUI.enabled;
-            string locked = ResearchGate.Hint(PageFeatures[(int)_page]);
+            string locked = Locked(_page);
             _scroll = GUILayout.BeginScrollView(_scroll, false, false,
                 GUIStyle.none, _styles.VerticalScrollbar, GUILayout.ExpandHeight(true));
             GUI.enabled = was && locked == null;
@@ -3134,9 +3137,14 @@ namespace KerbNavigator.Maneuvers
             {
                 _dockingPage.Draw(width, _styles, Host);
             }
-            else
+            else if (_page == Page.Rover)
             {
                 _roverPage.Draw(width, _styles, Host);
+            }
+            else
+            {
+                // Вертолёт: автопилот в разработке (§10 DEVELOPMENT.md), только пояснение (2026-12-08).
+                GUILayout.Label(T("heliNote"), _styles.MutedLabel, GUILayout.Width(width));
             }
             GUI.enabled = was;
             GUILayout.EndScrollView();
@@ -3202,6 +3210,13 @@ namespace KerbNavigator.Maneuvers
             _remind.DrawLine(styles, width);
         }
 
+        /// <summary>Почему подвкладка закрыта наукой и как открыть; <c>null</c> - открыта.</summary>
+        private static string Locked(Page page)
+        {
+            PluginFeature? feature = PageFeatures[(int)page];
+            return feature.HasValue ? ResearchGate.Hint(feature.Value) : null;
+        }
+
         /// <summary>
         /// Подвкладки - плашками, как ярлыки окна: по ширине подписей, лишняя
         /// ширина поровну; не влезли - шрифт мельче, до 12. Подписи - на языке
@@ -3219,7 +3234,7 @@ namespace KerbNavigator.Maneuvers
                 {
                     GUILayout.Space(gap);
                 }
-                string locked = ResearchGate.Hint(PageFeatures[i]);
+                string locked = Locked((Page)i);
                 Color color = GUI.contentColor;
                 if (locked != null)
                 {

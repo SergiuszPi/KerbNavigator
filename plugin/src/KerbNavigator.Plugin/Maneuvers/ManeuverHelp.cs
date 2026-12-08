@@ -375,6 +375,11 @@ namespace KerbNavigator.Maneuvers
                     + "прыжке тяги на колёсах нет, и SAS выравнивает аппарат; на земле SAS выключен: он спорит с рулём. "
                     + "Нет заряда - стоит и ждёт панели. Нажать руль или тягу самому можно в любой момент: на эти секунды "
                     + "управление ваше. В конце - тормоза."),
+                new HelpSection("Вертолёт",
+                    "Подвкладка автопилота вертолёта, он в разработке: пока здесь только пояснение, кнопок нет. "
+                    + "Задумано так: аппарат с роторами и лопастями Breaking Ground взлетает, висит на заданной высоте, "
+                    + "летит к точке и садится; беспилотный вертолёт, потеряв связь с центром управления, сам садится "
+                    + "на месте, а с кербонавтом на борту автопилот ничего не делает."),
                 new HelpSection("Что открывается наукой",
                     "В карьере и научном режиме функции открываются вместе с узлами дерева технологий: "
                     + "«Построить манёвр» и «Выполнить манёвр» - узел «Улучшенное управление», «Взлёт» и «Посадка» - "
@@ -798,6 +803,11 @@ namespace KerbNavigator.Maneuvers
                     + "is off, because it fights the steering. With no charge it stands and waits for the panels. You can "
                     + "press the steering or throttle keys at any moment: for those seconds control is yours. At the end, "
                     + "brakes."),
+                new HelpSection("Helicopter",
+                    "The helicopter autopilot sub-tab; the autopilot is in development, so for now there is only this "
+                    + "note and no buttons. The plan: a vessel with Breaking Ground rotors and blades takes off, hovers at "
+                    + "a set altitude, flies to a point and lands; an uncrewed helicopter that loses its connection to "
+                    + "mission control lands on the spot by itself, and with a kerbal on board the autopilot does nothing."),
                 new HelpSection("What research unlocks",
                     "In career and science modes, features open along with tech tree nodes: “Build maneuver” "
                     + "and “Execute maneuver” - the Advanced Flight Control node; “Ascent” and “Landing” - Unmanned Tech; "
@@ -1207,6 +1217,11 @@ namespace KerbNavigator.Maneuvers
                     + "potem stop. W powietrzu koła są bez napędu, a SAS poziomuje statek; na ziemi SAS jest wyłączony, bo "
                     + "walczy ze skrętem. Bez energii stoi i czeka na panele. Możesz w każdej chwili nacisnąć skręt lub "
                     + "napęd: na te sekundy sterowanie jest twoje. Na końcu - hamulce."),
+                new HelpSection("Śmigłowiec",
+                    "Podzakładka autopilota śmigłowca, który jest w przygotowaniu: na razie jest tu tylko ten opis, bez "
+                    + "przycisków. Zamysł: statek z wirnikami i łopatami Breaking Ground startuje, wisi na zadanej "
+                    + "wysokości, leci do punktu i ląduje; bezzałogowy śmigłowiec po utracie łączności z centrum kontroli "
+                    + "sam ląduje na miejscu, a z kerbalem na pokładzie autopilot nic nie robi."),
                 new HelpSection("Co otwierają badania",
                     "W karierze i trybie naukowym funkcje otwierają się razem z węzłami drzewa technologii: "
                     + "„Zbuduj manewr” i „Wykonaj manewr” - węzeł Advanced Flight Control, „Start” i „Lądowanie” - Unmanned "
@@ -1656,6 +1671,12 @@ namespace KerbNavigator.Maneuvers
                     + "bekommen die Räder keinen Antrieb, und SAS richtet das Fahrzeug aus; am Boden ist SAS aus, denn es "
                     + "kämpft gegen die Lenkung. Ohne Ladung steht er und wartet auf die Paneele. Lenkung oder Antrieb kannst "
                     + "du jederzeit selbst drücken: Für diese Sekunden gehört dir die Steuerung. Am Ende Bremsen."),
+                new HelpSection("Hubschrauber",
+                    "Unterreiter des Hubschrauber-Autopiloten, der noch in Entwicklung ist: vorerst gibt es hier nur "
+                    + "diesen Hinweis, keine Knöpfe. Geplant: Ein Fahrzeug mit Rotoren und Blättern aus Breaking Ground "
+                    + "startet, schwebt in einer festen Höhe, fliegt zu einem Punkt und landet; ein unbemannter "
+                    + "Hubschrauber landet bei Verlust der Verbindung zur Missionskontrolle von selbst an Ort und Stelle, "
+                    + "mit einem Kerbal an Bord tut der Autopilot nichts."),
                 new HelpSection("Was die Forschung freischaltet",
                     "In Karriere und Wissenschaftsmodus öffnen sich die Funktionen mit den Knoten des Technologiebaums: "
                     + "„Manöver erstellen“ und „Manöver ausführen“ - der Knoten Advanced Flight Control, „Aufstieg“ "
@@ -2109,6 +2130,12 @@ namespace KerbNavigator.Maneuvers
                     + "pas de moteur et le SAS met le véhicule à niveau ; au sol le SAS est coupé, car il lutte contre la "
                     + "direction. Sans charge, il attend les panneaux. Vous pouvez à tout moment presser la direction ou le "
                     + "moteur : pendant ces secondes, le contrôle est à vous. À la fin, les freins."),
+                new HelpSection("Hélicoptère",
+                    "Sous-onglet du pilote automatique d'hélicoptère, encore en développement : pour l'instant il n'y a "
+                    + "que cette note, sans boutons. Le principe : un véhicule à rotors et pales Breaking Ground décolle, "
+                    + "reste en vol stationnaire à une altitude donnée, vole vers un point et se pose ; un hélicoptère sans "
+                    + "équipage qui perd la liaison avec le centre de contrôle se pose seul sur place, et avec un kerbal à "
+                    + "bord le pilote automatique ne fait rien."),
                 new HelpSection("Ce que la recherche débloque",
                     "En carrière et en mode science, les fonctions s'ouvrent avec les nœuds de l'arbre technologique : "
                     + "« Créer une manœuvre » et « Exécuter la manœuvre » - le nœud Advanced Flight Control, "
@@ -2545,6 +2572,12 @@ namespace KerbNavigator.Maneuvers
                     + "luego para. En el aire las ruedas no tienen motor y el SAS nivela la nave; en el suelo el SAS está "
                     + "apagado, porque lucha con la dirección. Sin carga, espera a los paneles. Puede pulsar dirección o motor "
                     + "en cualquier momento: durante esos segundos el control es suyo. Al final, frenos."),
+                new HelpSection("Helicóptero",
+                    "Subpestaña del piloto automático de helicóptero, que está en desarrollo: por ahora solo hay esta "
+                    + "nota, sin botones. La idea: una nave con rotores y palas de Breaking Ground despega, se mantiene "
+                    + "en vuelo estacionario a una altitud fijada, vuela a un punto y aterriza; un helicóptero sin "
+                    + "tripulación que pierde la conexión con el control de misión aterriza solo en el sitio, y con un "
+                    + "kerbal a bordo el piloto automático no hace nada."),
                 new HelpSection("Qué abre la investigación",
                     "En carrera y en modo ciencia, las funciones se abren con los nodos del árbol tecnológico: "
                     + "«Crear maniobra» y «Ejecutar maniobra» - el nodo Advanced Flight Control; «Despegue» y «Aterrizaje» - "
@@ -2979,6 +3012,12 @@ namespace KerbNavigator.Maneuvers
                     + "motore e il SAS livella il veicolo; a terra il SAS è spento, perché lotta con lo sterzo. Senza carica aspetta i "
                     + "pannelli. Puoi premere sterzo o motore in qualsiasi momento: per quei secondi il controllo è tuo. Alla fine, "
                     + "freni."),
+                new HelpSection("Elicottero",
+                    "Sottoscheda dell'autopilota dell'elicottero, ancora in sviluppo: per ora c'è solo questa nota, "
+                    + "senza pulsanti. L'idea: un veicolo con rotori e pale di Breaking Ground decolla, resta in volo "
+                    + "stazionario a una quota impostata, vola verso un punto e atterra; un elicottero senza equipaggio "
+                    + "che perde il collegamento con il controllo missione atterra da solo sul posto, e con un kerbal a "
+                    + "bordo l'autopilota non fa nulla."),
                 new HelpSection("Cosa sblocca la ricerca",
                     "In carriera e in modalità scienza le funzioni si aprono con i nodi dell'albero tecnologico: "
                     + "«Crea manovra» ed «Esegui manovra» - il nodo Advanced Flight Control; «Decollo» e «Atterraggio» - Unmanned "
@@ -3389,6 +3428,11 @@ namespace KerbNavigator.Maneuvers
                     + "contornar. Atolado, dá ré e tenta de novo três vezes, depois para. No ar as rodas ficam sem motor e o SAS "
                     + "nivela a nave; no chão o SAS fica desligado, porque briga com a direção. Sem carga, espera os painéis. Você "
                     + "pode apertar direção ou motor a qualquer momento: nesses segundos o controle é seu. No fim, freios."),
+                new HelpSection("Helicóptero",
+                    "Subaba do piloto automático do helicóptero, que está em desenvolvimento: por enquanto há só esta "
+                    + "nota, sem botões. A ideia: uma nave com rotores e pás do Breaking Ground decola, paira a uma "
+                    + "altitude definida, voa até um ponto e pousa; um helicóptero sem tripulação que perde a conexão com "
+                    + "o controle da missão pousa sozinho no lugar, e com um kerbal a bordo o piloto automático não faz nada."),
                 new HelpSection("O que a pesquisa libera",
                     "Na carreira e no modo ciência, as funções abrem junto com os nós da árvore tecnológica: "
                     + "“Criar manobra” e “Executar manobra” - o nó Advanced Flight Control; “Decolagem” e “Pouso” - Unmanned Tech; "
@@ -3743,6 +3787,10 @@ namespace KerbNavigator.Maneuvers
                     + "その後停止します。空中では車輪を駆動せず、SAS が機体を水平にします。地上ではステアリングと競合するので SAS は"
                     + "オフです。電力がなければ止まってパネルを待ちます。ステアリングや駆動のキーはいつでも押せます：その間は手動です。"
                     + "最後はブレーキです。"),
+                new HelpSection("ヘリコプター",
+                    "ヘリコプターのオートパイロットのサブタブです。オートパイロットは開発中のため、今はこの説明だけでボタンはありません。"
+                    + "予定：Breaking Ground のローターとブレードを持つ機体が離陸し、指定高度でホバリングし、地点へ飛んで着陸します。"
+                    + "無人のヘリコプターは管制との通信を失うとその場で自動的に着陸し、カーバルが乗っている場合オートパイロットは何もしません。"),
                 new HelpSection("研究で開放される機能",
                     "キャリアとサイエンスモードでは、機能は技術ツリーのノードとともに開放されます。「マニューバーを作成」"
                     + "と「マニューバーを実行」は Advanced Flight Control、「上昇」と「着陸」は Unmanned Tech、「ランデブー」と"
@@ -4021,6 +4069,10 @@ namespace KerbNavigator.Maneuvers
                     + "遇到绕不开的水或陡壁会停下。被困时会倒车重试三次，然后停止。在空中车轮没有驱动，SAS 使载具调平；"
                     + "在地面 SAS 关闭，因为它会与转向冲突。没有电时停下等待太阳能板。你可以随时按转向或驱动键：这几秒由你控制。最后"
                     + "刹车。"),
+                new HelpSection("直升机",
+                    "直升机自动驾驶仪的子标签页。自动驾驶仪正在开发中，目前这里只有这段说明，没有按钮。"
+                    + "设想：带 Breaking Ground 旋翼和桨叶的载具起飞、在设定高度悬停、飞往某点并降落；"
+                    + "无人直升机与任务控制中心失去连接时会自行原地降落，有坎巴拉人在机上时自动驾驶仪不做任何事。"),
                 new HelpSection("研究解锁哪些功能",
                     "在生涯和科学模式下，功能随科技树节点开放，：“创建机动”和“执行机动”-Advanced Flight Control 节点；"
                     + "“上升”和“着陆”-Unmanned Tech；“交会”和“对接”-Advanced Unmanned Tech；“漫游车”-Field Science。节点未研究时，"
