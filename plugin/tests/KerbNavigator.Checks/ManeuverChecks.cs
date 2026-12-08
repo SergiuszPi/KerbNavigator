@@ -4929,6 +4929,9 @@ namespace KerbNavigator.Checks
             True("длина не измерена - не мешает", !WarpNeighbours.Blocks(double.NaN, false));
             True("безопасный поворот, не выбирали: станция 67.8 м - включён", LongVessel.SafeTurn(null, 67.8));
             True("не выбирали: ускоритель 17.4 м - выключен", !LongVessel.SafeTurn(null, 17.4));
+            True("не выбирали: 50 м - включён (порог поднят автором с 40 до 50 м)", LongVessel.SafeTurn(null, 50.0));
+            True("не выбирали: DSM-People-Sarnus 43.7 м - выключен", !LongVessel.SafeTurn(null, 43.7));
+            True("не выбирали: Space-Hotel 49.9 м - выключен", !LongVessel.SafeTurn(null, 49.9));
             True("автор выключил у станции 67.8 м - выключен", !LongVessel.SafeTurn(false, 67.8));
             True("автор включил у ускорителя 17.4 м - включён", LongVessel.SafeTurn(true, 17.4));
         }

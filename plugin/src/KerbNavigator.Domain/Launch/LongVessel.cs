@@ -32,6 +32,14 @@ namespace KerbNavigator.Domain.Launch
         public const double MinLength = 40.0;
 
         /// <summary>
+        /// С такой длины, м, безопасный поворот включается сам (<see cref="SafeTurn"/>): 2026-12-08 автор поднял с
+        /// <see cref="MinLength"/> до 50 м. DSM-People-Sarnus 43,7 м и отели Space-Hotel 44-49 м теперь поворачиваются
+        /// со скоростью SAS, пока автор не включит переключатель сам. Сосед при ускорении (<see cref="WarpNeighbours"/>)
+        /// по-прежнему от <see cref="MinLength"/>.
+        /// </summary>
+        public const double SafeTurnLength = 50.0;
+
+        /// <summary>
         /// Доворот после распаковки - не быстрее, °/с. Так же было с 2026-10-30 по 2026-11-01 у всех тяжелее 100 т, и
         /// на первом развороте в 90° это 4 минуты, - а доворот на уход за ускорение 5-20°: 12-50 с.
         /// </summary>
@@ -51,14 +59,14 @@ namespace KerbNavigator.Domain.Launch
 
         /// <summary>
         /// Безопасный поворот (переключатель у «Выполнить манёвр», 2026-12-08, просьба автора): выбор автора, а пока его
-        /// нет - по длине (<see cref="Applies"/>). Станция 67,8 м разворачивалась к узлу на 92° почти 4 минуты игрового
+        /// нет - по длине (<see cref="SafeTurnLength"/>). Станция 67,8 м разворачивалась к узлу на 92° почти 4 минуты игрового
         /// времени, а игра на ней идёт вдвое медленнее часов: автор хочет решать сам, ломается ли его связка.
         /// </summary>
         /// <param name="choice">Что выбрал автор для этого аппарата; <c>null</c> - не выбирал.</param>
         /// <param name="length">Длина аппарата, м (<see cref="Span"/>).</param>
         public static bool SafeTurn(bool? choice, double length)
         {
-            return choice ?? Applies(length);
+            return choice ?? length >= SafeTurnLength;
         }
 
         /// <summary>Длина - наибольшее расстояние между центрами деталей, м; пусто - ноль.</summary>
