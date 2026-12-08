@@ -35,12 +35,12 @@ namespace KerbNavigator.Maneuvers
                     + "ближайшего узла - с сообщением, без сигнала и без окна правки. "
                     + "В «Будильнике» она называется «аппарат -> что делает манёвр»: «перелёт: Кербин», «орбита "
                     + "100x100 км», у этапа сближения - его название. "
-                    + "Кнопка есть, пока до манёвра "
+                    + "Кнопка работает, пока до манёвра "
                     + "больше 6 минут и снята галочка «Выполнять все узлы подряд»; во время исполнения - рядом со "
                     + "«Свернуть» и в компактном окне, и начало манёвра тогда - по «Выполнить манёвр»: у долгого манёвра "
                     + "оно раньше, чем на навболе. Закрыли сообщение - игра продолжается, а будильник удаляется сам; "
                     + "сняли узел - снимается и он. Сам манёвр «Напомнить» не выполняет. Напоминание к узлу уже есть - "
-                    + "кнопка бледная."),
+                    + "кнопка бледная. Нельзя напомнить - кнопка тоже бледная, а наведите на неё - строка под кнопками скажет почему: узлы идут подряд, манёвр уже идёт или до него не больше 6 минут. Узлов нет - кнопки нет."),
                 new HelpSection("Гомановский переход",
                     "«К цели» - к цели игры, выбранной на карте или прицелом в Kerb Spacecrafts Finder; она должна обращаться "
                     + "вокруг того же тела. Узел перехода ставится в момент, когда по переходному полуэллипсу цель окажется в "
@@ -431,12 +431,12 @@ namespace KerbNavigator.Maneuvers
                     + "In the Alarm Clock it is named “vessel -> what the burn does”: “transfer: Kerbin”, “orbit 100x100 "
                     + "km”, or a rendezvous stage's name. "
                     + "The "
-                    + "button is there while the burn is more than 6 minutes away and “Execute all nodes in a row” is "
+                    + "button works while the burn is more than 6 minutes away and “Execute all nodes in a row” is "
                     + "cleared; during the execution it sits next to “Collapse” and in the compact window, and the burn "
                     + "start is then the one of “Execute maneuver”: for a long burn it is earlier than on the navball. "
                     + "Close the message and the game goes on, and the alarm removes itself; remove the node and the "
                     + "alarm goes too. “Remind” does not execute the maneuver. If the node already has a reminder, the "
-                    + "button is greyed out."),
+                    + "button is greyed out. When no reminder can be set, the button is greyed out too; hover over it and the line under the buttons says why: the nodes run in a row, the burn is already on, or it is 6 minutes away or less. No nodes - no button."),
                 new HelpSection("Hohmann transfer",
                     "“To target” goes to the game's target, picked on the map or with the crosshair in Kerb Spacecrafts "
                     + "Finder; it must orbit the same body. The ejection node goes at the moment when, along the half-ellipse "
@@ -862,12 +862,12 @@ namespace KerbNavigator.Maneuvers
                     + "najbliższego węzła - z komunikatem, bez dźwięku i bez okna edycji. "
                     + "W Budziku nazywa się „statek -> co robi manewr”: „przelot: Kerbin”, „orbita 100x100 km”, a przy "
                     + "etapie zbliżenia - jego nazwa. "
-                    + "Przycisk jest, dopóki do "
+                    + "Przycisk działa, dopóki do "
                     + "impulsu zostało ponad 6 minut i pole „Wykonuj wszystkie węzły po kolei” jest odznaczone; w "
                     + "trakcie wykonania stoi obok „Zwiń” i w oknie kompaktowym, a początek impulsu liczy wtedy „Wykonaj "
                     + "manewr”: przy długim impulsie wypada wcześniej niż na navballu. Po zamknięciu komunikatu gra "
                     + "toczy się dalej, a budzik sam się usuwa; usunięcie węzła usuwa i budzik. „Przypomnij” nie "
-                    + "wykonuje manewru. Jeśli węzeł ma już przypomnienie, przycisk jest wyszarzony."),
+                    + "wykonuje manewru. Jeśli węzeł ma już przypomnienie, przycisk jest wyszarzony. Gdy przypomnieć nie można, przycisk też jest wyszarzony; po najechaniu na niego wiersz pod przyciskami mówi dlaczego: węzły idą po kolei, impuls już trwa albo do niego zostało 6 minut lub mniej. Nie ma węzłów - nie ma przycisku."),
                 new HelpSection("Transfer Hohmanna",
                     "„Do celu” - do celu gry wybranego na mapie albo celownikiem w Kerb Spacecrafts Finder; musi krążyć wokół "
                     + "tego samego ciała. Węzeł ucieczki stawiany jest w chwili, gdy po półelipsie przelotu cel znajdzie się w "
@@ -1278,12 +1278,12 @@ namespace KerbNavigator.Maneuvers
                     + "Im Wecker heißt die Erinnerung „Fahrzeug -> was das Manöver tut“: „Transfer: Kerbin“, „Orbit "
                     + "100x100 km“, bei einer Rendezvous-Etappe deren Name. "
                     + "Der "
-                    + "Knopf ist da, solange das Brennen mehr als sechs Minuten entfernt und „Alle Knoten nacheinander "
+                    + "Knopf wirkt, solange das Brennen mehr als sechs Minuten entfernt und „Alle Knoten nacheinander "
                     + "ausführen“ nicht gesetzt ist; während der Ausführung steht er neben „Einklappen“ und im kompakten "
                     + "Fenster, und der Beginn des Brennens ist dann der von „Manöver ausführen“: bei langem Brennen "
                     + "früher als am Navball. Nach dem Schließen der Meldung läuft das Spiel weiter, und der Wecker "
                     + "löscht sich selbst; wird der Knoten entfernt, verschwindet er ebenfalls. „Erinnern“ führt das "
-                    + "Manöver nicht aus. Hat der Knoten schon eine Erinnerung, ist der Knopf ausgegraut."),
+                    + "Manöver nicht aus. Hat der Knoten schon eine Erinnerung, ist der Knopf ausgegraut. Lässt sich nicht erinnern, ist der Knopf ebenfalls ausgegraut; fährt man darüber, sagt die Zeile unter den Knöpfen warum: die Knoten laufen nacheinander, das Brennen läuft schon oder ist höchstens 6 Minuten entfernt. Ohne Knoten kein Knopf."),
                 new HelpSection("Hohmann-Transfer",
                     "„Zum Ziel“ führt zum Ziel des Spiels, gewählt auf der Karte oder mit dem Fadenkreuz in Kerb Spacecrafts "
                     + "Finder; es muss denselben Körper umkreisen. Der Fluchtknoten liegt in dem Moment, in dem das Ziel nach "
@@ -1739,12 +1739,12 @@ namespace KerbNavigator.Maneuvers
                     + "modification. "
                     + "Dans le Réveil, il s'appelle « vaisseau -> ce que fait la manœuvre » : « transfert : Kerbin », "
                     + "« orbite 100x100 km », ou le nom de l'étape de rendez-vous. "
-                    + "Le bouton est là tant que la poussée est à plus de six minutes et que « Exécuter "
+                    + "Le bouton fonctionne tant que la poussée est à plus de six minutes et que « Exécuter "
                     + "tous les nœuds à la suite » est décochée ; pendant l'exécution, il est à côté de « Réduire » et "
                     + "dans la fenêtre compacte, et le début de la poussée est alors celui d'« Exécuter la manœuvre » : "
                     + "pour une poussée longue, il est plus tôt que sur la navball. Une fois le message fermé, le jeu "
                     + "reprend et le réveil s'efface de lui-même ; nœud supprimé, il s'efface aussi. « Rappel » "
-                    + "n'exécute pas la manœuvre. Si le nœud a déjà un rappel, le bouton est grisé."),
+                    + "n'exécute pas la manœuvre. Si le nœud a déjà un rappel, le bouton est grisé. Quand aucun rappel n'est possible, le bouton est grisé aussi ; au survol, la ligne sous les boutons dit pourquoi : les nœuds s'enchaînent, la poussée est déjà en cours ou à 6 minutes ou moins. Sans nœud, pas de bouton."),
                 new HelpSection("Transfert de Hohmann",
                     "« Vers la cible » mène à la cible du jeu, choisie sur la carte ou avec le viseur de Kerb Spacecrafts "
                     + "Finder ; elle doit tourner autour du même corps. Le nœud d'éjection se place au moment où, au bout de la "
@@ -2200,12 +2200,12 @@ namespace KerbNavigator.Maneuvers
                     + "edición. "
                     + "En el Despertador se llama «nave -> qué hace la maniobra»: «traslado: Kerbin», «órbita 100x100 "
                     + "km» o el nombre de la etapa de encuentro. "
-                    + "El botón está mientras falten más de seis minutos para el encendido y «Ejecutar todos "
+                    + "El botón funciona mientras falten más de seis minutos para el encendido y «Ejecutar todos "
                     + "los nodos seguidos» esté desmarcada; durante la ejecución está junto a «Contraer» y en la ventana "
                     + "compacta, y el inicio del encendido es entonces el de «Ejecutar maniobra»: en un encendido largo "
                     + "es antes que en la navball. Al cerrar el mensaje, el juego continúa y la alarma se borra sola; al "
                     + "quitar el nodo también se borra. «Recordar» no ejecuta la maniobra. Si el nodo ya tiene un "
-                    + "recordatorio, el botón está atenuado."),
+                    + "recordatorio, el botón está atenuado. Si no se puede recordar, el botón también está atenuado; al pasar el cursor, la línea bajo los botones dice por qué: los nodos van seguidos, el encendido ya está en curso o faltan 6 minutos o menos. Sin nodos no hay botón."),
                 new HelpSection("Transferencia de Hohmann",
                     "«Al objetivo» lleva al objetivo del juego, elegido en el mapa o con la mira de Kerb Spacecrafts Finder; "
                     + "debe orbitar el mismo cuerpo. El nodo de eyección se pone en el momento en que, tras la media elipse de "
@@ -2641,12 +2641,12 @@ namespace KerbNavigator.Maneuvers
                     + "modifica. "
                     + "Nella Sveglia si chiama «veicolo -> cosa fa la manovra»: «trasferimento: Kerbin», «orbita "
                     + "100x100 km» o il nome della fase di rendezvous. "
-                    + "Il pulsante c'è finché all'accensione mancano più di sei minuti e «Esegui tutti i nodi "
+                    + "Il pulsante funziona finché all'accensione mancano più di sei minuti e «Esegui tutti i nodi "
                     + "di seguito» è disattivata; durante l'esecuzione sta accanto a «Comprimi» e nella finestra "
                     + "compatta, e l'inizio dell'accensione è allora quello di «Esegui manovra»: per un'accensione lunga "
                     + "è prima che sulla navball. Chiuso il messaggio, il gioco riprende e la sveglia si cancella da "
                     + "sola; tolto il nodo, si cancella anche lei. «Ricorda» non esegue la manovra. Se il nodo ha già un "
-                    + "promemoria, il pulsante è disattivato."),
+                    + "promemoria, il pulsante è disattivato. Se non si può ricordare, il pulsante è disattivato anche allora; passandoci sopra, la riga sotto i pulsanti dice perché: i nodi vanno di seguito, l'accensione è già in corso o mancano 6 minuti o meno. Senza nodi niente pulsante."),
                 new HelpSection("Trasferimento di Hohmann",
                     "«Verso il bersaglio» porta al bersaglio del gioco, scelto sulla mappa o con il mirino di Kerb Spacecrafts "
                     + "Finder; deve orbitare attorno allo stesso corpo. Il nodo di eiezione va nel momento in cui, dopo la mezza "
@@ -3082,11 +3082,11 @@ namespace KerbNavigator.Maneuvers
                     + "No Despertador ele se chama “nave -> o que a manobra faz”: “transferência: Kerbin”, “órbita "
                     + "100x100 km” ou o nome da etapa do encontro. "
                     + "O botão "
-                    + "aparece enquanto faltam mais de seis minutos para a queima e “Executar todos os nós em sequência” "
+                    + "funciona enquanto faltam mais de seis minutos para a queima e “Executar todos os nós em sequência” "
                     + "está desmarcada; durante a execução fica ao lado de “Recolher” e na janela compacta, e o início "
                     + "da queima é então o de “Executar manobra”: numa queima longa é antes do que no navball. Fechada a "
                     + "mensagem, o jogo continua e o alarme se apaga sozinho; removido o nó, ele também se apaga. "
-                    + "“Lembrar” não executa a manobra. Se o nó já tem um lembrete, o botão fica esmaecido."),
+                    + "“Lembrar” não executa a manobra. Se o nó já tem um lembrete, o botão fica esmaecido. Quando não dá para lembrar, o botão também fica esmaecido; ao passar o cursor, a linha sob os botões diz por quê: os nós vão em sequência, a queima já está em andamento ou faltam 6 minutos ou menos. Sem nós, sem botão."),
                 new HelpSection("Transferência de Hohmann",
                     "“Até o alvo” leva ao alvo do jogo, escolhido no mapa ou com a mira do Kerb Spacecrafts Finder; ele precisa "
                     + "orbitar o mesmo corpo. O nó de ejeção fica no momento em que, ao fim da meia elipse da transferência, o "
@@ -3497,11 +3497,11 @@ namespace KerbNavigator.Maneuvers
                     + "一時停止を設定します。メッセージは出しますが、音と編集ウィンドウはありません。"
                     + "アラームクロックでの名前は「機体 -> マニューバーの内容」です（「遷移：Kerbin」「軌道 100x100 km」、"
                     + "ランデブーなら段階名）。"
-                    + "ボタンが出るのは、噴射開始まで"
+                    + "ボタンが使えるのは、噴射開始まで"
                     + "6分を超え、「すべてのノードを順に実行」がオフのときです。実行中は「縮小」の隣とコンパクトウィンドウにあり、"
                     + "噴射開始は「マニューバーを実行」の計算によります。長い噴射ではナビボールより早くなります。メッセージを閉じると"
                     + "ゲームが再開し、アラームは自動で削除されます。ノードを消したときも削除されます。「リマインド」はマニューバーを"
-                    + "実行しません。ノードにすでに通知があればボタンは淡色になります。"),
+                    + "実行しません。ノードにすでに通知があればボタンは淡色になります。リマインドできないときもボタンは淡色で、カーソルを合わせるとボタンの下の行に理由が出ます：ノードを順に実行中、噴射がすでに始まっている、または開始まで6分以下。ノードがなければボタンはありません。"),
                 new HelpSection("ホーマン遷移",
                     "「ターゲットへ」は、マップか Kerb Spacecrafts Finder の照準で選んだゲームのターゲットへ向かいます。ターゲット"
                     + "は同じ天体を周回している必要があります。離脱ノードは、遷移の半楕円を進んだ先でターゲットが到着点にいる時刻に"
@@ -3850,9 +3850,9 @@ namespace KerbNavigator.Maneuvers
                     + "“创建机动”会用同一对天体打开这里的“前往其他行星”，并立即创建节点。"
                     + "“执行机动”下方的“提醒”会在游戏的闹钟里设置暂停：最近节点点火开始前 5 分钟，带消息，不带提示音，也不弹出"
                     + "编辑窗口。在闹钟里它的名称是“载具 -> 机动做什么”（如“转移：Kerbin”“轨道 100x100 km”，"
-                    + "交会时为阶段名）。距点火开始超过 6 分钟且未勾选“依次执行所有节点”时才有这个按钮；执行期间它在“收起”旁边和紧凑窗口"
+                    + "交会时为阶段名）。距点火开始超过 6 分钟且未勾选“依次执行所有节点”时这个按钮才可用；执行期间它在“收起”旁边和紧凑窗口"
                     + "里，这时点火开始按“执行机动”计算：长时间点火比导航球上的更早。关闭消息后游戏继续，闹钟自动删除；删除节点时"
-                    + "闹钟也会删除。“提醒”不会执行机动。节点已有提醒时按钮变灰。"),
+                    + "闹钟也会删除。“提醒”不会执行机动。节点已有提醒时按钮变灰。无法提醒时按钮同样变灰，鼠标悬停时按钮下方一行会说明原因：节点正在依次执行、点火已经开始或距开始不超过 6 分钟。没有节点就没有按钮。"),
                 new HelpSection("霍曼转移",
                     "“到目标”前往游戏中的目标，在地图上或用 Kerb Spacecrafts Finder 的准星选择；目标必须绕同一天体运行。逃逸节点"
                     + "放在这样的时刻：沿转移半椭圆到达时，目标正好在到达点；并像地图那样按圆锥曲线瞄准。对于像 Mun 这样的卫星，"

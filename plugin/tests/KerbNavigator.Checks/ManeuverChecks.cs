@@ -2824,6 +2824,27 @@ namespace KerbNavigator.Checks
                 }
             }
 
+            // Случай автора (2026-12-08): Дюна, «Дюна-down-up-module-v2» - LV-T91, 125 кН на ~20 т (тяга к весу 2,12),
+            // круговая 61,8 км, цель на 105° впереди. «Рассчитать» отвечал «сход в точку не нашёлся»: расчёт брал таблицу
+            // плотности, которую строил только запуск, а он был на Мохо, без атмосферы. С настоящим воздухом сход есть, с
+            // нулевой плотностью - нет ни на какой долготе: так этот отказ и повторяется.
+            {
+                double low = AirDuna.Radius + 61800.0;
+                double vc = Math.Sqrt(AirDuna.Mu / low);
+                var dunaLow = OrbitShape.Of(new Vec3(low, 0.0, 0.0), new Vec3(0.0, vc, 0.0), AirDuna.Mu, 0.0);
+                var cheetah = new Lander(125.0, 20.0, 340.0, 0.0);
+                double periapsis = AirDuna.Radius + Descent.DeorbitPeriapsis(true, AirDuna.Depth, AirDuna.Radius);
+                DeorbitPlan real = PointLanding.Deorbit(dunaLow, 90.0, 0.0, new Vec3(0.0, 0.0, 1.0), AirDuna.Rate, AirDuna.Radius,
+                    cheetah, AirSite, Surface(0.0, 105.0), periapsis, AirOf(AirDuna, 1e-4));
+                True(string.Format("Дюна, 125 кН на 20 т, воздух есть: сход {0:0.0} м/с, промах {1:0} м", real.DeltaV.Length, real.Miss),
+                    real.Found);
+                LandingAir empty = AirOf(AirDuna, 1e-4);
+                empty.Density = height => 0.0;
+                DeorbitPlan none = PointLanding.Deorbit(dunaLow, 90.0, 0.0, new Vec3(0.0, 0.0, 1.0), AirDuna.Rate, AirDuna.Radius,
+                    cheetah, AirSite, Surface(0.0, 105.0), periapsis, empty);
+                True("та же Дюна с нулевой плотностью - сход не находится (так ошибался расчёт)", !none.Found);
+            }
+
             CheckAirPredict();
             CheckAirTrim();
             CheckBrakeDirection();
@@ -6263,6 +6284,13 @@ namespace KerbNavigator.Checks
             True("начало не посчитано - нет", !PauseReminder.Offered(false, false, double.NaN));
             True("галочка «все узлы» или «все этапы» - нет", !PauseReminder.Offered(true, false, 6.0 * 21600.0));
             True("манёвр уже идёт - нет", !PauseReminder.Offered(false, true, 600.0));
+
+            // Почему бледна (2026-12-08, автор: кнопка с «Выполнять все узлы подряд» пропадала - теперь видна бледной с причиной).
+            True("причина: «все узлы» - remindAll, и раньше времени", PauseReminder.Refusal(true, true, 100.0) == "remindAll");
+            True("причина: манёвр идёт - remindBurning", PauseReminder.Refusal(false, true, 600.0) == "remindBurning");
+            True("причина: 360 с - remindSoon", PauseReminder.Refusal(false, false, 360.0) == "remindSoon");
+            True("причина: начало не посчитано - remindNoStart", PauseReminder.Refusal(false, false, double.NaN) == "remindNoStart");
+            True("причины нет - кнопка активна", PauseReminder.Refusal(false, false, 361.0) == null);
 
             // Пауза за 5 мин (2026-11-11, просьба автора: станции успеть развернуться). Узел в UT 100 000, долгий манёвр
             // начинается за 300 с до него: пауза за 600 с до узла - за 5 мин до начала.

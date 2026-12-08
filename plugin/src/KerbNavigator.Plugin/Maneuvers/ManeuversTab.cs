@@ -2057,7 +2057,8 @@ namespace KerbNavigator.Maneuvers
             double burnStart;
             bool offered;
             RendezvousPlan stage;
-            ManeuverNode node = RemindTarget(now, out burnStart, out offered, out stage);
+            string why;
+            ManeuverNode node = RemindTarget(now, out burnStart, out offered, out why, out stage);
             Vessel vessel = FlightGlobals.ActiveVessel;
             // Кнопку показали секунду назад, а теперь её нет или напоминание уже есть - строка скажет сама.
             if (!offered)
@@ -2148,12 +2149,15 @@ namespace KerbNavigator.Maneuvers
         /// этапу (<paramref name="stage"/>), по плану: его узел автопилот ставит только по «Выполнить». Кнопка есть
         /// (<paramref name="offered"/>), если узел ведёт сам игрок или «Сближение» и снята их галочка «все узлы» или
         /// «все этапы» (<see cref="PauseReminder.Offered"/>). Узлы взлёта и посадки - без кнопки: их не просили.
+        /// Есть цель, а напомнить нельзя - <paramref name="why"/>, ключ причины (2026-12-08): кнопка тогда видна бледной.
         /// Возвращает узел; <c>null</c> - узла нет: это этап, автопилот ещё не поставил узел или узлов у аппарата нет.
         /// </summary>
-        private ManeuverNode RemindTarget(double now, out double burnStart, out bool offered, out RendezvousPlan stage)
+        private ManeuverNode RemindTarget(double now, out double burnStart, out bool offered, out string why,
+            out RendezvousPlan stage)
         {
             burnStart = double.NaN;
             offered = false;
+            why = null;
             stage = null;
             ICompactPage pilot = PilotPage();
             if (_executor.Running)
@@ -2162,7 +2166,8 @@ namespace KerbNavigator.Maneuvers
                 bool burning = _executor.Current == ManeuverExecutor.Phase.Burn;
                 if (pilot == null || pilot == _rendezvousPage)
                 {
-                    offered = PauseReminder.Offered(pilot == null ? _all : _rendezvousPage.All, burning, burnStart - now);
+                    why = PauseReminder.Refusal(pilot == null ? _all : _rendezvousPage.All, burning, burnStart - now);
+                    offered = why == null;
                 }
                 return _executor.Node;
             }
@@ -2180,7 +2185,8 @@ namespace KerbNavigator.Maneuvers
                     AutoStaging.Engines(vessel, null, out thrust, out isp);
                     burnStart = PauseReminder.StageStart(stage.Node.Time, stage.Node.DeltaV.Length, vessel.totalMass, thrust,
                         isp);
-                    offered = PauseReminder.Offered(_rendezvousPage.All, false, burnStart - now);
+                    why = PauseReminder.Refusal(_rendezvousPage.All, false, burnStart - now);
+                    offered = why == null;
                 }
                 return null;
             }
@@ -2189,7 +2195,8 @@ namespace KerbNavigator.Maneuvers
                 return null;
             }
             ManeuverNode first = NodeReminder.FirstNode(vessel);
-            offered = first != null && PauseReminder.Offered(_all, false, NodeReminder.BurnIn(first, now));
+            why = first != null ? PauseReminder.Refusal(_all, false, NodeReminder.BurnIn(first, now)) : null;
+            offered = first != null && why == null;
             return first;
         }
 
@@ -2202,12 +2209,15 @@ namespace KerbNavigator.Maneuvers
             double burnStart;
             bool offered;
             RendezvousPlan stage;
-            ManeuverNode node = RemindTarget(now, out burnStart, out offered, out stage);
+            string why;
+            ManeuverNode node = RemindTarget(now, out burnStart, out offered, out why, out stage);
             AlarmTypeBase own = stage != null ? NodeReminder.MineStage(FlightGlobals.ActiveVessel) : NodeReminder.Mine(node);
             bool any = own != null || node != null && NodeReminder.Find(node) != null;
             object target = stage != null ? (object)stage : node;
-            _remind.Visible = offered;
-            _remind.Hint = offered && any ? T("remindExists") : null;
+            // Нельзя напомнить - кнопка всё равно видна, бледная, с причиной (2026-12-08, автор: «должна быть видна, но не
+            // активна»): с «Выполнять все узлы подряд» она пропадала, и было непонятно, куда делась.
+            _remind.Visible = offered || why != null;
+            _remind.Hint = why != null ? T(why) : any ? T("remindExists") : null;
             _remind.Line = own != null
                 ? string.Format(T("remindSet"),
                     LaunchClock.Countdown(own.ut - now, _calendar.Day, W("dayUnit"), W("gap"), false))

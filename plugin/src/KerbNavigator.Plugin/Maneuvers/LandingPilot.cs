@@ -583,6 +583,10 @@ namespace KerbNavigator.Maneuvers
             _settings = settings;
             _vessel = FlightGlobals.ActiveVessel;
             _body = _vessel.mainBody;
+            // Таблица плотности - и для расчёта (2026-12-08): её строил только Start, и на Дюне после посадки на Мохо
+            // расчёт шёл в «воздухе» нулевой плотности - путь без торможения воздухом не садился, «сход в точку не нашёлся»
+            // при тяге к весу 2,12. Модель домена с нулевой плотностью этот отказ повторяет на любой долготе цели.
+            _density = DensityTable(_body);
             _deorbitTarget = Descent.DeorbitPeriapsis(_body.atmosphere, _body.atmosphereDepth, _body.Radius);
             _bottom = Bottom(_vessel);
             _atmosphere = null;
@@ -644,9 +648,19 @@ namespace KerbNavigator.Maneuvers
                 _atmosphere.Engines(ThrustAt);
                 DeorbitPlan plan = PointLanding.Deorbit(shape, now + NodeLead, now, Axis(), Rate(), radius, LanderNow(), Ground(),
                     TargetAxes(), radius + _deorbitTarget, AirNow());
+                double dragSurface = _atmosphere.Unscaled(_siteHeight, 100.0);
+                double thrustTop = _atmosphere.Air.Thrust(_body.atmosphereDepth);
                 _atmosphere = null;
                 if (!plan.Found && plan.DeltaV.Length <= 0.0)
                 {
+                    // Что видел расчёт - в журнал (2026-12-08): отказ на Дюне при тяге к весу 2,12 журнал не записал,
+                    // и причину (нулевую плотность) пришлось искать моделью.
+                    LogCraft();
+                    Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                        "[KerbNavigator] посадка: расчёт: сход в точку с воздухом не нашёлся: плотность у площадки {0:0.0000} кг/м³, "
+                        + "на половине атмосферы {1:0.000000}, K у площадки на 100 м/с {2:0.0e0} м²/кг, тяга вверху атмосферы {3:0} кН, "
+                        + "масса {4:0.0} т",
+                        Density(_siteHeight), Density(0.5 * _body.atmosphereDepth), dragSurface, thrustTop, _vessel.totalMass));
                     trouble = "lndPointNoPlan";
                     return null;
                 }

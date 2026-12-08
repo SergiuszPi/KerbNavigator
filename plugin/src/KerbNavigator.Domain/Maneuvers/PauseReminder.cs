@@ -61,7 +61,29 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <param name="lead">Через сколько начнётся манёвр, с; не число - не известно.</param>
         public static bool Offered(bool all, bool burning, double lead)
         {
-            return !all && !burning && lead > MinLead;
+            return Refusal(all, burning, lead) == null;
+        }
+
+        /// <summary>
+        /// Почему кнопка бледная, ключ строки; <c>null</c> - напомнить можно (<see cref="Offered"/>). 2026-12-08, автор: кнопка
+        /// с «Выполнять все узлы подряд» пропадала, и было непонятно, куда она делась; теперь она видна бледной, а причина -
+        /// в строке под кнопками при наведении. Порядок - от того, что игрок может поменять сам: галочка, потом время.
+        /// </summary>
+        public static string Refusal(bool all, bool burning, double lead)
+        {
+            if (all)
+            {
+                return "remindAll";
+            }
+            if (burning)
+            {
+                return "remindBurning";
+            }
+            if (double.IsNaN(lead))
+            {
+                return "remindNoStart";
+            }
+            return lead > MinLead ? null : "remindSoon";
         }
 
         /// <summary>
