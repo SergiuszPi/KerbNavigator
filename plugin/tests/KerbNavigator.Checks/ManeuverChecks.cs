@@ -1780,13 +1780,18 @@ namespace KerbNavigator.Checks
             Near("в левых осях - то же ожидание, с", mirrored.Wait, window.Wait, 1e-6);
             Near("и тот же курс, °", mirrored.Azimuth, window.Azimuth, 1e-6);
 
-            // Проход секунду назад - взлетать сразу; три секунды - ждать следующего.
+            // Проход секунду назад - взлетать сразу; минуту назад - ждать следующего. Три секунды назад - тоже сразу
+            // (с 2026-12-08): до плоскости 0,02°, меньше PlaneLaunch.Close.
             Site(lat, lon + (window.Wait + 1.0) * rate / deg, out up, out north, out east);
             Near("проход секунду назад - без ожидания, с",
                 PlaneLaunch.Next(up, north, east, lat, normal, rate).Wait, 0.0, 1e-9);
             Site(lat, lon + (window.Wait + 3.0) * rate / deg, out up, out north, out east);
+            PlaneWindow three = PlaneLaunch.Next(up, north, east, lat, normal, rate);
+            True(string.Format("три секунды назад - до плоскости {0:0.000}°, взлёт сразу", three.Miss),
+                three.Wait == 0.0 && three.Reachable && three.Miss < PlaneLaunch.Close);
+            Site(lat, lon + (window.Wait + 60.0) * rate / deg, out up, out north, out east);
             PlaneWindow next = PlaneLaunch.Next(up, north, east, lat, normal, rate);
-            True(string.Format("три секунды назад - следующий проход через {0:0} с, другим курсом {1:0.00}°",
+            True(string.Format("минуту назад - следующий проход через {0:0} с, другим курсом {1:0.00}°",
                 next.Wait, next.Azimuth), next.Wait > 60.0 && Math.Abs(next.Azimuth - azimuth) > 30.0);
 
             // Широта 36,6° больше наклонения - ближе всего, когда над стартом
@@ -1801,6 +1806,38 @@ namespace KerbNavigator.Checks
             double apex = (lon + miss.Wait * rate / deg - lan - 90.0) % 360.0;
             Near("взлёт, когда над стартом северная точка плоскости, °", Math.Min(Math.Abs(apex), 360.0 - Math.Abs(apex)),
                 0.0, 1e-6);
+
+            // Экватор Дюны (широта 0,026°) и Дюнолет с наклонением около 0° (2026-12-08): окно звало ждать 1 д 5 ч,
+            // чтобы вместо 0,0° осталось 0,0°. Теперь ждать ради 0,1° и меньше незачем - взлёт сразу.
+            const double dunaDay = 65517.86;
+            const double dunaRate = 2.0 * Math.PI / dunaDay;
+            foreach (double flat in new[] { 0.0, 0.01, 0.05 })
+            {
+                Vec3 eq = new Vec3(Math.Sin(flat * deg) * Math.Sin(50.0 * deg), -Math.Sin(flat * deg) * Math.Cos(50.0 * deg),
+                    Math.Cos(flat * deg));
+                Site(0.0264, -25.0, out up, out north, out east);
+                PlaneWindow duna = PlaneLaunch.Next(up, north, east, 0.0264, eq, dunaRate);
+                True(string.Format(CultureInfo.InvariantCulture,
+                    "Дюна, широта 0.026°, плоскость {0}°: взлёт сразу, курс {1:0.0}°, останется {2:0.000}°", flat, duna.Azimuth,
+                    duna.Miss), duna.Wait == 0.0 && duna.Reachable && duna.Miss < PlaneLaunch.Close
+                    && Math.Abs(duna.Azimuth - 90.0) < 1.0);
+            }
+
+            // Широта 5°, над стартом северная точка плоскости (долгота узла + 90°): наклонение 4,95° - останется 0,05°,
+            // это взлёт в плоскость, сразу. Наклонение 4,5° на 60° долготы раньше - ждать северной точки, останется 0,5°.
+            Vec3 near = new Vec3(Math.Sin(4.95 * deg) * Math.Sin(lan * deg), -Math.Sin(4.95 * deg) * Math.Cos(lan * deg),
+                Math.Cos(4.95 * deg));
+            Site(5.0, lan + 90.0, out up, out north, out east);
+            PlaneWindow almost = PlaneLaunch.Next(up, north, east, 5.0, near, rate);
+            True(string.Format(CultureInfo.InvariantCulture, "широта 5°, наклонение 4.95°: взлёт сразу, останется {0:0.000}°",
+                almost.Miss), almost.Wait == 0.0 && almost.Reachable && Math.Abs(almost.Miss - 0.05) < 1e-6);
+            Vec3 lower = new Vec3(Math.Sin(4.5 * deg) * Math.Sin(lan * deg), -Math.Sin(4.5 * deg) * Math.Cos(lan * deg),
+                Math.Cos(4.5 * deg));
+            Site(5.0, lan + 30.0, out up, out north, out east);
+            PlaneWindow wait = PlaneLaunch.Next(up, north, east, 5.0, lower, rate);
+            Near("широта 5°, наклонение 4.5°: ждать северной точки 60° поворота, с", wait.Wait, day / 6.0, 1e-3);
+            True(string.Format(CultureInfo.InvariantCulture, "и останется {0:0.00}° - не в плоскость", wait.Miss),
+                !wait.Reachable && Math.Abs(wait.Miss - 0.5) < 1e-6);
 
             // Обратная орбита, 160°: курс на запад - к северу 288,55° или к югу 251,45°.
             Vec3 back = new Vec3(Math.Sin(160.0 * deg) * Math.Sin(40.0 * deg), -Math.Sin(160.0 * deg) * Math.Cos(40.0 * deg),

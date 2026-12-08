@@ -232,7 +232,7 @@ namespace KerbNavigator.Maneuvers
                     + "не больше её наклонения. До "
                     + "прохода время ускоряется, курс - по самой плоскости, к северу или к югу. Широта больше "
                     + "наклонения - взлёт, когда плоскость ближе всего, строго на восток; разница останется, её "
-                    + "выровняет «Сближение». Под кнопкой заранее видно, когда пройдёт плоскость и каким курсом."),
+                    + "выровняет «Сближение». Под кнопкой заранее видно, когда пройдёт плоскость и каким курсом. Ожидание дало бы 0,1° и меньше - взлёт сразу: с экватора в экваториальную плоскость не ждать."),
                 new HelpSection("Взлёт: угол атаки, ступени, ориентация",
                     "С галочкой «Угол атаки не больше 5°» ось не отходит от скорости относительно воздуха дальше 5°, "
                     + "пока напор не меньше 2,5 кПа; при меньшем напоре предел плавно шире, и у земли и в разреженном "
@@ -644,7 +644,7 @@ namespace KerbNavigator.Maneuvers
                     + "Time is warped until then, and the heading follows the plane itself, to the north or to the "
                     + "south. If the latitude is above the inclination, the launch goes due east when the plane is "
                     + "closest; the difference remains, and “Rendezvous” matches the planes. Below the button you "
-                    + "see beforehand when the plane passes and at what heading."),
+                    + "see beforehand when the plane passes and at what heading. If waiting would gain 0.1° or less, the launch is immediate: from the equator into an equatorial plane there is no wait."),
                 new HelpSection("Ascent: angle of attack, staging, attitude",
                     "With “Angle of attack up to 5°” ticked, the axis stays within 5° of the velocity through the "
                     + "air while the dynamic pressure is 2.5 kPa or more; below that the limit widens smoothly, so "
@@ -1067,7 +1067,7 @@ namespace KerbNavigator.Maneuvers
                     + "tego czasu czas jest przyspieszany, a kurs biegnie wzdłuż samej płaszczyzny, na północ albo na "
                     + "południe. Gdy szerokość jest większa od nachylenia, start idzie dokładnie na wschód, gdy "
                     + "płaszczyzna jest najbliżej; różnica zostaje, płaszczyzny wyrówna „Spotkanie”. Pod "
-                    + "przyciskiem widać zawczasu, kiedy przejdzie płaszczyzna i jakim kursem."),
+                    + "przyciskiem widać zawczasu, kiedy przejdzie płaszczyzna i jakim kursem. Jeśli czekanie dałoby 0,1° lub mniej, start jest od razu: z równika na płaszczyznę równikową bez czekania."),
                 new HelpSection("Start: kąt natarcia, stopnie, orientacja",
                     "Gdy zaznaczone jest „Kąt natarcia do 5°”, oś nie odchodzi od prędkości względem powietrza dalej "
                     + "niż o 5°, póki ciśnienie dynamiczne wynosi co najmniej 2,5 kPa; przy mniejszym granica płynnie "
@@ -1507,7 +1507,7 @@ namespace KerbNavigator.Maneuvers
                     + "Zeitraffer, der Kurs folgt der Ebene selbst, nach Norden oder nach Süden. Ist die Breite "
                     + "größer als die Inklination, geht der Start genau nach Osten, wenn die Ebene am nächsten ist; "
                     + "der Unterschied bleibt, die Ebenen gleicht „Rendezvous“ an. Unter dem Knopf steht vorher, "
-                    + "wann die Ebene vorbeizieht und mit welchem Kurs."),
+                    + "wann die Ebene vorbeizieht und mit welchem Kurs. Brächte das Warten 0,1° oder weniger, startet er sofort: vom Äquator in eine Äquatorebene ohne Warten."),
                 new HelpSection("Aufstieg: Anstellwinkel, Stufen, Lage",
                     "Mit dem Häkchen „Anstellwinkel höchstens 5°“ weicht die Achse nicht mehr als 5° von der "
                     + "Geschwindigkeit gegenüber der Luft ab, solange der Staudruck mindestens 2,5 kPa beträgt; "
@@ -1969,7 +1969,7 @@ namespace KerbNavigator.Maneuvers
                     + "jusque-là, et le cap suit le plan lui-même, vers le nord ou vers le sud. Si la latitude "
                     + "dépasse l'inclinaison, le décollage part plein est quand le plan est au plus près ; l'écart "
                     + "reste, « Rendez-vous » alignera les plans. Sous le bouton, on voit à l'avance quand le plan "
-                    + "passe et à quel cap."),
+                    + "passe et à quel cap. Si l'attente ne ferait gagner que 0,1° ou moins, le décollage est immédiat : depuis l'équateur vers un plan équatorial, pas d'attente."),
                 new HelpSection("Décollage : angle d'attaque, étages, attitude",
                     "Avec la case « Angle d'attaque jusqu'à 5° », l'axe ne s'écarte pas de plus de 5° de la vitesse "
                     + "par rapport à l'air tant que la pression dynamique atteint 2,5 kPa ; en dessous, la limite "
@@ -2420,7 +2420,7 @@ namespace KerbNavigator.Maneuvers
                     + "inclinación del objetivo. Hasta entonces se acelera el tiempo, y el rumbo sigue el propio "
                     + "plano, hacia el norte o hacia el sur. Si la latitud supera la inclinación, el despegue va justo "
                     + "al este cuando el plano está más cerca; la diferencia queda, y «Encuentro» alinea los planos. "
-                    + "Bajo el botón se ve de antemano cuándo pasa el plano y con qué rumbo."),
+                    + "Bajo el botón se ve de antemano cuándo pasa el plano y con qué rumbo. Si esperar diera 0,1° o menos, el despegue es inmediato: desde el ecuador a un plano ecuatorial no se espera."),
                 new HelpSection("Despegue: ángulo de ataque, etapas, orientación",
                     "Con «Ángulo de ataque hasta 5°» marcado, el eje no se aparta más de 5° de la velocidad respecto "
                     + "al aire mientras la presión dinámica sea de 2,5 kPa o más; por debajo, el límite se abre "
@@ -2862,7 +2862,7 @@ namespace KerbNavigator.Maneuvers
                     + "tempo è accelerato, e la rotta segue il piano stesso, verso nord o verso sud. Se la "
                     + "latitudine supera l'inclinazione, il decollo va dritto a est quando il piano è più vicino; la "
                     + "differenza resta, i piani li allinea «Rendezvous». Sotto il pulsante si vede in anticipo "
-                    + "quando passa il piano e con quale rotta."),
+                    + "quando passa il piano e con quale rotta. Se l'attesa farebbe guadagnare 0,1° o meno, il decollo è immediato: dall'equatore verso un piano equatoriale non si aspetta."),
                 new HelpSection("Decollo: angolo d'attacco, stadi, assetto",
                     "Con «Angolo d'attacco fino a 5°» spuntato, l'asse non si scosta più di 5° dalla velocità "
                     + "rispetto all'aria finché la pressione dinamica è di almeno 2,5 kPa; sotto, il limite si allarga "
@@ -3286,7 +3286,7 @@ namespace KerbNavigator.Maneuvers
                     + "o tempo é acelerado, e o rumo segue o próprio plano, para o norte ou para o sul. Se a "
                     + "latitude for maior que a inclinação, a decolagem vai direto para leste quando o plano estiver "
                     + "mais perto; a diferença fica, e «Encontro» alinha os planos. Abaixo do botão aparece antes "
-                    + "quando o plano passa e com que rumo."),
+                    + "quando o plano passa e com que rumo. Se esperar ganhasse 0,1° ou menos, a decolagem é imediata: do equador para um plano equatorial não se espera."),
                 new HelpSection("Decolagem: ângulo de ataque, estágios, orientação",
                     "Com «Ângulo de ataque até 5°» marcado, o eixo não se afasta mais de 5° da velocidade em relação "
                     + "ao ar enquanto a pressão dinâmica for de 2,5 kPa ou mais; abaixo disso o limite se abre "
@@ -3674,7 +3674,7 @@ namespace KerbNavigator.Maneuvers
                     + "打ち上げます。発射地点の緯度がターゲットの軌道傾斜角以下なら、天体の1日に2回通ります。それまで"
                     + "時間を加速し、方位は軌道面そのものに沿って北向きか南向きになります。緯度が軌道傾斜角より大きい"
                     + "場合は、軌道面が最も近づくときに真東へ打ち上げます。差は残り、「ランデブー」が軌道面を合わせ"
-                    + "ます。ボタンの下に、軌道面がいつどの方位で通るかが前もって表示されます。"),
+                    + "ます。ボタンの下に、軌道面がいつどの方位で通るかが前もって表示されます。待っても 0.1° 以下しか縮まらないなら、すぐに離陸します：赤道から赤道面へは待ちません。"),
                 new HelpSection("上昇：迎角・ステージ・姿勢",
                     "「迎角を5°以内に」をチェックすると、動圧が 2.5 kPa 以上のあいだ、機軸は対気速度から 5°"
                     + " 以上離れません。動圧がそれより低いと制限はなめらかに緩むため、地表付近や薄い大気では邪魔になりませ"
@@ -3990,7 +3990,7 @@ namespace KerbNavigator.Maneuvers
                     + "若发射点纬度"
                     + "不大于目标倾角，每个天体日经过两次。在此之前加速时间，航向沿轨道面本身，向北或向南。若纬度大于"
                     + "倾角，则在轨道面最接近时向正东发射；差值会保留，由「交会」对齐轨道面。按钮下方会预先显示轨道面"
-                    + "何时经过、航向多少。"),
+                    + "何时经过、航向多少。若等待只能缩小 0.1° 或更少，则立即起飞：从赤道进入赤道面无需等待。"),
                 new HelpSection("上升：攻角、分级、姿态",
                     "勾选“攻角不超过 5°”后，只要动压不低于 2.5 kPa，机轴与相对空气的速度方向的夹角就不超过 "
                     + "5°；动压更低时限制平滑放宽，因此在地面附近和稀薄空气中不会妨碍-这样转弯不会把火箭掀翻。如果空气把箭头推得更远并占去一半以上的控制力矩，"

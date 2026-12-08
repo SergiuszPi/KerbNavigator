@@ -9,10 +9,10 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Через сколько секунд взлетать.</summary>
         public double Wait;
 
-        /// <summary>Плоскость проходит над стартом: широта старта не больше наклонения цели.</summary>
+        /// <summary>Взлёт в плоскость: она проходит над стартом или в момент взлёта ближе <see cref="PlaneLaunch.Close"/>.</summary>
         public bool Reachable;
 
-        /// <summary>Угол от старта до плоскости в момент взлёта, °: у достижимой - 0, иначе - сколько останется.</summary>
+        /// <summary>Угол от старта до плоскости в момент взлёта, °: у прохода - 0, иначе - сколько останется.</summary>
         public double Miss;
 
         /// <summary>Курс по плоскости в момент взлёта, ° от севера по часовой, - в инерциальных осях, без поправки на вращение.</summary>
@@ -44,6 +44,14 @@ namespace KerbNavigator.Domain.Maneuvers
         /// сразу, а не ждать следующего через полсуток.
         /// </summary>
         public const double Late = 2.0;
+
+        /// <summary>
+        /// Ждать ради стольких градусов и меньше незачем, °: взлёт сразу (2026-12-08). С экватора Дюны (широта 0,026°) в
+        /// плоскость Дюнолета (наклонение около 0°) окно звало ждать 1 д 5 ч, чтобы вместо 0,0° осталось 0,0°: строка
+        /// «широта 0,0° больше её наклонения 0,0°». 0,1° - 4 м/с поворота плоскости на низкой орбите Кербина, 2 м/с у Дюны;
+        /// остаток выравнивает «Сближение».
+        /// </summary>
+        public const double Close = 0.1;
 
         /// <summary>
         /// Ближайшее окно: старт на широте <paramref name="latitude"/>°
@@ -96,9 +104,17 @@ namespace KerbNavigator.Domain.Maneuvers
                 window.Reachable = false;
             }
 
+            // Сейчас до плоскости почти столько же, сколько будет в окне, - ждать незачем (Close).
+            if (theta != 0.0 && Off(a + b) - Off(a + b * Math.Cos(theta) + c * Math.Sin(theta)) <= Close)
+            {
+                theta = 0.0;
+            }
+
             window.Wait = rate > 0.0 ? Math.Max(0.0, theta / rate) : 0.0;
             double sinMiss = a + b * Math.Cos(theta) + c * Math.Sin(theta);
-            window.Miss = window.Reachable ? 0.0 : Math.Asin(Math.Min(1.0, Math.Abs(sinMiss))) / deg;
+            window.Miss = Off(sinMiss);
+            // Останется не больше Close - это взлёт в плоскость: курсом по ней, а не строкой «над стартом не проходит».
+            window.Reachable = window.Reachable || window.Miss <= Close;
 
             // Оси старта в момент взлёта.
             Vec3 around = outward * Math.Cos(theta) + east * Math.Sin(theta);
@@ -118,6 +134,13 @@ namespace KerbNavigator.Domain.Maneuvers
             Vec3 along = Vec3.Cross(normal, up);
             double azimuth = Math.Atan2(Vec3.Dot(along, east), Vec3.Dot(along, north)) * 180.0 / Math.PI;
             return azimuth < 0.0 ? azimuth + 360.0 : azimuth;
+        }
+
+        /// <summary>Угол до плоскости по его синусу, °; меньше миллионной градуса - ноль.</summary>
+        private static double Off(double sine)
+        {
+            double angle = Math.Asin(Math.Min(1.0, Math.Abs(sine))) * 180.0 / Math.PI;
+            return angle < 1e-6 ? 0.0 : angle;
         }
 
         /// <summary>Угол поворота от «чуть позади» (<paramref name="late"/>) до полного оборота вперёд.</summary>
