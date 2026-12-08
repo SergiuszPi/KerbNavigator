@@ -790,7 +790,7 @@ namespace KerbNavigator.Domain.Maneuvers
         }
 
         /// <summary>Ускорение в плоскости движения: торможение против скорости, тяжесть, кривизна.</summary>
-        private static void Accel(double z, double vx, double vz, double m, double force, double dragK,
+        internal static void Accel(double z, double vx, double vz, double m, double force, double dragK,
             Func<double, double> density, double radius, double mu, out double ax, out double az)
         {
             double r = radius + z;

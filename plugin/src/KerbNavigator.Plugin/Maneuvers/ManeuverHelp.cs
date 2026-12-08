@@ -264,7 +264,8 @@ namespace KerbNavigator.Maneuvers
                     + "высоты в секунду сверх скорости касания, остаток сноса гасится наклоном тяги до 25°; нос дальше 30° "
                     + "от нужного - тяга убывает, к 60° ноль, иначе она ушла бы вбок. Касание - тяга ноль, SAS держит "
                     + "положение. Ориентацию держит сам автопилот: SAS на время посадки выключен и не нужен, а клавиши "
-                    + "управления, пока нажаты, перебивают его; ступени - по тем же правилам, что у взлёта."),
+                    + "управления, пока нажаты, перебивают его; ступени - по тем же правилам, что у взлёта."
+                    + " Склон там, где сядет, круче 10° (по высотам рельефа на размере аппарата) - место касания сдвигается вдоль хода, раньше или позже, до 2 км, но не вбок: широту автопилот не меняет. Раньше - торможение начинается раньше; позже - только в пределах запаса тяги на торможение, расчёт с 95 % тяги вместо 90 %. В окне - уклон и на сколько сдвинуто. Ровного места в 2 км нет - садится как есть. Высоты - с поверхности тела: камней и построек она не знает."),
                 new HelpSection("Посадка в точку",
                     "Галочка «В точку» - сесть на широту и долготу: их можно набрать или взять у цели игры - "
                     + "аппарата или флага на поверхности того же тела. Сход с орбиты "
@@ -679,7 +680,8 @@ namespace KerbNavigator.Maneuvers
                     + "than 30° off, the thrust falls, to zero at 60°, or it would only push sideways. At touchdown the "
                     + "throttle goes to zero and SAS holds attitude. The autopilot holds attitude itself: SAS is off during the "
                     + "landing and not needed, and the control keys override it while pressed; "
-                    + "staging follows the same rules as the ascent."),
+                    + "staging follows the same rules as the ascent."
+                    + " If the slope where it would land is steeper than 10° (measured from terrain heights across the vessel's size), the touchdown moves along the track, earlier or later, up to 2 km, but never sideways: the autopilot does not change latitude. Earlier - braking starts sooner; later - only within the braking thrust margin, calculated at 95 % instead of 90 %. The window shows the slope and the shift. No flat ground within 2 km - it lands there. Heights come from the body's surface: rocks and buildings are not in it."),
                 new HelpSection("Landing at a point",
                     "“At a point” lands at a latitude and longitude: type them in or take them from the game's "
                     + "target - a vessel or a flag on the surface of the same body. "
@@ -1100,7 +1102,8 @@ namespace KerbNavigator.Maneuvers
                     + "25°; dziób dalej niż 30° od potrzebnego - ciąg maleje, przy 60° zero, bo inaczej pchałby w bok. "
                     + "Przyziemienie - ciąg zero, SAS trzyma położenie. Orientację trzyma sam autopilot: SAS jest na czas "
                     + "lądowania wyłączony i niepotrzebny, a klawisze sterowania, póki wciśnięte, mają pierwszeństwo; "
-                    + "stopnie - według tych samych zasad, co przy starcie."),
+                    + "stopnie - według tych samych zasad, co przy starcie."
+                    + " Gdy stok w miejscu lądowania jest bardziej stromy niż 10° (mierzony wysokościami terenu na rozmiarze statku), przyziemienie przesuwa się wzdłuż toru, wcześniej lub później, do 2 km, ale nigdy w bok: autopilot nie zmienia szerokości. Wcześniej - hamowanie zaczyna się wcześniej; później - tylko w zapasie ciągu hamowania, liczonym z 95 % zamiast 90 %. Okno pokazuje nachylenie i przesunięcie. Brak płaskiego terenu w 2 km - ląduje tam. Wysokości pochodzą z powierzchni ciała: skał i budynków nie zna."),
                 new HelpSection("Lądowanie w punkt",
                     "„W punkt” ląduje na szerokości i długości: wpisz je albo weź z celu gry - statku lub flagi "
                     + "na powierzchni tego samego ciała. Zejście z orbity to "
@@ -1543,7 +1546,8 @@ namespace KerbNavigator.Maneuvers
                     + "bei 60° auf null, sonst drückte er nur zur Seite. Beim Aufsetzen Schub null, SAS hält die "
                     + "Lage. Die Lage hält der Autopilot selbst: Das SAS ist bei der Landung aus und nicht nötig, und die "
                     + "Steuertasten haben Vorrang, solange sie gedrückt sind; gestuft wird nach denselben Regeln wie "
-                    + "beim Aufstieg."),
+                    + "beim Aufstieg."
+                    + " Ist der Hang an der Landestelle steiler als 10° (gemessen an den Geländehöhen über die Größe des Schiffs), wird das Aufsetzen entlang der Bahn verschoben, früher oder später, bis 2 km, aber nie seitlich: der Autopilot ändert die Breite nicht. Früher - das Bremsen beginnt eher; später - nur innerhalb der Schubreserve des Bremsens, gerechnet mit 95 % statt 90 %. Das Fenster zeigt Neigung und Verschiebung. Kein ebener Boden innerhalb 2 km - Landung dort. Die Höhen stammen von der Oberfläche des Körpers: Felsen und Gebäude kennt sie nicht."),
                 new HelpSection("Landung auf einem Punkt",
                     "„Auf einen Punkt“ landet auf Breite und Länge: eintippen oder vom Ziel des Spiels nehmen - "
                     + "einem Fahrzeug oder einer Flagge auf der Oberfläche desselben Körpers. "
@@ -2004,7 +2008,8 @@ namespace KerbNavigator.Maneuvers
                     + "60°, sinon elle ne ferait que pousser de côté. Au contact, poussée nulle et le SAS tient l'attitude. "
                     + "L'attitude est tenue par le pilote automatique lui-même : le SAS est coupé pendant l'atterrissage et "
                     + "inutile, et les touches de commande, tant qu'elles sont pressées, ont la priorité ; les étages suivent les "
-                    + "mêmes règles qu'au décollage."),
+                    + "mêmes règles qu'au décollage."
+                    + " Si la pente au point d'atterrissage dépasse 10° (mesurée par les hauteurs du relief sur la taille du vaisseau), le posé est déplacé le long de la trajectoire, plus tôt ou plus tard, jusqu'à 2 km, mais jamais sur le côté : le pilote automatique ne change pas de latitude. Plus tôt - le freinage commence avant ; plus tard - seulement dans la marge de poussée du freinage, calculée à 95 % au lieu de 90 %. La fenêtre affiche la pente et le décalage. Pas de terrain plat à 2 km - posé tel quel. Les hauteurs viennent de la surface du corps : rochers et bâtiments n'y sont pas."),
                 new HelpSection("Atterrissage sur un point",
                     "« Sur un point » atterrit à une latitude et une longitude : à saisir ou à prendre de la cible "
                     + "du jeu - un véhicule ou un drapeau à la surface du même corps. "
@@ -2453,7 +2458,8 @@ namespace KerbNavigator.Maneuvers
                     + "empuje baja, a cero a 60°, o solo empujaría de lado. Al tocar suelo, empuje cero y el SAS mantiene "
                     + "la orientación. La orientación la mantiene el propio piloto automático: el SAS está apagado durante el "
                     + "aterrizaje y no hace falta, y las teclas de control, mientras se pulsan, tienen prioridad; las etapas "
-                    + "siguen las mismas reglas que en el despegue."),
+                    + "siguen las mismas reglas que en el despegue."
+                    + " Si la pendiente donde aterrizaría supera 10° (medida con las alturas del relieve en el tamaño de la nave), el aterrizaje se mueve a lo largo de la trayectoria, antes o después, hasta 2 km, pero nunca de lado: el piloto automático no cambia de latitud. Antes - el frenado empieza antes; después - solo dentro del margen de empuje del frenado, calculado con el 95 % en vez del 90 %. La ventana muestra la pendiente y el desplazamiento. Sin terreno llano en 2 km - aterriza allí. Las alturas son de la superficie del cuerpo: rocas y edificios no cuentan."),
                 new HelpSection("Aterrizaje en un punto",
                     "«En un punto» aterriza en una latitud y longitud: escríbalas o tómelas del objetivo del juego, "
                     + "una nave o una bandera en la superficie del mismo cuerpo. La "
@@ -2893,7 +2899,8 @@ namespace KerbNavigator.Maneuvers
                     + "a zero a 60°, altrimenti spingerebbe solo di lato. Al contatto, spinta zero e il SAS tiene l'assetto. "
                     + "L'assetto lo tiene il pilota automatico stesso: il SAS è spento durante l'atterraggio e non serve, e i "
                     + "tasti di controllo, finché premuti, hanno la precedenza; gli stadi seguono le stesse regole del "
-                    + "decollo."),
+                    + "decollo."
+                    + " Se la pendenza dove atterrerebbe supera 10° (misurata dalle quote del rilievo sulla dimensione della nave), l'atterraggio si sposta lungo la traiettoria, prima o dopo, fino a 2 km, ma mai di lato: l'autopilota non cambia latitudine. Prima - la frenata comincia prima; dopo - solo entro il margine di spinta della frenata, calcolata con il 95 % invece del 90 %. La finestra mostra la pendenza e lo spostamento. Nessun tratto piano entro 2 km - atterra lì. Le quote vengono dalla superficie del corpo: rocce ed edifici non ci sono."),
                 new HelpSection("Atterraggio in un punto",
                     "«In un punto» atterra a una latitudine e longitudine: scrivile o prendile dal bersaglio del "
                     + "gioco - un veicolo o una bandiera sulla superficie dello stesso corpo. "
@@ -3316,7 +3323,8 @@ namespace KerbNavigator.Maneuvers
                     + "mais de 30° da direção certa o empuxo cai, a zero em 60°, senão só empurraria de lado. No toque, "
                     + "empuxo zero e o SAS mantém a orientação. A orientação é mantida pelo próprio piloto automático: o SAS "
                     + "fica desligado durante o pouso e não é necessário, e as teclas de controle, enquanto pressionadas, têm "
-                    + "prioridade; os estágios seguem as mesmas regras da decolagem."),
+                    + "prioridade; os estágios seguem as mesmas regras da decolagem."
+                    + " Se o declive onde pousaria passa de 10° (medido pelas alturas do relevo no tamanho da nave), o pouso é movido ao longo da trajetória, mais cedo ou mais tarde, até 2 km, mas nunca para o lado: o piloto automático não muda de latitude. Mais cedo - a frenagem começa antes; mais tarde - só dentro da margem de empuxo da frenagem, calculada com 95 % em vez de 90 %. A janela mostra o declive e a distância. Sem terreno plano em 2 km - pousa ali mesmo. As alturas vêm da superfície do corpo: rochas e construções não entram."),
                 new HelpSection("Pouso em um ponto",
                     "«Em um ponto» pousa numa latitude e longitude: digite-as ou pegue-as do alvo do jogo - uma nave "
                     + "ou uma bandeira na superfície do mesmo corpo. A saída de órbita é "
@@ -3696,7 +3704,8 @@ namespace KerbNavigator.Maneuvers
                     + "その後ゆっくり降下します：垂直速度は接地速度に高度の 4 分の 1（毎秒）を加えた値で、残りの横流れは推力を最大 25° 傾けて打"
                     + "ち消します。機首が必要な方向から 30° 以上ずれると推力を下げ、60° で 0 にします（横へ押すだけになるため）。"
                     + "接地したらスロットルを 0 にし、SAS が姿勢を保持します。姿勢はオートパイロット自身が保持します。着陸中 SAS はオフで不要で、"
-                    + "操作キーを押している間はそちらが優先されます。ステージは上昇と同じ規則で切り替えます。"),
+                    + "操作キーを押している間はそちらが優先されます。ステージは上昇と同じ規則で切り替えます。"
+                    + " 着陸地点の傾斜が 10° を超えると（機体の大きさの範囲の地形高度で測定）、着陸点を進行方向に前後最大 2 km 移動しますが、横には移動しません。自動操縦は緯度を変えません。手前へは減速を早めに始めます。先へは減速の推力余裕の範囲内だけで、推力 90% ではなく 95% で計算します。ウィンドウには傾斜と移動距離が表示されます。2 km 以内に平地がなければ、そのまま着陸します。地形高度は天体の表面のもので、岩や建物は含まれません。"),
                 new HelpSection("指定地点への着陸",
                     "「指定地点へ」は緯度と経度に着陸します。入力するか、同じ天体の地表にあるゲームのターゲット"
                     + "（機体または旗）から取得します。離脱は「マニューバー実行」が実行する"
@@ -4002,7 +4011,8 @@ namespace KerbNavigator.Maneuvers
                     + "所需余量是 50 m 加上载具转正期间下落的距离，反作用轮弱的重型载具可达数百米。低于 10 m/s 后，趁机头还逆着运动方向用推力消除侧向漂移，"
                     + "然后平缓下降：垂直速度为触地速度加上每秒四分之一高度，剩余漂移靠把推力倾斜至多 25° 消除；"
                     + "机头偏离所需方向超过 30° 时推力减小，到 60° 为零，否则只会把载具推向侧面。触地后油门归零，SAS 保持姿态。"
-                    + "姿态由自动驾驶自己保持：着陆期间 SAS 关闭且不需要，按住操作键时以按键为准；分级规则与上升相同。"),
+                    + "姿态由自动驾驶自己保持：着陆期间 SAS 关闭且不需要，按住操作键时以按键为准；分级规则与上升相同。"
+                    + " 着陆点坡度超过 10° 时（按飞船尺寸内的地形高度测量），着陆点沿航迹提前或推后，最远 2 km，但不偏向侧面：自动驾驶不改变纬度。提前 - 更早开始减速；推后 - 只在减速推力余量之内，用 95% 而不是 90% 的推力计算。窗口里会显示坡度和移动的距离。2 km 内没有平地 - 照常着陆。地形高度来自天体表面，不包括岩石和建筑。"),
                 new HelpSection("定点着陆",
                     "「定点着陆」降落在指定的纬度和经度：可输入，也可取自游戏目标-同一天体地表上的载具或旗帜。"
                     + "离轨是由「执行机动」执行的节点：选择时刻，使载具照常减速后停在该点，"

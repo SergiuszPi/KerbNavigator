@@ -1962,6 +1962,7 @@ namespace KerbNavigator.Checks
             Func<double, double> plateau = x => x > 20000.0 ? 2000.0 : 0.0;
             Land("плато 2 км под концом пути", descent, spin, until, lander, plateau, 2000.0);
 
+            CheckLandingSlope();
             CheckLandingTurn();
             CheckPointLanding();
         }

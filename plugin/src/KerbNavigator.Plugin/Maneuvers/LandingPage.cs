@@ -470,6 +470,10 @@ namespace KerbNavigator.Maneuvers
                                 Speed(_pilot.Horizontal));
                         break;
                 }
+                if (_pilot.SlopeSeen && (_pilot.Current == LandingPilot.Phase.Coast || _pilot.Current == LandingPilot.Phase.Brake))
+                {
+                    line += " " + SlopeLine(_pilot.Site);
+                }
                 if (_pilot.Igniting)
                 {
                     line += " " + T("ascWillIgnite");
@@ -536,6 +540,18 @@ namespace KerbNavigator.Maneuvers
             return line + " " + (double.IsNaN(plane.NextPass)
                 ? string.Format(T("lndPointNever"), ManeuversTab.Number(plane.Latitude, "0.0"), ManeuversTab.Number(plane.Reach, "0.0"))
                 : string.Format(T("lndPointLater"), _duration(plane.NextPass - Planetarium.GetUniversalTime())));
+        }
+
+        /// <summary>Склон там, где сядет «где придётся» (<see cref="LandingSlope"/>): куда сдвинуто место или что ровного нет.</summary>
+        private static string SlopeLine(SlopeSite site)
+        {
+            string slope = ManeuversTab.Number(site.NaturalSlope, "0");
+            if (!site.Found)
+            {
+                return string.Format(T("lndSlopeNone"), slope, Height(LandingSlope.Search));
+            }
+            return string.Format(T(site.Shift < 0.0 ? "lndSlopeEarlier" : "lndSlopeLater"), slope, Height(Math.Abs(site.Shift)),
+                ManeuversTab.Number(site.Slope, "0"));
         }
 
         /// <summary>Высота: до 10 км - в метрах, выше - в километрах с десятыми.</summary>

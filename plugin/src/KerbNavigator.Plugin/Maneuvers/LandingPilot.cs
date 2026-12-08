@@ -206,6 +206,12 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Расчёт торможения - раз в столько секунд игрового времени.</summary>
         private const double PredictEvery = 0.1;
 
+        /// <summary>Выбор места на склоне: рельеф пути - ячейками, м.</summary>
+        private const double TerrainCell = 10.0;
+
+        /// <summary>Выбор места на склоне: до торможения дольше этого, с, - реже.</summary>
+        private const double SlopeLead = 60.0;
+
         /// <summary>Ускорение кончается за столько секунд до торможения или входа в атмосферу.</summary>
         private const double WarpMargin = 30.0;
 
@@ -290,6 +296,23 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>Как далеко нос от нужного направления, °.</summary>
         private double _noseOff;
+
+        /// <summary>Место касания на склоне (<see cref="LandingSlope.Choose"/>): выбрано ли и какое.</summary>
+        private SlopeSite _site;
+        private bool _slopePlanned;
+
+        /// <summary>Выбор места больше не меняется: торможение началось или пора тормозить без сдвига.</summary>
+        private bool _slopeFrozen;
+
+        /// <summary>Когда выбирать место снова: до торможения далеко - реже.</summary>
+        private double _slopeNext;
+
+        /// <summary>Выбранное место - широта и долгота: аппарат летит, путь до места считается заново на каждом шаге.</summary>
+        private double _siteLatitude;
+        private double _siteLongitude;
+
+        /// <summary>Половина размера аппарата, м: на ней меряется уклон (<see cref="LandingSlope.Half"/>).</summary>
+        private double _half;
 
         /// <summary>Сколько раз просили ускорение и когда попросить снова, если игра отказала.</summary>
         private int _warpTried;
@@ -432,6 +455,21 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>Запас над рельефом в конце торможения на полной тяге - по последнему расчёту, м.</summary>
         public double Clearance { get; private set; }
+
+        /// <summary>
+        /// Посадка «где придётся» заметила склон там, где сядет (<see cref="LandingSlope"/>): строка в окне. Место сдвинуто
+        /// или ровного нет - <see cref="SlopeSite.Found"/>.
+        /// </summary>
+        public bool SlopeSeen
+        {
+            get { return Current != Phase.Idle && _slopePlanned && _site.Steep; }
+        }
+
+        /// <summary>Выбор места на склоне по последнему расчёту.</summary>
+        public SlopeSite Site
+        {
+            get { return _site; }
+        }
 
         /// <summary>Скорость касания, м/с - после посадки.</summary>
         public double TouchdownSpeed { get; private set; }
@@ -657,6 +695,11 @@ namespace KerbNavigator.Maneuvers
             _quiet = double.IsNaN(quiet) ? 0.0 : quiet;
             _reserve = Descent.Reserve;
             _noseOff = 180.0;
+            _site = new SlopeSite();
+            _slopePlanned = false;
+            _slopeFrozen = false;
+            _slopeNext = 0.0;
+            _half = LandingSlope.Half(_vessel.vesselSize.x, _vessel.vesselSize.z);
             _vessel.OnFlyByWire += Steer;
             _vessel.OnFlyByWire += Drive;
             ThrustReference.Take(this, _vessel);
@@ -1569,11 +1612,169 @@ namespace KerbNavigator.Maneuvers
             double here = TerrainBelow();
             Func<double, double> terrain = x => sideways && x > 0.0 ? TerrainAlong(up, along, x) : here;
             Func<double, double> density = _density != null ? (Func<double, double>)Density : null;
-            BrakeStop stop = Descent.Brake(_vessel.altitude - _bottom, vertical, speed, _body.Radius, _body.gravParameter,
-                Craft(thrust, mass, isp, _dragK), density, terrain);
+            double altitude = _vessel.altitude - _bottom;
+            Lander craft = Craft(thrust, mass, isp, _dragK);
+            if (sideways && !_settings.ToPoint && Current == Phase.Coast && !_slopeFrozen)
+            {
+                PlanSlope(altitude, vertical, speed, up, along, craft, density, here);
+            }
+            // Место сдвинуто: за ним стена в рельефе, позже - и тормозить сильнее (LandingSlope, 2026-12-08).
+            Func<double, double> seen = terrain;
+            Lander braking = craft;
+            if (sideways && _site.Found && !_settings.ToPoint)
+            {
+                seen = LandingSlope.Walled(terrain, SiteAlong(up, along));
+                if (_site.Later)
+                {
+                    braking = LandingSlope.Shared(craft, LandingSlope.LateShare);
+                }
+            }
+            BrakeStop stop = Descent.Brake(altitude, vertical, speed, _body.Radius, _body.gravParameter, braking, density, seen);
             _reserve = stop.Reserve;
             Clearance = stop.Clearance - late * Math.Abs(vertical);
             _brakeWant = Descent.BrakeThrottle(Clearance, vertical, stop.Reserve);
+        }
+
+        /// <summary>
+        /// Посадка «где придётся» не на склон (2026-12-08): куда сядет без сдвига (<see cref="LandingSlope.Touchdown"/>), уклон
+        /// там и ближайшее ровное место вдоль хода (<see cref="LandingSlope.Choose"/>). Вбок не рулит. До торможения дальше
+        /// минуты - снова через половину остатка сверх неё: расчёт дорог, а место ещё уедет.
+        /// </summary>
+        private void PlanSlope(double altitude, double vertical, double speed, Vector3d up, Vector3d along, Lander craft,
+            Func<double, double> density, double here)
+        {
+            double now = Planetarium.GetUniversalTime();
+            if (now < _slopeNext)
+            {
+                return;
+            }
+            // Рельеф пути - с памятью на этот расчёт: торможение из разных точек спрашивает одни и те же места.
+            var memo = new Dictionary<long, double>();
+            Func<double, double> ground = x =>
+            {
+                if (x <= 0.0)
+                {
+                    return here;
+                }
+                double cell = x / TerrainCell;
+                long low = (long)Math.Floor(cell);
+                double share = cell - low;
+                return (1.0 - share) * Cell(memo, up, along, low) + share * Cell(memo, up, along, low + 1);
+            };
+            double start;
+            double natural = LandingSlope.Touchdown(altitude, vertical, speed, _body.Radius, _body.gravParameter, craft, density,
+                ground, Descent.Share, out start);
+            if (double.IsNaN(natural))
+            {
+                return;
+            }
+            _slopeNext = start > SlopeLead ? now + 0.5 * (start - SlopeLead) : 0.0;
+            double earliest = Descent.Brake(altitude, vertical, speed, _body.Radius, _body.gravParameter, craft, density, ground)
+                .Distance;
+            Func<double, double> slope = x => SlopeAt(up, along, x);
+            SlopeSite site = LandingSlope.Choose(natural, earliest, double.NaN, slope);
+            if (site.Steep)
+            {
+                double lateStart;
+                double latest = LandingSlope.Touchdown(altitude, vertical, speed, _body.Radius, _body.gravParameter, craft, density,
+                    ground, LandingSlope.LateShare, out lateStart);
+                site = LandingSlope.Choose(natural, earliest, latest, slope);
+            }
+
+            bool changed = !_slopePlanned || site.Steep != _site.Steep || site.Found != _site.Found
+                || (site.Found && Math.Abs(site.Distance - SiteAlong(up, along)) > LandingSlope.Keep);
+            if (changed)
+            {
+                if (site.Found)
+                {
+                    Vector3d point = AlongPoint(up, along, site.Distance);
+                    _siteLatitude = _body.GetLatitude(point, false);
+                    _siteLongitude = _body.GetLongitude(point, false);
+                }
+                if (site.Steep || _site.Steep)
+                {
+                    LogSlope(site);
+                }
+                _site = site;
+            }
+            else
+            {
+                _site.Natural = site.Natural;
+                _site.NaturalSlope = site.NaturalSlope;
+            }
+            _slopePlanned = true;
+            // Пора тормозить без сдвига: дальше «куда сядет» - это «тормозить сейчас», и выбор уехал бы за ним.
+            _slopeFrozen = start <= 0.0;
+        }
+
+        private void LogSlope(SlopeSite site)
+        {
+            string text;
+            if (!site.Steep)
+            {
+                text = string.Format(CultureInfo.InvariantCulture, "место без сдвига: там уклон {0:0.0}°", site.NaturalSlope);
+            }
+            else if (site.Found)
+            {
+                text = string.Format(CultureInfo.InvariantCulture,
+                    "склон {0:0.0}° там, где сядет ({1:0} м пути), место сдвинуто {2} на {3:0} м, уклон там {4:0.0}°",
+                    site.NaturalSlope, site.Natural, site.Shift < 0.0 ? "раньше" : "позже", Math.Abs(site.Shift), site.Slope);
+            }
+            else
+            {
+                text = string.Format(CultureInfo.InvariantCulture,
+                    "склон {0:0.0}° там, где сядет ({1:0} м пути), ровного места в {2:0} м вдоль хода нет - садимся как есть",
+                    site.NaturalSlope, site.Natural, LandingSlope.Search);
+            }
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "[KerbNavigator] посадка: {0}; половина аппарата {1:0.0} м",
+                text, _half));
+        }
+
+        /// <summary>Рельеф в ячейке пути <paramref name="index"/> (по <see cref="TerrainCell"/> м), один раз на расчёт.</summary>
+        private double Cell(Dictionary<long, double> memo, Vector3d up, Vector3d along, long index)
+        {
+            double value;
+            if (!memo.TryGetValue(index, out value))
+            {
+                value = TerrainAlong(up, along, index * TerrainCell);
+                memo[index] = value;
+            }
+            return value;
+        }
+
+        /// <summary>Точка поверхности в <paramref name="distance"/> м по большому кругу вдоль <paramref name="along"/>, мировая.</summary>
+        private Vector3d AlongPoint(Vector3d up, Vector3d along, double distance)
+        {
+            double angle = distance / _body.Radius;
+            return _body.position + (up * Math.Cos(angle) + along * Math.Sin(angle)) * _body.Radius;
+        }
+
+        /// <summary>
+        /// Уклон, °, в <paramref name="distance"/> м вдоль хода: высоты в <see cref="_half"/> м впереди, сзади и по бокам.
+        /// Бок - поперёк плоскости хода, он один на весь большой круг.
+        /// </summary>
+        private double SlopeAt(Vector3d up, Vector3d along, double distance)
+        {
+            double angle = distance / _body.Radius;
+            Vector3d radial = up * Math.Cos(angle) + along * Math.Sin(angle);
+            Vector3d forward = along * Math.Cos(angle) - up * Math.Sin(angle);
+            Vector3d side = Vector3d.Cross(up, along).normalized;
+            return LandingSlope.Slope(TerrainAt(radial, forward), TerrainAt(radial, -forward), TerrainAt(radial, -side),
+                TerrainAt(radial, side), _half);
+        }
+
+        /// <summary>Рельеф в <see cref="_half"/> м от точки <paramref name="radial"/> в сторону <paramref name="direction"/>.</summary>
+        private double TerrainAt(Vector3d radial, Vector3d direction)
+        {
+            Vector3d point = _body.position + (radial * _body.Radius + direction * _half).normalized * _body.Radius;
+            return _body.TerrainAltitude(_body.GetLatitude(point, false), _body.GetLongitude(point, false), !_body.ocean);
+        }
+
+        /// <summary>Путь до выбранного места по ходу, м: проекция на плоскость хода, вбок не считается.</summary>
+        private double SiteAlong(Vector3d up, Vector3d along)
+        {
+            Vector3d site = (_body.GetWorldSurfacePosition(_siteLatitude, _siteLongitude, 0.0) - _body.position).normalized;
+            return _body.Radius * Math.Atan2(Vector3d.Dot(site, along), Vector3d.Dot(site, up));
         }
 
         /// <summary>Аппарат для расчётов - с тем, чем он встанет вертикально.</summary>
