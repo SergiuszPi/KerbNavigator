@@ -68,6 +68,7 @@ namespace KerbNavigator.Checks
             CheckWarpOver();
             CheckCoastFirst();
             CheckLastWarp();
+            CheckWarpNeighbours();
             CheckAoaGuard();
             CheckKicks();
             CheckMoonReturn();
@@ -3764,43 +3765,51 @@ namespace KerbNavigator.Checks
         {
             Console.WriteLine("Стыковка:");
 
-            // Ось узла цели - +Z. На оси в 20 м - подход 1 м/с (предел), в 1 м - 0,15 м/с.
+            // Ось узла цели - +Z. Двигатели ориентации 1 м/с², торможение профиля 0,1 м/с² (2026-12-08): на оси в 20 м -
+            // подход 1 м/с (предел), в 2 м - 0,56, в 1 м - 0,33, последние 0,5 м - 0,1; было 0,1 + 0,05 на метр - 0,2 и 0,15 м/с.
             var facing = new Vec3(0.0, 0.0, 1.0);
             DockingStage stage;
             double axial, lateral;
-            Vec3 want = Docking.Desired(new Vec3(0.0, 0.0, 20.0), facing, 10.0, 6.0, out stage, out axial, out lateral);
+            Vec3 want = Docking.Desired(new Vec3(0.0, 0.0, 20.0), facing, 10.0, 6.0, 1.0, out stage, out axial, out lateral);
             Same("на оси в 20 м - подход", stage, DockingStage.Approach);
             Near("подход в 20 м - 1 м/с к узлу, м/с", want.Z, -1.0, 1e-9);
-            want = Docking.Desired(new Vec3(0.0, 0.0, 1.0), facing, 10.0, 6.0, out stage, out axial, out lateral);
-            Near("подход в 1 м - 0,15 м/с, м/с", want.Z, -0.15, 1e-9);
+            want = Docking.Desired(new Vec3(0.0, 0.0, 1.0), facing, 10.0, 6.0, 1.0, out stage, out axial, out lateral);
+            Near("подход в 1 м - 0,33 м/с (было 0,15), м/с", want.Z, -Math.Sqrt(0.11), 1e-9);
+            Near("подход в 2 м - 0,56 м/с (было 0,2), м/с", Docking.ApproachSpeed(2.0, 1.0), Math.Sqrt(0.31), 1e-9);
+            Near("подход в 0,3 м - скорость касания 0,1 м/с", Docking.ApproachSpeed(0.3, 1.0), 0.1, 1e-9);
+            Near("подход в 6 м - уже 1 м/с (было 0,4), м/с", Docking.ApproachSpeed(6.0, 1.0), 1.0, 1e-9);
+            Near("сильные 12 м/с²: торможение то же 0,1 - в 1 м до узла 0,33 м/с", Docking.ApproachSpeed(1.0, 12.0), Math.Sqrt(0.11), 1e-9);
+            Near("слабые 0,05 м/с²: торможение 0,025 - в 10 м 0,70 м/с, почти как прежний профиль под них", Docking.ApproachSpeed(10.0, 0.05), Math.Sqrt(0.485), 1e-9);
+            Near("у самой оси - 0,5 м/с на метр: в 0,1 м 0,05 м/с", Docking.Toward(0.1, 1.0, 1.0), 0.05, 1e-9);
+            Near("в 1 м от оси - 0,45 м/с (было 0,2)", Docking.Toward(1.0, 1.0, 1.0), Math.Sqrt(0.2), 1e-9);
 
-            // Перед узлом в 15 м и в 3 м сбоку - к оси (0,2·3 = 0,6) и к 10 м (0,2·5 = 1): вместе не быстрее 1 м/с.
-            want = Docking.Desired(new Vec3(3.0, 0.0, 15.0), facing, 10.0, 6.0, out stage, out axial, out lateral);
+            // Перед узлом в 15 м и в 3 м сбоку - к оси (√(2·0,1·3) = 0,77) и к 10 м (√(2·0,1·5) = 1): вместе не быстрее 1 м/с.
+            want = Docking.Desired(new Vec3(3.0, 0.0, 15.0), facing, 10.0, 6.0, 1.0, out stage, out axial, out lateral);
             Same("перед узлом сбоку - выход на ось", stage, DockingStage.Align);
-            Near("выход на ось - к оси, м/с", want.X, -0.6 / Math.Sqrt(1.36), 1e-9);
-            Near("выход на ось - к 10 м, м/с", want.Z, -1.0 / Math.Sqrt(1.36), 1e-9);
+            Near("выход на ось - к оси, м/с", want.X, -Math.Sqrt(0.6) / Math.Sqrt(1.6), 1e-9);
+            Near("выход на ось - к 10 м, м/с", want.Z, -1.0 / Math.Sqrt(1.6), 1e-9);
             Near("выход на ось - вместе 1 м/с, м/с", want.Length, 1.0, 1e-9);
-            want = Docking.Desired(new Vec3(10.0, 0.0, 30.0), facing, 10.0, 6.0, out stage, out axial, out lateral);
+            want = Docking.Desired(new Vec3(10.0, 0.0, 30.0), facing, 10.0, 6.0, 1.0, out stage, out axial, out lateral);
             Near("далеко наискось - вместе 1 м/с, м/с", want.Length, 1.0, 1e-9);
             Near("далеко наискось - к оси и к узлу поровну, м/с", want.X, want.Z, 1e-9);
 
             // За плоскостью узла: ближе габарита - вбок, дальше - вперёд.
-            want = Docking.Desired(new Vec3(2.0, 0.0, -5.0), facing, 10.0, 6.0, out stage, out axial, out lateral);
+            want = Docking.Desired(new Vec3(2.0, 0.0, -5.0), facing, 10.0, 6.0, 1.0, out stage, out axial, out lateral);
             Same("за узлом у оси - отход вбок", stage, DockingStage.Back);
             Near("отход вбок - 1 м/с от оси, м/с", want.X, 1.0, 1e-9);
-            want = Docking.Desired(new Vec3(7.0, 0.0, -5.0), facing, 10.0, 6.0, out stage, out axial, out lateral);
+            want = Docking.Desired(new Vec3(7.0, 0.0, -5.0), facing, 10.0, 6.0, 1.0, out stage, out axial, out lateral);
             Same("за узлом за габаритом - обход вперёд", stage, DockingStage.Around);
             Near("обход - 1 м/с вперёд, м/с", want.Z, 1.0, 1e-9);
 
-            // Назад без нужды не отходит: в 4 м перед узлом - только до 5 м (0,2·1),
+            // Назад без нужды не отходит: в 4 м перед узлом - только до 5 м (√(2·0,1·1) = 0,45),
             // в 7 м - выравнивается на месте; за габаритом в 3 м перед узлом - ещё обход
             // вперёд, поперёк оси идти вдоль самой цели нельзя.
-            want = Docking.Desired(new Vec3(1.0, 0.0, 4.0), facing, 10.0, 6.0, out stage, out axial, out lateral);
+            want = Docking.Desired(new Vec3(1.0, 0.0, 4.0), facing, 10.0, 6.0, 1.0, out stage, out axial, out lateral);
             Same("в 4 м перед узлом сбоку - выход на ось", stage, DockingStage.Align);
-            Near("в 4 м - отход только до 5 м, м/с", want.Z, 0.2, 1e-9);
-            want = Docking.Desired(new Vec3(2.0, 0.0, 7.0), facing, 10.0, 6.0, out stage, out axial, out lateral);
+            Near("в 4 м - отход только до 5 м, м/с", want.Z, Math.Sqrt(0.2), 1e-9);
+            want = Docking.Desired(new Vec3(2.0, 0.0, 7.0), facing, 10.0, 6.0, 1.0, out stage, out axial, out lateral);
             Near("в 7 м - на ось на месте, м/с", want.Z, 0.0, 1e-12);
-            want = Docking.Desired(new Vec3(9.0, 0.0, 3.0), facing, 10.0, 6.0, out stage, out axial, out lateral);
+            want = Docking.Desired(new Vec3(9.0, 0.0, 3.0), facing, 10.0, 6.0, 1.0, out stage, out axial, out lateral);
             Same("за габаритом в 3 м перед узлом - ещё обход", stage, DockingStage.Around);
 
             // Стыковка целиком: двигатели ориентации дают 0,2 м/с² по каждой оси.
@@ -3940,12 +3949,12 @@ namespace KerbNavigator.Checks
             var front = new Vec3(5.0, 0.0, 50.0);
 
             // Как было: не стыкуется. Из журнала - ходит вокруг оси, тратя топливо; из 50 м - стоит в 5 м от узла.
-            DockMoveResult old = DockingModel.Move(e => DockingModel.OldShare(e, 4.91), 0.55, 1.09, journal, 11.6, 23.0, 11.0);
+            DockMoveResult old = DockingModel.Move(e => DockingModel.OldShare(e, 4.91), 4.91, 0.55, 1.09, journal, 11.6, 23.0, 11.0, 0.0, true);
             True(string.Format("стыковка, как было, из журнала: за 900 с {0}, ось перешёл {1} раз, Δv {2:0.0} м/с, топливо {3:0.0}",
                 old.Docked ? "узел" : "нет узла", old.Crossings, old.DeltaV, old.Fuel), !old.Docked && old.Crossings >= 5 && old.DeltaV > 20.0);
-            old = DockingModel.Move(e => DockingModel.OldShare(e, 4.91), 0.55, 1.09, front, 11.6, 23.0, 11.0);
+            old = DockingModel.Move(e => DockingModel.OldShare(e, 4.91), 4.91, 0.55, 1.09, front, 11.6, 23.0, 11.0, 0.0, true);
             True(string.Format("стыковка, как было, из 50 м перед узлом: за 900 с {0}", old.Docked ? "узел" : "нет узла"), !old.Docked);
-            old = DockingModel.Move(e => DockingModel.OldShare(e, 4.91), 0.55, 1.09, journal, 11.6, 23.0, 11.0, 0.1);
+            old = DockingModel.Move(e => DockingModel.OldShare(e, 4.91), 4.91, 0.55, 1.09, journal, 11.6, 23.0, 11.0, 0.1, true);
             True(string.Format("стыковка, как было, узел качается на 0,1 м: за 900 с {0}, Δv {1:0.0} м/с", old.Docked ? "узел" : "нет узла", old.DeltaV),
                 !old.Docked);
 
@@ -3956,7 +3965,7 @@ namespace KerbNavigator.Checks
             DockMove("«Дюна» из 50 м, узел качается на 0,1 м", 1.09, 0.55, 1.09, front, 11.6, 23.0, 11.0, 0.1);
 
             // Другие аппараты. У лёгких порог игры при прежней команде был ещё дальше: 0,025 м/с на каждый м/с².
-            old = DockingModel.Move(e => DockingModel.OldShare(e, 6.0), 3.0, 6.0, new Vec3(5.0, 0.0, 30.0), 10.0, 8.0, 2.0);
+            old = DockingModel.Move(e => DockingModel.OldShare(e, 6.0), 6.0, 3.0, 6.0, new Vec3(5.0, 0.0, 30.0), 10.0, 8.0, 2.0, 0.0, true);
             True(string.Format("стыковка, как было, лёгкий 2 т: за 900 с {0}", old.Docked ? "узел" : "нет узла"), !old.Docked);
             DockMove("лёгкий 2 т", 6.0, 3.0, 6.0, new Vec3(5.0, 0.0, 30.0), 10.0, 8.0, 2.0, 0.0);
             DockMove("лёгкий 2 т, узел качается на 0,1 м", 6.0, 3.0, 6.0, new Vec3(5.0, 0.0, 30.0), 10.0, 8.0, 2.0, 0.1);
@@ -3966,12 +3975,16 @@ namespace KerbNavigator.Checks
             DockMove("слабые двигатели, 0,05 м/с²", 0.05, 0.05, 0.05, new Vec3(5.0, 0.0, 50.0), 20.0, 25.0, 100.0, 0.0);
         }
 
-        /// <summary>Сдвиг с новой командой: узел, мягко, ось не перешёл дальше конуса, стадии не мечутся, топливо по делу.</summary>
+        /// <summary>
+        /// Сдвиг с новой командой: узел, мягко, ось не перешёл дальше конуса, стадии не мечутся, топливо по делу. Последние
+        /// 3 м - быстрее 15 с: прежний профиль (до 2026-12-08) шёл их 16-17 с у всех аппаратов модели.
+        /// </summary>
         private static void DockMove(string title, double authority, double side, double along, Vec3 start, double standoff,
             double clear, double mass, double wobble)
         {
-            DockMoveResult r = DockingModel.Move(e => Docking.RcsShare(e, authority), side, along, start, standoff, clear, mass, wobble);
-            True(string.Format("стыковка, {0}: узел за {1:0} с", title, r.Time), r.Docked && r.Time < 300.0);
+            DockMoveResult r = DockingModel.Move(e => Docking.RcsShare(e, authority), authority, side, along, start, standoff, clear, mass, wobble);
+            True(string.Format("стыковка, {0}: узел за {1:0} с, последние 3 м за {2:0} с", title, r.Time, r.Last),
+                r.Docked && r.Time < 300.0 && r.Last < 15.0);
             True(string.Format("стыковка, {0}: касание {1:0.00} м/с", title, r.Touch), r.Touch > 0.0 && r.Touch <= 0.25);
             True(string.Format("стыковка, {0}: на другую сторону оси не дальше {1:0.00} м", title, r.OtherSide), r.OtherSide < 0.6);
             True(string.Format("стыковка, {0}: стадия менялась {1} раз", title, r.Flips), r.Flips <= 4);
@@ -4868,6 +4881,20 @@ namespace KerbNavigator.Checks
         }
 
         /// <summary>
+        /// Сосед при ускорении (2026-12-08): распакованная станция DSM-Dres-People, 1018 деталей, развалилась через
+        /// 8 с после второго ускорения у сближения. Большой распакованный сосед - ускорения нет, упакованный или малый не мешает.
+        /// </summary>
+        private static void CheckWarpNeighbours()
+        {
+            Console.WriteLine("Сосед при ускорении времени:");
+            True("станция 1018 деталей, распакована - не ускорять", WarpNeighbours.Blocks(1018, false));
+            True("она же упакована - ускорение её не трогает", !WarpNeighbours.Blocks(1018, true));
+            True("50 деталей, распакован - уже большой", WarpNeighbours.Blocks(50, false));
+            True("спутник 49 деталей рядом - ускорять можно", !WarpNeighbours.Blocks(49, false));
+            True("космонавт или флаг - 1 деталь", !WarpNeighbours.Blocks(1, false));
+        }
+
+        /// <summary>
         /// Второе ускорение времени (2026-11-03): вышел из первого, смотрит на
         /// цель, размах меньше 1° 3 с - ускоряет, один раз. Прочее - ждёт начала разгона без него.
         /// </summary>
@@ -5718,7 +5745,7 @@ namespace KerbNavigator.Checks
             while (time < 600.0)
             {
                 DockingStage stage;
-                Vec3 want = Docking.Desired(position, facing, 10.0, 6.0, out stage, out axial, out lateral);
+                Vec3 want = Docking.Desired(position, facing, 10.0, 6.0, accel, out stage, out axial, out lateral);
                 if (stages.Count == 0 || stages[stages.Count - 1] != stage.ToString())
                 {
                     stages.Add(stage.ToString());

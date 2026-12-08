@@ -2862,7 +2862,10 @@ namespace KerbNavigator.Maneuvers
         private string ExecStatus(double now)
         {
             string note = (_executor.Igniting ? T("execWillIgnite") : string.Empty) + LongNote()
-                + (_executor.NoPower ? T("execNoPower") : string.Empty);
+                + (_executor.NoPower ? T("execNoPower") : string.Empty)
+                // Почему время не ускоряется (2026-12-08): иначе окно молча ждало бы минутами при обычном ходе.
+                + (_executor.WarpHeldBy != null && _executor.Current != ManeuverExecutor.Phase.Burn
+                    ? string.Format(T("execHeld"), _executor.WarpHeldBy, _executor.WarpHeldParts) : string.Empty);
             switch (_executor.Current)
             {
                 case ManeuverExecutor.Phase.Coast:
@@ -2870,6 +2873,8 @@ namespace KerbNavigator.Maneuvers
                     return (_executor.Calming
                         ? string.Format(T("execCalm"), _executor.Swing.ToString("0.00", Numbers))
                           + string.Format(T("execIn"), Duration(_executor.BurnStart - now))
+                        : _executor.WarpHeldBy != null
+                        ? string.Format(T("execWait"), Duration(_executor.BurnStart - now), Duration(_executor.Duration))
                         : string.Format(T("execWarp"), Duration(_executor.BurnStart - now))) + note;
                 case ManeuverExecutor.Phase.Align:
                     // Через сколько манёвр - и здесь (2026-11-04): ускорение и ожидание это называют, а разворот нет,

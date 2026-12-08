@@ -86,6 +86,12 @@ namespace KerbNavigator.Checks
 
         /// <summary>Скорость к узлу при касании, м/с.</summary>
         public double Touch;
+
+        /// <summary>
+        /// Сколько секунд шли последние 3 м до узла (2026-12-08): жалоба автора «часто ведёт со скоростью ~0,2 м/с». По
+        /// прежнему профилю (0,1 + 0,05 м/с на метр) эти 3 м шли не меньше 18 с.
+        /// </summary>
+        public double Last;
     }
 
     /// <summary>
@@ -347,13 +353,56 @@ namespace KerbNavigator.Checks
         }
 
         /// <summary>
+        /// Профиль скорости стыковки до 2026-12-08 - для проверок «как было» 2026-11-04: подход 0,1 + 0,05 м/с на метр, к
+        /// оси и к расстоянию ожидания 0,2 м/с на метр. С новым профилем команды крупнее, и прежняя команда без границы
+        /// снизу тоже доходит до узла - а тогда не доходила именно вместе с этим профилем.
+        /// </summary>
+        public static Vec3 OldDesired(Vec3 offset, Vec3 facing, double standoff, double clear, out DockingStage stage,
+            out double axial, out double lateral)
+        {
+            const double gain = 0.2;
+            Vec3 f = facing / facing.Length;
+            axial = Vec3.Dot(offset, f);
+            Vec3 side = offset - f * axial;
+            lateral = side.Length;
+            if (axial > -0.5 && lateral <= Docking.Tolerance(axial))
+            {
+                stage = DockingStage.Approach;
+                double speed = Math.Max(Docking.ContactSpeed, Math.Min(Docking.MaxSpeed, Docking.ContactSpeed + 0.05 * Math.Max(0.0, axial)));
+                return f * -speed - side * gain;
+            }
+            bool inside = lateral < clear;
+            if (axial > Docking.FrontMargin && (inside || axial >= Docking.AroundShare * standoff))
+            {
+                stage = DockingStage.Align;
+                double along = axial > standoff ? (standoff - axial) * gain
+                    : axial < Docking.AlignMin ? (Docking.AlignMin - axial) * gain : 0.0;
+                return Most(Most(side * -gain, Docking.SideSpeed) + f * Math.Max(-Docking.SideSpeed, Math.Min(Docking.SideSpeed, along)),
+                    Docking.SideSpeed);
+            }
+            if (inside)
+            {
+                stage = DockingStage.Back;
+                return (lateral > 1e-3 ? side / lateral : new Vec3(1.0, 0.0, 0.0)) * Docking.SideSpeed;
+            }
+            stage = DockingStage.Around;
+            return f * Docking.SideSpeed;
+        }
+
+        private static Vec3 Most(Vec3 v, double most)
+        {
+            double length = v.Length;
+            return length > most ? v * (most / length) : v;
+        }
+
+        /// <summary>
         /// Сдвиг к узлу точкой, ось узла цели - +Z: <see cref="Docking.Desired"/> и настоящие пороги RCS.
         /// <paramref name="share"/> - команда по разнице скоростей. Настоящее ускорение поперёк и вдоль оси узла -
         /// <paramref name="side"/> и <paramref name="along"/>, м/с². Конец - узел в 0,5 м, как <c>acquireRange</c>, или 900 с.
         /// <paramref name="wobble"/> - как далеко качается сам узел, м: аппарат не стоит идеально.
         /// </summary>
-        public static DockMoveResult Move(Func<double, double> share, double side, double along, Vec3 start, double standoff,
-            double clear, double mass, double wobble = 0.0)
+        public static DockMoveResult Move(Func<double, double> share, double authority, double side, double along, Vec3 start, double standoff,
+            double clear, double mass, double wobble = 0.0, bool oldProfile = false)
         {
             var facing = new Vec3(0.0, 0.0, 1.0);
             Vec3 position = start;
@@ -367,7 +416,8 @@ namespace KerbNavigator.Checks
                 Vec3 port = position + new Vec3(wobble * Math.Sin(time * 1.1), wobble * Math.Cos(time * 0.7), 0.0);
                 DockingStage stage;
                 double axial, lateral;
-                Vec3 want = Docking.Desired(port, facing, standoff, clear, out stage, out axial, out lateral);
+                Vec3 want = oldProfile ? OldDesired(port, facing, standoff, clear, out stage, out axial, out lateral)
+                    : Docking.Desired(port, facing, standoff, clear, authority, out stage, out axial, out lateral);
                 if (last != stage)
                 {
                     result.Flips += last != null ? 1 : 0;
@@ -384,6 +434,10 @@ namespace KerbNavigator.Checks
                 velocity = velocity + push * Dt;
                 position = position + velocity * Dt;
                 result.DeltaV += (Math.Abs(push.X) + Math.Abs(push.Y) + Math.Abs(push.Z)) * Dt;
+                if (port.Length < 3.0)
+                {
+                    result.Last += Dt;
+                }
                 if (position.X * x < 0.0)
                 {
                     result.Crossings++;

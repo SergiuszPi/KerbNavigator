@@ -210,6 +210,13 @@ namespace KerbNavigator.Maneuvers
         public double Swing { get; private set; }
 
         /// <summary>
+        /// Ускорение отложено: рядом распакован большой чужой аппарат (<see cref="WarpNeighbours"/>, 2026-12-08) - его имя;
+        /// <c>null</c> - не мешает никто. <see cref="WarpHeldParts"/> - сколько у него деталей.
+        /// </summary>
+        public string WarpHeldBy { get; private set; }
+        public int WarpHeldParts { get; private set; }
+
+        /// <summary>
         /// Двигатели ещё не давали тяги: при нажатии ни один не работал, и
         /// ступень с ними включится в начале разгона.
         /// </summary>
@@ -396,6 +403,7 @@ namespace KerbNavigator.Maneuvers
             _steerAim = Vector3d.zero;
             Calming = false;
             Swing = 0.0;
+            WarpHeldBy = null;
 
             _throttle = 0f;
             _finished = false;
@@ -612,7 +620,13 @@ namespace KerbNavigator.Maneuvers
                         break;
                     }
                     SwingProbe.Feed(_vessel, _calm);
-                    if (now >= _settleUntil && _calm.Step(Time.deltaTime))
+                    if (WarpHeld())
+                    {
+                        // Ускорение упаковало бы и распакованного соседа (WarpNeighbours): ждём обычным ходом времени.
+                        Calming = false;
+                        _calm.Disturb();
+                    }
+                    else if (now >= _settleUntil && _calm.Step(Time.deltaTime))
                     {
                         _coastTries++;
                         Debug.Log(string.Format(CultureInfo.InvariantCulture,
@@ -648,6 +662,11 @@ namespace KerbNavigator.Maneuvers
                         if (BurnStart - now <= _lead + Burn.WarpMinRun)
                         {
                             Current = Phase.Wait;
+                        }
+                        else if (WarpHeld())
+                        {
+                            Calming = false;
+                            _calm.Disturb();
                         }
                         else if (_calm.Step(Time.deltaTime))
                         {
@@ -720,9 +739,10 @@ namespace KerbNavigator.Maneuvers
                         BurnProbe.Start(_vessel, Remaining, Angle);
                         // Тяга растёт от нуля, а не встаёт сразу на полную.
                         _throttle = 0f;
+                        WarpHeldBy = null;
                         Current = Phase.Burn;
                     }
-                    else if (LastWarpDue(now))
+                    else if (!WarpHeld() && LastWarpDue(now))
                     {
                         Debug.Log(string.Format(CultureInfo.InvariantCulture,
                             "[KerbNavigator] развёрнут и спокоен за {0:0} с до разгона - ускоряю ещё раз, до {1:0} с: ось {2:0.00}°, изгиб {3:0.00}°",
@@ -906,6 +926,38 @@ namespace KerbNavigator.Maneuvers
             }
             _steerAim = aim.normalized;
             return _steerAim;
+        }
+
+        /// <summary>
+        /// Рядом распакован большой чужой аппарат - ускорять нельзя (<see cref="WarpNeighbours"/>, 2026-12-08): ускорение
+        /// упаковало бы и его, а распаковка рывком ломает слабые соединения. Станция DSM-Dres-People развалилась так у
+        /// сближения через 8 с после второго ускорения. Смену соседа пишет в журнал один раз.
+        /// </summary>
+        private bool WarpHeld()
+        {
+            Vessel near = null;
+            List<Vessel> loaded = FlightGlobals.VesselsLoaded;
+            for (int i = 0; i < loaded.Count; i++)
+            {
+                Vessel v = loaded[i];
+                if (v != null && v != _vessel && WarpNeighbours.Blocks(v.parts.Count, v.packed))
+                {
+                    near = v;
+                    break;
+                }
+            }
+            string name = near != null ? near.GetDisplayName() : null;
+            if (name != WarpHeldBy)
+            {
+                Debug.Log(near != null
+                    ? string.Format(CultureInfo.InvariantCulture,
+                        "[KerbNavigator] не ускоряю время: рядом распакован «{0}», деталей {1}, до него {2:0} м - ускорение упаковало бы и его",
+                        name, near.parts.Count, Vector3d.Distance(near.GetWorldPos3D(), _vessel.GetWorldPos3D()))
+                    : "[KerbNavigator] большого соседа рядом больше нет - ускорять можно");
+            }
+            WarpHeldBy = name;
+            WarpHeldParts = near != null ? near.parts.Count : 0;
+            return near != null;
         }
 
         /// <summary>

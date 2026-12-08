@@ -37,11 +37,33 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Скорость у самого касания, м/с: узлы сцепляются мягко.</summary>
         public const double ContactSpeed = 0.1;
 
-        /// <summary>Скорость подхода растёт на столько с каждым метром до узла, м/с на м.</summary>
-        public const double SpeedPerMeter = 0.05;
+        /// <summary>
+        /// Торможение профиля скорости - доля ускорения двигателей ориентации (<see cref="RcsAuthority"/>), м/с², но не
+        /// больше <see cref="MaxBrake"/> (2026-12-08, жалоба автора: «часто ведёт со скоростью ~0,2 м/с, ограничение 1 м/с»).
+        /// Прежде подход шёл по 0,1 + 0,05 м/с на метр, то есть 1 м/с только с 18 м и 0,2 м/с в 2 м, а на ось и к
+        /// расстоянию ожидания - по 0,2 м/с на метр: с 1 м - 0,2 м/с, дальше всё медленнее. Профиль был рассчитан на
+        /// самые слабые двигатели, 0,05 м/с², и сильным ничего не давал. Половина - запас: вторая половина гасит
+        /// ошибку скорости и качание узла.
+        /// </summary>
+        public const double BrakeShare = 0.5;
 
-        /// <summary>Отклонение от оси и от расстояния ожидания гасится за 1/0,2 с.</summary>
-        public const double Gain = 0.2;
+        /// <summary>
+        /// Торможение профиля - не больше, м/с²: у сильных двигателей иначе к самому касанию скорость не успевала бы
+        /// упасть (12 м/с² - 1 м/с за 0,1 м до узла). С 0,1 подход в 5,5 м - 1 м/с, в 2 м - 0,56, в 1 м - 0,33.
+        /// </summary>
+        public const double MaxBrake = 0.1;
+
+        /// <summary>
+        /// Последние сантиметры до оси и до точки ожидания - не быстрее стольких м/с на метр: тормозной путь там короче
+        /// запаздывания двигателей (<see cref="RcsTime"/>), и без этой границы аппарат проскакивал бы ось.
+        /// </summary>
+        public const double FineGain = 0.5;
+
+        /// <summary>
+        /// Последние столько метров перед узлом - скорость касания <see cref="ContactSpeed"/>, м. Двигатели отстают от
+        /// профиля на торможение × <see cref="RcsTime"/>, и без этого участка модель касалась на 0,16-0,21 м/с вместо 0,1.
+        /// </summary>
+        public const double ContactZone = 0.5;
 
         /// <summary>На оси - ближе этого к ней, м, и ещё 5 % расстояния до узла.</summary>
         public const double AxisTolerance = 0.2;
@@ -109,10 +131,30 @@ namespace KerbNavigator.Domain.Maneuvers
             return Math.Sign(error) * Math.Min(1.0, Math.Max(RcsMinShare, size / (authority * RcsTime)));
         }
 
-        /// <summary>Скорость подхода в <paramref name="axial"/> метрах перед узлом: 1 м/с издалека, 0,1 у касания.</summary>
-        public static double ApproachSpeed(double axial)
+        /// <summary>Торможение профиля скорости при ускорении двигателей ориентации <paramref name="authority"/>, м/с².</summary>
+        public static double Brake(double authority)
         {
-            return Math.Max(ContactSpeed, Math.Min(MaxSpeed, ContactSpeed + SpeedPerMeter * Math.Max(0.0, axial)));
+            return Math.Max(0.0, Math.Min(MaxBrake, BrakeShare * authority));
+        }
+
+        /// <summary>
+        /// Скорость подхода в <paramref name="axial"/> метрах перед узлом: успеть сбросить до <see cref="ContactSpeed"/>
+        /// за <see cref="ContactZone"/> до касания с торможением <see cref="Brake"/>, не быстрее <see cref="MaxSpeed"/>.
+        /// </summary>
+        public static double ApproachSpeed(double axial, double authority)
+        {
+            double speed = Math.Sqrt(ContactSpeed * ContactSpeed + 2.0 * Brake(authority) * Math.Max(0.0, axial - ContactZone));
+            return Math.Max(ContactSpeed, Math.Min(MaxSpeed, speed));
+        }
+
+        /// <summary>
+        /// Скорость к точке в <paramref name="distance"/> метрах, где надо встать: успеть остановиться с торможением
+        /// <see cref="Brake"/>, у самой точки - <see cref="FineGain"/>, не быстрее <paramref name="most"/>.
+        /// </summary>
+        public static double Toward(double distance, double authority, double most)
+        {
+            double d = Math.Max(0.0, distance);
+            return Math.Min(most, Math.Min(Math.Sqrt(2.0 * Brake(authority) * d), FineGain * d));
         }
 
         /// <summary>Насколько можно отойти от оси и ещё подходить, м.</summary>
@@ -140,7 +182,8 @@ namespace KerbNavigator.Domain.Maneuvers
         /// </summary>
         /// <param name="offset">Свой узел минус узел цели, м.</param>
         /// <param name="facing">Ось узла цели - из него наружу.</param>
-        public static Vec3 Desired(Vec3 offset, Vec3 facing, double standoff, double clear,
+        /// <param name="authority">Ускорение двигателей ориентации по оси, м/с² (<see cref="RcsAuthority"/>): по нему торможение профиля (<see cref="Brake"/>).</param>
+        public static Vec3 Desired(Vec3 offset, Vec3 facing, double standoff, double clear, double authority,
             out DockingStage stage, out double axial, out double lateral)
         {
             Vec3 f = facing / facing.Length;
@@ -151,16 +194,16 @@ namespace KerbNavigator.Domain.Maneuvers
             if (axial > -0.5 && lateral <= Tolerance(axial))
             {
                 stage = DockingStage.Approach;
-                return f * -ApproachSpeed(axial) - side * Gain;
+                return f * -ApproachSpeed(axial, authority) - ToAxis(side, lateral, authority);
             }
             bool inside = lateral < clear;
             if (axial > FrontMargin && (inside || axial >= AroundShare * standoff))
             {
                 stage = DockingStage.Align;
-                double along = axial > standoff ? (standoff - axial) * Gain
-                    : axial < AlignMin ? (AlignMin - axial) * Gain : 0.0;
+                double along = axial > standoff ? -Toward(axial - standoff, authority, SideSpeed)
+                    : axial < AlignMin ? Toward(AlignMin - axial, authority, SideSpeed) : 0.0;
                 // Каждая часть не быстрее предела, чтобы одна не ждала другую, и вместе тоже: иначе наискось 1,4 м/с.
-                return Limit(Limit(side * -Gain, SideSpeed) + f * Math.Max(-SideSpeed, Math.Min(SideSpeed, along)), SideSpeed);
+                return Limit(f * along - ToAxis(side, lateral, authority), SideSpeed);
             }
             if (inside)
             {
@@ -199,6 +242,12 @@ namespace KerbNavigator.Domain.Maneuvers
             Vec3 swung = forward + across + Vec3.Cross(k, across) / (1.0 + cos);
             return Math.Atan2(Vec3.Dot(wantUp, Vec3.Cross(wantForward, swung)), Vec3.Dot(wantForward, swung))
                    * 180.0 / Math.PI;
+        }
+
+        /// <summary>Скорость к оси узла цели - против смещения <paramref name="side"/> длиной <paramref name="lateral"/> (<see cref="Toward"/>), со знаком от оси.</summary>
+        private static Vec3 ToAxis(Vec3 side, double lateral, double authority)
+        {
+            return lateral > 1e-9 ? side * (Toward(lateral, authority, SideSpeed) / lateral) : new Vec3();
         }
 
         /// <summary>Вектор не длиннее <paramref name="most"/>.</summary>

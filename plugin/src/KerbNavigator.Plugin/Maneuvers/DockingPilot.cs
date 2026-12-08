@@ -317,7 +317,7 @@ namespace KerbNavigator.Maneuvers
             DockingStage stage;
             double axial, lateral;
             Vector3d offset = _own.nodeTransform.position - _target.nodeTransform.position;
-            Vec3 desired = Docking.Desired(V(offset), V(facing), _standoff, _clear, out stage, out axial, out lateral);
+            Vec3 desired = Docking.Desired(V(offset), V(facing), _standoff, _clear, _authority, out stage, out axial, out lateral);
             Stage = stage;
             Vector3d want = new Vector3d(desired.X, desired.Y, desired.Z);
             if (stage == DockingStage.Approach && Angle > AlignAngle)
