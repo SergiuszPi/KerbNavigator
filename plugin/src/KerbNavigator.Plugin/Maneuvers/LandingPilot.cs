@@ -186,6 +186,16 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Нос дальше стольких градусов от встречного потока - замер к расчёту не годится: площадь другая.</summary>
         private const double ScaleAngle = 10.0;
 
+        /// <summary>
+        /// Замер к расчёту устоялся - за <see cref="ScaleWindow"/> секунд замера сдвинулся не больше этой доли (2026-12-08).
+        /// Дюна, 20 т: первая поправка тягой ушла по замеру 0,988 на 32 км, через 2 с он стал 1,130, и 7,3 м/с из 17,8
+        /// вернули сделанное назад. Поправки тягой ждут, пока замер устоится.
+        /// </summary>
+        private const double ScaleSteady = 0.03;
+
+        /// <summary>Окно, за которое судится, устоялся ли замер, с замера.</summary>
+        private const double ScaleWindow = 2.0;
+
         /// <summary>С воздухом: парашюты - ниже стольких метров над рельефом. Выше они унесли бы аппарат от цели.</summary>
         private const double ChuteHeight = 3000.0;
 
@@ -356,6 +366,11 @@ namespace KerbNavigator.Maneuvers
         private double _measured;
         private double _dragNow;
         private bool _scaleLogged;
+
+        // Устоялся ли замер к расчёту (ScaleSteady): значение и время замера в начале окна.
+        private bool _scaleSteady;
+        private double _scaleMark;
+        private double _scaleMarkAt;
 
         /// <summary>Торможение по последнему расчёту с воздухом: чем кончится и где остановится.</summary>
         private BrakeStop _stop;
@@ -602,6 +617,10 @@ namespace KerbNavigator.Maneuvers
             }
             double now = Planetarium.GetUniversalTime();
             OrbitShape shape = NodePlanner.Shape(_vessel.orbit, now);
+            if (settings.ToPoint)
+            {
+                Aside(shape);
+            }
             double radius = _body.Radius;
             double gravity = _body.gravParameter / (radius * radius);
             if (_vessel.orbit.PeA <= _deorbitTarget + DeorbitSlack)
@@ -771,6 +790,9 @@ namespace KerbNavigator.Maneuvers
             _measured = 0.0;
             _dragNow = 0.0;
             _scaleLogged = false;
+            _scaleSteady = false;
+            _scaleMark = double.NaN;
+            _scaleMarkAt = 0.0;
             _stop = new BrakeStop();
             Correcting = false;
             PointMiss = double.NaN;
@@ -805,6 +827,7 @@ namespace KerbNavigator.Maneuvers
             NodePlanner.RemoveAll(_vessel);
             double now = Planetarium.GetUniversalTime();
             OrbitShape shape = NodePlanner.Shape(_vessel.orbit, now);
+            Aside(shape);
             if (_body.atmosphere)
             {
                 _atmosphere = new LandingAtmosphere(_body, Density);
@@ -1103,6 +1126,63 @@ namespace KerbNavigator.Maneuvers
         private double Rate()
         {
             return _body.rotates && Math.Abs(_body.rotationPeriod) > 0.0 ? 2.0 * Math.PI / _body.rotationPeriod : 0.0;
+        }
+
+        /// <summary>
+        /// Точка цели не на аппарате у цели (2026-12-08, <see cref="PointLanding.Aside"/>): сдвигает
+        /// <see cref="_settings"/> назад по ходу орбиты <paramref name="shape"/>, если рядом с точкой стоит
+        /// аппарат или флаг, и пересчитывает высоту площадки. Поля окна остаются как были.
+        /// </summary>
+        private void Aside(OrbitShape shape)
+        {
+            Vector3d site = TargetWorld();
+            var others = new List<Vec3>();
+            var reaches = new List<double>();
+            foreach (Vessel other in FlightGlobals.Vessels)
+            {
+                if (other == null || other == _vessel || other.mainBody != _body
+                    || !(other.LandedOrSplashed || other.situation == Vessel.Situations.PRELAUNCH))
+                {
+                    continue;
+                }
+                Vector3d at = _body.GetWorldSurfacePosition(other.latitude, other.longitude, other.altitude);
+                if ((at - site).magnitude > PointLanding.AsideMost + 500.0)
+                {
+                    continue;
+                }
+                Vector3d w = at - _body.position;
+                others.Add(new Vec3(w.x, w.z, w.y));
+                reaches.Add(RendezvousPilot.Reach(other));
+            }
+            if (others.Count == 0)
+            {
+                return;
+            }
+            Vec3 axes = TargetAxes();
+            Vec3 heading = Vec3.Cross(shape.Normal, axes);
+            double own = RendezvousPilot.Reach(_vessel);
+            double shift;
+            Vec3 point = PointLanding.Aside(axes, heading, others.ToArray(), reaches.ToArray(), own, out shift);
+            if (shift == 0.0)
+            {
+                return;
+            }
+            if (double.IsNaN(shift))
+            {
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] посадка в точку: у цели {0} аппаратов, свободного места за {1:0} м назад по ходу нет - точка прежняя",
+                    others.Count, PointLanding.AsideMost));
+                return;
+            }
+            Vector3d world = _body.position + new Vector3d(point.X, point.Z, point.Y);
+            double latitude = _body.GetLatitude(world, false), longitude = _body.GetLongitude(world, false);
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] посадка в точку: у цели аппаратов {0}, точка сдвинута назад по ходу на {1:0} м: {2:0.0000}°, {3:0.0000}° вместо "
+                + "{4:0.0000}°, {5:0.0000}° (зазор {6:0} м, свой размах {7:0.0} м)",
+                others.Count, shift, latitude, longitude, _settings.Latitude, _settings.Longitude, PointLanding.AsideGap, own));
+            _settings.Latitude = latitude;
+            _settings.Longitude = longitude;
+            _siteHeight = _body.TerrainAltitude(latitude, longitude, !_body.ocean);
         }
 
         /// <summary>Площадка цели в осях орбит игры - мировые с перестановкой xzy, как у <c>Orbit.getPositionAtUT</c>.</summary>
@@ -1868,7 +1948,8 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Подрезать тягой: расчёт велит, замер готов, а парашюты не раскрыты.</summary>
         private bool TrimDue()
         {
-            return _atmosphere != null && !ChutesArmed && _trim.Due && _measured >= TrimMeasure && _dragNow >= TrimDrag;
+            return _atmosphere != null && !ChutesArmed && _trim.Due && _measured >= TrimMeasure && _dragNow >= TrimDrag
+                && _scaleSteady;
         }
 
         /// <summary>Снижение в воздухе: где сядет по замеру и нужна ли короткая тяга (<see cref="PointLanding.Trim"/>).</summary>
@@ -2161,6 +2242,26 @@ namespace KerbNavigator.Maneuvers
                 : scale;
             _measured += step;
             _dragNow = along;
+
+            // Устоялся ли: сравнение с началом окна раз в ScaleWindow секунд замера. Не устоялся - ждём следующего окна.
+            if (double.IsNaN(_scaleMark))
+            {
+                _scaleMark = _atmosphere.Scale;
+                _scaleMarkAt = _measured;
+            }
+            else if (_measured - _scaleMarkAt >= ScaleWindow)
+            {
+                bool steady = Math.Abs(_atmosphere.Scale - _scaleMark) <= ScaleSteady * Math.Abs(_scaleMark);
+                if (steady != _scaleSteady)
+                {
+                    Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                        "[KerbNavigator] посадка в точку: замер к расчёту {0} - {1:0.000} (за {2:0} с было {3:0.000}), высота {4:0} м",
+                        steady ? "устоялся" : "снова меняется", _atmosphere.Scale, ScaleWindow, _scaleMark, _vessel.altitude));
+                }
+                _scaleSteady = steady;
+                _scaleMark = _atmosphere.Scale;
+                _scaleMarkAt = _measured;
+            }
         }
 
         /// <summary>Рельеф под аппаратом, м над уровнем моря: по поверхности тела, а у земли - и по лучу вниз, с постройками.</summary>

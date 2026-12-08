@@ -404,7 +404,7 @@ namespace KerbNavigator.Maneuvers
         /// сцене - по записи аппарата: положение детали от корня и центр масс в тех же осях, плюс
         /// половина диагонали её модели (<c>partSize</c>; игра считает его по рамке модели при загрузке).
         /// </summary>
-        private static double Reach(Vessel vessel)
+        internal static double Reach(Vessel vessel)
         {
             if (vessel.loaded && vessel.parts.Count > 0)
             {

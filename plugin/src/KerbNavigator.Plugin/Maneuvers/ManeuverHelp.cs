@@ -268,7 +268,7 @@ namespace KerbNavigator.Maneuvers
                     + " Склон там, где сядет, круче 10° (по высотам рельефа на размере аппарата) - место касания сдвигается вдоль хода, раньше или позже, до 2 км, но не вбок: широту автопилот не меняет. Раньше - торможение начинается раньше; позже - только в пределах запаса тяги на торможение, расчёт с 95 % тяги вместо 90 %. В окне - уклон и на сколько сдвинуто. Ровного места в 2 км нет - садится как есть. Высоты - с поверхности тела: камней и построек она не знает."),
                 new HelpSection("Посадка в точку",
                     "Галочка «В точку» - сесть на широту и долготу: их можно набрать или взять у цели игры - "
-                    + "аппарата или флага на поверхности того же тела. Сход с орбиты "
+                    + "аппарата или флага на поверхности того же тела. Стоит у точки аппарат или флаг - точка касания сдвигается назад по ходу, чтобы между деталями осталось не меньше 20 м. Сход с орбиты "
                     + "ставится узлом и исполняется «Выполнить манёвр»: момент выбран так, чтобы аппарат, "
                     + "затормозив как обычно, остановился у точки, а боковая часть импульса поворачивает плоскость "
                     + "к ней, примерно на 9°. Точка дальше в стороне - автопилот решает сам (с атмосферой порядок "
@@ -684,7 +684,7 @@ namespace KerbNavigator.Maneuvers
                     + " If the slope where it would land is steeper than 10° (measured from terrain heights across the vessel's size), the touchdown moves along the track, earlier or later, up to 2 km, but never sideways: the autopilot does not change latitude. Earlier - braking starts sooner; later - only within the braking thrust margin, calculated at 95 % instead of 90 %. The window shows the slope and the shift. No flat ground within 2 km - it lands there. Heights come from the body's surface: rocks and buildings are not in it."),
                 new HelpSection("Landing at a point",
                     "“At a point” lands at a latitude and longitude: type them in or take them from the game's "
-                    + "target - a vessel or a flag on the surface of the same body. "
+                    + "target - a vessel or a flag on the surface of the same body. If a vessel or flag stands at the point, the touchdown point moves back along the track to leave at least 20 m between parts. "
                     + "The deorbit is a node executed by “Execute maneuver”: its moment is chosen so "
                     + "that the vessel, braking as usual, stops at the point, and the sideways part of the burn "
                     + "turns the plane toward it, by about 9°. With the point farther to the side the autopilot "
@@ -1106,7 +1106,7 @@ namespace KerbNavigator.Maneuvers
                     + " Gdy stok w miejscu lądowania jest bardziej stromy niż 10° (mierzony wysokościami terenu na rozmiarze statku), przyziemienie przesuwa się wzdłuż toru, wcześniej lub później, do 2 km, ale nigdy w bok: autopilot nie zmienia szerokości. Wcześniej - hamowanie zaczyna się wcześniej; później - tylko w zapasie ciągu hamowania, liczonym z 95 % zamiast 90 %. Okno pokazuje nachylenie i przesunięcie. Brak płaskiego terenu w 2 km - ląduje tam. Wysokości pochodzą z powierzchni ciała: skał i budynków nie zna."),
                 new HelpSection("Lądowanie w punkt",
                     "„W punkt” ląduje na szerokości i długości: wpisz je albo weź z celu gry - statku lub flagi "
-                    + "na powierzchni tego samego ciała. Zejście z orbity to "
+                    + "na powierzchni tego samego ciała. Jeśli przy punkcie stoi statek lub flaga, punkt przyziemienia przesuwa się wstecz wzdłuż toru, by między częściami zostało co najmniej 20 m. Zejście z orbity to "
                     + "węzeł wykonywany przez „Wykonaj manewr”: moment dobrany tak, by statek, hamując jak "
                     + "zwykle, zatrzymał się w punkcie, a boczna część impulsu obraca płaszczyznę ku niemu, o około "
                     + "9°. Gdy punkt leży dalej z boku, autopilot decyduje sam (przy atmosferze "
@@ -1550,7 +1550,7 @@ namespace KerbNavigator.Maneuvers
                     + " Ist der Hang an der Landestelle steiler als 10° (gemessen an den Geländehöhen über die Größe des Schiffs), wird das Aufsetzen entlang der Bahn verschoben, früher oder später, bis 2 km, aber nie seitlich: der Autopilot ändert die Breite nicht. Früher - das Bremsen beginnt eher; später - nur innerhalb der Schubreserve des Bremsens, gerechnet mit 95 % statt 90 %. Das Fenster zeigt Neigung und Verschiebung. Kein ebener Boden innerhalb 2 km - Landung dort. Die Höhen stammen von der Oberfläche des Körpers: Felsen und Gebäude kennt sie nicht."),
                 new HelpSection("Landung auf einem Punkt",
                     "„Auf einen Punkt“ landet auf Breite und Länge: eintippen oder vom Ziel des Spiels nehmen - "
-                    + "einem Fahrzeug oder einer Flagge auf der Oberfläche desselben Körpers. "
+                    + "einem Fahrzeug oder einer Flagge auf der Oberfläche desselben Körpers. Steht am Punkt ein Fahrzeug oder eine Flagge, rückt der Aufsetzpunkt entlang der Bahn zurück, sodass zwischen den Teilen mindestens 20 m bleiben. "
                     + "Der Abstieg ist ein Knoten, den „Manöver ausführen“ ausführt: Der Zeitpunkt ist "
                     + "so gewählt, dass das Fahrzeug beim üblichen Bremsen am Punkt anhält, und der seitliche Teil "
                     + "des Impulses dreht die Bahnebene zu ihm, um etwa 9°. Liegt der Punkt weiter seitlich, "
@@ -2012,7 +2012,7 @@ namespace KerbNavigator.Maneuvers
                     + " Si la pente au point d'atterrissage dépasse 10° (mesurée par les hauteurs du relief sur la taille du vaisseau), le posé est déplacé le long de la trajectoire, plus tôt ou plus tard, jusqu'à 2 km, mais jamais sur le côté : le pilote automatique ne change pas de latitude. Plus tôt - le freinage commence avant ; plus tard - seulement dans la marge de poussée du freinage, calculée à 95 % au lieu de 90 %. La fenêtre affiche la pente et le décalage. Pas de terrain plat à 2 km - posé tel quel. Les hauteurs viennent de la surface du corps : rochers et bâtiments n'y sont pas."),
                 new HelpSection("Atterrissage sur un point",
                     "« Sur un point » atterrit à une latitude et une longitude : à saisir ou à prendre de la cible "
-                    + "du jeu - un véhicule ou un drapeau à la surface du même corps. "
+                    + "du jeu - un véhicule ou un drapeau à la surface du même corps. Si un véhicule ou un drapeau se trouve au point, le point de contact recule le long de la trace pour laisser au moins 20 m entre les pièces. "
                     + "La désorbitation est un nœud exécuté par « Exécuter la manœuvre » : son moment "
                     + "est choisi pour que le véhicule, en freinant comme d'habitude, s'arrête au point, et la "
                     + "partie latérale de la poussée tourne le plan vers lui, d'environ 9°. Si le point est plus "
@@ -2462,7 +2462,7 @@ namespace KerbNavigator.Maneuvers
                     + " Si la pendiente donde aterrizaría supera 10° (medida con las alturas del relieve en el tamaño de la nave), el aterrizaje se mueve a lo largo de la trayectoria, antes o después, hasta 2 km, pero nunca de lado: el piloto automático no cambia de latitud. Antes - el frenado empieza antes; después - solo dentro del margen de empuje del frenado, calculado con el 95 % en vez del 90 %. La ventana muestra la pendiente y el desplazamiento. Sin terreno llano en 2 km - aterriza allí. Las alturas son de la superficie del cuerpo: rocas y edificios no cuentan."),
                 new HelpSection("Aterrizaje en un punto",
                     "«En un punto» aterriza en una latitud y longitud: escríbalas o tómelas del objetivo del juego, "
-                    + "una nave o una bandera en la superficie del mismo cuerpo. La "
+                    + "una nave o una bandera en la superficie del mismo cuerpo. Si en el punto hay una nave o una bandera, el punto de toma retrocede a lo largo de la trayectoria para dejar al menos 20 m entre las piezas. La "
                     + "salida de órbita es un nodo que ejecuta «Ejecutar maniobra»: su momento se elige para que la "
                     + "nave, frenando como siempre, se detenga en el punto, y la parte lateral del impulso gira el "
                     + "plano hacia él, unos 9°. Si el punto está más a un lado, el piloto automático decide solo (con "
@@ -2903,7 +2903,7 @@ namespace KerbNavigator.Maneuvers
                     + " Se la pendenza dove atterrerebbe supera 10° (misurata dalle quote del rilievo sulla dimensione della nave), l'atterraggio si sposta lungo la traiettoria, prima o dopo, fino a 2 km, ma mai di lato: l'autopilota non cambia latitudine. Prima - la frenata comincia prima; dopo - solo entro il margine di spinta della frenata, calcolata con il 95 % invece del 90 %. La finestra mostra la pendenza e lo spostamento. Nessun tratto piano entro 2 km - atterra lì. Le quote vengono dalla superficie del corpo: rocce ed edifici non ci sono."),
                 new HelpSection("Atterraggio in un punto",
                     "«In un punto» atterra a una latitudine e longitudine: scrivile o prendile dal bersaglio del "
-                    + "gioco - un veicolo o una bandiera sulla superficie dello stesso corpo. "
+                    + "gioco - un veicolo o una bandiera sulla superficie dello stesso corpo. Se al punto c'è un veicolo o una bandiera, il punto di contatto arretra lungo la traiettoria per lasciare almeno 20 m tra le parti. "
                     + "L'uscita dall'orbita è un nodo eseguito da «Esegui manovra»: il momento è scelto "
                     + "perché il veicolo, frenando come al solito, si fermi nel punto, e la parte laterale della "
                     + "spinta ruota il piano verso di esso, di circa 9°. Se il punto è più di lato, l'autopilota "
@@ -3327,7 +3327,7 @@ namespace KerbNavigator.Maneuvers
                     + " Se o declive onde pousaria passa de 10° (medido pelas alturas do relevo no tamanho da nave), o pouso é movido ao longo da trajetória, mais cedo ou mais tarde, até 2 km, mas nunca para o lado: o piloto automático não muda de latitude. Mais cedo - a frenagem começa antes; mais tarde - só dentro da margem de empuxo da frenagem, calculada com 95 % em vez de 90 %. A janela mostra o declive e a distância. Sem terreno plano em 2 km - pousa ali mesmo. As alturas vêm da superfície do corpo: rochas e construções não entram."),
                 new HelpSection("Pouso em um ponto",
                     "«Em um ponto» pousa numa latitude e longitude: digite-as ou pegue-as do alvo do jogo - uma nave "
-                    + "ou uma bandeira na superfície do mesmo corpo. A saída de órbita é "
+                    + "ou uma bandeira na superfície do mesmo corpo. Se houver uma nave ou bandeira no ponto, o ponto de toque recua ao longo da trajetória para deixar pelo menos 20 m entre as peças. A saída de órbita é "
                     + "um nó executado por «Executar manobra»: o momento é escolhido para que a nave, freando como de "
                     + "costume, pare no ponto, e a parte lateral do impulso gira o plano para ele, cerca de 9°. Com "
                     + "o ponto mais de lado, o piloto automático decide sozinho (com atmosfera é diferente: veja a "
@@ -3708,7 +3708,7 @@ namespace KerbNavigator.Maneuvers
                     + " 着陸地点の傾斜が 10° を超えると（機体の大きさの範囲の地形高度で測定）、着陸点を進行方向に前後最大 2 km 移動しますが、横には移動しません。自動操縦は緯度を変えません。手前へは減速を早めに始めます。先へは減速の推力余裕の範囲内だけで、推力 90% ではなく 95% で計算します。ウィンドウには傾斜と移動距離が表示されます。2 km 以内に平地がなければ、そのまま着陸します。地形高度は天体の表面のもので、岩や建物は含まれません。"),
                 new HelpSection("指定地点への着陸",
                     "「指定地点へ」は緯度と経度に着陸します。入力するか、同じ天体の地表にあるゲームのターゲット"
-                    + "（機体または旗）から取得します。離脱は「マニューバー実行」が実行する"
+                    + "（機体または旗）から取得します。地点に機体や旗があると、部品同士の間が 20 m 以上空くよう、接地点を進行方向の後ろへずらします。離脱は「マニューバー実行」が実行する"
                     + "ノードです：いつもどおり減速した機体が地点で止まるように時刻を選び、噴射の横方向成分で軌道面を"
                     + "地点へ約 9° 向けます。地点がさらに横にあれば、オートパイロットが自分で決めます（大気があれば別です。次の項目を見て"
                     + "ください）。軌道面を回す"
@@ -4014,7 +4014,7 @@ namespace KerbNavigator.Maneuvers
                     + "姿态由自动驾驶自己保持：着陆期间 SAS 关闭且不需要，按住操作键时以按键为准；分级规则与上升相同。"
                     + " 着陆点坡度超过 10° 时（按飞船尺寸内的地形高度测量），着陆点沿航迹提前或推后，最远 2 km，但不偏向侧面：自动驾驶不改变纬度。提前 - 更早开始减速；推后 - 只在减速推力余量之内，用 95% 而不是 90% 的推力计算。窗口里会显示坡度和移动的距离。2 km 内没有平地 - 照常着陆。地形高度来自天体表面，不包括岩石和建筑。"),
                 new HelpSection("定点着陆",
-                    "「定点着陆」降落在指定的纬度和经度：可输入，也可取自游戏目标-同一天体地表上的载具或旗帜。"
+                    "「定点着陆」降落在指定的纬度和经度：可输入，也可取自游戏目标-同一天体地表上的载具或旗帜。点上有载具或旗帜时，接地点沿航迹向后移，使部件之间至少留出 20 m。"
                     + "离轨是由「执行机动」执行的节点：选择时刻，使载具照常减速后停在该点，"
                     + "点火的侧向分量把轨道面转向该点，约 9°。若该点更偏向侧面，自动驾驶会自行决定（有大气时不同，见下一节）：或者"
                     + "先执行单独的"

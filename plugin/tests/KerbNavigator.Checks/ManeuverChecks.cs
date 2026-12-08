@@ -2847,6 +2847,7 @@ namespace KerbNavigator.Checks
 
             CheckAirPredict();
             CheckAirTrim();
+            CheckAside();
             CheckBrakeDirection();
 
             // Сильная тяга в густом воздухе: падение гаснет раньше, чем набралась доля расчёта. Раньше
@@ -2958,6 +2959,51 @@ namespace KerbNavigator.Checks
         }
 
         /// <summary>
+        /// Точка касания не на аппарате у цели (2026-12-08): автор просил хотя бы 20 м в стороне.
+        /// Кербин, площадка на оси X, ход по оси Y; свой размах 2 м, у соседа 5 м - зазор 20 + 5 + 2 = 27 м.
+        /// </summary>
+        private static void CheckAside()
+        {
+            const double R = 600000.0;
+            var site = new Vec3(R, 0.0, 0.0);
+            var heading = new Vec3(0.0, 1.0, 0.0);
+            double shift;
+
+            Vec3 free = PointLanding.Aside(site, heading, new Vec3[0], new double[0], 2.0, out shift);
+            True("у цели никого - точка та же, сдвиг 0", shift == 0.0 && (free - site).Length < 1e-6);
+
+            Vec3 on = PointLanding.Aside(site, heading, new[] { site }, new[] { 5.0 }, 2.0, out shift);
+            Near("сосед в самой точке - сдвиг 30 м (27 м шагом 5)", shift, 30.0, 1e-9);
+            Near("от соседа по поверхности, м", (on - site).Length, 30.0, 0.01);
+            True("сдвиг назад против хода: торможение кончается до соседа", Vec3.Dot(on - site, heading) < -29.9);
+            Near("радиус прежний", on.Length, R, 1e-6);
+
+            // Сосед на 20 м выше площадки (склон) - мерить по поверхности, не по прямой.
+            Vec3 high = PointLanding.Aside(site, heading, new[] { site * ((R + 20.0) / R) }, new[] { 5.0 }, 2.0, out shift);
+            Near("сосед на склоне над точкой - тот же сдвиг 30 м", shift, 30.0, 1e-9);
+
+            double angle = 10.0 / R;
+            var ahead = new Vec3(R * Math.Cos(angle), R * Math.Sin(angle), 0.0);
+            PointLanding.Aside(site, heading, new[] { ahead }, new[] { 5.0 }, 2.0, out shift);
+            Near("сосед в 10 м впереди - назад 20 м, до него 30", shift, 20.0, 1e-9);
+
+            angle = 100.0 / R;
+            var beside = new Vec3(R * Math.Cos(angle), 0.0, R * Math.Sin(angle));
+            PointLanding.Aside(site, heading, new[] { beside }, new[] { 5.0 }, 2.0, out shift);
+            True("сосед в 100 м вбок - точка та же", shift == 0.0);
+
+            var crowd = new List<Vec3>();
+            var reaches = new List<double>();
+            for (double d = 0.0; d <= 1200.0; d += 10.0)
+            {
+                crowd.Add(new Vec3(R * Math.Cos(d / R), -R * Math.Sin(d / R), 0.0));
+                reaches.Add(5.0);
+            }
+            Vec3 stuck = PointLanding.Aside(site, heading, crowd.ToArray(), reaches.ToArray(), 2.0, out shift);
+            True("аппараты сплошь на 1,2 км назад - NaN и точка прежняя", double.IsNaN(shift) && (stuck - site).Length < 1e-6);
+        }
+
+        /// <summary>
         /// Поправка тягой в верхней атмосфере: аппарат на 50 км; цель сдвинута вдоль пути так, что
         /// перелёт или недолёт - заданной величины.
         /// </summary>
@@ -2976,6 +3022,7 @@ namespace KerbNavigator.Checks
             Vec3 r, v;
             down.StateAt(at, out r, out v);
             OrbitShape now = OrbitShape.Of(r, v, body.Mu, at);
+            Vec3 r0 = r, v0 = v;
             LandingSpot spot = PointLanding.Predict(now, at, at, axis, body.Rate, body.Radius, lander, AirSite, air);
             Vec3 flow = v - Vec3.Cross(axis * body.Rate, r);
             flow = flow / flow.Length;
@@ -3011,6 +3058,28 @@ namespace KerbNavigator.Checks
             True("перелёт 300 м, уже подрезаем - продолжать", PointLanding.Trim(now, axis, body.Rate, body.Radius, lander, AirSite, near300, air, true).Due);
             Vec3 near100 = PointLanding.Ahead(spot.Point, spot.Heading, -100.0 / body.Radius);
             True("перелёт 100 м - кончить", !PointLanding.Trim(now, axis, body.Rate, body.Radius, lander, AirSite, near100, air, true).Due);
+
+            // Недолёт (2026-12-08, Дюна: пять поправок за полторы минуты, разворот по потоку и обратно на каждую): начать от
+            // 1 км, а начали - до нуля, с прицелом на 100 м дальше цели. Прежде: от 400 м и до недолёта 150 м.
+            Vec3 short600 = PointLanding.Ahead(spot.Point, spot.Heading, 600.0 / body.Radius);
+            True("недолёт 600 м - не начинать: доберут торможение и подлёт",
+                !PointLanding.Trim(now, axis, body.Rate, body.Radius, lander, AirSite, short600, air, false).Due);
+            AirTrim short600Run = PointLanding.Trim(now, axis, body.Rate, body.Radius, lander, AirSite, short600, air, true);
+            True("недолёт 600 м, уже добавляем - продолжать", short600Run.Due);
+            Vec3 short1500 = PointLanding.Ahead(spot.Point, spot.Heading, 1500.0 / body.Radius);
+            True("недолёт 1,5 км - начать, по потоку", PointLanding.Trim(now, axis, body.Rate, body.Radius, lander, AirSite, short1500,
+                air, false).Due);
+            Vec3 short100 = PointLanding.Ahead(spot.Point, spot.Heading, 100.0 / body.Radius);
+            True("недолёт 100 м, уже добавляем - не бросать на полпути (прежде кончали на 150 м)",
+                PointLanding.Trim(now, axis, body.Rate, body.Radius, lander, AirSite, short100, air, true).Due);
+            Vec3 past50 = PointLanding.Ahead(spot.Point, spot.Heading, -50.0 / body.Radius);
+            True("погасили недолёт, перелёт 50 м - кончить",
+                !PointLanding.Trim(now, axis, body.Rate, body.Radius, lander, AirSite, past50, air, true).Due);
+            // Импульс - с прицелом дальше цели: после него перелёт, а не снова недолёт.
+            OrbitShape pushed = OrbitShape.Of(r0, v0 + short600Run.Direction * short600Run.DeltaV, body.Mu, at);
+            AirTrim afterPush = PointLanding.Trim(pushed, axis, body.Rate, body.Radius, lander, AirSite, short600, air, false);
+            True(string.Format("после добавки {0:0.00} м/с - перелёт {1:0} м, не больше 300", short600Run.DeltaV, afterPush.Long),
+                afterPush.Long > 0.0 && afterPush.Long < 300.0);
 
             // Цель в стороне: часть тяги - вбок, но не больше 15°.
             Vec3 aside = PointLanding.Rotate(shorter, spot.Heading, 0.5 * Math.PI / 180.0);

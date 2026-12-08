@@ -170,6 +170,61 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Прицел - с запасом на сопротивление на столько больше расчётного: кубы и температура воздуха дают до 12 %.</summary>
         public const double DragMargin = 0.12;
 
+        /// <summary>
+        /// Зазор от своих деталей до деталей аппарата на поверхности у цели, м (2026-12-08). Цель игры
+        /// копировалась в поля точь-в-точь, и посадка шла в самый центр того аппарата: на базу или
+        /// рудовоз сверху. 20 м - просьба автора.
+        /// </summary>
+        public const double AsideGap = 20.0;
+
+        /// <summary>Шаг сдвига точки назад по ходу, м.</summary>
+        public const double AsideStep = 5.0;
+
+        /// <summary>Дальше не сдвигать, м: такое скопление - не «рядом с целью», пусть автор выберет место сам.</summary>
+        public const double AsideMost = 1000.0;
+
+        /// <summary>
+        /// Точка касания не на аппаратах у цели (2026-12-08): <paramref name="site"/> (от центра тела)
+        /// сдвигается назад против хода <paramref name="heading"/> шагами <see cref="AsideStep"/>, пока
+        /// до каждого из <paramref name="others"/> по поверхности не станет <see cref="AsideGap"/> плюс
+        /// <paramref name="reaches"/> его и <paramref name="ownReach"/> свой. Назад, а не вбок: торможение
+        /// кончается до цели, и аппарат не летит над ней. Сдвиг на высоте площадки - по дуге того же
+        /// радиуса. Свободно сразу - та же точка, <paramref name="shift"/> 0; за <see cref="AsideMost"/>
+        /// не освободилось - тоже та же точка и <paramref name="shift"/> <c>NaN</c>.
+        /// </summary>
+        public static Vec3 Aside(Vec3 site, Vec3 heading, Vec3[] others, double[] reaches, double ownReach, out double shift)
+        {
+            double radius = site.Length;
+            Vec3 up = site / radius;
+            Vec3 back = heading - up * Vec3.Dot(heading, up);
+            shift = 0.0;
+            if (back.Length < 1e-9 || others.Length == 0)
+            {
+                return site;
+            }
+            back = back * (-1.0 / back.Length);
+            for (double d = 0.0; d <= AsideMost; d += AsideStep)
+            {
+                double angle = d / radius;
+                Vec3 point = (up * Math.Cos(angle) + back * Math.Sin(angle)) * radius;
+                bool clear = true;
+                for (int i = 0; i < others.Length && clear; i++)
+                {
+                    Vec3 o = others[i];
+                    // По поверхности: высоту соседа сводим к радиусу площадки, иначе склон «отодвинул» бы его.
+                    Vec3 flat = o * (radius / o.Length);
+                    clear = (flat - point).Length >= AsideGap + reaches[i] + ownReach;
+                }
+                if (clear)
+                {
+                    shift = d;
+                    return point;
+                }
+            }
+            shift = double.NaN;
+            return site;
+        }
+
         /// <summary>Перелёт в прицеле - не меньше, м.</summary>
         public const double MinAhead = 1000.0;
 
@@ -178,6 +233,17 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Подрезать, пока перелёт больше, м: чуть дальше цели лучше, чем недолёт - его уже не вернуть.</summary>
         public const double TrimStop = 150.0;
+
+        /// <summary>
+        /// Недолёт больше - начать добавлять, м (2026-12-08). Прежде порог был общий, 400 м, а кончали на недолёте 150 м:
+        /// Дюна, 20 т, сопротивление в плотнеющем воздухе всё больше расчётного, и недолёт за 10-15 с снова дорастал до
+        /// 400 м - пять поправок за полторы минуты, и на каждую аппарат разворачивался по потоку и обратно. Меньший
+        /// недолёт доберут наклон тяги в торможении и подлёт (до <see cref="Descent.MaxReach"/>).
+        /// </summary>
+        public const double TrimShortStart = 1000.0;
+
+        /// <summary>Недолёт добавлять с прицелом на столько дальше цели, м, и кончать, когда он погашен: чуть дальше цели лучше.</summary>
+        public const double TrimShortAim = 100.0;
 
         /// <summary>Импульс сдвигает место слабее, м на 1 м/с, - подрезать незачем: топливо дороже толку.</summary>
         public const double TrimLeast = 100.0;
@@ -533,7 +599,11 @@ namespace KerbNavigator.Domain.Maneuvers
             trim.Known = true;
             trim.Long = -along * radius;
             trim.Side = across * radius;
-            if (Math.Abs(trim.Long) <= (running ? TrimStop : TrimStart))
+            // Перелёт: начать от TrimStart, кончить на TrimStop. Недолёт: начать от TrimShortStart, а начали - вести до нуля.
+            bool idle = trim.Long >= 0.0
+                ? trim.Long <= (running ? TrimStop : TrimStart)
+                : !running && -trim.Long <= TrimShortStart;
+            if (idle)
             {
                 return trim;
             }
@@ -565,7 +635,7 @@ namespace KerbNavigator.Domain.Maneuvers
             {
                 return trim;
             }
-            trim.DeltaV = Math.Abs(trim.Long) / strength;
+            trim.DeltaV = (trim.Long > 0.0 ? trim.Long : TrimShortAim - trim.Long) / strength;
             if (trim.DeltaV > TrimMost)
             {
                 return trim;
