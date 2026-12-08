@@ -636,6 +636,8 @@ namespace KerbNavigator
                 _settings.Update();
                 SupportLink.Update();
                 TourFilter.Update();
+                // Панель SAS игры с пустым списком режимов выключает SAS, и автопилоты стоят (SasModes, 2026-12-08).
+                SasPanel.Update();
             }
             catch (Exception e)
             {

@@ -69,6 +69,7 @@ namespace KerbNavigator.Checks
             CheckCoastFirst();
             CheckLastWarp();
             CheckWarpNeighbours();
+            CheckSasModes();
             CheckLongVessel();
             CheckAoaGuard();
             CheckKicks();
@@ -4929,6 +4930,20 @@ namespace KerbNavigator.Checks
             True("не выбирали: ускоритель 17.4 м - выключен", !LongVessel.SafeTurn(null, 17.4));
             True("автор выключил у станции 67.8 м - выключен", !LongVessel.SafeTurn(false, 67.8));
             True("автор включил у ускорителя 17.4 м - включён", LongVessel.SafeTurn(true, 17.4));
+        }
+
+        /// <summary>
+        /// Панель SAS игры (2026-12-08): Рудовоз-v4-к-Мохо с зондом RC-001S (полный SAS, все 10 режимов) остался с пустым
+        /// списком режимов - панель пряталась и выключала SAS, исполнитель не мог повернуть к узлу. Разошёлся список с
+        /// умениями аппарата - пересобрать.
+        /// </summary>
+        private static void CheckSasModes()
+        {
+            Console.WriteLine("Панель SAS:");
+            True("пустой список при полном SAS - пересобрать", SasModes.Stale(0, 10));
+            True("список полный - не трогать", !SasModes.Stale(10, 10));
+            True("в списке только «держать», а зонд умеет все - пересобрать", SasModes.Stale(1, 10));
+            True("пилот потерял уровень - тоже пересобрать", SasModes.Stale(10, 1));
         }
 
         /// <summary>
