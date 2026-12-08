@@ -8,6 +8,9 @@
 поднять версию в `plugin/Directory.Build.props`, `KerbNavigator.version`, `README.md` и `README.ru.md`, собрать
 `tools/pack-release.sh` из чистой копии `master`, тег `v<версия>` и релиз с архивом.
 
+2026-12-08: релиз [v0.3.0](https://github.com/SergiuszPi/KerbNavigator/releases/tag/v0.3.0): подвкладка «Вертолёт»,
+«Безопасный поворот» длинных станций, ускорение времени не рядом с длинным соседом, быстрее подход стыковки.
+
 ## Что готово
 
 - `ckan/KerbNavigator.netkan` - файл заявки в формате YAML, сверен с правилами ревьюеров NetKAN
