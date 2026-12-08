@@ -2354,6 +2354,60 @@ namespace KerbNavigator.Checks
             CheckPointLandingAir();
 
             CheckLandingPlane();
+            CheckLowThrustApoapsis();
+        }
+
+        /// <summary>
+        /// Слабая тяга и низкая орбита (2026-12-08, случай автора): Мохо, «Moho-Lander-v1» - один LV-N, 60 кН, 17,8 т
+        /// (Isp 800 с, тяга к весу 1,24), круговая орбита 29 км по сохранению, площадка на 2 194 м. «Рассчитать» отвечал
+        /// «сход в точку не нашёлся». Путь и правда не садится: по черновой модели торможение на 90 % тяги сразу с 29 км
+        /// бьёт о грунт на ~100 м/с. С апоцентра 157 км (тот же аппарат часом раньше) расчёт сходился - нужный апоцентр
+        /// между ними. Поднятая до него орбита садится и в <see cref="LandingPlane.Choose"/>; с тягой 1 200 кН подъём не
+        /// нужен, а тяге к весу 0,9 не поможет никакая высота.
+        /// </summary>
+        private static void CheckLowThrustApoapsis()
+        {
+            Console.WriteLine("Слабая тяга: с какого апоцентра хватит остановиться:");
+            const double mohoMu = 1.6860938e11, mohoRadius = 250000.0, mohoRate = 2.0 * Math.PI / 1210000.0;
+            const double ground = 2200.0;
+            var axis = new Vec3(0.0, 0.0, 1.0);
+            var lander = new Lander(60.0, 17.8, 800.0, 0.0);
+            double periapsis = mohoRadius + Descent.DeorbitPeriapsis(false, 0.0, mohoRadius);
+            double soi = 9646663.0 - mohoRadius;
+            OrbitShape low = TiltedOrbit(mohoRadius + 29000.0, 0.0, mohoMu);
+            Vec3 target = Surface(0.0, 86.0);
+
+            PlaneChoice choice = LandingPlane.Choose(low, 90.0, PlaneLead, 0.0, axis, mohoRate, mohoRadius, lander, ground, target,
+                periapsis, double.PositiveInfinity);
+            True(string.Format("29 км, тяга к весу 1,24: путь не садится ({0}, {1})", choice.Way, choice.Why), !choice.PathLands);
+
+            double need = LandingPlane.NeededApoapsis(low, 90.0, axis, mohoRate, mohoRadius, lander, ground, periapsis, soi);
+            True(string.Format("нужный апоцентр {0:0} м - выше 29 км и не выше 157 км", need), need > 30000.0 && need <= 157000.0);
+
+            // Подъём в перицентре до найденного - и сход из апоцентра: путь садится и в выборе плоскости.
+            Vec3 r, v;
+            low.StateAt(low.NextPeriapsis(90.0), out r, out v);
+            double rp = r.Length, ra = mohoRadius + need;
+            OrbitShape raised = OrbitShape.Of(r, v / v.Length * Math.Sqrt(mohoMu * (2.0 / rp - 2.0 / (rp + ra))), mohoMu,
+                low.NextPeriapsis(90.0));
+            double top = raised.NextApoapsis(raised.Time);
+            PlaneChoice after = LandingPlane.Choose(raised, top, PlaneLead, 0.0, axis, mohoRate, mohoRadius, lander, ground, target,
+                periapsis, double.PositiveInfinity);
+            True(string.Format("с апоцентра {0:0} м путь садится: {1}, сход и торможение {2:0} м/с", need, after.Way, after.Landing),
+                after.PathLands);
+            double below = LandingPlane.NeededApoapsis(raised, top, axis, mohoRate, mohoRadius, lander, ground, periapsis, soi);
+            True(string.Format("с поднятой орбиты выше подниматься не нужно: {0:0} м", below), below <= ra - mohoRadius + 1.0);
+
+            var strong = new Lander(1200.0, 17.8, 800.0, 0.0);
+            double strongNeed = LandingPlane.NeededApoapsis(low, 90.0, axis, mohoRate, mohoRadius, strong, ground, periapsis, soi);
+            True(string.Format("1 200 кН - хватает и с 29 км: {0:0} м", strongNeed), strongNeed <= 29000.0 + 1.0);
+
+            // Модель торможения «останавливает» такой аппарат на 70-90 км, где тяготение слабее, и путь «садится»; но
+            // оттуда до грунта с тягой к весу ниже 1 не спуститься, поэтому поиск сразу отказывает.
+            var weak = new Lander(43.0, 17.8, 800.0, 0.0);
+            double weakNeed = LandingPlane.NeededApoapsis(low, 90.0, axis, mohoRate, mohoRadius, weak, ground, periapsis, soi);
+            True(string.Format("тяга к весу 0,9 - ни с какой высоты: {0:0} м", weakNeed),
+                double.IsNaN(weakNeed));
         }
 
         /// <summary>

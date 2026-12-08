@@ -395,6 +395,12 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Что решено про плоскость орбиты: цена поворота, ожидание, отказ - для надписей.</summary>
         public PlaneChoice Plane { get; private set; }
 
+        /// <summary>Тяга к весу у поверхности на полной тяге - для отказа «тяги мало» (<see cref="NoPlan"/>).</summary>
+        public double ThrustWeight { get; private set; }
+
+        /// <summary>С какого апоцентра путь садится, м над уровнем моря; <c>NaN</c> - ни с какого (<see cref="NoPlan"/>).</summary>
+        public double NeedApoapsis { get; private set; }
+
         /// <summary>Сколько Δv было у аппарата, когда решали про плоскость, м/с; бесконечность - игра ещё не посчитала.</summary>
         public double Budget { get; private set; }
 
@@ -612,7 +618,14 @@ namespace KerbNavigator.Maneuvers
                 }
                 if (choice.Way == PlaneWay.NoPlan || !choice.PathLands)
                 {
-                    trouble = "lndPointNoPlan";
+                    // Причина - и в журнал (2026-12-08): при «Рассчитать» её не писали, отказ на Мохо пришлось
+                    // восстанавливать по сохранению.
+                    Plane = choice;
+                    LogCraft();
+                    Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                        "[KerbNavigator] посадка: расчёт: сход в точку не нашёлся: {0}; путь {1}",
+                        choice.Way == PlaneWay.NoPlan ? choice.Why : "сход прямо найден", choice.PathLands ? "садится" : "не садится"));
+                    trouble = NoPlan(shape, now);
                     return null;
                 }
                 preview.Deorbit = choice.Deorbit.DeltaV.Length;
@@ -858,8 +871,36 @@ namespace KerbNavigator.Maneuvers
                 case PlaneWay.TooDear:
                     return "lndPointDear";
                 default:
-                    return "lndPointNoPlan";
+                    return NoPlan(NodePlanner.Shape(_vessel.orbit, now), now);
             }
+        }
+
+        /// <summary>
+        /// Сход в точку не нашёлся (<see cref="Plane"/> уже решён): виновата ли слабая тяга (2026-12-08, Мохо, тяга к весу
+        /// 1,24 на круговой 29 км - «сход не нашёлся», а чем помочь, окно не говорило). Путь не садится, а с апоцентра выше
+        /// нынешнего сел бы - <c>lndPointLowThrust</c> с этим апоцентром; не сел бы ни с какого - <c>lndPointNoStop</c>;
+        /// иначе прежний <c>lndPointNoPlan</c>. Тяга к весу - на полной тяге, как её показывает игра.
+        /// </summary>
+        private string NoPlan(OrbitShape shape, double now)
+        {
+            Lander lander = LanderNow();
+            double radius = _body.Radius;
+            ThrustWeight = lander.Acceleration / (_body.gravParameter / (radius * radius));
+            NeedApoapsis = double.NaN;
+            if (Plane.PathLands || !shape.Closed || shape.Periapsis < radius + Ground())
+            {
+                return "lndPointNoPlan";
+            }
+            NeedApoapsis = LandingPlane.NeededApoapsis(shape, now + NodeLead, Axis(), Rate(), radius, lander, Ground(),
+                radius + _deorbitTarget, _body.sphereOfInfluence - radius);
+            string key = double.IsNaN(NeedApoapsis) ? "lndPointNoStop"
+                : NeedApoapsis > shape.Apoapsis - radius + LandingPlane.ApoapsisStep ? "lndPointLowThrust"
+                : "lndPointNoPlan";
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] посадка в точку: тяга к весу {0:0.00}, апоцентр {1:0} м, путь садится с апоцентра {2} - {3}",
+                ThrustWeight, shape.Apoapsis - radius,
+                double.IsNaN(NeedApoapsis) ? "никакого" : NeedApoapsis.ToString("0", CultureInfo.InvariantCulture) + " м", key));
+            return key;
         }
 
         /// <summary>

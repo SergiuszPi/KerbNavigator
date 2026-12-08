@@ -285,7 +285,7 @@ namespace KerbNavigator.Maneuvers
                     + "высоте точки: холм перед ней сдвинет остановку. Остаток добирает подлёт: остановившись рядом, "
                     + "аппарат летит к точке на высоте около 30 м над рельефом и садится над ней. Подлёт - не дальше "
                     + "1 км и не дальше, чем хватит половины оставшегося Δv: у Муны 1 км стоит 160 м/с, у Кербина - "
-                    + "почти 1 000 м/с. Под кнопкой - промах по расчёту, а после касания - сколько вышло до точки."),
+                    + "почти 1 000 м/с. Под кнопкой - промах по расчёту, а после касания - сколько вышло до точки. Если тяги мало и с этой орбиты аппарат не успеет погасить скорость над грунтом, окно скажет это и назовёт апоцентр, с которого хватит: поднять его в перицентре дёшево, а сход оттуда оставляет высоту на торможение."),
                 new HelpSection("Посадка в точку на теле с атмосферой",
                     "Ошибка сопротивления на 10 % сдвигает место на 15–30 км, поэтому расчёт сложнее. Сопротивление "
                     + "до входа считается по кубам деталей при носе против скорости, а в воздухе - по замеру. Сход - "
@@ -704,7 +704,7 @@ namespace KerbNavigator.Maneuvers
                     + "vessel flies to the point about 30 m above the terrain and lands over it. The approach goes no "
                     + "farther than 1 km and no farther than half of the remaining Δv allows: 1 km costs 160 m/s at "
                     + "the Mun and almost 1,000 m/s at Kerbin. Below the button: "
-                    + "the predicted miss, and after touchdown how far from the point it landed."),
+                    + "the predicted miss, and after touchdown how far from the point it landed. If the thrust is too low to shed the speed above the ground from this orbit, the window says so and names the apoapsis that would be enough: raising it at periapsis is cheap, and a deorbit from there leaves height for braking."),
                 new HelpSection("Landing at a point on a body with an atmosphere",
                     "A 10% error in drag moves the spot by 15–30 km, so the calculation is more involved. Before entry "
                     + "drag comes from the parts' drag cubes with the nose against the velocity, and in the air from "
@@ -1125,7 +1125,7 @@ namespace KerbNavigator.Maneuvers
                     + "zatrzymawszy się w pobliżu, statek leci do punktu ok. 30 m nad terenem i ląduje "
                     + "nad nim. Dolot - nie dalej niż 1 km i nie dalej, niż starczy połowy pozostałego Δv: przy Munie "
                     + "1 km kosztuje 160 m/s, przy Kerbinie prawie 1000 m/s. "
-                    + "Pod przyciskiem - obliczone chybienie, a po przyziemieniu - ile wyszło do punktu."),
+                    + "Pod przyciskiem - obliczone chybienie, a po przyziemieniu - ile wyszło do punktu. Jeśli ciąg jest za mały, by z tej orbity wytracić prędkość nad gruntem, okno to powie i poda apocentrum, z którego wystarczy: podniesienie go w perycentrum jest tanie, a zejście stamtąd zostawia wysokość na hamowanie."),
                 new HelpSection("Lądowanie w punkt na ciele z atmosferą",
                     "Błąd oporu o 10% przesuwa miejsce o 15–30 km, więc obliczenie jest bardziej złożone. Przed wejściem "
                     + "opór liczony jest z kostek oporu części przy dziobie przeciw prędkości, a w powietrzu - z pomiaru. "
@@ -1571,7 +1571,7 @@ namespace KerbNavigator.Maneuvers
                     + "übernimmt der Anflug: Hält das Fahrzeug in der Nähe an, fliegt es etwa 30 m über "
                     + "dem Gelände zum Punkt und landet darüber. Der Anflug reicht höchstens 1 km und nur so weit wie "
                     + "die Hälfte des verbleibenden Δv: 1 km kostet an der Mun 160 m/s, an Kerbin fast 1000 m/s. "
-                    + "Unter dem Knopf steht die berechnete Abweichung, nach dem Aufsetzen der Abstand zum Punkt."),
+                    + "Unter dem Knopf steht die berechnete Abweichung, nach dem Aufsetzen der Abstand zum Punkt. Reicht der Schub nicht, um von dieser Umlaufbahn aus die Geschwindigkeit über dem Boden abzubauen, sagt das Fenster das und nennt die Apoapsis, von der es reicht: Sie in der Periapsis anzuheben ist billig, und ein Abstieg von dort lässt Höhe zum Bremsen."),
                 new HelpSection("Landung auf einem Punkt bei Körpern mit Atmosphäre",
                     "Ein Fehler von 10 % beim Luftwiderstand verschiebt den Ort um 15–30 km, deshalb ist die Rechnung "
                     + "aufwendiger. Vor dem Eintritt kommt der Widerstand aus den Drag-Cubes der Teile mit der Nase gegen "
@@ -2033,7 +2033,7 @@ namespace KerbNavigator.Maneuvers
                     + "reste : arrêté à proximité, le véhicule vole vers le point à environ 30 m au-dessus du "
                     + "relief et se pose au-dessus. L'approche ne va pas plus loin que 1 km ni que ce que permet la "
                     + "moitié du Δv restant : 1 km coûte 160 m/s sur la Mun et près de 1 000 m/s sur Kerbin. Sous le "
-                    + "bouton : l'écart calculé, et après le contact, la distance au point."),
+                    + "bouton : l'écart calculé, et après le contact, la distance au point. Si la poussée est trop faible pour perdre la vitesse au-dessus du sol depuis cette orbite, la fenêtre le dit et indique l'apoapside qui suffirait : la relever au périapside coûte peu, et une désorbitation depuis là laisse de la hauteur pour freiner."),
                 new HelpSection("Atterrissage sur un point sur un corps avec atmosphère",
                     "Une erreur de 10 % sur la traînée déplace le lieu de 15 à 30 km, le calcul est donc plus élaboré. "
                     + "Avant l'entrée, la traînée vient des cubes de traînée des pièces, nez contre la vitesse, et dans "
@@ -2481,7 +2481,7 @@ namespace KerbNavigator.Maneuvers
                     + "la parada. El acercamiento hace el resto: detenida cerca, la nave vuela al punto "
                     + "unos 30 m sobre el relieve y aterriza encima. El acercamiento no pasa de 1 km ni de lo que permita "
                     + "la mitad del Δv restante: 1 km cuesta 160 m/s en la Mun y casi 1000 m/s en Kerbin. Bajo el botón: "
-                    + "el error calculado y, tras el contacto, a qué distancia del punto quedó."),
+                    + "el error calculado y, tras el contacto, a qué distancia del punto quedó. Si el empuje no basta para perder la velocidad sobre el suelo desde esta órbita, la ventana lo dice e indica el apoapsis que bastaría: subirlo en el periapsis es barato, y la salida de órbita desde allí deja altura para frenar."),
                 new HelpSection("Aterrizaje en un punto en un cuerpo con atmósfera",
                     "Un error del 10 % en la resistencia mueve el lugar 15–30 km, así que el cálculo es más elaborado. "
                     + "Antes de la entrada la resistencia sale de los cubos de arrastre de las piezas con la nariz contra la "
@@ -2923,7 +2923,7 @@ namespace KerbNavigator.Maneuvers
                     + "il veicolo vola verso il punto a circa 30 m sopra il terreno e atterra sopra di esso. "
                     + "L'avvicinamento non va oltre 1 km né oltre quanto consente metà del Δv rimasto: 1 km costa 160 m/s "
                     + "sulla Mun e quasi 1000 m/s su Kerbin. "
-                    + "Sotto il pulsante: l'errore calcolato e, dopo il contatto, la distanza dal punto."),
+                    + "Sotto il pulsante: l'errore calcolato e, dopo il contatto, la distanza dal punto. Se la spinta non basta a perdere la velocità sopra il suolo da questa orbita, la finestra lo dice e indica l'apoassi che basterebbe: alzarla al periassi costa poco, e l'uscita dall'orbita da lì lascia quota per frenare."),
                 new HelpSection("Atterraggio in un punto su un corpo con atmosfera",
                     "Un errore del 10 % sulla resistenza sposta il luogo di 15–30 km, perciò il calcolo è più elaborato. "
                     + "Prima dell'ingresso la resistenza viene dai cubi di resistenza delle parti con il muso contro la "
@@ -3346,7 +3346,7 @@ namespace KerbNavigator.Maneuvers
                     + "parada por perto, a nave voa até o ponto a uns 30 m acima do relevo e pousa sobre ele. "
                     + "A aproximação não passa de 1 km nem do que a metade do Δv restante permite: 1 km custa 160 m/s na "
                     + "Mun e quase 1000 m/s em Kerbin. "
-                    + "Abaixo do botão: o erro calculado e, depois do toque, a que distância do ponto ficou."),
+                    + "Abaixo do botão: o erro calculado e, depois do toque, a que distância do ponto ficou. Se o empuxo não basta para perder a velocidade acima do solo a partir desta órbita, a janela diz isso e indica o apoastro que bastaria: elevá-lo no periastro é barato, e a saída de órbita de lá deixa altura para frear."),
                 new HelpSection("Pouso em um ponto em um corpo com atmosfera",
                     "Um erro de 10 % no arrasto desloca o local em 15–30 km, por isso o cálculo é mais elaborado. Antes da "
                     + "entrada o arrasto vem dos cubos de arrasto das peças com o nariz contra a velocidade e, no ar, da "
@@ -3722,7 +3722,7 @@ namespace KerbNavigator.Maneuvers
                     + "天体の自転を考慮しますが、途中の地形は地点の高さで平らとみなします：手前の丘で停止位置がずれ"
                     + "ます。残りは接近で詰めます：近くで止まれば、地形の約30 m上を地点まで飛び、その上に着陸"
                     + "します。接近は1 kmまでで、残りΔvの半分で足りる範囲に限ります：1 kmあたりMunでは160 m/s、"
-                    + "Kerbinでは約1000 m/sかかります。ボタンの下に計算上の誤差、接地後は地点までの距離が表示されます。"),
+                    + "Kerbinでは約1000 m/sかかります。ボタンの下に計算上の誤差、接地後は地点までの距離が表示されます。推力が弱くこの軌道から地面の上で速度を殺しきれない場合は、ウィンドウがそう表示し、足りる遠点高度を示します。近点で遠点を上げるのは安く、そこからの離脱なら減速に使える高度が残ります。"),
                 new HelpSection("大気のある天体の指定地点への着陸",
                     "抵抗の誤差が10%あると着陸地点は15〜30 kmずれるので、計算はより複雑です。突入前の抵抗は機首を速度と"
                     + "逆に向けた状態の部品のドラッグキューブから、大気中では測定値から求めます。離脱に横方向成分はありません："
@@ -4027,7 +4027,7 @@ namespace KerbNavigator.Maneuvers
                     + "但把途中的地形视为该点高度的平地：前方的山丘会改变停止位置。剩下的由接近完成：若停在附近，"
                     + "载具会在地形上方约 30 m 飞到该点并在其上方着陆。接近距离不超过 1 km，也不超过剩余 Δv 的一半"
                     + "所能及：1 km 在 Mun 需 160 m/s，在 Kerbin 需近 1000 m/s。按钮下方显示计算的偏差，接地后显示离"
-                    + "该点的距离。"),
+                    + "该点的距离。若推力太小，从当前轨道无法在地面之上把速度减掉，窗口会说明并给出足够的远拱点高度：在近拱点抬高远拱点很便宜，从那里离轨可留出减速所需的高度。"),
                 new HelpSection("有大气天体上的定点着陆",
                     "阻力误差 10% 会使着陆点移动 15–30 km，因此计算更复杂。进入大气前，阻力按机头逆着速度时各部件的阻力立方体"
                     + "计算，在大气中则按实测。离轨没有侧向分量：到着陆还有近半圈，那里的侧向点火几乎不起作用。作为代替，选择路径"

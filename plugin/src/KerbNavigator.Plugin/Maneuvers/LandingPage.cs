@@ -289,7 +289,7 @@ namespace KerbNavigator.Maneuvers
             }
             if (preview == null)
             {
-                _message = trouble == "lndPointDear" ? TooDear() : T(trouble);
+                _message = Refusal(trouble);
                 return;
             }
             _preview = preview;
@@ -359,7 +359,7 @@ namespace KerbNavigator.Maneuvers
             string blocker = _pilot.Start(settings);
             if (blocker != null)
             {
-                _message = blocker == "lndPointDear" ? TooDear() : T(blocker);
+                _message = Refusal(blocker);
             }
         }
 
@@ -504,7 +504,9 @@ namespace KerbNavigator.Maneuvers
                 case "lndPointExec":
                     return string.Format(T("lndPointExec"), string.Format(T(_pilot.ExecError ?? "execStopped"), Speed(_pilot.ExecRemaining)));
                 case "lndPointDear":
-                    return TooDear();
+                case "lndPointLowThrust":
+                case "lndPointNoStop":
+                    return Refusal(_pilot.Outcome);
                 default:
                     return T(_pilot.Outcome);
             }
@@ -528,6 +530,26 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>Отказ: сколько стоит поворот и вся посадка, сколько есть и подойдёт ли точка сама.</summary>
+        /// <summary>
+        /// Отказ пилота текстом: поворот не по карману - с ценой, слабая тяга (2026-12-08) - с тягой к весу и апоцентром,
+        /// с которого путь садится; остальное - строка как есть.
+        /// </summary>
+        private string Refusal(string key)
+        {
+            switch (key)
+            {
+                case "lndPointDear":
+                    return TooDear();
+                case "lndPointLowThrust":
+                    return string.Format(T(key), ManeuversTab.Number(_pilot.ThrustWeight, "0.00"),
+                        ManeuversTab.Km(Math.Ceiling(_pilot.NeedApoapsis / 5000.0) * 5000.0));
+                case "lndPointNoStop":
+                    return string.Format(T(key), ManeuversTab.Number(_pilot.ThrustWeight, "0.00"));
+                default:
+                    return T(key);
+            }
+        }
+
         private string TooDear()
         {
             PlaneChoice plane = _pilot.Plane;

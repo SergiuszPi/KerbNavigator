@@ -586,6 +586,80 @@ namespace KerbNavigator.Domain.Maneuvers
             return true;
         }
 
+        /// <summary>
+        /// С какого апоцентра путь после схода садится, м над уровнем моря (2026-12-08). Мохо, LV-N 60 кН на 17,8 т,
+        /// тяга к весу 1,24, круговая орбита 29 км: торможение на <see cref="Descent.Share"/> тяги не успевало погасить
+        /// скорость над грунтом, окно отвечало «сход не нашёлся», и было непонятно, что делать. Выход дешёвый: подъём
+        /// апоцентра на перицентре (до 60 км - около 20 м/с), а сход из апоцентра оставляет высоту на торможение.
+        /// Подъём считается в ближайшем перицентре, путь - тем же <see cref="Measure"/>, что у <see cref="Choose"/>, со
+        /// схода в апоцентре. Поиск - удвоением высоты, потом половинным делением до <see cref="ApoapsisStep"/>.
+        /// <c>NaN</c> - орбита не замкнута, задевает площадку или не садится и с <paramref name="ceiling"/>: тяги не хватит
+        /// ни с какой высоты.
+        /// </summary>
+        /// <param name="ceiling">Выше не поднимать, м над уровнем моря: граница сферы влияния тела.</param>
+        public static double NeededApoapsis(OrbitShape orbit, double earliest, Vec3 axis, double rate, double radius,
+            Lander lander, double ground, double periapsis, double ceiling)
+        {
+            // Тяга торможения у площадки не держит вес - не поможет никакая высота. Проверка «садится» этого не видит:
+            // на 43 кН и 17,8 т (тяга к весу 0,9) торможение «останавливало» аппарат на 70-90 км над Мохо, где
+            // тяготение слабее, а оттуда до грунта не спуститься.
+            double weight = orbit.Mu / ((radius + ground) * (radius + ground));
+            if (!orbit.Closed || orbit.Periapsis < radius + ground || Descent.Share * lander.Acceleration <= weight)
+            {
+                return double.NaN;
+            }
+            var site = new Site { Reference = earliest, Axis = axis, Rate = rate, Radius = radius, Lander = lander, Ground = ground, Target = axis, Periapsis = periapsis };
+            double at = orbit.NextPeriapsis(earliest);
+            Vec3 r, v;
+            orbit.StateAt(at, out r, out v);
+            double rp = r.Length;
+            Vec3 ahead = v / v.Length;
+            Func<double, bool> lands = height =>
+            {
+                double ra = Math.Max(radius + height, rp);
+                OrbitShape raised = OrbitShape.Of(r, ahead * Math.Sqrt(orbit.Mu * (2.0 / rp - 2.0 / (rp + ra))), orbit.Mu, at);
+                return Measure(raised, raised.Closed && raised.Eccentricity > 1e-6 ? raised.NextApoapsis(at) : at, site).Lands;
+            };
+
+            double low = rp - radius;
+            double high = Math.Max(low, orbit.Apoapsis - radius);
+            if (lands(high))
+            {
+                return high;
+            }
+            do
+            {
+                low = high;
+                high = Math.Max(2.0 * high, high + ApoapsisStep);
+                if (high > ceiling)
+                {
+                    if (!lands(ceiling))
+                    {
+                        return double.NaN;
+                    }
+                    high = ceiling;
+                    break;
+                }
+            }
+            while (!lands(high));
+            while (high - low > ApoapsisStep)
+            {
+                double mid = 0.5 * (low + high);
+                if (lands(mid))
+                {
+                    high = mid;
+                }
+                else
+                {
+                    low = mid;
+                }
+            }
+            return high;
+        }
+
+        /// <summary>Точность <see cref="NeededApoapsis"/>, м: окно показывает километры.</summary>
+        public const double ApoapsisStep = 1000.0;
+
         /// <summary>Сход в момент <paramref name="time"/> без бока: его дуга, время и цена - одни на все витки, точно их считает проверка.</summary>
         private static Path Measure(OrbitShape orbit, double time, Site site)
         {
