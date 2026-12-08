@@ -2868,7 +2868,7 @@ namespace KerbNavigator.Maneuvers
                 + (_executor.NoPower ? T("execNoPower") : string.Empty)
                 // Почему время не ускоряется (2026-12-08): иначе окно молча ждало бы минутами при обычном ходе.
                 + (_executor.WarpHeldBy != null && _executor.Current != ManeuverExecutor.Phase.Burn
-                    ? string.Format(T("execHeld"), _executor.WarpHeldBy, _executor.WarpHeldParts) : string.Empty);
+                    ? string.Format(T("execHeld"), _executor.WarpHeldBy, _executor.WarpHeldLength) : string.Empty);
             switch (_executor.Current)
             {
                 case ManeuverExecutor.Phase.Coast:

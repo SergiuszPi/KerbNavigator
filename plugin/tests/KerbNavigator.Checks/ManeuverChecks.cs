@@ -4911,16 +4911,20 @@ namespace KerbNavigator.Checks
 
         /// <summary>
         /// Сосед при ускорении (2026-12-08): распакованная станция DSM-Dres-People, 1018 деталей, развалилась через
-        /// 8 с после второго ускорения у сближения. Большой распакованный сосед - ускорения нет, упакованный или малый не мешает.
+        /// 8 с после второго ускорения у сближения. Длинный распакованный сосед - ускорения нет, упакованный или короткий
+        /// не мешает. С 2026-12-08 порог по длине (40 м), а не по деталям: отстыкованный ускоритель 120 деталей, 17.4 м,
+        /// запрещал ускорение за 4 ч 44 мин до разгона.
         /// </summary>
         private static void CheckWarpNeighbours()
         {
             Console.WriteLine("Сосед при ускорении времени:");
-            True("станция 1018 деталей, распакована - не ускорять", WarpNeighbours.Blocks(1018, false));
-            True("она же упакована - ускорение её не трогает", !WarpNeighbours.Blocks(1018, true));
-            True("50 деталей, распакован - уже большой", WarpNeighbours.Blocks(50, false));
-            True("спутник 49 деталей рядом - ускорять можно", !WarpNeighbours.Blocks(49, false));
-            True("космонавт или флаг - 1 деталь", !WarpNeighbours.Blocks(1, false));
+            True("станция 67.8 м, распакована - не ускорять", WarpNeighbours.Blocks(67.8, false));
+            True("она же упакована - ускорение её не трогает", !WarpNeighbours.Blocks(67.8, true));
+            True("40 м, распакован - уже длинный", WarpNeighbours.Blocks(40.0, false));
+            True("ускоритель 120 деталей, 17.4 м - ускорять можно", !WarpNeighbours.Blocks(17.4, false));
+            True("39.9 м - ещё короткий", !WarpNeighbours.Blocks(39.9, false));
+            True("космонавт или флаг - одна деталь, длина 0", !WarpNeighbours.Blocks(0.0, false));
+            True("длина не измерена - не мешает", !WarpNeighbours.Blocks(double.NaN, false));
         }
 
         /// <summary>

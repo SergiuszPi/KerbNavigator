@@ -228,11 +228,11 @@ namespace KerbNavigator.Maneuvers
         public double Swing { get; private set; }
 
         /// <summary>
-        /// Ускорение отложено: рядом распакован большой чужой аппарат (<see cref="WarpNeighbours"/>, 2026-12-08) - его имя;
-        /// <c>null</c> - не мешает никто. <see cref="WarpHeldParts"/> - сколько у него деталей.
+        /// Ускорение отложено: рядом распакован длинный чужой аппарат (<see cref="WarpNeighbours"/>, 2026-12-08) - его имя;
+        /// <c>null</c> - не мешает никто. <see cref="WarpHeldLength"/> - его длина, м.
         /// </summary>
         public string WarpHeldBy { get; private set; }
-        public int WarpHeldParts { get; private set; }
+        public double WarpHeldLength { get; private set; }
 
         /// <summary>
         /// Двигатели ещё не давали тяги: при нажатии ни один не работал, и
@@ -1048,9 +1048,10 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Рядом распакован большой чужой аппарат - ускорять нельзя (<see cref="WarpNeighbours"/>, 2026-12-08): ускорение
+        /// Рядом распакован длинный чужой аппарат - ускорять нельзя (<see cref="WarpNeighbours"/>, 2026-12-08): ускорение
         /// упаковало бы и его, а распаковка рывком ломает слабые соединения. Станция DSM-Dres-People развалилась так у
-        /// сближения через 8 с после второго ускорения. Смену соседа пишет в журнал один раз.
+        /// сближения через 8 с после второго ускорения. Смену соседа пишет в журнал один раз. Длину соседа помнит, пока у него
+        /// то же число деталей: замер по всем парам деталей, у станции в 1000 деталей это полмиллиона пар, каждый кадр дорого.
         /// </summary>
         private bool WarpHeld()
         {
@@ -1059,7 +1060,7 @@ namespace KerbNavigator.Maneuvers
             for (int i = 0; i < loaded.Count; i++)
             {
                 Vessel v = loaded[i];
-                if (v != null && v != _vessel && WarpNeighbours.Blocks(v.parts.Count, v.packed))
+                if (v != null && v != _vessel && !v.packed && WarpNeighbours.Blocks(NeighbourSpan(v), v.packed))
                 {
                     near = v;
                     break;
@@ -1070,13 +1071,32 @@ namespace KerbNavigator.Maneuvers
             {
                 Debug.Log(near != null
                     ? string.Format(CultureInfo.InvariantCulture,
-                        "[KerbNavigator] не ускоряю время: рядом распакован «{0}», деталей {1}, до него {2:0} м - ускорение упаковало бы и его",
-                        name, near.parts.Count, Vector3d.Distance(near.GetWorldPos3D(), _vessel.GetWorldPos3D()))
-                    : "[KerbNavigator] большого соседа рядом больше нет - ускорять можно");
+                        "[KerbNavigator] не ускоряю время: рядом распакован «{0}», длина {1:0.0} м, деталей {2}, до него {3:0} м - ускорение упаковало бы и его",
+                        name, NeighbourSpan(near), near.parts.Count, Vector3d.Distance(near.GetWorldPos3D(), _vessel.GetWorldPos3D()))
+                    : "[KerbNavigator] длинного соседа рядом больше нет - ускорять можно");
             }
             WarpHeldBy = name;
-            WarpHeldParts = near != null ? near.parts.Count : 0;
+            WarpHeldLength = near != null ? NeighbourSpan(near) : 0.0;
             return near != null;
+        }
+
+        /// <summary>Длины соседей, м, и при каком числе их деталей замерены (<see cref="NeighbourSpan"/>).</summary>
+        private readonly Dictionary<Guid, KeyValuePair<int, double>> _neighbourSpans = new Dictionary<Guid, KeyValuePair<int, double>>();
+
+        /// <summary>
+        /// Длина соседа, м. Замер заново, только когда у него сменилось число деталей (отстыковка, поломка): форма
+        /// аппарата между ними почти не меняется, а изгиб на доли метра порог 40 м не сдвигает.
+        /// </summary>
+        private double NeighbourSpan(Vessel v)
+        {
+            KeyValuePair<int, double> known;
+            if (_neighbourSpans.TryGetValue(v.id, out known) && known.Key == v.parts.Count)
+            {
+                return known.Value;
+            }
+            double span = Span(v);
+            _neighbourSpans[v.id] = new KeyValuePair<int, double>(v.parts.Count, span);
+            return span;
         }
 
         /// <summary>
