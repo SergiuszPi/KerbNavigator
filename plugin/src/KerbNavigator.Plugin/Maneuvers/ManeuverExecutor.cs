@@ -126,6 +126,14 @@ namespace KerbNavigator.Maneuvers
         private bool _finished;
         private bool _stalled;
         private float _warpAt;
+
+        /// <summary>
+        /// Ускорение не дала высота: аппарат ниже предела ×5 у этого тела (<c>TimeWarp.GetMaxRateForAltitude</c> = 0).
+        /// 2026-12-09: взлёт с Мохо, узел скругления через 678 с, просьба ускорить на высоте около 10 км - игра ответила
+        /// «Max Rate Allowed: 1.0x» и сразу вернула обычное время, а исполнитель ждал узел 10 минут без ускорения: второй
+        /// попытки не было до последней, за секунды до разгона. Теперь ждём высоты и просим снова.
+        /// </summary>
+        private bool _altitudeWait;
         private float _noThrustAt = -1f;
         private float _stagedAt = -100f;
         private int _stagings;
@@ -435,6 +443,7 @@ namespace KerbNavigator.Maneuvers
             _throttle = 0f;
             _finished = false;
             _stalled = false;
+            _altitudeWait = false;
             _watch = null;
             _longWatch = null;
             _longWhy = null;
@@ -713,9 +722,17 @@ namespace KerbNavigator.Maneuvers
                                     "[KerbNavigator] размах меньше {0:0}° - ускоряю, ждал {1:0} с: ось {2:0.00}°, изгиб {3:0.00}°, скорость {4:0.00}°/с{5}",
                                     CalmWatch.Limit, _calm.Waited, _calm.QuietAxis, _calm.QuietBend, SwingRate(),
                                     _calm.Flexed ? string.Format(CultureInfo.InvariantCulture, ", прежде размах {0:0.00}°", _calm.Swing) : string.Empty));
-                            TimeWarp.fetch.WarpTo(BurnStart - _lead, 8.0, 2.5);
-                            _warpAt = Time.realtimeSinceStartup;
-                            Current = Phase.Warp;
+                            if (AltitudeBlocks())
+                            {
+                                _altitudeWait = true;
+                                Current = Phase.Wait;
+                            }
+                            else
+                            {
+                                TimeWarp.fetch.WarpTo(BurnStart - _lead, 8.0, 2.5);
+                                _warpAt = Time.realtimeSinceStartup;
+                                Current = Phase.Warp;
+                            }
                         }
                         else
                         {
@@ -773,6 +790,17 @@ namespace KerbNavigator.Maneuvers
                         _throttle = 0f;
                         WarpHeldBy = null;
                         Current = Phase.Burn;
+                    }
+                    else if (_altitudeWait && !_longVessel && !WarpHeld() && BurnStart - now > _lead + Burn.WarpMinRun
+                        && TimeWarp.fetch.GetMaxRateForAltitude(_vessel.altitude, _vessel.mainBody) > 0)
+                    {
+                        _altitudeWait = false;
+                        Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                            "[KerbNavigator] высота {0:0.0} км позволяет ускорение - ускоряю, до разгона {1:0} с",
+                            _vessel.altitude / 1000.0, BurnStart - now));
+                        TimeWarp.fetch.WarpTo(BurnStart - _lead, 8.0, 2.5);
+                        _warpAt = Time.realtimeSinceStartup;
+                        Current = Phase.Warp;
                     }
                     else if (!_longVessel && !WarpHeld() && LastWarpDue(now))
                     {
@@ -1066,6 +1094,22 @@ namespace KerbNavigator.Maneuvers
                     _lastAim.sqrMagnitude > 0.5 && _steerAim.sqrMagnitude > 0.5 ? Vector3d.Angle(_steerAim, _lastAim) : double.NaN,
                     _holdCalm ? "ось стоит" : _slowTurn ? "доворачиваю" : "на узле"));
             }
+        }
+
+        /// <summary>
+        /// Высота не даёт ускорения времени (<see cref="_altitudeWait"/>): строка журнала с высотой и пределом ×5.
+        /// </summary>
+        private bool AltitudeBlocks()
+        {
+            if (TimeWarp.fetch == null || TimeWarp.fetch.GetMaxRateForAltitude(_vessel.altitude, _vessel.mainBody) > 0)
+            {
+                return false;
+            }
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] не ускоряю время: высота {0:0.0} км, у {1} ускорение с {2:0.0} км - жду высоты",
+                _vessel.altitude / 1000.0, _vessel.mainBody.bodyName,
+                TimeWarp.fetch.GetAltitudeLimit(1, _vessel.mainBody) / 1000.0));
+            return true;
         }
 
         /// <summary>
