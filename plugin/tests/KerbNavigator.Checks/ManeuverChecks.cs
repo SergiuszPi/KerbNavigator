@@ -58,6 +58,7 @@ namespace KerbNavigator.Checks
             CheckDocking();
             CheckLongBurn();
             CheckPlaneBurn();
+            CheckAscentNodes();
             CheckSurface();
             CheckBurnTail();
             CheckWarpTurn();
@@ -1779,6 +1780,21 @@ namespace KerbNavigator.Checks
                 Vec3.Cross(Mirror(r0), Mirror(v0)), rate);
             Near("в левых осях - то же ожидание, с", mirrored.Wait, window.Wait, 1e-6);
             Near("и тот же курс, °", mirrored.Azimuth, window.Azimuth, 1e-6);
+
+            // Аргумент перицентра выбирает одно из двух окон в сутки (2026-12-09): аргумент широты старта на
+            // северном проходе asin(sin 7,55° / sin 20,9°) = 21,6°, на южном 158,4°.
+            PlaneWindow byNorth = PlaneLaunch.Next(up, north, east, lat, normal, rate, 20.0, inc);
+            PlaneWindow bySouth = PlaneLaunch.Next(up, north, east, lat, normal, rate, 160.0, inc);
+            True(string.Format("аргумент 20° - северный проход, курс {0:0.0}°", byNorth.Azimuth),
+                Math.Cos(byNorth.Azimuth * deg) > 0.0);
+            True(string.Format("аргумент 160° - южный проход, курс {0:0.0}°", bySouth.Azimuth),
+                Math.Cos(bySouth.Azimuth * deg) < 0.0);
+            True("окна разные, оба в пределах суток",
+                Math.Abs(byNorth.Wait - bySouth.Wait) > 1.0 && byNorth.Wait < day && bySouth.Wait < day);
+            True("одно из них - ближайшее, без аргумента",
+                Math.Abs(byNorth.Wait - window.Wait) < 1e-6 || Math.Abs(bySouth.Wait - window.Wait) < 1e-6);
+            Near("аргумент широты на северном проходе, °", PlaneLaunch.ArgumentOfLatitude(lat, inc, 70.0), 21.6, 0.05);
+            Near("на южном проходе, °", PlaneLaunch.ArgumentOfLatitude(lat, inc, 110.0), 158.4, 0.05);
 
             // Проход секунду назад - взлетать сразу; минуту назад - ждать следующего. Три секунды назад - тоже сразу
             // (с 2026-12-08): до плоскости 0,02°, меньше PlaneLaunch.Close.
@@ -6694,6 +6710,112 @@ namespace KerbNavigator.Checks
             }
             tilt = PlaneBurn.Degrees(h0, Vec3.Cross(r, v));
             periapsis = OrbitShape.Of(r, v, mu, 0.0).Periapsis;
+        }
+
+        /// <summary>Состояние в перицентре орбиты по элементам: ось на север - Z, отсчёт долготы узла - от X.</summary>
+        private static OrbitShape Elements(double mu, double rp, double ra, double inc, double lan, double arg)
+        {
+            const double deg = Math.PI / 180.0;
+            Vec3 n = new Vec3(Math.Sin(inc * deg) * Math.Sin(lan * deg), -Math.Sin(inc * deg) * Math.Cos(lan * deg),
+                Math.Cos(inc * deg));
+            Vec3 node = new Vec3(Math.Cos(lan * deg), Math.Sin(lan * deg), 0.0);
+            Vec3 q = Vec3.Cross(n, node);
+            Vec3 p = node * Math.Cos(arg * deg) + q * Math.Sin(arg * deg);
+            Vec3 along = Vec3.Cross(n, p);
+            double vp = Math.Sqrt(2.0 * mu * ra / (rp * (ra + rp)));
+            return OrbitShape.Of(p * rp, along * vp, mu, 0.0);
+        }
+
+        /// <summary>Аргумент перицентра орбиты, °: от восходящего узла (Z × h) до перицентра по ходу.</summary>
+        private static double ArgumentOf(OrbitShape shape)
+        {
+            Vec3 h = shape.Normal / shape.Normal.Length;
+            Vec3 node = Vec3.Cross(new Vec3(0.0, 0.0, 1.0), h);
+            node = node / node.Length;
+            Vec3 r = shape.Position, v = shape.Velocity;
+            Vec3 e = Vec3.Cross(v, shape.Normal) / shape.Mu - r / r.Length;
+            double w = Math.Atan2(Vec3.Dot(e, Vec3.Cross(h, node)), Vec3.Dot(e, node)) * 180.0 / Math.PI;
+            return w < 0.0 ? w + 360.0 : w;
+        }
+
+        /// <summary>Наклонение и долгота узла орбиты, °, в тех же осях.</summary>
+        private static void PlaneOf(OrbitShape shape, out double inc, out double lan)
+        {
+            Vec3 h = shape.Normal / shape.Normal.Length;
+            inc = Math.Acos(h.Z) * 180.0 / Math.PI;
+            lan = Math.Atan2(h.X, -h.Y) * 180.0 / Math.PI;
+            if (lan < 0.0)
+            {
+                lan += 360.0;
+            }
+        }
+
+        /// <summary>
+        /// Узлы взлёта после круговой орбиты (2026-12-09, <see cref="AscentNodes"/>): контракт «Тундра» у Кербина -
+        /// 103,5 × 5623,168 км, наклонение 63,4°, Ω 96,6°, ω 270°. Ожидаемые числа - сами элементы контракта и vis-viva:
+        /// с круговой 103,5 км до апоцентра 5623 км Δv = √(2μ·ra/(rp·(ra+rp))) − √(μ/rp) ≈ 763 м/с, как в журнале полёта.
+        /// </summary>
+        private static void CheckAscentNodes()
+        {
+            Console.WriteLine("Узлы взлёта: подъём апоцентра и поворот плоскости (2026-12-09):");
+            const double mu = 3.5316e12;
+            const double radius = 600000.0;
+            double rp = radius + 103500.0;
+            double ra = radius + 5623168.0;
+            Vec3 north = new Vec3(0.0, 0.0, 1.0);
+
+            // Подъём в точке ω = 270° с круговой орбиты в плоскости контракта.
+            OrbitShape circle = Elements(mu, rp, rp, 63.4, 96.6, 0.0);
+            double at;
+            Vec3 r, v, dv;
+            True("апоцентр выше орбиты - узел есть",
+                AscentNodes.Raise(circle, 0.0, 270.0, north, ra, out at, out r, out v, out dv));
+            OrbitShape raised = OrbitShape.Of(r, v + dv, mu, at);
+            Near("Δv подъёма, м/с (vis-viva 763)", dv.Length,
+                Math.Sqrt(2.0 * mu * ra / (rp * (ra + rp))) - Math.Sqrt(mu / rp), 1e-6);
+            Near("перицентр после подъёма, км", raised.Periapsis / 1000.0, rp / 1000.0, 0.01);
+            Near("апоцентр после подъёма, км", raised.Apoapsis / 1000.0, ra / 1000.0, 0.01);
+            Near("аргумент перицентра, °", ArgumentOf(raised), 270.0, 0.01);
+            double inc, lan;
+            PlaneOf(raised, out inc, out lan);
+            Near("наклонение не изменилось, °", inc, 63.4, 1e-6);
+            Near("долгота узла не изменилась, °", lan, 96.6, 1e-6);
+            True(string.Format("узел не раньше чем через {0:0} с: через {1:0} с", AscentNodes.Gap, at),
+                at >= AscentNodes.Gap && at < AscentNodes.Gap + circle.Period);
+
+            // Другие ω - перицентр там же, где прогрев.
+            foreach (double arg in new[] { 0.0, 45.0, 180.0, 300.0 })
+            {
+                AscentNodes.Raise(circle, 0.0, arg, north, ra, out at, out r, out v, out dv);
+                double got = ArgumentOf(OrbitShape.Of(r, v + dv, mu, at));
+                double miss = Math.Abs(((got - arg) % 360.0 + 540.0) % 360.0 - 180.0);
+                Near(string.Format("ω {0:0}°: аргумент перицентра {1:0.000}°, отличие по кругу, °", arg, got), miss, 0.0, 0.01);
+            }
+            AscentNodes.Raise(circle, 0.0, double.NaN, north, ra, out at, out r, out v, out dv);
+            Near("ω не задан - через четверть периода, с", at, circle.Period * 0.25, 1e-6);
+            True("апоцентр не выше орбиты - узла нет", !AscentNodes.Raise(circle, 0.0, 270.0, north, rp, out at, out r, out v, out dv));
+
+            // Поворот плоскости: вышли на 62,4° и Ω 98,5° вместо 63,4° и 96,6°, как в полёте 2026-12-09.
+            OrbitShape off = Elements(mu, rp, ra, 62.4, 98.5, 270.0);
+            Vec3 target = Elements(mu, rp, rp, 63.4, 96.6, 0.0).Normal;
+            double angle;
+            True("угол 2° - узел поворота есть",
+                AscentNodes.PlaneTurn(off, 0.0, target, 0.05, 30.0, out at, out r, out v, out dv, out angle));
+            Near("угол между плоскостями, ° (по нормалям ≈1,97)", angle, 1.97, 0.01);
+            OrbitShape turned = OrbitShape.Of(r, v + dv, mu, at);
+            Near("после поворота до плоскости, °", OrbitShape.Angle(turned.Normal, target), 0.0, 1e-6);
+            PlaneOf(turned, out inc, out lan);
+            Near("наклонение после поворота, °", inc, 63.4, 1e-6);
+            Near("долгота узла после поворота, °", lan, 96.6, 1e-6);
+            Near("перицентр не изменился, км", turned.Periapsis / 1000.0, rp / 1000.0, 0.001);
+            Near("апоцентр не изменился, км", turned.Apoapsis / 1000.0, ra / 1000.0, 0.001);
+            Vec3 rr, vv;
+            off.StateAt(at, out rr, out vv);
+            double speed = vv.Length;
+            True(string.Format("выбрана дешёвая точка: Δv {0:0.0} м/с, скорость там {1:0} м/с (у перицентра {2:0})", dv.Length,
+                speed, Math.Sqrt(2.0 * mu * ra / (rp * (ra + rp)))), dv.Length < 40.0 && speed < 1500.0);
+            True("угол меньше 0,05° - узла нет",
+                !AscentNodes.PlaneTurn(off, 0.0, off.Normal, 0.05, 30.0, out at, out r, out v, out dv, out angle));
         }
 
         private static void Near(string title, double actual, double expected, double tolerance)

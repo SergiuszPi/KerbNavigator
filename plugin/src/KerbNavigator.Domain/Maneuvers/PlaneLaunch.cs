@@ -60,6 +60,41 @@ namespace KerbNavigator.Domain.Maneuvers
         /// </summary>
         public static PlaneWindow Next(Vec3 up, Vec3 north, Vec3 east, double latitude, Vec3 normal, double rate)
         {
+            return Next(up, north, east, latitude, normal, rate, double.NaN, 0.0);
+        }
+
+        /// <summary>
+        /// Аргумент широты точки старта в окне, °: сколько от восходящего узла плоскости до старта по её ходу
+        /// (2026-12-09). Идущий на север проход - восходящая ветвь, <c>u = asin(sin φ / sin i)</c>; на юг - <c>180° - u</c>.
+        /// Курс <paramref name="azimuth"/> - ° от севера: север в нём - косинус больше нуля. Широта выше наклонения
+        /// (плоскость не проходит над стартом) - берётся предел asin.
+        /// </summary>
+        public static double ArgumentOfLatitude(double latitude, double inclination, double azimuth)
+        {
+            const double deg = Math.PI / 180.0;
+            double sinI = Math.Sin(inclination * deg);
+            if (Math.Abs(sinI) < 1e-9)
+            {
+                return 0.0;
+            }
+            double u = Math.Asin(Math.Max(-1.0, Math.Min(1.0, Math.Sin(latitude * deg) / sinI))) / deg;
+            if (Math.Cos(azimuth * deg) < 0.0)
+            {
+                u = 180.0 - u;
+            }
+            return ((u % 360.0) + 360.0) % 360.0;
+        }
+
+        /// <summary>
+        /// Ближайшее окно; <paramref name="argument"/> - аргумент перицентра орбиты, ° (<c>NaN</c> - не задан), у плоскости
+        /// <paramref name="inclination"/>°. Окон в плоскость два в сутки, на север и на юг; с аргументом берётся то, где
+        /// старт ближе к нему по аргументу широты (2026-12-09: орбита «Тундра» контракта - наклонение 63,4°, узел 96,6°,
+        /// аргумент перицентра 270°: подъём кончается у перицентра, а он над южной точкой орбиты). Дуга подъёма -
+        /// десятки градусов, а окна различаются на полукруг, так что ошибка в ней выбор не меняет.
+        /// </summary>
+        public static PlaneWindow Next(Vec3 up, Vec3 north, Vec3 east, double latitude, Vec3 normal, double rate,
+            double argument, double inclination)
+        {
             const double deg = Math.PI / 180.0;
             double sinPhi = Math.Sin(latitude * deg);
             double cosPhi = Math.Cos(latitude * deg);
@@ -83,46 +118,71 @@ namespace KerbNavigator.Domain.Maneuvers
             double delta = Math.Atan2(c, b);
             double late = rate * Late;
 
-            var window = new PlaneWindow();
+            bool reachable;
             double theta;
+            double other = double.NaN;
             if (rate <= 0.0 || r < 1e-12)
             {
                 // Тело не вращается или плоскость - экватор: лучше уже не станет.
                 theta = 0.0;
-                window.Reachable = Math.Abs(a) < 1e-9;
+                reachable = Math.Abs(a) < 1e-9;
             }
             else if (Math.Abs(a) <= r)
             {
                 double half = Math.Acos(Math.Max(-1.0, Math.Min(1.0, -a / r)));
-                theta = Math.Min(Ahead(delta + half, late), Ahead(delta - half, late));
-                window.Reachable = true;
+                double first = Ahead(delta + half, late);
+                double second = Ahead(delta - half, late);
+                theta = Math.Min(first, second);
+                other = Math.Max(first, second);
+                reachable = true;
             }
             else
             {
                 // Ближе всего: cos(θ − δ) = −знак A.
                 theta = Ahead(a > 0.0 ? delta + Math.PI : delta, late);
-                window.Reachable = false;
+                reachable = false;
             }
 
-            // Сейчас до плоскости почти столько же, сколько будет в окне, - ждать незачем (Close).
-            if (theta != 0.0 && Off(a + b) - Off(a + b * Math.Cos(theta) + c * Math.Sin(theta)) <= Close)
+            // Окно через поворот t; сейчас до плоскости почти столько же, сколько будет в окне, - ждать незачем (Close).
+            Func<double, bool, PlaneWindow> build = (t, mayShortcut) =>
             {
-                theta = 0.0;
+                if (mayShortcut && t != 0.0 && Off(a + b) - Off(a + b * Math.Cos(t) + c * Math.Sin(t)) <= Close)
+                {
+                    t = 0.0;
+                }
+                var w = new PlaneWindow();
+                w.Wait = rate > 0.0 ? Math.Max(0.0, t / rate) : 0.0;
+                w.Miss = Off(a + b * Math.Cos(t) + c * Math.Sin(t));
+                // Останется не больше Close - это взлёт в плоскость: курсом по ней, а не строкой «над стартом не проходит».
+                w.Reachable = reachable || w.Miss <= Close;
+
+                // Оси старта в момент взлёта.
+                Vec3 around = outward * Math.Cos(t) + east * Math.Sin(t);
+                Vec3 upThen = axis * sinPhi + around * cosPhi;
+                Vec3 northThen = axis * cosPhi - around * sinPhi;
+                Vec3 eastThen = outward * -Math.Sin(t) + east * Math.Cos(t);
+                w.Azimuth = Azimuth(upThen, northThen, eastThen, n);
+                return w;
+            };
+
+            bool choose = !double.IsNaN(argument) && !double.IsNaN(other);
+            PlaneWindow window = build(theta, !choose);
+            if (choose)
+            {
+                PlaneWindow second = build(other, false);
+                if (Gap(latitude, inclination, second.Azimuth, argument) < Gap(latitude, inclination, window.Azimuth, argument))
+                {
+                    window = second;
+                }
             }
-
-            window.Wait = rate > 0.0 ? Math.Max(0.0, theta / rate) : 0.0;
-            double sinMiss = a + b * Math.Cos(theta) + c * Math.Sin(theta);
-            window.Miss = Off(sinMiss);
-            // Останется не больше Close - это взлёт в плоскость: курсом по ней, а не строкой «над стартом не проходит».
-            window.Reachable = window.Reachable || window.Miss <= Close;
-
-            // Оси старта в момент взлёта.
-            Vec3 around = outward * Math.Cos(theta) + east * Math.Sin(theta);
-            Vec3 upThen = axis * sinPhi + around * cosPhi;
-            Vec3 northThen = axis * cosPhi - around * sinPhi;
-            Vec3 eastThen = outward * -Math.Sin(theta) + east * Math.Cos(theta);
-            window.Azimuth = Azimuth(upThen, northThen, eastThen, n);
             return window;
+        }
+
+        /// <summary>Расстояние по кругу от аргумента широты старта в окне до заданного аргумента, °, 0 - 180.</summary>
+        private static double Gap(double latitude, double inclination, double azimuth, double argument)
+        {
+            double d = Math.Abs(ArgumentOfLatitude(latitude, inclination, azimuth) - argument) % 360.0;
+            return d > 180.0 ? 360.0 - d : d;
         }
 
         /// <summary>

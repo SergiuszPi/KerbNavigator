@@ -39,7 +39,26 @@ namespace KerbNavigator.Maneuvers
 
         // --- Поля - строки как набраны. Пишет их отрисовка, читает Update.
         private string _altitude = string.Empty;
+        private string _periapsis = string.Empty;
         private string _inclination = "0";
+        private string _lan = string.Empty;
+        private string _argument = string.Empty;
+        private bool _extraHelp;
+
+        /// <summary>
+        /// Ω и ω - разовые (2026-12-09, автор: после загрузки сохранения в полях оставались числа прошлого взлёта):
+        /// чистятся при смене сцены, после взлёта и при смене аппарата. Эти два поля - у каждого корабля свои, а
+        /// высота и наклонение остаются.
+        /// </summary>
+        private Guid _fieldsVessel = Guid.Empty;
+        private bool _wasRunning;
+
+        /// <summary>«Закрыть» после выполненного взлёта: поля к значениям по умолчанию в <see cref="Update"/>.</summary>
+        private bool _pendingReset;
+
+        /// <summary>Когда писать в журнал окно (отладка, раз в 5 с): видно, как оно меняется между кадрами.</summary>
+        private float _previewLogAt;
+        private bool _pendingExtraHelp;
         private string _turnSpeed = string.Empty;
         private string _turnStart = string.Empty;
         private string _turnEnd = string.Empty;
@@ -48,11 +67,9 @@ namespace KerbNavigator.Maneuvers
         // --- Галочки и кнопка: намерения отрисовки.
         private bool _autoStage = true;
         private bool _limitAoa = true;
-        private bool _circularize = true;
         private bool _toPlane;
         private bool? _pendingAutoStage;
         private bool? _pendingLimitAoa;
-        private bool? _pendingCircularize;
         private bool? _pendingToPlane;
         private readonly PilotButtons _buttons = new PilotButtons();
 
@@ -101,8 +118,24 @@ namespace KerbNavigator.Maneuvers
 
         public bool Underway
         {
-            get { return _pilot.Running || _rounding; }
+            get { return _pilot.Running || _rounding || _chain; }
         }
+
+        /// <summary>
+        /// Первый узел выполнен, второй (апоцентр итоговой орбиты) ещё ждёт (2026-12-09, автор: после скругления окно
+        /// «развернулось», хотя взлёт до заданных перицентра и апоцентра не кончен): взлёт для окна ещё идёт - компактный
+        /// вид, «Свернуть» и «Остановить» на месте.
+        /// </summary>
+        private bool _chain;
+
+        /// <summary>На какой узел цепочки (UT) исполнителя уже запускали - на каждый раз.</summary>
+        private double _chainStartedFor = double.NaN;
+
+        /// <summary>Из узлов цепочки ждёт ещё второй (подъём апоцентра), а не только поворот плоскости.</summary>
+        private bool _secondWaiting;
+
+        /// <summary>«Остановить» нажато на скруглении - второй узел сам не запускать.</summary>
+        private bool _stoppedByUser;
 
         public string CompactTitle
         {
@@ -129,6 +162,7 @@ namespace KerbNavigator.Maneuvers
                     ManeuversTab.StopWarp("взлёт");
                     break;
                 case StopTarget.Executor:
+                    _stoppedByUser = true;
                     _executor.StopAndHold();
                     ManeuversTab.StopWarp("взлёт, скругление");
                     break;
@@ -156,15 +190,70 @@ namespace KerbNavigator.Maneuvers
                 _pilot.Stop();
             }
 
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            bool handed = !_pilot.Running && _pilot.Outcome == "ascHanded" && vessel != null;
+            bool secondThere = handed && !double.IsNaN(_pilot.SecondAt) && NodePlanner.HasAt(vessel, _pilot.SecondAt);
+            bool thirdThere = handed && !double.IsNaN(_pilot.ThirdAt) && NodePlanner.HasAt(vessel, _pilot.ThirdAt);
+            int waiting = (secondThere ? 1 : 0) + (thirdThere ? 1 : 0);
+            double next = secondThere ? _pilot.SecondAt : thirdThere ? _pilot.ThirdAt : double.NaN;
+            if (_pilot.Running)
+            {
+                _chainStartedFor = double.NaN;
+            }
+            if (waiting > 0 && !_executor.Running && next != _chainStartedFor && !_stoppedByUser
+                && NodePlanner.Count(vessel) == waiting)
+            {
+                // Предыдущий узел выполнен и снят - следом следующий узел взлёта, без нажатия.
+                _chainStartedFor = next;
+                string error = _executor.Start();
+                if (error != null)
+                {
+                    Debug.LogWarning("[KerbNavigator] взлёт: следующий узел не запустился: " + error);
+                }
+            }
+            _chain = waiting > 0 && !_stoppedByUser;
+            _secondWaiting = _chain && secondThere;
+            if (waiting == 0)
+            {
+                _stoppedByUser = false;
+            }
+
             bool flying = _pilot.Running;
-            _rounding = CompactWindow.Rounding(_rounding, _wasFlying, flying, _pilot.Outcome == "ascHanded",
+            _rounding = CompactWindow.Rounding(_rounding || _chain, _wasFlying, flying, _pilot.Outcome == "ascHanded",
                 _executor.Running);
             _wasFlying = flying;
+        }
+
+        /// <summary>
+        /// Поля к значениям по умолчанию (высоты по телу, наклонение 0, Ω и ω пустые): аппарат другой или нажата
+        /// «Закрыть» после выполненного взлёта. 2026-12-09, автор: сразу по окончании взлёта не чистить - окно
+        /// разворачивается, и пустые поля не говорят, на какую орбиту выходили. Загрузка сохранения - в
+        /// <see cref="OnSceneChange"/>.
+        /// </summary>
+        private void ClearExtras()
+        {
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            Guid id = vessel != null ? vessel.id : Guid.Empty;
+            bool other = id != _fieldsVessel;
+            _wasRunning = _pilot.Running;
+            _fieldsVessel = id;
+            bool reset = _pendingReset;
+            _pendingReset = false;
+            if ((reset || other) && !_pilot.Running)
+            {
+                _lan = string.Empty;
+                _argument = string.Empty;
+                _filledFor = null;
+            }
         }
 
         /// <summary>Смена сцены: аппарата больше нет - отцепиться; поля заполнятся заново.</summary>
         public void OnSceneChange()
         {
+            _lan = string.Empty;
+            _argument = string.Empty;
+            _fieldsVessel = Guid.Empty;
+            _wasRunning = false;
             _pilot.Abandon();
             _buttons.Forget();
             _remind.Forget();
@@ -186,8 +275,14 @@ namespace KerbNavigator.Maneuvers
         public void Update(Dictionary<string, LaunchBody> bodies, bool typing, string execStatus,
             Func<string, string> name, string busy, Func<double, string> duration)
         {
+            ClearExtras();
             Prefill(bodies, typing);
 
+            if (_pendingExtraHelp)
+            {
+                _extraHelp = !_extraHelp;
+                _pendingExtraHelp = false;
+            }
             if (_pendingToPlane.HasValue)
             {
                 _toPlane = _pendingToPlane.Value;
@@ -203,11 +298,6 @@ namespace KerbNavigator.Maneuvers
             {
                 _limitAoa = _pendingLimitAoa.Value;
                 _pendingLimitAoa = null;
-            }
-            if (_pendingCircularize.HasValue)
-            {
-                _circularize = _pendingCircularize.Value;
-                _pendingCircularize = null;
             }
             if (_remind.Take())
             {
@@ -235,8 +325,8 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Поля и галочки одной строкой: расчёт годится, пока она та же.</summary>
         private string SettingsKey()
         {
-            return string.Join("|", new[] { _altitude, _inclination, _toPlane.ToString(), _turnSpeed, _turnStart, _turnEnd,
-                _autoStage.ToString(), _limitAoa.ToString(), _circularize.ToString() });
+            return string.Join("|", new[] { _altitude, _periapsis, _inclination, _lan, _argument, _toPlane.ToString(), _turnSpeed, _turnStart, _turnEnd,
+                _autoStage.ToString(), _limitAoa.ToString() });
         }
 
         /// <summary>
@@ -268,7 +358,8 @@ namespace KerbNavigator.Maneuvers
             }
             CelestialBody body = vessel.mainBody;
             double spin = LaunchBudget.Spin(body.Radius, body.rotates ? body.rotationPeriod : 0.0, vessel.latitude, settings.Inclination);
-            double minimum = LaunchBudget.Minimum(body.gravParameter, body.Radius, settings.Altitude, spin);
+            double minimum = LaunchBudget.Minimum(body.gravParameter, body.Radius,
+                settings.Altitude, spin) + SecondBurn(body, settings);
             VesselDeltaV data = vessel.VesselDeltaV;
             double have = data != null && data.IsReady && data.TotalDeltaVActual > 0.0 ? data.TotalDeltaVActual : double.PositiveInfinity;
             _calcEnough = have >= minimum;
@@ -282,6 +373,18 @@ namespace KerbNavigator.Maneuvers
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
                 "[KerbNavigator] взлёт: расчёт: не меньше {0:0.0} м/с до {1:0.0} км над уровнем моря, вращение тела {2:0.0} м/с, у аппарата {3:0.0} м/с",
                 minimum, settings.Altitude / 1000.0, spin, have));
+        }
+
+        /// <summary>Δv второго узла: с круговой орбиты подъёма до апоцентра (2026-12-09); 0 - орбита круговая.</summary>
+        private static double SecondBurn(CelestialBody body, AscentSettings settings)
+        {
+            double rp = body.Radius + settings.Altitude;
+            double ra = body.Radius + settings.Apoapsis;
+            if (ra <= rp)
+            {
+                return 0.0;
+            }
+            return Math.Sqrt(2.0 * body.gravParameter * ra / (rp * (ra + rp))) - Math.Sqrt(body.gravParameter / rp);
         }
 
         private static string Speed(double value)
@@ -351,12 +454,30 @@ namespace KerbNavigator.Maneuvers
         {
             settings = null;
             double altitude, inclination, speed, start, end;
-            if (!ManeuversTab.Parse(_altitude, out altitude) || altitude <= 0.0)
+            // Строка «Высота орбиты» - два поля: перицентр и апоцентр (2026-12-09); поле апоцентра - прежнее
+            // _altitude: к нему идёт разгон. Равные - круговая орбита.
+            double periapsis;
+            if (!ManeuversTab.Parse(_periapsis, out periapsis) || periapsis <= 0.0)
             {
-                return string.Format(T("badNumber"), T("ascAltitude"));
+                return string.Format(T("badNumber"), T("ascPeriapsis"));
+            }
+            if (!ManeuversTab.Parse(_altitude, out altitude) || altitude < periapsis)
+            {
+                return string.Format(T("badNumber"), T("ascApoapsis"));
             }
             // В плоскость цели наклонение берётся у неё - поле не нужно.
             ITargetable target = _toPlane ? Target() : null;
+            double lan = double.NaN, argument = double.NaN;
+            if (!string.IsNullOrWhiteSpace(_argument)
+                && (!ManeuversTab.Parse(_argument, out argument) || argument < 0.0 || argument >= 360.0))
+            {
+                return string.Format(T("badNumber"), T("ascArgument"));
+            }
+            bool byLan = !_toPlane && !string.IsNullOrWhiteSpace(_lan);
+            if (byLan && (!ManeuversTab.Parse(_lan, out lan) || lan < 0.0 || lan >= 360.0))
+            {
+                return string.Format(T("badNumber"), T("ascLan"));
+            }
             Orbit plane = target != null ? target.GetOrbit() : null;
             if (_toPlane)
             {
@@ -375,16 +496,29 @@ namespace KerbNavigator.Maneuvers
             {
                 return string.Format(T("badNumber"), T("ascTurnEnd"));
             }
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            Orbit lanOrbit = null;
+            if (byLan && vessel != null && vessel.mainBody != null)
+            {
+                // Орбита нужна ради плоскости: размер любой, форма круглая (2026-12-09).
+                lanOrbit = new Orbit(inclination, 0.0, vessel.mainBody.Radius * 2.0, lan, 0.0, 0.0, 0.0, vessel.mainBody);
+            }
             settings = new AscentSettings
             {
-                Altitude = altitude * 1000.0,
+                Lan = lan,
+                Argument = argument,
+                LanOrbit = lanOrbit,
+                PlaneName = _toPlane ? (target != null ? target.GetDisplayName() : string.Empty)
+                    : byLan ? "Ω " + Degrees(lan) : string.Empty,
+                Altitude = periapsis * 1000.0,
+                Periapsis = periapsis * 1000.0,
+                Apoapsis = altitude * 1000.0,
                 Inclination = inclination,
                 TurnStart = start * 1000.0,
                 TurnSpeed = speed,
                 TurnEnd = end * 1000.0,
                 AutoStage = _autoStage,
                 LimitAoa = _limitAoa,
-                Circularize = _circularize,
                 ToPlane = _toPlane,
                 Plane = target,
             };
@@ -413,6 +547,7 @@ namespace KerbNavigator.Maneuvers
                 : (atmosphere ? body.atmosphereDepth : 0.0) + 10000.0;
             double target = Math.Round(low / 1000.0) * 1000.0;
             _altitude = ManeuversTab.Number(target / 1000.0, "0");
+            _periapsis = _altitude;
             _inclination = "0";
             double pressure = atmosphere ? body.atmospherePressureSeaLevel : 0.0;
             double gravity = body.gravParameter / (body.Radius * body.Radius);
@@ -455,7 +590,11 @@ namespace KerbNavigator.Maneuvers
                     string blocker = AscentPilot.Blocker(settings);
                     _hint = blocker != null ? BlockerText(blocker, name) : null;
                 }
-                if (_hint == null && settings != null && settings.ToPlane)
+                // Окно - только пока аппарат на земле или воде (2026-12-09): после взлёта на суборбите строка про окно через 7 мин
+                // выглядела как ожидание, а ждать уже нечего.
+                Vessel flying = FlightGlobals.ActiveVessel;
+                bool grounded = flying != null && (flying.LandedOrSplashed || flying.situation == Vessel.Situations.PRELAUNCH);
+                if (_hint == null && settings != null && settings.InPlane && grounded)
                 {
                     _preview = Preview(settings, name, duration);
                     _remind.Visible = !double.IsNaN(_planeAt) && PauseReminder.Offered(false, false, _planeAt - Planetarium.GetUniversalTime());
@@ -467,7 +606,7 @@ namespace KerbNavigator.Maneuvers
             // После итога - и почему кнопка бледна; пока скругляет исполнитель,
             // его ход уже в итоге, а «идёт выполнение манёвра» лишнее.
             bool rounding = _pilot.Outcome == "ascHanded" && _executor.Running;
-            string after = _hint ?? _preview;
+            string after = _chain ? null : _hint ?? _preview;
             if (_status != null && after != null && after != _status && !rounding)
             {
                 _status += "\n" + after;
@@ -486,11 +625,13 @@ namespace KerbNavigator.Maneuvers
         {
             Vessel vessel = FlightGlobals.ActiveVessel;
             ITargetable target = Target();
-            if (vessel == null || target == null || double.IsNaN(_planeAt) || NodeReminder.MineAscent(vessel) != null)
+            if (vessel == null || (_toPlane && target == null) || double.IsNaN(_planeAt)
+                || NodeReminder.MineAscent(vessel) != null)
             {
                 return;
             }
-            string title = vessel.GetDisplayName() + " -> " + string.Format(T("ascAlarm"), target.GetDisplayName());
+            string title = vessel.GetDisplayName() + " -> "
+                + string.Format(T("ascAlarm"), _toPlane ? target.GetDisplayName() : "Ω " + _lan + "°");
             _remindFailed = NodeReminder.CreateAscent(vessel, _planeAt, title) == null;
         }
 
@@ -520,6 +661,8 @@ namespace KerbNavigator.Maneuvers
         {
             return settings.ToPlane
                 ? string.Format(T("ascCompactPlane"), ManeuversTab.Km(settings.Altitude), TargetName(settings.Plane, name))
+                : settings.InPlane
+                ? string.Format(T("ascCompactPlane"), ManeuversTab.Km(settings.Altitude), settings.PlaneName)
                 : string.Format(T("ascCompact"), ManeuversTab.Km(settings.Altitude), Degrees(settings.Inclination));
         }
 
@@ -530,17 +673,27 @@ namespace KerbNavigator.Maneuvers
         private string Preview(AscentSettings settings, Func<string, string> name, Func<double, string> duration)
         {
             Vessel vessel = FlightGlobals.ActiveVessel;
-            Orbit plane = settings.Plane.GetOrbit();
-            PlaneWindow window = AscentPilot.PlaneWindowFor(vessel, plane);
-            string target = TargetName(settings.Plane, name);
+            Orbit plane = settings.PlaneOrbit;
+            PlaneWindow window = AscentPilot.PlaneWindowFor(vessel, plane, settings.Argument);
+            string target = settings.ToPlane ? TargetName(settings.Plane, name) : settings.PlaneName;
+            // Дальше десяти минут - с точностью до минуты (2026-12-09, автор: секунды в строке «дёргаются»): живой счёт
+            // по секундам до окна в часах - шум, а не сведения.
+            double shown = window.Wait > 600.0 ? Math.Round(window.Wait / 60.0) * 60.0 : window.Wait;
+            if (DebugMode.On && Time.realtimeSinceStartup >= _previewLogAt)
+            {
+                _previewLogAt = Time.realtimeSinceStartup + 5f;
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] взлёт: окно через {0:0.0} с, курс {1:0.0}°, UT {2:0.0}, широта {3:0.000}°",
+                    window.Wait, window.Azimuth, Planetarium.GetUniversalTime(), vessel.latitude));
+            }
             if (window.Reachable)
             {
                 _planeAt = Planetarium.GetUniversalTime() + window.Wait;
-                return string.Format(T("ascPlaneNext"), target, duration(window.Wait), Degrees(window.Azimuth),
+                return string.Format(T("ascPlaneNext"), target, duration(shown), Degrees(window.Azimuth),
                     Degrees(plane.inclination));
             }
             return string.Format(T("ascPlaneMiss"), target, Degrees(Math.Abs(vessel.latitude)), Degrees(plane.inclination),
-                duration(window.Wait), Degrees(window.Miss));
+                duration(shown), Degrees(window.Miss));
         }
 
         /// <summary>
@@ -573,7 +726,7 @@ namespace KerbNavigator.Maneuvers
                 switch (_pilot.Current)
                 {
                     case AscentPilot.Phase.Wait:
-                        string target = TargetName(_pilot.Settings.Plane, name);
+                        string target = _pilot.Settings.ToPlane ? TargetName(_pilot.Settings.Plane, name) : _pilot.Settings.PlaneName;
                         line = _pilot.Window.Reachable
                             ? string.Format(T("ascPlaneWait"), target, duration(_pilot.LaunchIn), Degrees(_pilot.Window.Azimuth))
                             : string.Format(T("ascPlaneWaitMiss"), target, duration(_pilot.LaunchIn),
@@ -609,7 +762,13 @@ namespace KerbNavigator.Maneuvers
                 case null:
                     return _message;
                 case "ascHanded":
-                    string done = string.Format(T("ascHanded"), ManeuversTab.Km(_pilot.FinalApoapsis));
+                    // Второй узел ещё впереди - взлёт не кончен, и «закончен» было бы неправдой (2026-12-09).
+                    string done = _secondWaiting
+                        ? string.Format(T("ascSecond"), ManeuversTab.Km(_pilot.FinalApoapsis),
+                            ManeuversTab.Km(_pilot.Settings.Apoapsis))
+                        : _chain
+                        ? string.Format(T("ascPlaneTurn"), ManeuversTab.Km(_pilot.FinalApoapsis))
+                        : string.Format(T("ascHanded"), ManeuversTab.Km(_pilot.FinalApoapsis));
                     return execStatus != null ? done + " " + execStatus : done;
                 case "ascNodeOnly":
                     return string.Format(T("ascNodeOnly"), ManeuversTab.Km(_pilot.FinalApoapsis),
@@ -644,24 +803,41 @@ namespace KerbNavigator.Maneuvers
             string km = LaunchStrings.T("km").Replace("{0:N0}", "").Trim();
             bool was = GUI.enabled;
             GUI.enabled = was && !_pilot.Running;
-            _altitude = ManeuversTab.DrawField(styles, "ascAltitude", T("ascAltitude"), _altitude, km, width);
+            ManeuversTab.DrawOrbitRow(styles, T("ascAltitude"), T("ascPeriapsis"), ref _periapsis, T("ascApoapsis"),
+                ref _altitude, km, width);
             // В плоскость цели наклонение - у цели: поле бледное и показывает
             // его, ручное число ждёт, пока галочку не снимут.
+            // Наклонение и «В плоскость цели» - одна строка; ниже узел и аргумент перицентра (2026-12-09): без цели
+            // они задают плоскость и положение в ней, как в контрактах на орбиту.
             GUI.enabled = was && !_pilot.Running && !_toPlane;
+            bool toPlane;
             if (_toPlane)
             {
-                ManeuversTab.DrawField(styles, "ascInclination", T("ascInclination"), _planeInclination, "°", width);
+                toPlane = ManeuversTab.DrawFieldToggle(styles, "ascInclination", T("ascInclination"), ref _planeInclination,
+                    "°", T("ascToPlane"), _toPlane, width, was && !_pilot.Running);
             }
             else
             {
-                _inclination = ManeuversTab.DrawField(styles, "ascInclination", T("ascInclination"), _inclination, "°",
-                    width);
+                toPlane = ManeuversTab.DrawFieldToggle(styles, "ascInclination", T("ascInclination"), ref _inclination,
+                    "°", T("ascToPlane"), _toPlane, width, was && !_pilot.Running);
             }
-            GUI.enabled = was && !_pilot.Running;
-            bool toPlane = GUILayout.Toggle(_toPlane, T("ascToPlane"), styles.Toggle);
             if (toPlane != _toPlane)
             {
                 _pendingToPlane = toPlane;
+            }
+            GUI.enabled = was && !_pilot.Running;
+            bool was2 = GUI.enabled;
+            GUI.enabled = was;
+            bool info = ManeuversTab.DrawExtraRow(styles, T("ascExtra"), ref _lan, !_toPlane && was2, ref _argument, was2,
+                width);
+            if (info)
+            {
+                _pendingExtraHelp = true;
+            }
+            GUI.enabled = was2;
+            if (_extraHelp)
+            {
+                GUILayout.Label(T("ascExtraHelp"), styles.MutedLabel, GUILayout.Width(width));
             }
             string ms = LaunchStrings.T("dv").Replace("{0:N0}", "").Trim();
             ManeuversTab.DrawFieldPair(styles, T("ascTurnStart"), "ascTurnSpeed", ref _turnSpeed,
@@ -678,11 +854,6 @@ namespace KerbNavigator.Maneuvers
             if (limitAoa != _limitAoa)
             {
                 _pendingLimitAoa = limitAoa;
-            }
-            bool circularize = GUILayout.Toggle(_circularize, T("ascCircularize"), styles.Toggle);
-            if (circularize != _circularize)
-            {
-                _pendingCircularize = circularize;
             }
             GUI.enabled = was;
 
@@ -702,6 +873,8 @@ namespace KerbNavigator.Maneuvers
                 _buttons.PressStart();
             }
             GUI.enabled = was;
+            // «Напомнить» - в том же ряду, что остальные кнопки (2026-12-09, просьба автора).
+            _remind.DrawInline(styles);
             if (Underway)
             {
                 if (ManeuversTab.DrawStop(styles, host))
@@ -714,9 +887,11 @@ namespace KerbNavigator.Maneuvers
                 }
             }
             GUILayout.FlexibleSpace();
-            ManeuversTab.DrawClose(styles, host);
+            if (ManeuversTab.DrawClose(styles, host) && !_pilot.Running && _pilot.Outcome == "ascHanded")
+            {
+                _pendingReset = true;
+            }
             GUILayout.EndHorizontal();
-            _remind.DrawRow(styles, width);
 
             string line = _status ?? (_pilot.Running ? null : _hint ?? _preview);
             if (!_pilot.Running && _calcLine != null)

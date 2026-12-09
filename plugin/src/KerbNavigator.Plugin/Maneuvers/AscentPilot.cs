@@ -12,8 +12,20 @@ namespace KerbNavigator.Maneuvers
     /// <summary>Настройки взлёта - из полей подвкладки «Взлёт».</summary>
     internal sealed class AscentSettings
     {
-        /// <summary>Высота орбиты над уровнем моря, м: апоцентр разгона, после скругления - и перицентр.</summary>
+        /// <summary>
+        /// Высота подъёма над уровнем моря, м: круговая низкая орбита, к её апоцентру идёт разгон (2026-12-09: к
+        /// апоцентру 5623 км напрямую корабль шёл почти горизонтально на 3 км/с в атмосфере, а перицентр 42 км там же).
+        /// </summary>
         public double Altitude;
+
+        /// <summary>
+        /// Апоцентр итоговой орбиты, м: выше <see cref="Altitude"/> - после круговой орбиты второй узел поднимает апоцентр
+        /// в точке с аргументом широты <see cref="Argument"/>; равен - круговая орбита, второго узла нет.
+        /// </summary>
+        public double Apoapsis;
+
+        /// <summary>Перицентр итоговой орбиты, м (2026-12-09): он же высота круговой орбиты подъёма.</summary>
+        public double Periapsis;
 
         /// <summary>Наклонение орбиты, градусы.</summary>
         public double Inclination;
@@ -29,7 +41,6 @@ namespace KerbNavigator.Maneuvers
 
         public bool AutoStage = true;
         public bool LimitAoa = true;
-        public bool Circularize = true;
 
         /// <summary>
         /// Взлетать в плоскость орбиты цели, а не по наклонению (2026-10-31): цель
@@ -39,6 +50,30 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>Цель игры в момент нажатия - в плоскость её орбиты; <c>null</c> - цели нет.</summary>
         public ITargetable Plane;
+
+        /// <summary>
+        /// Долгота восходящего узла, ° (2026-12-09): вместе с наклонением задаёт плоскость без цели, как в контрактах на
+        /// орбиту; <c>NaN</c> - не задана.
+        /// </summary>
+        public double Lan = double.NaN;
+
+        /// <summary>Аргумент перицентра, °: выбирает из двух окон в сутки; <c>NaN</c> - не задан, берётся ближайшее.</summary>
+        public double Argument = double.NaN;
+
+        /// <summary>Орбита-плоскость по <see cref="Lan"/> и наклонению; <c>null</c> - не по ним.</summary>
+        public Orbit LanOrbit;
+
+        /// <summary>Название плоскости в строках: цель или «Ω 96,6°».</summary>
+        public string PlaneName = string.Empty;
+
+        /// <summary>Ждать окна в плоскость: цели или заданной долготы узла.</summary>
+        public bool InPlane { get { return ToPlane || LanOrbit != null; } }
+
+        /// <summary>Орбита, в чью плоскость взлетаем; <c>null</c> - цели нет.</summary>
+        public Orbit PlaneOrbit
+        {
+            get { return ToPlane ? (Plane != null ? Plane.GetOrbit() : null) : LanOrbit; }
+        }
     }
 
     /// <summary>
@@ -206,6 +241,22 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Чем кончился последний взлёт - ключ строки; <c>null</c> - не было.</summary>
         public string Outcome { get; private set; }
 
+        /// <summary>
+        /// Время второго узла (апоцентр итоговой орбиты), UT; <c>NaN</c> - второго узла нет (2026-12-09). Страница по нему
+        /// запускает исполнителя после первого узла: взлёт кончается, только когда выполнен и он.
+        /// </summary>
+        public double SecondAt { get; private set; }
+
+        /// <summary>
+        /// Время третьего узла - поворота в заданную плоскость (Ω, наклонение) после подъёма апоцентра, UT; <c>NaN</c> -
+        /// не нужен (2026-12-09: «Тундра» вышла на 62,4° и Ω 98,5° вместо 63,4° и 96,6°, прогрев по ходу плоскость не
+        /// меняет). Страница запускает его так же, как второй.
+        /// </summary>
+        public double ThirdAt { get; private set; }
+
+        /// <summary>Когда писать в журнал отклонение от плоскости на подъёме, UT: раз в секунду игры.</summary>
+        private double _planeLogAt;
+
         /// <summary>Почему исполнитель не взял узел скругления - ключ строки исполнителя.</summary>
         public string HandoverError { get; private set; }
 
@@ -255,13 +306,13 @@ namespace KerbNavigator.Maneuvers
                 return "ascInOrbit";
             }
             CelestialBody body = vessel.mainBody;
-            if (settings != null && body != null && body.atmosphere && settings.Altitude <= body.atmosphereDepth)
+            if (settings != null && body != null && body.atmosphere && Math.Min(settings.Altitude, settings.Periapsis) <= body.atmosphereDepth)
             {
                 return "ascLow";
             }
-            if (settings != null && settings.ToPlane)
+            if (settings != null && settings.InPlane)
             {
-                Orbit plane = settings.Plane != null ? settings.Plane.GetOrbit() : null;
+                Orbit plane = settings.PlaneOrbit;
                 if (plane == null)
                 {
                     return "noTarget";
@@ -282,11 +333,12 @@ namespace KerbNavigator.Maneuvers
         /// мировых осях, как и оси старта: вектор орбиты в мировые -
         /// перестановкой xzy, как у самой игры в <c>Orbit.getPositionAtUT</c>.
         /// </summary>
-        internal static PlaneWindow PlaneWindowFor(Vessel vessel, Orbit plane)
+        internal static PlaneWindow PlaneWindowFor(Vessel vessel, Orbit plane, double argument = double.NaN)
         {
             CelestialBody body = vessel.mainBody;
             double rate = body.rotates && Math.Abs(body.rotationPeriod) > 0.0 ? 2.0 * Math.PI / body.rotationPeriod : 0.0;
-            return PlaneLaunch.Next(V(vessel.upAxis), V(vessel.north), V(vessel.east), vessel.latitude, Normal(plane), rate);
+            return PlaneLaunch.Next(V(vessel.upAxis), V(vessel.north), V(vessel.east), vessel.latitude, Normal(plane), rate,
+                argument, plane.inclination);
         }
 
         /// <summary>Нормаль плоскости орбиты r × v в мировых осях.</summary>
@@ -314,7 +366,7 @@ namespace KerbNavigator.Maneuvers
                 : Math.Min(_vessel.altitude, _vessel.altitude - _vessel.heightFromTerrain);
             Current = Phase.Idle;
             Window = new PlaneWindow();
-            if (_settings.ToPlane)
+            if (_settings.InPlane)
             {
                 // До курса и крена: курс - по плоскости, а с земли, может, ждать её.
                 PlanLaunch();
@@ -350,6 +402,9 @@ namespace KerbNavigator.Maneuvers
             _stagings = 0;
             Staging = null;
             Outcome = null;
+            SecondAt = double.NaN;
+            ThirdAt = double.NaN;
+            _planeLogAt = 0.0;
             HandoverError = null;
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
                 "[KerbNavigator] взлёт: орбита {0:0} км, наклонение {1:0.0}°, разворот {2:0.0}–{3:0.0} км или с {7:0} м/с, курс {4:0.0}°, крен {5:0.0}°{6}",
@@ -398,17 +453,20 @@ namespace KerbNavigator.Maneuvers
         /// </summary>
         private void PlanLaunch()
         {
-            PlaneWindow window = PlaneWindowFor(_vessel, _settings.Plane.GetOrbit());
+            PlaneWindow window = PlaneWindowFor(_vessel, _settings.PlaneOrbit, _settings.Argument);
             Window = window;
             double latitude = Math.Abs(_vessel.latitude);
             _closestInclination = Math.Sin(window.Azimuth * Math.PI / 180.0) >= 0.0 ? latitude : 180.0 - latitude;
             _launchAt = Planetarium.GetUniversalTime() + window.Wait;
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
                 "[KerbNavigator] взлёт в плоскость {0}: {1} через {2:0} с, курс по плоскости {3:0.0}°{4}",
-                _settings.Plane.GetDisplayName(), window.Reachable ? "проход над стартом" : "ближе всего к старту",
+                _settings.PlaneName, window.Reachable ? "проход над стартом" : "ближе всего к старту",
                 window.Wait, window.Azimuth,
                 window.Reachable ? string.Empty : string.Format(CultureInfo.InvariantCulture,
                     " - над стартом не проходит, останется {0:0.0}°", window.Miss)));
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] взлёт: окно в UT {0:0.0}, сейчас UT {1:0.0}{2}", _launchAt, Planetarium.GetUniversalTime(),
+                PlaneLine()));
 
             bool grounded = _vessel.LandedOrSplashed || _vessel.situation == Vessel.Situations.PRELAUNCH;
             if (grounded && window.Wait > 1.0)
@@ -452,7 +510,8 @@ namespace KerbNavigator.Maneuvers
             _roll = AscentProfile.Roll(V(_vessel.upAxis), V(_vessel.north), V(_vessel.east), Heading,
                 V(reference.up), V(reference.forward));
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                "[KerbNavigator] взлёт в плоскость: старт, курс {0:0.0}°, крен {1:0.0}°", Heading, _roll));
+                "[KerbNavigator] взлёт в плоскость: старт, курс {0:0.0}°, крен {1:0.0}°, UT {2:0.0}, позже окна на {3:0.0} с{4}",
+                Heading, _roll, Planetarium.GetUniversalTime(), Planetarium.GetUniversalTime() - _launchAt, PlaneLine()));
             BeginClimb();
         }
 
@@ -531,8 +590,8 @@ namespace KerbNavigator.Maneuvers
                     {
                         Current = Phase.Coast;
                         Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                            "[KerbNavigator] взлёт: апоцентр {0:0.0} км, двигатели выключены на высоте {1:0.0} км",
-                            apoapsis / 1000.0, _vessel.altitude / 1000.0));
+                            "[KerbNavigator] взлёт: апоцентр {0:0.0} км, двигатели выключены на высоте {1:0.0} км{2}",
+                            apoapsis / 1000.0, _vessel.altitude / 1000.0, PlaneLine()));
                     }
                     break;
 
@@ -621,6 +680,7 @@ namespace KerbNavigator.Maneuvers
                 _hold.Drive(_vessel, nose, belly, state);
             }
             Record(up, nose);
+            LogPlane();
         }
 
         /// <summary>
@@ -954,12 +1014,6 @@ namespace KerbNavigator.Maneuvers
         private void Circularize()
         {
             Vessel vessel = _vessel;
-            if (!_settings.Circularize)
-            {
-                Finish("ascCoastDone");
-                return;
-            }
-
             Finish("ascHanded");
             try
             {
@@ -975,9 +1029,24 @@ namespace KerbNavigator.Maneuvers
                 shape.StateAt(t, out r, out v);
                 string how;
                 Vec3 dv = CircularizeBurn(vessel.orbit, t, r, v, shape.Mu, out how);
-                NodePlanner.Place(vessel, new List<NodePlan> { new NodePlan(t, r, v, dv) });
+                var plans = new List<NodePlan> { new NodePlan(t, r, v, dv) };
                 Debug.Log(string.Format(CultureInfo.InvariantCulture,
                     "[KerbNavigator] взлёт: узел скругления через {0:0} с, Δv {1:0.0} м/с, {2}", t - now, dv.Length, how));
+                Vec3 endR, endV;
+                double endT;
+                NodePlan? raise = SecondNode(vessel, shape.Mu, t, r, v + dv, out endT, out endR, out endV);
+                if (raise.HasValue)
+                {
+                    plans.Add(raise.Value);
+                    SecondAt = raise.Value.Time;
+                }
+                NodePlan? turn = PlaneNode(shape.Mu, endT, endR, endV);
+                if (turn.HasValue)
+                {
+                    plans.Add(turn.Value);
+                    ThirdAt = turn.Value.Time;
+                }
+                NodePlanner.Place(vessel, plans);
 
                 string error = _executor.Start();
                 if (error != null)
@@ -993,8 +1062,126 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
+        /// <summary>Меньше этого угла, °, плоскость не поворачиваем: третий узел не нужен.</summary>
+        private const double PlaneTurnMin = 0.05;
+
+        /// <summary>
+        /// Третий узел (2026-12-09): поворот в заданную плоскость после всех узлов взлёта. Повернуть плоскость можно только
+        /// там, где она пересекает нужную, - на линии <c>n × nₜ</c>; из двух точек берётся та, где Δv меньше (у вытянутой
+        /// орбиты - ближе к апоцентру). Радиальная скорость остаётся, горизонтальная той же величины ложится в нужную
+        /// плоскость. Состояние - после предыдущих узлов. <c>null</c> - плоскости нет или угол меньше
+        /// <see cref="PlaneTurnMin"/>.
+        /// </summary>
+        private NodePlan? PlaneNode(double mu, double after, Vec3 position, Vec3 velocity)
+        {
+            Orbit plane = _settings.InPlane ? _settings.PlaneOrbit : null;
+            if (plane == null)
+            {
+                return null;
+            }
+            Vec3 rt, vt;
+            NodePlanner.StateOf(plane)(after, out rt, out vt);
+            OrbitShape shape = OrbitShape.Of(position, velocity, mu, after);
+            double at, angle;
+            Vec3 r, v, dv;
+            if (!AscentNodes.PlaneTurn(shape, after, Vec3.Cross(rt, vt), PlaneTurnMin, MaxCircularizeTurn,
+                    out at, out r, out v, out dv, out angle))
+            {
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] взлёт: до плоскости {0:0.00}° - поворот плоскости не ставлю", angle));
+                return null;
+            }
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] взлёт: узел поворота в плоскость через {0:0} с после предыдущего, угол {1:0.00}°, Δv {2:0.0} м/с",
+                at - after, angle, dv.Length));
+            return new NodePlan(at, r, v, dv);
+        }
+
+        /// <summary>
+        /// Аппарат относительно заданной плоскости сейчас (2026-12-09, журнал): <paramref name="off"/> - угол от плоскости
+        /// до точки, где он, °; <paramref name="tilt"/> - угол между плоскостью его орбиты и заданной, °.
+        /// </summary>
+        private bool PlaneOff(out double off, out double tilt)
+        {
+            off = double.NaN;
+            tilt = double.NaN;
+            Orbit plane = _settings != null && _settings.InPlane ? _settings.PlaneOrbit : null;
+            if (plane == null || _vessel == null || _vessel.orbit == null)
+            {
+                return false;
+            }
+            double now = Planetarium.GetUniversalTime();
+            Vec3 r, v, rt, vt;
+            NodePlanner.StateOf(_vessel.orbit)(now, out r, out v);
+            NodePlanner.StateOf(plane)(now, out rt, out vt);
+            Vec3 n = Vec3.Cross(rt, vt);
+            off = Math.Asin(Math.Max(-1.0, Math.Min(1.0, Vec3.Dot(n, r) / (n.Length * r.Length)))) * 180.0 / Math.PI;
+            tilt = OrbitShape.Angle(Vec3.Cross(r, v), n);
+            return true;
+        }
+
+        /// <summary>Строка журнала об отклонении от плоскости; пусто - плоскости нет.</summary>
+        private string PlaneLine()
+        {
+            double off, tilt;
+            return PlaneOff(out off, out tilt)
+                ? string.Format(CultureInfo.InvariantCulture, ", от плоскости {0:0.000}°, плоскость орбиты к ней {1:0.000}°", off, tilt)
+                : string.Empty;
+        }
+
+        /// <summary>На подъёме - раз в секунду игры строка об отклонении от плоскости (2026-12-09: найти, откуда 2°).</summary>
+        private void LogPlane()
+        {
+            double now = Planetarium.GetUniversalTime();
+            if (now < _planeLogAt || _settings == null || !_settings.InPlane)
+            {
+                return;
+            }
+            _planeLogAt = now + 1.0;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] взлёт: плоскость, UT {0:0.0}, высота {1:0.0} км, курс {2:0.0}°{3}",
+                now, _vessel.altitude / 1000.0, Heading, PlaneLine()));
+        }
+
         /// <summary>Дальше этого, °, скругление от хода не поворачивает: что-то не так - по ходу, как раньше.</summary>
         private const double MaxCircularizeTurn = 30.0;
+
+        /// <summary>
+        /// Второй узел взлёта (2026-12-09): итоговый апоцентр выше круговой орбиты подъёма - один прогрев по ходу,
+        /// после которого перицентр остаётся в точке прогрева, а апоцентр - напротив. Точка - там, где аргумент широты
+        /// равен ω (восходящий узел плюс ω/360 периода по круговой орбите, не раньше чем через две минуты после
+        /// первого узла); ω не задан - через четверть периода после первого. Скорость по vis-viva
+        /// <c>v² = 2μ·ra / (rp·(ra + rp))</c>, <c>rp</c> - радиус точки. Состояние - после первого узла (круговое).
+        /// <c>null</c> - второй узел не нужен.
+        /// </summary>
+        private NodePlan? SecondNode(Vessel vessel, double mu, double firstAt, Vec3 position, Vec3 velocity,
+            out double endAt, out Vec3 endPosition, out Vec3 endVelocity)
+        {
+            endAt = firstAt;
+            endPosition = position;
+            endVelocity = velocity;
+            double ra = vessel.mainBody.Radius + _settings.Apoapsis;
+            if (_settings.Apoapsis <= _settings.Altitude + 1000.0)
+            {
+                return null;
+            }
+            OrbitShape circle = OrbitShape.Of(position, velocity, mu, firstAt);
+            double at;
+            Vec3 r, v, dv;
+            if (!AscentNodes.Raise(circle, firstAt, _settings.Argument, NodePlanner.North(vessel.orbit), ra,
+                    out at, out r, out v, out dv))
+            {
+                return null;
+            }
+            endAt = at;
+            endPosition = r;
+            endVelocity = v + dv;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] взлёт: второй узел через {0:0} с после первого, Δv {1:0.0} м/с, апоцентр {2:0} км, ω {3}",
+                at - firstAt, dv.Length, _settings.Apoapsis / 1000.0,
+                double.IsNaN(_settings.Argument) ? "не задан" : _settings.Argument.ToString("0.0", CultureInfo.InvariantCulture) + "°"));
+            return new NodePlan(at, r, v, dv);
+        }
 
         /// <summary>
         /// Импульс скругления в апоцентре (2026-11-01): в плоскость цели или на
@@ -1015,9 +1202,9 @@ namespace KerbNavigator.Maneuvers
             OrbitBurn.Circularize(r, v, mu, out plain);
             how = "по ходу";
             Vec3 normal;
-            if (_settings.ToPlane)
+            if (_settings.InPlane)
             {
-                Orbit plane = _settings.Plane != null ? _settings.Plane.GetOrbit() : null;
+                Orbit plane = _settings.PlaneOrbit;
                 if (plane == null || plane.referenceBody != orbit.referenceBody)
                 {
                     return plain;
@@ -1044,7 +1231,7 @@ namespace KerbNavigator.Maneuvers
                 return plain;
             }
             how = string.Format(CultureInfo.InvariantCulture, "{0}, поворот {1:0.00}°",
-                _settings.ToPlane ? "в плоскость цели" : "на наклонение", angle);
+                _settings.InPlane ? "в плоскость" : "на наклонение", angle);
             return turned;
         }
 
@@ -1117,9 +1304,9 @@ namespace KerbNavigator.Maneuvers
                 ? 2.0 * Math.PI * (body.Radius + _vessel.altitude) * Math.Cos(_vessel.latitude * Math.PI / 180.0)
                   / body.rotationPeriod
                 : 0.0;
-            if (_settings.ToPlane)
+            if (_settings.InPlane)
             {
-                Orbit plane = _settings.Plane != null ? _settings.Plane.GetOrbit() : null;
+                Orbit plane = _settings.PlaneOrbit;
                 if (Window.Reachable && plane != null)
                 {
                     double azimuth = PlaneLaunch.Azimuth(V(_vessel.upAxis), V(_vessel.north), V(_vessel.east), Normal(plane));

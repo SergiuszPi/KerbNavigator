@@ -59,6 +59,7 @@ namespace KerbNavigator.Maneuvers
 
         private const float OperationHeight = 30f;
         private const float FieldWidth = 96f;
+        private const float UnitWidth = 28f;
         private const float AfterWidth = 64f;
         private const float OptionHeight = 26f;
 
@@ -3502,15 +3503,18 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>«Закрыть» подвкладки: работает и на закрытой наукой - окно должно закрываться всегда.</summary>
-        internal static void DrawClose(WindowStyles styles, KerbNavigatorLauncher host)
+        /// <summary>«Закрыть»: закрывает окно. <c>true</c> - нажата (2026-12-09: взлёт по ней сбрасывает поля).</summary>
+        internal static bool DrawClose(WindowStyles styles, KerbNavigatorLauncher host)
         {
             bool was = GUI.enabled;
             GUI.enabled = !host.MenuOpen;
-            if (GUILayout.Button(T("close"), styles.Button))
+            bool pressed = GUILayout.Button(T("close"), styles.Button);
+            if (pressed)
             {
                 host.Close();
             }
             GUI.enabled = was;
+            return pressed;
         }
 
         /// <summary>
@@ -3592,6 +3596,98 @@ namespace KerbNavigator.Maneuvers
                 GUILayout.Height(OptionHeight));
             MarkFocus(styles, secondName);
             GUILayout.Label(unit, styles.Label, GUILayout.Width(28f), GUILayout.Height(OptionHeight));
+            GUILayout.EndHorizontal();
+        }
+
+        /// <summary>
+        /// Подпись, переключатель, поле и единица - одной строкой (2026-12-09): «Наклонение», поле у правого края, а
+        /// «В плоскость цели» перед ним, ближе к полю. Поле рисуется с текущим <c>GUI.enabled</c>, переключатель - с
+        /// <paramref name="toggleEnabled"/>. Возвращает состояние переключателя.
+        /// </summary>
+        internal static bool DrawFieldToggle(WindowStyles styles, string name, string label, ref string value, string unit,
+            string toggleLabel, bool on, float width, bool toggleEnabled)
+        {
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUILayout.Label(label, styles.Label, GUILayout.ExpandWidth(false), GUILayout.Height(OptionHeight));
+            GUILayout.FlexibleSpace();
+            bool was = GUI.enabled;
+            GUI.enabled = toggleEnabled;
+            // Кружок и подпись раздельно (2026-12-09): IMGUI отводил переключателю с текстом ширину в одно слово
+            // (ни ExpandWidth, ни расчёт по тексту, ни отмена переноса не помогли - автор видел то же в игре), и подпись
+            // ложилась на поле. Подпись - обычная надпись, её ширина считается верно; щелчок по ней тоже переключает.
+            bool result = GUILayout.Toggle(on, GUIContent.none, styles.Toggle, GUILayout.Width(26f),
+                GUILayout.Height(OptionHeight));
+            GUILayout.Label(toggleLabel, styles.Label, GUILayout.ExpandWidth(false), GUILayout.Height(OptionHeight));
+            Event click = Event.current;
+            if (toggleEnabled && click.type == EventType.MouseDown && click.button == 0
+                && GUILayoutUtility.GetLastRect().Contains(click.mousePosition))
+            {
+                result = !on;
+                click.Use();
+            }
+            GUI.enabled = was;
+            GUILayout.Space(6f);
+            GUI.SetNextControlName(FieldPrefix + name);
+            value = GUILayout.TextField(value, 12, styles.TextField, GUILayout.Width(FieldWidth),
+                GUILayout.Height(OptionHeight));
+            MarkFocus(styles, name);
+            GUILayout.Label(unit, styles.Label, GUILayout.Width(UnitWidth), GUILayout.Height(OptionHeight));
+            GUILayout.EndHorizontal();
+            return result;
+        }
+
+        /// <summary>
+        /// Строка «Доп. параметры» (2026-12-09): подпись и «?» слева, справа Ω и ω; поле ω - у правого края, как у
+        /// остальных строк. Возвращает, нажата ли «?».
+        /// </summary>
+        internal static bool DrawExtraRow(WindowStyles styles, string label, ref string lan, bool lanEnabled,
+            ref string argument, bool argumentEnabled, float width)
+        {
+            bool was = GUI.enabled;
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUILayout.Label(label, styles.Label, GUILayout.ExpandWidth(false), GUILayout.Height(OptionHeight));
+            GUILayout.Space(6f);
+            bool info = GUILayout.Button("?", styles.Button, GUILayout.Width(26f), GUILayout.Height(OptionHeight));
+            GUILayout.FlexibleSpace();
+            GUI.enabled = lanEnabled;
+            GUILayout.Label("Ω", styles.Label, GUILayout.ExpandWidth(false), GUILayout.Height(OptionHeight));
+            GUI.SetNextControlName(FieldPrefix + "ascLan");
+            lan = GUILayout.TextField(lan, 12, styles.TextField, GUILayout.Width(FieldWidth),
+                GUILayout.Height(OptionHeight));
+            MarkFocus(styles, "ascLan");
+            GUILayout.Label("°", styles.Label, GUILayout.Width(14f), GUILayout.Height(OptionHeight));
+            GUI.enabled = argumentEnabled;
+            GUILayout.Label("ω", styles.Label, GUILayout.ExpandWidth(false), GUILayout.Height(OptionHeight));
+            GUI.SetNextControlName(FieldPrefix + "ascArgument");
+            argument = GUILayout.TextField(argument, 12, styles.TextField, GUILayout.Width(FieldWidth),
+                GUILayout.Height(OptionHeight));
+            MarkFocus(styles, "ascArgument");
+            GUILayout.Label("°", styles.Label, GUILayout.Width(UnitWidth), GUILayout.Height(OptionHeight));
+            GUI.enabled = was;
+            GUILayout.EndHorizontal();
+            return info;
+        }
+
+        /// <summary>
+        /// «Высота орбиты» (2026-12-09): подпись и два поля, перицентр и апоцентр, одной строкой; поле апоцентра - у
+        /// правого края, единица за ним.
+        /// </summary>
+        internal static void DrawOrbitRow(WindowStyles styles, string label, string labelA, ref string a, string labelB,
+            ref string b, string unit, float width)
+        {
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUILayout.Label(label, styles.Label, GUILayout.ExpandWidth(false), GUILayout.Height(OptionHeight));
+            GUILayout.FlexibleSpace();
+            GUILayout.Label(labelA, styles.Label, GUILayout.ExpandWidth(false), GUILayout.Height(OptionHeight));
+            GUI.SetNextControlName(FieldPrefix + "ascPeriapsis");
+            a = GUILayout.TextField(a, 12, styles.TextField, GUILayout.Width(FieldWidth), GUILayout.Height(OptionHeight));
+            MarkFocus(styles, "ascPeriapsis");
+            GUILayout.Space(6f);
+            GUILayout.Label(labelB, styles.Label, GUILayout.ExpandWidth(false), GUILayout.Height(OptionHeight));
+            GUI.SetNextControlName(FieldPrefix + "ascApoapsis");
+            b = GUILayout.TextField(b, 12, styles.TextField, GUILayout.Width(FieldWidth), GUILayout.Height(OptionHeight));
+            MarkFocus(styles, "ascApoapsis");
+            GUILayout.Label(unit, styles.Label, GUILayout.Width(UnitWidth), GUILayout.Height(OptionHeight));
             GUILayout.EndHorizontal();
         }
 

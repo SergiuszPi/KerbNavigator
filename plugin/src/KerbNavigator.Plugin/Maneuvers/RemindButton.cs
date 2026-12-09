@@ -47,6 +47,31 @@ namespace KerbNavigator.Maneuvers
                 return;
             }
             GUILayout.BeginHorizontal(GUILayout.Width(width));
+            DrawButton(styles);
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+        }
+
+        /// <summary>
+        /// Кнопка в уже начатом ряду, рядом с другими (2026-12-09: у «Взлёта» - в одном ряду с «Рассчитать»,
+        /// «Выполнить» и «Закрыть»). Подсказка бледной кнопки - тем же <see cref="DrawLine"/>.
+        /// </summary>
+        public void DrawInline(WindowStyles styles)
+        {
+            if (Event.current.type == EventType.Layout)
+            {
+                _hover = _hoverNext;
+            }
+            if (!Visible)
+            {
+                _hoverNext = false;
+                return;
+            }
+            DrawButton(styles);
+        }
+
+        private void DrawButton(WindowStyles styles)
+        {
             bool was = GUI.enabled;
             GUI.enabled = was && Hint == null;
             if (GUILayout.Button(ManeuverStrings.T("remind"), styles.Button))
@@ -58,8 +83,6 @@ namespace KerbNavigator.Maneuvers
                 _hoverNext = GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition);
             }
             GUI.enabled = was;
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
         }
 
         /// <summary>Строка напоминания, если она есть; курсор над бледной кнопкой - почему она бледна.</summary>

@@ -220,8 +220,7 @@ namespace KerbNavigator.Maneuvers
                     + "набрать - тогда курс прямо на восток, у обратной - на запад. Тяга полная, на последних 3 % до "
                     + "заданного апоцентра убывает; апоцентр набран - двигатели выключены, нос по скорости, а съест "
                     + "сопротивление апоцентр - тяга 10 % его подтянет. Над атмосферой автопилот ставит узел "
-                    + "скругления в апоцентре и передаёт его «Выполнить манёвр»; без галочки «Скруглить орбиту в "
-                    + "апоцентре» на этом взлёт и кончается. Скругление кладёт орбиту в плоскость цели или на "
+                    + "скругления в апоцентре и передаёт его «Выполнить манёвр». Если апоцентр орбиты выше перицентра, второй узел поднимает его в точке ω (равны - второго узла нет). Скругление кладёт орбиту в плоскость цели или на "
                     + "заданное наклонение: у малых тел двигатели выключаются рано, на малой скорости, и вращение "
                     + "тела сбивает курс на градусы - узел выправляет это почти даром. Поля заполняются по телу: "
                     + "высота - низкая орбита, 10 км "
@@ -232,7 +231,8 @@ namespace KerbNavigator.Maneuvers
                     + "не больше её наклонения. До "
                     + "прохода время ускоряется, курс - по самой плоскости, к северу или к югу. Широта больше "
                     + "наклонения - взлёт, когда плоскость ближе всего, строго на восток; разница останется, её "
-                    + "выровняет «Сближение». Под кнопкой заранее видно, когда пройдёт плоскость и каким курсом. Ожидание дало бы 0,1° и меньше - взлёт сразу: с экватора в экваториальную плоскость не ждать."),
+                    + "выровняет «Сближение». Под кнопкой заранее видно, когда пройдёт плоскость и каким курсом. Ожидание дало бы 0,1° и меньше - взлёт сразу: с экватора в экваториальную плоскость не ждать."
+                    + " Поля «Долгота узла» и «Аргумент перицентра» - для орбит из контрактов, например «Тундра» (наклонение 63,4°, узел 96,6°, аргумент 270°): с долготой узла и наклонением взлёт ждёт окна в эту плоскость, как для цели; аргумент выбирает одно из двух окон в сутки - то, где старт ближе к нему по аргументу широты. Без плоскости (нет ни узла, ни цели) аргумент ничего не меняет; пустые поля - взлёт как раньше. Поля «Перицентр» и «Апоцентр» задают итоговую орбиту: подъём идёт на круговую орбиту высотой в перицентр (выше атмосферы), затем второй узел поднимает апоцентр, окно запускает его само; если плоскость после этого отличается от заданной больше чем на 0,05°, следом идёт узел поворота в неё."),
                 new HelpSection("Взлёт: угол атаки, ступени, ориентация",
                     "С галочкой «Угол атаки не больше 5°» ось не отходит от скорости относительно воздуха дальше 5°, "
                     + "пока напор не меньше 2,5 кПа; при меньшем напоре предел плавно шире, и у земли и в разреженном "
@@ -630,8 +630,7 @@ namespace KerbNavigator.Maneuvers
                     + "one. Full throttle, easing off over the last 3 % to the set apoapsis; once the apoapsis is "
                     + "reached the engines are off and the nose follows the velocity, and if drag eats the apoapsis, "
                     + "10 % throttle brings it back. Above the atmosphere the autopilot makes a circularization node "
-                    + "at apoapsis and hands it to “Execute maneuver”; without the “Circularize at apoapsis” box the "
-                    + "ascent ends there. The circularization puts the orbit into the target plane or at the set "
+                    + "at apoapsis and hands it to “Execute maneuver”. If the final apoapsis is above the periapsis, a second node raises it at the point ω (equal - no second node). The circularization puts the orbit into the target plane or at the set "
                     + "inclination: on small bodies the engines stop early, at low speed, and the body's rotation "
                     + "throws the heading off by degrees - the node fixes that almost for free. The fields are filled "
                     + "for the body: the altitude is a low orbit, 10 km above "
@@ -644,7 +643,8 @@ namespace KerbNavigator.Maneuvers
                     + "Time is warped until then, and the heading follows the plane itself, to the north or to the "
                     + "south. If the latitude is above the inclination, the launch goes due east when the plane is "
                     + "closest; the difference remains, and “Rendezvous” matches the planes. Below the button you "
-                    + "see beforehand when the plane passes and at what heading. If waiting would gain 0.1° or less, the launch is immediate: from the equator into an equatorial plane there is no wait."),
+                    + "see beforehand when the plane passes and at what heading. If waiting would gain 0.1° or less, the launch is immediate: from the equator into an equatorial plane there is no wait."
+                    + " The “Ascending node” and “Arg. of periapsis” fields are for contract orbits, e.g. “Tundra” (inclination 63.4°, node 96.6°, argument 270°): with a node longitude and the inclination the launch waits for a window into that plane, as for a target; the argument picks one of the two windows a day - the one where the launch site is closer to it by argument of latitude. Without a plane (no node and no target) the argument changes nothing; empty fields - the launch as before. The “Periapsis” and “Apoapsis” fields set the final orbit: the ascent goes to a circular orbit at the periapsis height (above the atmosphere), then a second node raises the apoapsis, and the window runs it by itself; if the plane then differs from the set one by more than 0.05°, a node turning into it follows."),
                 new HelpSection("Ascent: angle of attack, staging, attitude",
                     "With “Angle of attack up to 5°” ticked, the axis stays within 5° of the velocity through the "
                     + "air while the dynamic pressure is 2.5 kPa or more; below that the limit widens smoothly, so "
@@ -1053,8 +1053,7 @@ namespace KerbNavigator.Maneuvers
                     + "startu nie da się osiągnąć - wtedy kurs prosto na wschód, a dla wstecznej na zachód. Ciąg "
                     + "pełny, na ostatnich 3 % do zadanego apocentrum maleje; po osiągnięciu apocentrum silniki są "
                     + "wyłączone, dziób idzie za prędkością, a gdy opór zje apocentrum, 10 % ciągu je podciągnie. Nad "
-                    + "atmosferą autopilot tworzy węzeł zaokrąglenia w apocentrum i przekazuje go „Wykonaj manewr”; "
-                    + "bez zaznaczonego „Zaokrąglij orbitę w apocentrum” start na tym się kończy. Zaokrąglenie kładzie "
+                    + "atmosferą autopilot tworzy węzeł zaokrąglenia w apocentrum i przekazuje go „Wykonaj manewr”. Jeśli apocentrum jest wyżej niż perycentrum, drugi węzeł podnosi je w punkcie ω (równe - bez drugiego węzła). Zaokrąglenie kładzie "
                     + "orbitę w płaszczyźnie celu albo na zadanym nachyleniu: na małych ciałach silniki gasną wcześnie, "
                     + "przy małej prędkości, i obrót ciała zbija kurs o stopnie - węzeł prostuje to prawie za darmo. "
                     + "Pola wypełniają się "
@@ -1067,7 +1066,8 @@ namespace KerbNavigator.Maneuvers
                     + "tego czasu czas jest przyspieszany, a kurs biegnie wzdłuż samej płaszczyzny, na północ albo na "
                     + "południe. Gdy szerokość jest większa od nachylenia, start idzie dokładnie na wschód, gdy "
                     + "płaszczyzna jest najbliżej; różnica zostaje, płaszczyzny wyrówna „Spotkanie”. Pod "
-                    + "przyciskiem widać zawczasu, kiedy przejdzie płaszczyzna i jakim kursem. Jeśli czekanie dałoby 0,1° lub mniej, start jest od razu: z równika na płaszczyznę równikową bez czekania."),
+                    + "przyciskiem widać zawczasu, kiedy przejdzie płaszczyzna i jakim kursem. Jeśli czekanie dałoby 0,1° lub mniej, start jest od razu: z równika na płaszczyznę równikową bez czekania."
+                    + " Pola „Długość węzła” i „Arg. perycentrum” służą orbitom z kontraktów, np. „Tundra” (nachylenie 63,4°, węzeł 96,6°, argument 270°): z długością węzła i nachyleniem start czeka na okno w tę płaszczyznę, jak dla celu; argument wybiera jedno z dwóch okien na dobę - to, w którym start jest bliżej niego pod względem argumentu szerokości. Bez płaszczyzny (ani węzła, ani celu) argument nic nie zmienia; puste pola - start jak dotąd. Pola „Perycentrum” i „Apocentrum” zadają orbitę docelową: wznoszenie idzie na orbitę kołową na wysokości perycentrum (ponad atmosferą), potem drugi węzeł podnosi apocentrum, a okno samo go wykonuje; jeśli płaszczyzna różni się potem od zadanej o więcej niż 0,05°, dalej idzie węzeł obrotu w nią."),
                 new HelpSection("Start: kąt natarcia, stopnie, orientacja",
                     "Gdy zaznaczone jest „Kąt natarcia do 5°”, oś nie odchodzi od prędkości względem powietrza dalej "
                     + "niż o 5°, póki ciśnienie dynamiczne wynosi co najmniej 2,5 kPa; przy mniejszym granica płynnie "
@@ -1493,7 +1493,7 @@ namespace KerbNavigator.Maneuvers
                     + "erreicht, sind die Triebwerke aus und die Nase folgt der Geschwindigkeit, und frisst der "
                     + "Luftwiderstand Apoapsis weg, holt 10 % Schub sie zurück. Über der Atmosphäre setzt der "
                     + "Autopilot einen Knoten zum Zirkularisieren in der Apoapsis und übergibt ihn an „Manöver "
-                    + "ausführen“; ohne das Häkchen „In der Apoapsis zirkularisieren“ endet der Aufstieg dort. Das "
+                    + "ausführen“. Liegt das Apozentrum über dem Perizentrum, hebt ein zweiter Knoten es im Punkt ω an (gleich - kein zweiter Knoten). Das "
                     + "Zirkularisieren legt die Bahn in die Ebene des Ziels oder auf die eingestellte Inklination: Bei "
                     + "kleinen Körpern schalten die Triebwerke früh ab, bei geringer Geschwindigkeit, und die Rotation "
                     + "des Körpers verschiebt den Kurs um Grade - der Knoten richtet das fast umsonst. Die "
@@ -1507,7 +1507,8 @@ namespace KerbNavigator.Maneuvers
                     + "Zeitraffer, der Kurs folgt der Ebene selbst, nach Norden oder nach Süden. Ist die Breite "
                     + "größer als die Inklination, geht der Start genau nach Osten, wenn die Ebene am nächsten ist; "
                     + "der Unterschied bleibt, die Ebenen gleicht „Rendezvous“ an. Unter dem Knopf steht vorher, "
-                    + "wann die Ebene vorbeizieht und mit welchem Kurs. Brächte das Warten 0,1° oder weniger, startet er sofort: vom Äquator in eine Äquatorebene ohne Warten."),
+                    + "wann die Ebene vorbeizieht und mit welchem Kurs. Brächte das Warten 0,1° oder weniger, startet er sofort: vom Äquator in eine Äquatorebene ohne Warten."
+                    + " Die Felder „Länge des Knotens“ und „Arg. des Perizentrums“ sind für Vertragsbahnen gedacht, z. B. „Tundra“ (Inklination 63,4°, Knoten 96,6°, Argument 270°): mit Knotenlänge und Inklination wartet der Start auf ein Fenster in diese Ebene wie bei einem Ziel; das Argument wählt eines der zwei Fenster pro Tag - das, bei dem der Startplatz ihm nach Breitenargument näher ist. Ohne Ebene (weder Knoten noch Ziel) ändert das Argument nichts; leere Felder - Start wie bisher. Die Felder „Perizentrum“ und „Apozentrum“ legen die Zielbahn fest: der Aufstieg führt auf eine Kreisbahn in Perizentrumshöhe (über der Atmosphäre), dann hebt ein zweiter Knoten das Apozentrum, und das Fenster führt ihn selbst aus; weicht die Ebene danach um mehr als 0,05° ab, folgt ein Knoten, der in sie dreht."),
                 new HelpSection("Aufstieg: Anstellwinkel, Stufen, Lage",
                     "Mit dem Häkchen „Anstellwinkel höchstens 5°“ weicht die Achse nicht mehr als 5° von der "
                     + "Geschwindigkeit gegenüber der Luft ab, solange der Staudruck mindestens 2,5 kPa beträgt; "
@@ -1954,8 +1955,7 @@ namespace KerbNavigator.Maneuvers
                     + "rétrograde. Pleine poussée, réduite sur les derniers 3 % jusqu'à l'apoapside visée ; une fois "
                     + "l'apoapside atteinte, moteurs coupés, le nez suit la vitesse, et si la traînée ronge "
                     + "l'apoapside, 10 % de poussée la rattrapent. Hors de l'atmosphère, le pilote crée un nœud de "
-                    + "circularisation à l'apoapside et le confie à « Exécuter la manœuvre » ; sans la case « "
-                    + "Circulariser à l'apoapside », le décollage s'arrête là. La circularisation place l'orbite dans "
+                    + "circularisation à l'apoapside et le confie à « Exécuter la manœuvre ». Si l'apoapside est au-dessus du périapside, un second nœud le relève au point ω (égaux - pas de second nœud). La circularisation place l'orbite dans "
                     + "le plan de la cible ou à l'inclinaison voulue : sur les petits corps, les moteurs s'arrêtent tôt, "
                     + "à faible vitesse, et la rotation du corps dévie le cap de quelques degrés - le nœud corrige cela "
                     + "presque gratuitement. Les champs sont remplis selon le corps "
@@ -1969,7 +1969,8 @@ namespace KerbNavigator.Maneuvers
                     + "jusque-là, et le cap suit le plan lui-même, vers le nord ou vers le sud. Si la latitude "
                     + "dépasse l'inclinaison, le décollage part plein est quand le plan est au plus près ; l'écart "
                     + "reste, « Rendez-vous » alignera les plans. Sous le bouton, on voit à l'avance quand le plan "
-                    + "passe et à quel cap. Si l'attente ne ferait gagner que 0,1° ou moins, le décollage est immédiat : depuis l'équateur vers un plan équatorial, pas d'attente."),
+                    + "passe et à quel cap. Si l'attente ne ferait gagner que 0,1° ou moins, le décollage est immédiat : depuis l'équateur vers un plan équatorial, pas d'attente."
+                    + " Les champs « Longitude du nœud » et « Arg. du périapside » servent aux orbites des contrats, p. ex. « Tundra » (inclinaison 63,4°, nœud 96,6°, argument 270°) : avec la longitude du nœud et l'inclinaison, le décollage attend une fenêtre vers ce plan, comme pour une cible ; l'argument choisit l'une des deux fenêtres par jour - celle où le site est le plus proche de lui par argument de latitude. Sans plan (ni nœud ni cible) l'argument ne change rien ; champs vides - décollage comme avant. Les champs « Périapside » et « Apoapside » fixent l'orbite finale : la montée mène à une orbite circulaire à la hauteur du périapside (au-dessus de l'atmosphère), puis un second nœud relève l'apoapside, que la fenêtre exécute d'elle-même ; si le plan diffère ensuite de plus de 0,05° du plan voulu, un nœud de rotation suit."),
                 new HelpSection("Décollage : angle d'attaque, étages, attitude",
                     "Avec la case « Angle d'attaque jusqu'à 5° », l'axe ne s'écarte pas de plus de 5° de la vitesse "
                     + "par rapport à l'air tant que la pression dynamique atteint 2,5 kPa ; en dessous, la limite "
@@ -2406,8 +2407,7 @@ namespace KerbNavigator.Maneuvers
                     + "Empuje máximo, que baja en el último 3 % hasta el apoapsis fijado; alcanzado el apoapsis, los "
                     + "motores se apagan y la nariz sigue la velocidad, y si la resistencia se come el apoapsis, un 10 "
                     + "% de empuje lo recupera. Fuera de la atmósfera, el piloto crea un nodo de circularización en el "
-                    + "apoapsis y lo pasa a «Ejecutar maniobra»; sin la casilla «Circularizar en el apoapsis», el "
-                    + "ascenso termina ahí. La circularización deja la órbita en el plano del objetivo o en la "
+                    + "apoapsis y lo pasa a «Ejecutar maniobra». Si el apoapsis está sobre el periapsis, un segundo nodo lo eleva en el punto ω (iguales: sin segundo nodo). La circularización deja la órbita en el plano del objetivo o en la "
                     + "inclinación fijada: en cuerpos pequeños los motores se apagan pronto, a poca velocidad, y la "
                     + "rotación del cuerpo desvía el rumbo unos grados; el nodo lo corrige casi gratis. Los campos se "
                     + "rellenan según el cuerpo: la altitud es una órbita baja, 10 "
@@ -2420,7 +2420,8 @@ namespace KerbNavigator.Maneuvers
                     + "inclinación del objetivo. Hasta entonces se acelera el tiempo, y el rumbo sigue el propio "
                     + "plano, hacia el norte o hacia el sur. Si la latitud supera la inclinación, el despegue va justo "
                     + "al este cuando el plano está más cerca; la diferencia queda, y «Encuentro» alinea los planos. "
-                    + "Bajo el botón se ve de antemano cuándo pasa el plano y con qué rumbo. Si esperar diera 0,1° o menos, el despegue es inmediato: desde el ecuador a un plano ecuatorial no se espera."),
+                    + "Bajo el botón se ve de antemano cuándo pasa el plano y con qué rumbo. Si esperar diera 0,1° o menos, el despegue es inmediato: desde el ecuador a un plano ecuatorial no se espera."
+                    + " Los campos «Longitud del nodo» y «Arg. del periapsis» sirven para órbitas de contratos, p. ej. «Tundra» (inclinación 63,4°, nodo 96,6°, argumento 270°): con la longitud del nodo y la inclinación el despegue espera una ventana a ese plano, como con un objetivo; el argumento elige una de las dos ventanas al día: aquella donde el sitio de lanzamiento está más cerca de él por argumento de latitud. Sin plano (ni nodo ni objetivo) el argumento no cambia nada; campos vacíos: despegue como antes. Los campos «Periapsis» y «Apoapsis» fijan la órbita final: la subida lleva a una órbita circular a la altura del periapsis (sobre la atmósfera) y luego un segundo nodo eleva el apoapsis, que la ventana ejecuta sola; si el plano difiere luego más de 0,05° del fijado, sigue un nodo que gira hacia él."),
                 new HelpSection("Despegue: ángulo de ataque, etapas, orientación",
                     "Con «Ángulo de ataque hasta 5°» marcado, el eje no se aparta más de 5° de la velocidad respecto "
                     + "al aire mientras la presión dinámica sea de 2,5 kPa o más; por debajo, el límite se abre "
@@ -2848,7 +2849,7 @@ namespace KerbNavigator.Maneuvers
                     + "nell'ultimo 3 % fino all'apoasse impostato; raggiunto l'apoasse, i motori si spengono e il muso "
                     + "segue la velocità, e se la resistenza mangia l'apoasse, il 10 % di spinta lo recupera. Fuori "
                     + "dall'atmosfera, il pilota crea un nodo di circolarizzazione all'apoasse e lo passa a «Esegui "
-                    + "manovra»; senza la casella «Circolarizza all'apoasse» la salita finisce lì. La "
+                    + "manovra». Se l'apoasse è sopra il periasse, un secondo nodo lo alza nel punto ω (uguali: nessun secondo nodo). La "
                     + "circolarizzazione porta l'orbita nel piano del bersaglio o all'inclinazione impostata: sui corpi "
                     + "piccoli i motori si spengono presto, a bassa velocità, e la rotazione del corpo devia la rotta di "
                     + "qualche grado; il nodo lo corregge quasi gratis. I campi si "
@@ -2862,7 +2863,8 @@ namespace KerbNavigator.Maneuvers
                     + "tempo è accelerato, e la rotta segue il piano stesso, verso nord o verso sud. Se la "
                     + "latitudine supera l'inclinazione, il decollo va dritto a est quando il piano è più vicino; la "
                     + "differenza resta, i piani li allinea «Rendezvous». Sotto il pulsante si vede in anticipo "
-                    + "quando passa il piano e con quale rotta. Se l'attesa farebbe guadagnare 0,1° o meno, il decollo è immediato: dall'equatore verso un piano equatoriale non si aspetta."),
+                    + "quando passa il piano e con quale rotta. Se l'attesa farebbe guadagnare 0,1° o meno, il decollo è immediato: dall'equatore verso un piano equatoriale non si aspetta."
+                    + " I campi «Longitudine nodo» e «Arg. del periasse» servono per le orbite dei contratti, ad es. «Tundra» (inclinazione 63,4°, nodo 96,6°, argomento 270°): con la longitudine del nodo e l'inclinazione il decollo attende una finestra verso quel piano, come per un bersaglio; l'argomento sceglie una delle due finestre al giorno - quella in cui il sito è più vicino ad esso per argomento di latitudine. Senza piano (né nodo né bersaglio) l'argomento non cambia nulla; campi vuoti: decollo come prima. I campi «Periasse» e «Apoasse» fissano l'orbita finale: la salita porta a un'orbita circolare all'altezza del periasse (sopra l'atmosfera), poi un secondo nodo alza l'apoasse, che la finestra esegue da sola; se poi il piano differisce di più di 0,05° da quello fissato, segue un nodo che lo ruota."),
                 new HelpSection("Decollo: angolo d'attacco, stadi, assetto",
                     "Con «Angolo d'attacco fino a 5°» spuntato, l'asse non si scosta più di 5° dalla velocità "
                     + "rispetto all'aria finché la pressione dinamica è di almeno 2,5 kPa; sotto, il limite si allarga "
@@ -3272,8 +3274,7 @@ namespace KerbNavigator.Maneuvers
                     + "para leste, ou para oeste numa retrógrada. Empuxo total, que diminui nos últimos 3 % até o "
                     + "apoastro definido; atingido o apoastro, os motores desligam e o nariz segue a velocidade, e se "
                     + "o arrasto comer o apoastro, 10 % de empuxo o recupera. Fora da atmosfera, o piloto cria um nó "
-                    + "de circularização no apoastro e o passa para «Executar manobra»; sem a caixa «Circularizar no "
-                    + "apoastro», a subida termina aí. A circularização põe a órbita no plano do alvo ou na inclinação "
+                    + "de circularização no apoastro e o passa para «Executar manobra». Se o apoapse está acima do periapse, um segundo nó o eleva no ponto ω (iguais: sem segundo nó). A circularização põe a órbita no plano do alvo ou na inclinação "
                     + "definida: em corpos pequenos os motores desligam cedo, com pouca velocidade, e a rotação do "
                     + "corpo desvia o rumo em alguns graus; o nó corrige isso quase de graça. Os campos são "
                     + "preenchidos conforme o corpo: a altitude é uma "
@@ -3286,7 +3287,8 @@ namespace KerbNavigator.Maneuvers
                     + "o tempo é acelerado, e o rumo segue o próprio plano, para o norte ou para o sul. Se a "
                     + "latitude for maior que a inclinação, a decolagem vai direto para leste quando o plano estiver "
                     + "mais perto; a diferença fica, e «Encontro» alinha os planos. Abaixo do botão aparece antes "
-                    + "quando o plano passa e com que rumo. Se esperar ganhasse 0,1° ou menos, a decolagem é imediata: do equador para um plano equatorial não se espera."),
+                    + "quando o plano passa e com que rumo. Se esperar ganhasse 0,1° ou menos, a decolagem é imediata: do equador para um plano equatorial não se espera."
+                    + " Os campos «Longitude do nó» e «Arg. do periapse» servem para órbitas de contratos, p. ex. «Tundra» (inclinação 63,4°, nó 96,6°, argumento 270°): com a longitude do nó e a inclinação a decolagem espera uma janela para esse plano, como para um alvo; o argumento escolhe uma das duas janelas por dia - aquela em que o local de lançamento está mais perto dele pelo argumento de latitude. Sem plano (nem nó nem alvo) o argumento não muda nada; campos vazios: decolagem como antes. Os campos «Periapse» e «Apoapse» fixam a órbita final: a subida leva a uma órbita circular na altura do periapse (acima da atmosfera) e depois um segundo nó eleva o apoapse, que a janela executa sozinha; se o plano diferir depois mais de 0,05° do fixado, segue um nó que gira para ele."),
                 new HelpSection("Decolagem: ângulo de ataque, estágios, orientação",
                     "Com «Ângulo de ataque até 5°» marcado, o eixo não se afasta mais de 5° da velocidade em relação "
                     + "ao ar enquanto a pressão dinâmica for de 2,5 kPa ou mais; abaixo disso o limite se abre "
@@ -3663,8 +3665,7 @@ namespace KerbNavigator.Maneuvers
                     + "道です。発射地点の緯度より小さい傾斜角には届かないため、その場合は真東（逆行軌道なら真西）に向かいま"
                     + "す。推力は全開で、設定した遠点までの最後の 3 % で絞ります。遠点に達するとエンジンを止め、機首を"
                     + "速度方向に向けます。抵抗で遠点が下がれば、推力 10 % で取り戻します。大気圏外に出ると、遠点に円"
-                    + "軌道化のノードを作り「マニューバーを実行」に引き渡します。「遠点で円軌道化」のチェックがなければ、上"
-                    + "昇はそこで終わります。円軌道化では軌道を目標の軌道面、または設定した軌道傾斜角に合わせます。"
+                    + "軌道化のノードを作り「マニューバーを実行」に引き渡します。遠点高度が近点高度より高ければ、2 つ目のノードが ω の点で遠点を上げます（同じ値なら 2 つ目はなし）。円軌道化では軌道を目標の軌道面、または設定した軌道傾斜角に合わせます。"
                     + "小さな天体ではエンジンが早く、低速のうちに止まるため、天体の自転で針路が数度ずれますが、ノード"
                     + "がほぼ無償で直します。各欄は天体に合わせて入力されます。高度は低軌道（大気または地形の 10 km "
                     + "上）、ターン開始は天体ごとの式で求めます。速度は 130 m/s·p^¾（ただし軌道速度の 3 % 以上）、高度は 2 km·p²·9.81/g（ただし 0.2 km 以上）で、p は地表の気圧（気圧単位）、g は重力です（Kerbin は 130 m/s または 2 km、Eve は 435 または 29、Duna は 29 または 0.2、Mun は 17 または 0.2）。ターン終了は大気の高さの 85 %（大"
@@ -3674,7 +3675,8 @@ namespace KerbNavigator.Maneuvers
                     + "打ち上げます。発射地点の緯度がターゲットの軌道傾斜角以下なら、天体の1日に2回通ります。それまで"
                     + "時間を加速し、方位は軌道面そのものに沿って北向きか南向きになります。緯度が軌道傾斜角より大きい"
                     + "場合は、軌道面が最も近づくときに真東へ打ち上げます。差は残り、「ランデブー」が軌道面を合わせ"
-                    + "ます。ボタンの下に、軌道面がいつどの方位で通るかが前もって表示されます。待っても 0.1° 以下しか縮まらないなら、すぐに離陸します：赤道から赤道面へは待ちません。"),
+                    + "ます。ボタンの下に、軌道面がいつどの方位で通るかが前もって表示されます。待っても 0.1° 以下しか縮まらないなら、すぐに離陸します：赤道から赤道面へは待ちません。"
+                    + " 「昇交点経度」と「近点引数」の欄は契約の軌道向けです。例：「Tundra」（軌道傾斜角 63.4°、昇交点 96.6°、近点引数 270°）。昇交点経度と軌道傾斜角があると、ターゲットの場合と同じようにその軌道面へのウィンドウを待って離陸します。近点引数は 1 日 2 回のウィンドウのうち、発射地点が緯度引数でそれに近い方を選びます。軌道面がない（昇交点もターゲットもない）場合は近点引数は何も変えません。空欄なら従来どおりです。 「近点高度」と「遠点高度」の欄が最終軌道を決めます。上昇は近点高度の円軌道（大気圏の上）に入り、その後 2 つ目のノードで遠点を上げます。ウィンドウがそれを自動で実行し、その後、軌道面が設定から 0.05° 以上ずれていれば、その面へ回すノードが続きます。"),
                 new HelpSection("上昇：迎角・ステージ・姿勢",
                     "「迎角を5°以内に」をチェックすると、動圧が 2.5 kPa 以上のあいだ、機軸は対気速度から 5°"
                     + " 以上離れません。動圧がそれより低いと制限はなめらかに緩むため、地表付近や薄い大気では邪魔になりませ"
@@ -3981,8 +3983,7 @@ namespace KerbNavigator.Maneuvers
                     + "航向对准“轨道倾角”，并按天体自转修正：0° 为沿赤道向东，90° 为极地轨道，超过"
                     + " 90° 为逆行轨道；小于发射点纬度的倾角无法达到-此时航向为正东，逆行轨道则为正西。推力全开，在"
                     + "到达设定远拱点前的最后 3 % 逐渐减小；达到远拱点后关闭发动机，机头顺着速度方向；若阻力使远拱点下"
-                    + "降，以 10 % 推力补回。出了大气层后，自动驾驶在远拱点创建圆化节点并交给“执行机动”；不勾选“在"
-                    + "远拱点圆化”时，上升到此结束。圆化时会把轨道放进目标轨道面或设定的倾角：在小天体上发动机关得早、"
+                    + "降，以 10 % 推力补回。出了大气层后，自动驾驶在远拱点创建圆化节点并交给“执行机动”；若远心点高于近心点，第二个节点在 ω 点把它抬高（相等则没有第二个节点）。圆化时会把轨道放进目标轨道面或设定的倾角：在小天体上发动机关得早、"
                     + "速度还低，天体自转会让航向偏几度，节点几乎不花代价就能纠正。各栏按天体填写：高度为低轨道（大气层"
                     + "或地形以上 10 km）；转弯开始由天体的公式"
                     + "算出：速度 130 m/s·p^¾，但不低于轨道速度的 3 %；高度 2 km·p²·9.81/g，但不低于 0.2 km；p 为地表气压（以大气压计），g 为重力（Kerbin 为 130 m/s 或 2 km，Eve 为 435 或 29，Duna 为 29 或 0.2，Mun 为 17 或 0.2）；转弯结束在大气层高度的 85 %（无大气时到轨道高度的一半）。勾选「进入目标"
@@ -3990,7 +3991,8 @@ namespace KerbNavigator.Maneuvers
                     + "若发射点纬度"
                     + "不大于目标倾角，每个天体日经过两次。在此之前加速时间，航向沿轨道面本身，向北或向南。若纬度大于"
                     + "倾角，则在轨道面最接近时向正东发射；差值会保留，由「交会」对齐轨道面。按钮下方会预先显示轨道面"
-                    + "何时经过、航向多少。若等待只能缩小 0.1° 或更少，则立即起飞：从赤道进入赤道面无需等待。"),
+                    + "何时经过、航向多少。若等待只能缩小 0.1° 或更少，则立即起飞：从赤道进入赤道面无需等待。"
+                    + " “升交点经度”和“近心点幅角”两栏用于合同轨道，例如“Tundra”（倾角 63.4°、升交点 96.6°、幅角 270°）：给出升交点经度和倾角后，起飞会像对目标那样等待进入该轨道面的窗口；幅角用来在每天的两个窗口中选一个，即发射场的纬度幅角更接近它的那个。没有轨道面（既无升交点也无目标）时幅角不起作用；留空则与以前相同。 “近心点”和“远心点”两栏决定最终轨道：上升先进入近心点高度的圆轨道（在大气层之上），再由第二个节点抬高远心点；窗口会自动执行它；之后若轨道面与设定相差超过 0.05°，接着执行转入该面的节点。"),
                 new HelpSection("上升：攻角、分级、姿态",
                     "勾选“攻角不超过 5°”后，只要动压不低于 2.5 kPa，机轴与相对空气的速度方向的夹角就不超过 "
                     + "5°；动压更低时限制平滑放宽，因此在地面附近和稀薄空气中不会妨碍-这样转弯不会把火箭掀翻。如果空气把箭头推得更远并占去一半以上的控制力矩，"
