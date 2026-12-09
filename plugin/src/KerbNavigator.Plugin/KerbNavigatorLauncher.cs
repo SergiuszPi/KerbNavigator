@@ -299,6 +299,7 @@ namespace KerbNavigator
 
             _instance = this;
             DontDestroyOnLoad(gameObject);
+            SupportLink.CountLaunch();
             ContentTop = TitleBarHeight + TabStripHeight + 13f;
 
             foreach (NavigatorTab tab in _tabs)

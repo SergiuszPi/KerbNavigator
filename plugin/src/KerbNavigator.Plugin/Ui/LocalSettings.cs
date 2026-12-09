@@ -17,6 +17,9 @@ namespace KerbNavigator.Ui
         private const string FileName = "settings.cfg";
 
         private static readonly Dictionary<string, bool> Values = new Dictionary<string, bool>();
+        // 2026-12-09: числа (сейчас один счётчик запусков игры для SupportLink). Отдельный словарь, чтобы
+        // «да/нет» остались как были; в файле число отличается от bool тем, что не разбирается как true/false.
+        private static readonly Dictionary<string, int> Numbers = new Dictionary<string, int>();
         private static bool _loaded;
 
         private static string SettingsPath
@@ -44,6 +47,26 @@ namespace KerbNavigator.Ui
             Save();
         }
 
+        public static int GetInt(string key)
+        {
+            if (!_loaded)
+            {
+                Load();
+            }
+            int value;
+            return Numbers.TryGetValue(key, out value) ? value : 0;
+        }
+
+        public static void SetInt(string key, int value)
+        {
+            if (!_loaded)
+            {
+                Load();
+            }
+            Numbers[key] = value;
+            Save();
+        }
+
         private static void Load()
         {
             _loaded = true;
@@ -57,9 +80,15 @@ namespace KerbNavigator.Ui
                 for (int i = 0; i < node.values.Count; i++)
                 {
                     bool value;
+                    int number;
                     if (bool.TryParse(node.values[i].value, out value))
                     {
                         Values[node.values[i].name] = value;
+                    }
+                    else if (int.TryParse(node.values[i].value, System.Globalization.NumberStyles.Integer,
+                                 System.Globalization.CultureInfo.InvariantCulture, out number))
+                    {
+                        Numbers[node.values[i].name] = number;
                     }
                 }
             }
@@ -78,6 +107,10 @@ namespace KerbNavigator.Ui
                 foreach (KeyValuePair<string, bool> pair in Values)
                 {
                     node.AddValue(pair.Key, pair.Value);
+                }
+                foreach (KeyValuePair<string, int> pair in Numbers)
+                {
+                    node.AddValue(pair.Key, pair.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 }
                 node.Save(SettingsPath);
             }

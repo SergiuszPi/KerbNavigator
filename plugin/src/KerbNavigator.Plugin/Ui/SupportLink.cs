@@ -25,6 +25,16 @@ namespace KerbNavigator.Ui
         public const string Url = "https://buymeacoffee.com/sergiuszpi";
 
         private const string Key = "supportHidden";
+        private const string LaunchesKey = "launches";
+
+        /// <summary>
+        /// С какого запуска игры блок виден (2026-12-09, по просьбе автора): новичку просьба о кофе в первый же
+        /// день выглядит навязчиво. До этого запуска блока нет ни в меню, ни в справке.
+        /// </summary>
+        public const int ShowFromLaunch = 5;
+
+        /// <summary>С какого запуска появляется «Больше не показывать»: до этого можно только открыть ссылку.</summary>
+        public const int HideFromLaunch = 10;
 
         private static bool _openRequested;
         private static bool _hideRequested;
@@ -32,6 +42,33 @@ namespace KerbNavigator.Ui
         public static bool Hidden
         {
             get { return LocalSettings.Get(Key); }
+        }
+
+        /// <summary>Сколько раз игра запускалась с модом, включая нынешний (файл настроек общий для сохранений).</summary>
+        public static int Launches
+        {
+            get { return LocalSettings.GetInt(LaunchesKey); }
+        }
+
+        /// <summary>Блок «Поддержать автора» вообще показывается: хватило запусков.</summary>
+        public static bool Visible
+        {
+            get { return Launches >= ShowFromLaunch; }
+        }
+
+        /// <summary>Кнопка «Больше не показывать» уже есть.</summary>
+        public static bool CanHide
+        {
+            get { return Launches >= HideFromLaunch; }
+        }
+
+        /// <summary>
+        /// Раз за запуск игры: аддон стартует в главном меню один раз (<c>KSPAddon(MainMenu, true)</c>), и повторный
+        /// вызов из другого места считал бы сцены, а не запуски.
+        /// </summary>
+        public static void CountLaunch()
+        {
+            LocalSettings.SetInt(LaunchesKey, Launches + 1);
         }
 
         public static void RequestOpen()
@@ -80,6 +117,10 @@ namespace KerbNavigator.Ui
         {
             // Ширина абзаца задана явно, как в разделах справки: текст с переносом без ширины IMGUI раскладывает
             // по самой длинной строке. Справка Kerb Path Finder ширины не знает, там - как в её разделах.
+            if (!Visible)
+            {
+                return;
+            }
             GUILayoutOption wide = width > 0f ? GUILayout.Width(width) : GUILayout.ExpandWidth(true);
             GUILayout.Label(T("title"), header, wide);
             if (Hidden)
@@ -95,7 +136,7 @@ namespace KerbNavigator.Ui
             {
                 RequestOpen();
             }
-            if (GUILayout.Button(T("hide"), button, GUILayout.ExpandWidth(false)))
+            if (CanHide && GUILayout.Button(T("hide"), button, GUILayout.ExpandWidth(false)))
             {
                 RequestHide();
             }
@@ -121,7 +162,7 @@ namespace KerbNavigator.Ui
             { Lang.English, new Dictionary<string, string>
             {
                 { "title", "Support the author" },
-                { "text", "Kerb Navigator is free. If it is useful to you, you can buy the author a coffee." },
+                { "text", "Kerb Navigator is free. If you like it, the author would be glad of a cup of coffee." },
                 { "button", "Buy Me a Coffee" },
                 { "hide", "Don't show again" },
                 { "thanks", "Thank you for using Kerb Navigator!" },
@@ -129,7 +170,7 @@ namespace KerbNavigator.Ui
             { Lang.Russian, new Dictionary<string, string>
             {
                 { "title", "Поддержать автора" },
-                { "text", "Kerb Navigator бесплатный. Если мод пригодился, автору можно сказать спасибо чашкой кофе." },
+                { "text", "Kerb Navigator бесплатный. Если он вам нравится, автор будет рад чашке кофе." },
                 { "button", "Buy Me a Coffee" },
                 { "hide", "Больше не показывать" },
                 { "thanks", "Спасибо, что пользуетесь Kerb Navigator!" },
@@ -137,7 +178,7 @@ namespace KerbNavigator.Ui
             { Lang.Polish, new Dictionary<string, string>
             {
                 { "title", "Wesprzyj autora" },
-                { "text", "Kerb Navigator jest darmowy. Jeśli ci się przydał, możesz postawić autorowi kawę." },
+                { "text", "Kerb Navigator jest darmowy. Jeśli ci się podoba, autor chętnie przyjmie filiżankę kawy." },
                 { "button", "Buy Me a Coffee" },
                 { "hide", "Nie pokazuj więcej" },
                 { "thanks", "Dziękujemy za korzystanie z Kerb Navigator!" },
@@ -145,7 +186,7 @@ namespace KerbNavigator.Ui
             { Lang.German, new Dictionary<string, string>
             {
                 { "title", "Autor unterstützen" },
-                { "text", "Kerb Navigator ist kostenlos. Wenn es dir nützt, kannst du dem Autor einen Kaffee spendieren." },
+                { "text", "Kerb Navigator ist kostenlos. Wenn es dir gefällt, freut sich der Autor über eine Tasse Kaffee." },
                 { "button", "Buy Me a Coffee" },
                 { "hide", "Nicht mehr anzeigen" },
                 { "thanks", "Danke, dass du Kerb Navigator nutzt!" },
@@ -153,7 +194,7 @@ namespace KerbNavigator.Ui
             { Lang.French, new Dictionary<string, string>
             {
                 { "title", "Soutenir l'auteur" },
-                { "text", "Kerb Navigator est gratuit. S'il vous est utile, vous pouvez offrir un café à l'auteur." },
+                { "text", "Kerb Navigator est gratuit. Si vous l'appréciez, l'auteur sera ravi d'une tasse de café." },
                 { "button", "Buy Me a Coffee" },
                 { "hide", "Ne plus afficher" },
                 { "thanks", "Merci d'utiliser Kerb Navigator !" },
@@ -161,7 +202,7 @@ namespace KerbNavigator.Ui
             { Lang.Spanish, new Dictionary<string, string>
             {
                 { "title", "Apoyar al autor" },
-                { "text", "Kerb Navigator es gratuito. Si te resulta útil, puedes invitar un café al autor." },
+                { "text", "Kerb Navigator es gratuito. Si te gusta, el autor agradecerá una taza de café." },
                 { "button", "Buy Me a Coffee" },
                 { "hide", "No volver a mostrar" },
                 { "thanks", "¡Gracias por usar Kerb Navigator!" },
@@ -169,7 +210,7 @@ namespace KerbNavigator.Ui
             { Lang.Italian, new Dictionary<string, string>
             {
                 { "title", "Sostieni l'autore" },
-                { "text", "Kerb Navigator è gratuito. Se ti è utile, puoi offrire un caffè all'autore." },
+                { "text", "Kerb Navigator è gratuito. Se ti piace, l'autore sarà felice di una tazza di caffè." },
                 { "button", "Buy Me a Coffee" },
                 { "hide", "Non mostrare più" },
                 { "thanks", "Grazie per usare Kerb Navigator!" },
@@ -177,7 +218,7 @@ namespace KerbNavigator.Ui
             { Lang.Portuguese, new Dictionary<string, string>
             {
                 { "title", "Apoiar o autor" },
-                { "text", "O Kerb Navigator é gratuito. Se for útil para você, pode oferecer um café ao autor." },
+                { "text", "O Kerb Navigator é gratuito. Se você gostar, o autor ficará feliz com uma xícara de café." },
                 { "button", "Buy Me a Coffee" },
                 { "hide", "Não mostrar mais" },
                 { "thanks", "Obrigado por usar o Kerb Navigator!" },
@@ -185,7 +226,7 @@ namespace KerbNavigator.Ui
             { Lang.Japanese, new Dictionary<string, string>
             {
                 { "title", "作者を応援する" },
-                { "text", "Kerb Navigator は無料です。役に立ったら、作者にコーヒーをごちそうしてもらえると嬉しいです。" },
+                { "text", "Kerb Navigator は無料です。気に入っていただけたら、作者はコーヒー一杯がとても嬉しいです。" },
                 { "button", "Buy Me a Coffee" },
                 { "hide", "今後表示しない" },
                 { "thanks", "Kerb Navigator をご利用いただきありがとうございます！" },
@@ -193,7 +234,7 @@ namespace KerbNavigator.Ui
             { Lang.Chinese, new Dictionary<string, string>
             {
                 { "title", "支持作者" },
-                { "text", "Kerb Navigator 是免费的。如果它对你有帮助，可以请作者喝杯咖啡。" },
+                { "text", "Kerb Navigator 是免费的。如果你喜欢它，作者会很高兴收到一杯咖啡。" },
                 { "button", "Buy Me a Coffee" },
                 { "hide", "不再显示" },
                 { "thanks", "感谢使用 Kerb Navigator！" },

@@ -163,13 +163,20 @@ namespace KerbNavigator.Ui
                 GUI.Label(parts.LogStatus, _logs.Status, styles.MutedLabel);
             }
 
+            if (!SupportLink.Visible)
+            {
+                return;
+            }
             GUI.Label(parts.SupportText, SupportLink.T(SupportLink.Hidden ? "thanks" : "text"), styles.MutedLabel);
             if (!SupportLink.Hidden)
             {
                 styles.Button.Draw(parts.SupportOpen, new GUIContent(SupportLink.T("button")),
                     parts.SupportOpen.Contains(mouse), false, false, false);
-                styles.Button.Draw(parts.SupportHide, new GUIContent(SupportLink.T("hide")),
-                    parts.SupportHide.Contains(mouse), false, false, false);
+                if (SupportLink.CanHide)
+                {
+                    styles.Button.Draw(parts.SupportHide, new GUIContent(SupportLink.T("hide")),
+                        parts.SupportHide.Contains(mouse), false, false, false);
+                }
             }
         }
 
@@ -209,18 +216,27 @@ namespace KerbNavigator.Ui
             parts.LogStatus = new Rect(parts.Hint.x, parts.Download.yMax + 4f, text, statusHeight);
 
             // «Поддержать автора»: пояснение и две кнопки; после «Больше не показывать» - одна благодарность.
-            bool supportHidden = SupportLink.Hidden;
-            string supportText = SupportLink.T(supportHidden ? "thanks" : "text");
-            float supportHeight = styles.MutedLabel.CalcHeight(new GUIContent(supportText), text);
-            parts.SupportText = new Rect(parts.Hint.x, parts.LogStatus.yMax + Gap, text, supportHeight);
-            float bottom = parts.SupportText.yMax;
-            if (!supportHidden)
+            // До 5-го запуска игры блока нет совсем, до 10-го нет и «Больше не показывать» (SupportLink).
+            float bottom = parts.LogStatus.yMax;
+            if (SupportLink.Visible)
             {
-                Vector2 open = styles.Button.CalcSize(new GUIContent(SupportLink.T("button")));
-                parts.SupportOpen = new Rect(parts.Hint.x, bottom + 4f, Mathf.Min(open.x, text), open.y);
-                Vector2 hide = styles.Button.CalcSize(new GUIContent(SupportLink.T("hide")));
-                parts.SupportHide = new Rect(parts.Hint.x, parts.SupportOpen.yMax + 4f, Mathf.Min(hide.x, text), hide.y);
-                bottom = parts.SupportHide.yMax;
+                bool supportHidden = SupportLink.Hidden;
+                string supportText = SupportLink.T(supportHidden ? "thanks" : "text");
+                float supportHeight = styles.MutedLabel.CalcHeight(new GUIContent(supportText), text);
+                parts.SupportText = new Rect(parts.Hint.x, parts.LogStatus.yMax + Gap, text, supportHeight);
+                bottom = parts.SupportText.yMax;
+                if (!supportHidden)
+                {
+                    Vector2 open = styles.Button.CalcSize(new GUIContent(SupportLink.T("button")));
+                    parts.SupportOpen = new Rect(parts.Hint.x, bottom + 4f, Mathf.Min(open.x, text), open.y);
+                    bottom = parts.SupportOpen.yMax;
+                    if (SupportLink.CanHide)
+                    {
+                        Vector2 hide = styles.Button.CalcSize(new GUIContent(SupportLink.T("hide")));
+                        parts.SupportHide = new Rect(parts.Hint.x, bottom + 4f, Mathf.Min(hide.x, text), hide.y);
+                        bottom = parts.SupportHide.yMax;
+                    }
+                }
             }
 
             parts.Panel = new Rect(x, y, Width, bottom + Pad - y);
