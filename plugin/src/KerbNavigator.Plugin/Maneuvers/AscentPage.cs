@@ -597,7 +597,7 @@ namespace KerbNavigator.Maneuvers
                 if (_hint == null && settings != null && settings.InPlane && grounded)
                 {
                     _preview = Preview(settings, name, duration);
-                    _remind.Visible = !double.IsNaN(_planeAt) && PauseReminder.Offered(false, false, _planeAt - Planetarium.GetUniversalTime());
+                    _remind.Visible = !double.IsNaN(_planeAt) && PauseReminder.Offered(false, _planeAt - Planetarium.GetUniversalTime());
                 }
             }
             RefreshRemind(duration);

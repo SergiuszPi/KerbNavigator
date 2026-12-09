@@ -53,28 +53,24 @@ namespace KerbNavigator.Domain.Maneuvers
         public const double ShapeShare = 0.02;
 
         /// <summary>
-        /// Есть ли кнопка у узла. Галочка «Выполнять все узлы подряд» или «Выполнить все этапы» у того, кто ведёт узел, -
-        /// кнопки нет (просьба автора): тогда узлы идут один за другим без игрока.
+        /// Есть ли кнопка у узла. Галочка «Выполнять все узлы подряд» или «Выполнить все этапы» её больше не гасит
+        /// (2026-12-09, автор: «если я жму "Напомнить", значит я не хочу выполнять манёвр прямо сейчас»); прежде с
+        /// галочкой кнопка была бледной с причиной «узлы идут подряд без вас».
         /// </summary>
-        /// <param name="all">Включена галочка «все узлы» или «все этапы».</param>
         /// <param name="burning">Манёвр этого узла уже идёт.</param>
         /// <param name="lead">Через сколько начнётся манёвр, с; не число - не известно.</param>
-        public static bool Offered(bool all, bool burning, double lead)
+        public static bool Offered(bool burning, double lead)
         {
-            return Refusal(all, burning, lead) == null;
+            return Refusal(burning, lead) == null;
         }
 
         /// <summary>
         /// Почему кнопка бледная, ключ строки; <c>null</c> - напомнить можно (<see cref="Offered"/>). 2026-12-08, автор: кнопка
         /// с «Выполнять все узлы подряд» пропадала, и было непонятно, куда она делась; теперь она видна бледной, а причина -
-        /// в строке под кнопками при наведении. Порядок - от того, что игрок может поменять сам: галочка, потом время.
+        /// в строке под кнопками при наведении. Порядок - от того, что игрок может поменять сам: манёвр, потом время.
         /// </summary>
-        public static string Refusal(bool all, bool burning, double lead)
+        public static string Refusal(bool burning, double lead)
         {
-            if (all)
-            {
-                return "remindAll";
-            }
             if (burning)
             {
                 return "remindBurning";

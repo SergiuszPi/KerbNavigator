@@ -6520,22 +6520,21 @@ namespace KerbNavigator.Checks
         private static void CheckPauseReminder()
         {
             Console.WriteLine("«Напомнить»:");
-            True("манёвр через 6 д - кнопка есть", PauseReminder.Offered(false, false, 6.0 * 21600.0));
-            True("через 10 мин - есть: прежде кнопка была только дальше суток", PauseReminder.Offered(false, false, 600.0));
-            True("через 361 с - есть", PauseReminder.Offered(false, false, 361.0));
-            True("через 360 с - нет: пауза за 5 мин пришла бы меньше чем через минуту", !PauseReminder.Offered(false, false, 360.0));
-            True("через 3 мин - нет: прежде, с паузой за минуту, было бы да", !PauseReminder.Offered(false, false, 180.0));
-            True("начало прошло - нет", !PauseReminder.Offered(false, false, -5.0));
-            True("начало не посчитано - нет", !PauseReminder.Offered(false, false, double.NaN));
-            True("галочка «все узлы» или «все этапы» - нет", !PauseReminder.Offered(true, false, 6.0 * 21600.0));
-            True("манёвр уже идёт - нет", !PauseReminder.Offered(false, true, 600.0));
+            True("манёвр через 6 д - кнопка есть", PauseReminder.Offered(false, 6.0 * 21600.0));
+            True("через 10 мин - есть: прежде кнопка была только дальше суток", PauseReminder.Offered(false, 600.0));
+            True("через 361 с - есть", PauseReminder.Offered(false, 361.0));
+            True("через 360 с - нет: пауза за 5 мин пришла бы меньше чем через минуту", !PauseReminder.Offered(false, 360.0));
+            True("через 3 мин - нет: прежде, с паузой за минуту, было бы да", !PauseReminder.Offered(false, 180.0));
+            True("начало прошло - нет", !PauseReminder.Offered(false, -5.0));
+            True("начало не посчитано - нет", !PauseReminder.Offered(false, double.NaN));
+            // 2026-12-09, автор: галочка «все узлы» или «все этапы» кнопку больше не гасит - параметра у Offered нет.
+            True("манёвр уже идёт - нет", !PauseReminder.Offered(true, 600.0));
 
             // Почему бледна (2026-12-08, автор: кнопка с «Выполнять все узлы подряд» пропадала - теперь видна бледной с причиной).
-            True("причина: «все узлы» - remindAll, и раньше времени", PauseReminder.Refusal(true, true, 100.0) == "remindAll");
-            True("причина: манёвр идёт - remindBurning", PauseReminder.Refusal(false, true, 600.0) == "remindBurning");
-            True("причина: 360 с - remindSoon", PauseReminder.Refusal(false, false, 360.0) == "remindSoon");
-            True("причина: начало не посчитано - remindNoStart", PauseReminder.Refusal(false, false, double.NaN) == "remindNoStart");
-            True("причины нет - кнопка активна", PauseReminder.Refusal(false, false, 361.0) == null);
+            True("причина: манёвр идёт - remindBurning", PauseReminder.Refusal(true, 600.0) == "remindBurning");
+            True("причина: 360 с - remindSoon", PauseReminder.Refusal(false, 360.0) == "remindSoon");
+            True("причина: начало не посчитано - remindNoStart", PauseReminder.Refusal(false, double.NaN) == "remindNoStart");
+            True("причины нет - кнопка активна", PauseReminder.Refusal(false, 361.0) == null);
 
             // Пауза за 5 мин (2026-11-11, просьба автора: станции успеть развернуться). Узел в UT 100 000, долгий манёвр
             // начинается за 300 с до него: пауза за 600 с до узла - за 5 мин до начала.
@@ -6573,7 +6572,7 @@ namespace KerbNavigator.Checks
             Near("двигатели не включены - время узла", PauseReminder.StageStart(100000.0, 50.0, 10.0, 0.0, 0.0),
                 100000.0, 1e-9);
             True("этап через 4 д 5 ч - кнопка есть",
-                PauseReminder.Offered(false, false, PauseReminder.StageStart(4.0 * 21600.0 + 5.0 * 3600.0, 1.6, 10.0, 60.0,
+                PauseReminder.Offered(false, PauseReminder.StageStart(4.0 * 21600.0 + 5.0 * 3600.0, 1.6, 10.0, 60.0,
                     345.0)));
         }
 

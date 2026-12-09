@@ -129,7 +129,7 @@ namespace KerbNavigator.Maneuvers
             double now = Planetarium.GetUniversalTime();
             bool byGame = double.IsNaN(burnStart) || double.IsInfinity(burnStart);
             double lead = byGame ? BurnIn(node, now) : burnStart - now;
-            if (!PauseReminder.Offered(false, false, lead))
+            if (!PauseReminder.Offered(false, lead))
             {
                 Debug.Log(string.Format(CultureInfo.InvariantCulture,
                     "{0} напоминание не нужно: манёвр через {1:0} с", Tag, lead));
@@ -213,7 +213,7 @@ namespace KerbNavigator.Maneuvers
         {
             double now = Planetarium.GetUniversalTime();
             double lead = burnStart - now;
-            if (!PauseReminder.Offered(false, false, lead))
+            if (!PauseReminder.Offered(false, lead))
             {
                 Debug.Log(string.Format(CultureInfo.InvariantCulture,
                     "{0} напоминание к этапу не нужно: манёвр через {1:0} с", Tag, lead));
@@ -334,7 +334,7 @@ namespace KerbNavigator.Maneuvers
             ManeuverNode node = executor.Node;
             double now = Planetarium.GetUniversalTime();
             if (node == null || executor.Current == ManeuverExecutor.Phase.Burn || Mine(node) != null
-                || !PauseReminder.Offered(false, false, executor.BurnStart - now))
+                || !PauseReminder.Offered(false, executor.BurnStart - now))
             {
                 return;
             }

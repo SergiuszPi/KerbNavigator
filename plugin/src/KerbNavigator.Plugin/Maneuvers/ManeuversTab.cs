@@ -2148,8 +2148,8 @@ namespace KerbNavigator.Maneuvers
         /// (<paramref name="burnStart"/>); стоит - на «Построить манёвр» к ближайшему узлу аппарата, по оценке игры, а на
         /// «Сближении» между этапами (2026-11-11, автор: «была во время первого этапа, а после него нет») - к следующему
         /// этапу (<paramref name="stage"/>), по плану: его узел автопилот ставит только по «Выполнить». Кнопка есть
-        /// (<paramref name="offered"/>), если узел ведёт сам игрок или «Сближение» и снята их галочка «все узлы» или
-        /// «все этапы» (<see cref="PauseReminder.Offered"/>). Узлы взлёта и посадки - без кнопки: их не просили.
+        /// (<paramref name="offered"/>), если узел ведёт сам игрок или «Сближение», с галочкой «все узлы» или «все этапы» и
+        /// без неё (2026-12-09, <see cref="PauseReminder.Offered"/>). Узлы взлёта и посадки - без кнопки: их не просили.
         /// Есть цель, а напомнить нельзя - <paramref name="why"/>, ключ причины (2026-12-08): кнопка тогда видна бледной.
         /// Возвращает узел; <c>null</c> - узла нет: это этап, автопилот ещё не поставил узел или узлов у аппарата нет.
         /// </summary>
@@ -2167,7 +2167,7 @@ namespace KerbNavigator.Maneuvers
                 bool burning = _executor.Current == ManeuverExecutor.Phase.Burn;
                 if (pilot == null || pilot == _rendezvousPage)
                 {
-                    why = PauseReminder.Refusal(pilot == null ? _all : _rendezvousPage.All, burning, burnStart - now);
+                    why = PauseReminder.Refusal(burning, burnStart - now);
                     offered = why == null;
                 }
                 return _executor.Node;
@@ -2186,7 +2186,7 @@ namespace KerbNavigator.Maneuvers
                     AutoStaging.Engines(vessel, null, out thrust, out isp);
                     burnStart = PauseReminder.StageStart(stage.Node.Time, stage.Node.DeltaV.Length, vessel.totalMass, thrust,
                         isp);
-                    why = PauseReminder.Refusal(_rendezvousPage.All, false, burnStart - now);
+                    why = PauseReminder.Refusal(false, burnStart - now);
                     offered = why == null;
                 }
                 return null;
@@ -2196,7 +2196,7 @@ namespace KerbNavigator.Maneuvers
                 return null;
             }
             ManeuverNode first = NodeReminder.FirstNode(vessel);
-            why = first != null ? PauseReminder.Refusal(_all, false, NodeReminder.BurnIn(first, now)) : null;
+            why = first != null ? PauseReminder.Refusal(false, NodeReminder.BurnIn(first, now)) : null;
             offered = first != null && why == null;
             return first;
         }

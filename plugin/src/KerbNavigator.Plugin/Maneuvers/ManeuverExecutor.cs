@@ -134,6 +134,12 @@ namespace KerbNavigator.Maneuvers
         /// попытки не было до последней, за секунды до разгона. Теперь ждём высоты и просим снова.
         /// </summary>
         private bool _altitudeWait;
+
+        /// <summary>До какого UT просили ускорить последним <c>WarpTo</c> (<see cref="GuardWarp"/>).</summary>
+        private double _warpTarget = double.NaN;
+
+        /// <summary>Когда <see cref="GuardWarp"/> может снова просить ускорение заново, время с запуска игры: не чаще раза в секунду.</summary>
+        private float _guardAt;
         private float _noThrustAt = -1f;
         private float _stagedAt = -100f;
         private int _stagings;
@@ -631,6 +637,7 @@ namespace KerbNavigator.Maneuvers
                     // успокаивается, как перед любым ускорением, и время идёт до часа до начала; разворот - потом.
                     if (_coastWarping)
                     {
+                        GuardWarp(now);
                         if (Burn.WarpOver(Time.realtimeSinceStartup - _warpAt, TimeWarp.CurrentRateIndex == 0, _vessel.packed,
                             now >= BurnStart - Burn.TurnLead))
                         {
@@ -675,7 +682,8 @@ namespace KerbNavigator.Maneuvers
                             "[KerbNavigator] до начала разгона {0:0} с - ускоряю до часа без разворота, просьба {1}: ось {2:0.00}°, изгиб {3:0.00}°",
                             BurnStart - now, _coastTries, _calm.QuietAxis, _calm.QuietBend));
                         Calming = false;
-                        TimeWarp.fetch.WarpTo(BurnStart - Burn.TurnLead, 8.0, 2.5);
+                        _warpTarget = BurnStart - Burn.TurnLead;
+                        TimeWarp.fetch.WarpTo(_warpTarget, 8.0, 2.5);
                         _warpAt = Time.realtimeSinceStartup;
                         _coastWarping = true;
                     }
@@ -729,7 +737,8 @@ namespace KerbNavigator.Maneuvers
                             }
                             else
                             {
-                                TimeWarp.fetch.WarpTo(BurnStart - _lead, 8.0, 2.5);
+                                _warpTarget = BurnStart - _lead;
+                                TimeWarp.fetch.WarpTo(_warpTarget, 8.0, 2.5);
                                 _warpAt = Time.realtimeSinceStartup;
                                 Current = Phase.Warp;
                             }
@@ -755,6 +764,7 @@ namespace KerbNavigator.Maneuvers
                     break;
 
                 case Phase.Warp:
+                    GuardWarp(now);
                     if (Burn.WarpOver(Time.realtimeSinceStartup - _warpAt, TimeWarp.CurrentRateIndex == 0, _vessel.packed,
                         now >= BurnStart))
                     {
@@ -798,7 +808,8 @@ namespace KerbNavigator.Maneuvers
                         Debug.Log(string.Format(CultureInfo.InvariantCulture,
                             "[KerbNavigator] высота {0:0.0} км позволяет ускорение - ускоряю, до разгона {1:0} с",
                             _vessel.altitude / 1000.0, BurnStart - now));
-                        TimeWarp.fetch.WarpTo(BurnStart - _lead, 8.0, 2.5);
+                        _warpTarget = BurnStart - _lead;
+                        TimeWarp.fetch.WarpTo(_warpTarget, 8.0, 2.5);
                         _warpAt = Time.realtimeSinceStartup;
                         Current = Phase.Warp;
                     }
@@ -807,7 +818,8 @@ namespace KerbNavigator.Maneuvers
                         Debug.Log(string.Format(CultureInfo.InvariantCulture,
                             "[KerbNavigator] развёрнут и спокоен за {0:0} с до разгона - ускоряю ещё раз, до {1:0} с: ось {2:0.00}°, изгиб {3:0.00}°",
                             BurnStart - now, LastWarpWatch.Lead, _lastWarp.Calm.QuietAxis, _lastWarp.Calm.QuietBend));
-                        TimeWarp.fetch.WarpTo(BurnStart - LastWarpWatch.Lead, 8.0, 2.5);
+                        _warpTarget = BurnStart - LastWarpWatch.Lead;
+                        TimeWarp.fetch.WarpTo(_warpTarget, 8.0, 2.5);
                         _warpAt = Time.realtimeSinceStartup;
                         Current = Phase.Warp;
                     }
@@ -1093,6 +1105,43 @@ namespace KerbNavigator.Maneuvers
                     since, _unpackCalm.Swing, _unpackCalm.QuietAxis, _unpackCalm.QuietBend, SwingRate(), Angle,
                     _lastAim.sqrMagnitude > 0.5 && _steerAim.sqrMagnitude > 0.5 ? Vector3d.Angle(_steerAim, _lastAim) : double.NaN,
                     _holdCalm ? "ось стоит" : _slowTurn ? "доворачиваю" : "на узле"));
+            }
+        }
+
+        /// <summary>
+        /// Ускорение само не сбавляется к цели (2026-12-09, станция Дюнолет, 1056 деталей): «Warping to UT» до часа до разгона,
+        /// а строки «Real-time resumed» нет - ускорение игры (<c>autoWarpTo</c>) прервалось, кратность осталась высокой,
+        /// и время ушло на 3534 с дальше цели, до 66 с до разгона; станция с безопасным поворотом (не быстрее 0,4°/с) не
+        /// успела развернуться на 22°. Почему прервалось, журнал не говорит. Теперь: до цели меньше полсекунды хода на
+        /// нынешней кратности - нормальное ускорение так близко уже идёт медленнее, значит его никто не ведёт: просим
+        /// <c>WarpTo</c> заново, он сбавит сам. Цель пройдена, а ускорение идёт - останавливаем.
+        /// </summary>
+        private void GuardWarp(double now)
+        {
+            if (TimeWarp.fetch == null || double.IsNaN(_warpTarget) || TimeWarp.CurrentRateIndex == 0
+                || TimeWarp.WarpMode != TimeWarp.Modes.HIGH)
+            {
+                return;
+            }
+            double left = _warpTarget - now;
+            if (left <= 0.0)
+            {
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] ускорение ×{0:0} прошло цель на {1:0} с - останавливаю", TimeWarp.CurrentRate, -left));
+                TimeWarp.fetch.CancelAutoWarp(0, false);
+                if (TimeWarp.CurrentRateIndex > 0)
+                {
+                    TimeWarp.SetRate(0, false, true);
+                }
+                return;
+            }
+            if (left < TimeWarp.CurrentRate * 0.5 && Time.realtimeSinceStartup >= _guardAt)
+            {
+                _guardAt = Time.realtimeSinceStartup + 1f;
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] ускорение ×{0:0} не сбавляется, до цели {1:0} с - прошу ускорение заново", TimeWarp.CurrentRate,
+                    left));
+                TimeWarp.fetch.WarpTo(_warpTarget, 8.0, 2.5);
             }
         }
 
