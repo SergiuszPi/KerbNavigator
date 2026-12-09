@@ -2695,7 +2695,7 @@ KerbNavigator.version                  файл версии KSP-AVC: по не�
 ckan/KerbNavigator.netkan              черновик метаданных для KSP-CKAN/NetKAN (отправляется туда pull request-ом)
 tools/build-web.mjs                    страницы web/ на десяти языках из таблицы строк: node tools/build-web.mjs; новый язык - строки в T и пара в LANGS; он же рисует web/img/space.svg - фон первого экрана
 tools/pack-release.sh                  сборка релизного zip из чистого коммита: две DLL, версия, лицензия, README
-web/                                   страница мода для GitHub Pages на десяти языках: index.html (английский), <код языка>/index.html, style.css, img/ (снимки окна, см. img/README.md). Страницы собирает tools/build-web.mjs, руками их не править
+web/                                   страница мода для GitHub Pages на десяти языках: index.html (английский), <код языка>/index.html, style.css, img/ (снимки окна, см. img/README.md). Страницы собирает tools/build-web.mjs, руками их не править. С 2026-12-09 в каждой странице скрипт счётчика GoatCounter (аккаунт kerbnavigator, без cookie и личных данных, строка о нём в подвале на 10 языках); статистика на https://kerbnavigator.goatcounter.com
 .github/FUNDING.yml                     кнопка «Sponsor» на GitHub: buy_me_a_coffee
 .github/workflows/pages.yml            выкладка web/ на GitHub Pages при пуше в master
 plugin/

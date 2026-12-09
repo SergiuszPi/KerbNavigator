@@ -64,6 +64,7 @@ const T = {
     supportP: 'Kerb Navigator is free. If it is useful to you, you can buy the author a coffee.',
     license: `Kerb Navigator is licensed under the <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program is a trademark of its owner. Kerb Navigator is an unofficial fan mod and is not affiliated with Squad, Intercept Games or Take-Two.',
+    privacy: 'Visits are counted anonymously with GoatCounter: no cookies, no personal data.',
   },
   ru: {
     title: 'Kerb Navigator - окно планирования и автопилотов для KSP 1.12.5',
@@ -103,6 +104,7 @@ const T = {
     supportP: 'Kerb Navigator бесплатный. Если мод пригодился, автору можно сказать спасибо чашкой кофе.',
     license: `Kerb Navigator распространяется под лицензией <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program - товарный знак правообладателя. Kerb Navigator - неофициальный фанатский мод и не связан с Squad, Intercept Games и Take-Two.',
+    privacy: 'Посещения считаются анонимно через GoatCounter: без cookie и личных данных.',
   },
   pl: {
     title: 'Kerb Navigator - okno planowania i autopilotów dla KSP 1.12.5',
@@ -142,6 +144,7 @@ const T = {
     supportP: 'Kerb Navigator jest darmowy. Jeśli ci się przydał, możesz postawić autorowi kawę.',
     license: `Kerb Navigator jest udostępniany na licencji <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program jest znakiem towarowym właściciela praw. Kerb Navigator jest nieoficjalnym modem fanowskim i nie jest związany ze Squad, Intercept Games ani Take-Two.',
+    privacy: 'Odwiedziny są liczone anonimowo przez GoatCounter: bez plików cookie i danych osobowych.',
   },
   de: {
     title: 'Kerb Navigator - Planungs- und Autopilot-Fenster für KSP 1.12.5',
@@ -181,6 +184,7 @@ const T = {
     supportP: 'Kerb Navigator ist kostenlos. Wenn es dir nützt, kannst du dem Autor einen Kaffee spendieren.',
     license: `Kerb Navigator steht unter der <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program ist eine Marke des Rechteinhabers. Kerb Navigator ist eine inoffizielle Fan-Mod und steht in keiner Verbindung zu Squad, Intercept Games oder Take-Two.',
+    privacy: 'Besuche werden anonym mit GoatCounter gezählt: ohne Cookies und ohne personenbezogene Daten.',
   },
   fr: {
     title: 'Kerb Navigator - une fenêtre de planification et d\'autopilotes pour KSP 1.12.5',
@@ -220,6 +224,7 @@ const T = {
     supportP: "Kerb Navigator est gratuit. S'il vous est utile, vous pouvez offrir un café à l'auteur.",
     license: `Kerb Navigator est distribué sous licence <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program est une marque de son détenteur. Kerb Navigator est un mod de fan non officiel, sans lien avec Squad, Intercept Games ou Take-Two.',
+    privacy: 'Les visites sont comptées de façon anonyme avec GoatCounter : sans cookies ni données personnelles.',
   },
   es: {
     title: 'Kerb Navigator - una ventana de planificación y autopilotos para KSP 1.12.5',
@@ -259,6 +264,7 @@ const T = {
     supportP: 'Kerb Navigator es gratuito. Si te resulta útil, puedes invitar un café al autor.',
     license: `Kerb Navigator se distribuye bajo la licencia <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program es una marca de su titular. Kerb Navigator es un mod no oficial de aficionados y no está vinculado con Squad, Intercept Games ni Take-Two.',
+    privacy: 'Las visitas se cuentan de forma anónima con GoatCounter: sin cookies ni datos personales.',
   },
   it: {
     title: 'Kerb Navigator - una finestra di pianificazione e autopiloti per KSP 1.12.5',
@@ -298,6 +304,7 @@ const T = {
     supportP: "Kerb Navigator è gratuito. Se ti è utile, puoi offrire un caffè all'autore.",
     license: `Kerb Navigator è distribuito con licenza <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program è un marchio del suo titolare. Kerb Navigator è una mod amatoriale non ufficiale e non è affiliata a Squad, Intercept Games o Take-Two.',
+    privacy: 'Le visite sono contate in forma anonima con GoatCounter: senza cookie e senza dati personali.',
   },
   pt: {
     title: 'Kerb Navigator - uma janela de planejamento e autopilotos para KSP 1.12.5',
@@ -337,6 +344,7 @@ const T = {
     supportP: 'O Kerb Navigator é gratuito. Se for útil para você, pode oferecer um café ao autor.',
     license: `O Kerb Navigator é distribuído sob a licença <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program é uma marca registrada de seu titular. O Kerb Navigator é um mod não oficial de fãs e não tem vínculo com a Squad, a Intercept Games ou a Take-Two.',
+    privacy: 'As visitas são contadas de forma anônima com o GoatCounter: sem cookies e sem dados pessoais.',
   },
   ja: {
     title: 'Kerb Navigator - KSP 1.12.5 向けの計画・オートパイロットウィンドウ',
@@ -376,6 +384,7 @@ const T = {
     supportP: 'Kerb Navigator は無料です。役に立ったら、作者にコーヒーをごちそうしてもらえると嬉しいです。',
     license: `Kerb Navigator は <a href="${LICENSE}">GNU GPL v3.0</a> のもとで配布されています。`,
     trademark: 'Kerbal Space Program は権利者の商標です。Kerb Navigator は非公式のファン MOD であり、Squad、Intercept Games、Take-Two とは関係ありません。',
+    privacy: '訪問数は GoatCounter で匿名に集計しています。Cookie も個人情報も使いません。',
   },
   zh: {
     title: 'Kerb Navigator - 适用于 KSP 1.12.5 的规划与自动驾驶窗口',
@@ -415,6 +424,7 @@ const T = {
     supportP: 'Kerb Navigator 是免费的。如果它对你有帮助，可以请作者喝杯咖啡。',
     license: `Kerb Navigator 以 <a href="${LICENSE}">GNU GPL v3.0</a> 许可发布。`,
     trademark: 'Kerbal Space Program 是其权利人的商标。Kerb Navigator 是非官方的玩家模组，与 Squad、Intercept Games 和 Take-Two 无关。',
+    privacy: '访问量通过 GoatCounter 匿名统计：不使用 Cookie，也不收集个人信息。',
   },
 };
 
@@ -574,8 +584,11 @@ ${tabs}
   <div class="wrap">
     <p>${t.license}</p>
     <p>${t.trademark}</p>
+    <p>${t.privacy}</p>
   </div>
 </footer>
+<!-- 2026-12-09: счётчик посещений GoatCounter (без cookie и личных данных), аккаунт kerbnavigator; о нём сказано в подвале -->
+<script data-goatcounter="https://kerbnavigator.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
 `;
