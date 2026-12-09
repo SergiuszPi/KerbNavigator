@@ -58,6 +58,12 @@ namespace KerbNavigator.Maneuvers
         private bool _executing;
         private int _steps;
 
+        /// <summary>
+        /// Орбита ожидания уже выбрана ради скорости (<see cref="Rendezvous.SoonerBudget"/>): новых
+        /// быстрых вариантов не искать, иначе переплата растёт на каждом шаге (2026-12-09).
+        /// </summary>
+        private bool _phased;
+
         /// <summary>Расстояние подхода к цели, м: до него сближение, не до нуля.</summary>
         private double _standoff = Rendezvous.DefaultStandoff;
 
@@ -249,6 +255,7 @@ namespace KerbNavigator.Maneuvers
             _target = TargetVessel();
             _executing = false;
             _steps = 0;
+            _phased = false;
             Outcome = null;
             ExecError = null;
             Meet = double.NaN;
@@ -354,7 +361,7 @@ namespace KerbNavigator.Maneuvers
             Gap = MeasureGap(_vessel, own, _target);
             RendezvousPlan plan = Rendezvous.Next(NodePlanner.StateOf(orbit), NodePlanner.StateOf(_target.orbit),
                 orbit.referenceBody.gravParameter, now, orbit.referenceBody.Radius + Lowest(orbit.referenceBody, PhasingMargin),
-                _standoff, Clearance, Gap);
+                _standoff, Clearance, Gap, !_phased);
             Meet = plan.Meet;
             Miss = plan.Miss;
             Inclination = plan.Inclination;
@@ -391,6 +398,10 @@ namespace KerbNavigator.Maneuvers
             _executing = true;
             _steps++;
             Step = plan.Step;
+            if (plan.Step == RendezvousStep.Phasing)
+            {
+                _phased = true;
+            }
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
                 "[KerbNavigator] сближение: {0} через {1:0} с, Δv {2:0.00} м/с; до цели {3:0} м, сближение {4:0} м через {5:0} с, "
                 + "плоскости {6:0.00}°, граница {7:0.0} м, зазор {8:0.0} м",

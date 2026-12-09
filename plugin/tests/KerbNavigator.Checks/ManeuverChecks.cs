@@ -3727,6 +3727,57 @@ namespace KerbNavigator.Checks
 
             CheckRendezvousLowOrbit();
             CheckRendezvousSizes();
+            CheckRendezvousSooner();
+        }
+
+        /// <summary>
+        /// Не ждать дни ради дешёвого окна (2026-12-09, Duna: сближение показывало четыре дня ради
+        /// пары десятков м/с). Круговые орбиты 680 и 686,8 км в одной плоскости: окно по Гоману
+        /// сходится через сутки с лишним. Быстрый план - орбита ожидания: встреча раньше не меньше чем
+        /// на 6 часов и дороже не больше чем на 50 м/с.
+        /// </summary>
+        private static void CheckRendezvousSooner()
+        {
+            Console.WriteLine("Сближение: быстрее, чем ждать окно:");
+            const double lowest = 670000.0;
+            OrbitState own = Circle(680000.0, 0.0, 0.0);
+            int waited = 0;
+            foreach (double phase in new[] { 0.3, 1.0, 1.6, 2.0, 2.6, 3.2, 4.0, 4.8, 5.6 })
+            {
+                OrbitState other = Circle(686800.0, phase, 0.0);
+                double slowCost = 0.0, slowMeet = 0.0, fastCost = 0.0, fastMeet = 0.0;
+                List<RendezvousPlan> slow = Rendezvous.Stages(own, other, KerbinMu, 0.0, lowest,
+                    Rendezvous.DefaultStandoff, 12, 0.0, double.NaN, false);
+                List<RendezvousPlan> fast = Rendezvous.Stages(own, other, KerbinMu, 0.0, lowest,
+                    Rendezvous.DefaultStandoff, 12);
+                string title = string.Format("фаза цели {0:0.0} рад", phase);
+                Same(title + ": обычный план кончается", slow[slow.Count - 1].Step, RendezvousStep.Done);
+                Same(title + ": быстрый план кончается", fast[fast.Count - 1].Step, RendezvousStep.Done);
+                for (int i = 0; i < slow.Count - 1; i++)
+                {
+                    slowCost += slow[i].Node.DeltaV.Length;
+                    slowMeet = slow[i].Node.Time;
+                }
+                for (int i = 0; i < fast.Count - 1; i++)
+                {
+                    fastCost += fast[i].Node.DeltaV.Length;
+                    fastMeet = fast[i].Node.Time;
+                }
+                Console.WriteLine(string.Format("  {0}: обычный {1:0.0} м/с, встреча через {2:0.0} ч; быстрый {3:0.0} м/с, через {4:0.0} ч",
+                    title, slowCost, slowMeet / 3600.0, fastCost, fastMeet / 3600.0));
+                True(title + ": быстрый не дороже обычного больше чем на 50 м/с", fastCost <= slowCost + Rendezvous.SoonerBudget + 0.5);
+                True(title + ": быстрый не позже обычного", fastMeet <= slowMeet + 1.0);
+                if (slowMeet - fastMeet >= Rendezvous.SoonerGain)
+                {
+                    waited++;
+                    Same(title + ": начинается с орбиты ожидания", fast[0].Step, RendezvousStep.Phasing);
+                }
+                else
+                {
+                    Near(title + ": выигрыша нет - план тот же, м/с", fastCost, slowCost, 0.01);
+                }
+            }
+            True("хотя бы одна фаза дала выигрыш", waited >= 1);
         }
 
         /// <summary>

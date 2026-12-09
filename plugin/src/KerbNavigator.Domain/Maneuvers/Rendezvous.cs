@@ -230,8 +230,13 @@ namespace KerbNavigator.Domain.Maneuvers
         /// Настоящий зазор сейчас, м: от шара аппарата до ближайшей детали цели при нынешнем её
         /// повороте. <c>NaN</c> - не известен: цели нет в сцене.
         /// </param>
+        /// <param name="sooner">
+        /// Можно ли вместо ожидания дешёвого окна перехода уйти на орбиту ожидания и встретиться
+        /// раньше (<see cref="Sooner"/>). Ложь - у плана, который сам считает сравнение, и после
+        /// орбиты ожидания: иначе ожидание наращивалось бы по 50 м/с за каждый шаг.
+        /// </param>
         public static RendezvousPlan Next(OrbitState vessel, OrbitState target, double mu, double now, double lowest,
-            double standoff, double clearance = 0.0, double gap = double.NaN)
+            double standoff, double clearance = 0.0, double gap = double.NaN, bool sooner = true)
         {
             var plan = new RendezvousPlan();
             Vec3 rv, vv, rt, vt;
@@ -359,7 +364,16 @@ namespace KerbNavigator.Domain.Maneuvers
                 plan.Step = RendezvousStep.Transfer;
                 plan.Node = transfer.Departure;
                 plan.Meet = transfer.ArrivalTime;
-                return Clears(plan.Node, vessel, mu, floor) ? plan : Below(plan);
+                if (!Clears(plan.Node, vessel, mu, floor))
+                {
+                    return Below(plan);
+                }
+                if (sooner && !transfer.Underway && transfer.Turn == null)
+                {
+                    Sooner(plan, vessel, target, mu, now, lowest, standoff, clearance, own,
+                        OrbitShape.Of(rt, vt, mu, now).SemiMajorAxis, transfer, floor);
+                }
+                return plan;
             }
             if (trouble == PlanTrouble.NoPhase)
             {
@@ -397,7 +411,8 @@ namespace KerbNavigator.Domain.Maneuvers
         /// </para>
         /// </summary>
         public static List<RendezvousPlan> Stages(OrbitState vessel, OrbitState target, double mu, double now,
-            double lowest, double standoff, int max, double clearance = 0.0, double gap = double.NaN)
+            double lowest, double standoff, int max, double clearance = 0.0, double gap = double.NaN,
+            bool sooner = true)
         {
             var stages = new List<RendezvousPlan>();
             OrbitState current = vessel;
@@ -406,11 +421,15 @@ namespace KerbNavigator.Domain.Maneuvers
             for (int i = 0; i < max; i++)
             {
                 double estimate = double.IsNaN(shift) ? double.NaN : Distance(current, target, at) - shift;
-                RendezvousPlan plan = Next(current, target, mu, at, lowest, standoff, clearance, estimate);
+                RendezvousPlan plan = Next(current, target, mu, at, lowest, standoff, clearance, estimate, sooner);
                 stages.Add(plan);
                 if (plan.Step == RendezvousStep.Done || plan.Step == RendezvousStep.Failed)
                 {
                     break;
+                }
+                if (plan.Step == RendezvousStep.Phasing)
+                {
+                    sooner = false;
                 }
                 Vec3 r, v;
                 current(plan.Node.Time, out r, out v);
@@ -817,6 +836,118 @@ namespace KerbNavigator.Domain.Maneuvers
             double speed = Math.Max(MinApproach, Math.Min(MaxApproach, distance / ApproachTime));
             double flight = distance / speed;
             return double.IsNaN(period) ? flight : Math.Min(flight, MaxApproachShare * period);
+        }
+
+        /// <summary>
+        /// Переплата, которую автор согласен отдать, чтобы не ждать дешёвое окно перехода, м/с
+        /// (2026-12-09). План, который встретится заметно раньше и стоит не больше чем на столько
+        /// дороже, берётся вместо ожидания.
+        /// </summary>
+        public const double SoonerBudget = 50.0;
+
+        /// <summary>
+        /// Ради чего стоит платить: встреча раньше не меньше чем на столько секунд (6 часов). Меньше
+        /// выигрыш - переплата не оправдана, и остаётся ближайшее окно.
+        /// </summary>
+        public const double SoonerGain = 21600.0;
+
+        /// <summary>Доли радиуса цели для орбиты ожидания при выборе быстрого плана; каждая - и ниже, и выше.</summary>
+        private static readonly double[] SoonerShares = { 0.02, 0.04, 0.07, 0.1 };
+
+        /// <summary>Этапов в пробном прогоне плана при сравнении.</summary>
+        private const int SoonerStages = 12;
+
+        /// <summary>
+        /// Быстрее, чем ждать окно перехода (2026-12-09, Duna: сближение показывало четыре дня ради
+        /// пары десятков м/с). Окно по Гоману дёшево, но у почти одной орбиты фаза сходится через
+        /// несколько суток, а раньше вариантов не рассматривалось: орбита ожидания включалась
+        /// только когда окна не было совсем. Теперь для каждой орбиты ожидания из
+        /// <see cref="SoonerShares"/> прогоняется весь план целиком и считается итог: сумма
+        /// импульсов и время последнего узла. Берётся та, что встречается раньше всех, если она
+        /// раньше обычного плана не меньше чем на <see cref="SoonerGain"/> и дороже не больше чем на
+        /// <see cref="SoonerBudget"/>. Тогда план - первый узел орбиты ожидания, дальше решается
+        /// как обычно. Не нашлось - план не тронут.
+        /// </summary>
+        private static void Sooner(RendezvousPlan plan, OrbitState vessel, OrbitState target, double mu, double now,
+            double lowest, double standoff, double clearance, OrbitShape own, double targetAxis, TargetTransfer slow,
+            double floor)
+        {
+            if (slow.ArrivalTime - now < SoonerGain)
+            {
+                return;
+            }
+            double slowCost, slowMeet;
+            if (!Trial(vessel, target, mu, now, lowest, standoff, clearance, out slowCost, out slowMeet)
+                || slowMeet - now < SoonerGain)
+            {
+                return;
+            }
+
+            double bestMeet = slowMeet - SoonerGain;
+            NodePlan best = new NodePlan();
+            bool found = false;
+            foreach (double share in SoonerShares)
+            {
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    double radius = targetAxis * (1.0 + side * share);
+                    NodePlan first, second;
+                    bool both;
+                    if (radius < lowest
+                        || Hohmann.ToAltitude(own, radius, now + Lead, out first, out second, out both) != PlanTrouble.None
+                        || !Clears(first, vessel, mu, floor))
+                    {
+                        continue;
+                    }
+                    Vec3 r, v;
+                    vessel(first.Time, out r, out v);
+                    Vec3 after = v + first.DeltaV;
+                    double epoch = first.Time;
+                    OrbitState current = (double t, out Vec3 position, out Vec3 velocity) =>
+                        Conic.Propagate(r, after, mu, t - epoch, out position, out velocity);
+                    double cost, meet;
+                    if (!Trial(current, target, mu, epoch + 1.0, lowest, standoff, clearance, out cost, out meet))
+                    {
+                        continue;
+                    }
+                    cost += first.DeltaV.Length;
+                    if (cost <= slowCost + SoonerBudget && meet < bestMeet)
+                    {
+                        bestMeet = meet;
+                        best = first;
+                        found = true;
+                    }
+                }
+            }
+            if (found)
+            {
+                plan.Step = RendezvousStep.Phasing;
+                plan.Node = best;
+                plan.Meet = bestMeet;
+            }
+        }
+
+        /// <summary>
+        /// Пробный прогон плана без быстрых вариантов: сумма импульсов, м/с, и время последнего узла.
+        /// Не дошёл до конца - <c>false</c>.
+        /// </summary>
+        private static bool Trial(OrbitState vessel, OrbitState target, double mu, double now, double lowest,
+            double standoff, double clearance, out double cost, out double meet)
+        {
+            cost = 0.0;
+            meet = now;
+            List<RendezvousPlan> stages = Stages(vessel, target, mu, now, lowest, standoff, SoonerStages, clearance,
+                double.NaN, false);
+            if (stages[stages.Count - 1].Step != RendezvousStep.Done)
+            {
+                return false;
+            }
+            for (int i = 0; i < stages.Count - 1; i++)
+            {
+                cost += stages[i].Node.DeltaV.Length;
+                meet = stages[i].Node.Time;
+            }
+            return true;
         }
 
         /// <summary>
