@@ -1170,7 +1170,7 @@ namespace KerbNavigator.Launch
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUILayout.Label(T("listTitle"), _styles.SectionHeader, GUILayout.ExpandWidth(false));
             GUILayout.Space(FromHomeGap);
-            bool on = GUILayout.Toggle(_fromHome, _fromHomeLabel, _styles.Toggle, GUILayout.ExpandWidth(false));
+            bool on = _styles.Check(_fromHome, _fromHomeLabel);
             if (on != _fromHome)
             {
                 _pendingFromHome = on;

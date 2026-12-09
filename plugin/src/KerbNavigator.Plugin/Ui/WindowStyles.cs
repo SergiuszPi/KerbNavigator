@@ -81,6 +81,23 @@ namespace KerbNavigator.Ui
         public GUIStyle Toggle { get; private set; }
 
         /// <summary>
+        /// Переключатель с названием, по которому тоже можно щёлкнуть (2026-12-09, автор прислал снимок компактного окна:
+        /// «здесь не нажимаются по названию»). У <c>GUILayout.Toggle</c> с текстом место на экране выходит уже подписи:
+        /// подпись рисуется за ним, а щелчок ловится только внутри. Ширину обычной надписи IMGUI считает верно, поэтому
+        /// место берётся по ней плюс отступы переключателя. Длиннее <paramref name="maxWidth"/> - подпись переносится.
+        /// </summary>
+        public bool Check(bool on, string text, float maxWidth = float.MaxValue)
+        {
+            var content = new GUIContent(text);
+            float width = Mathf.Ceil(Label.CalcSize(content).x + Toggle.padding.horizontal + Toggle.contentOffset.x);
+            width = Mathf.Min(width, maxWidth);
+            Rect rect = GUILayoutUtility.GetRect(width, Toggle.CalcHeight(content, width), Toggle,
+                GUILayout.ExpandWidth(false));
+            return GUI.Toggle(rect, on, content, Toggle);
+        }
+
+
+        /// <summary>
         /// Вертикальная полоса прокрутки - скина, но с отступом слева.
         /// <para>
         /// IMGUI, когда полосе нужно место, сужает содержимое ровно на

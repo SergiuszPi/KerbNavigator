@@ -610,7 +610,7 @@ namespace KerbNavigator.Maneuvers
             _touchdown = ManeuversTab.DrawField(styles, "lndTouchdown", T("lndTouchdown"), _touchdown, unit, width);
 
             // В точку: широта и долгота - набрать или взять у цели игры на поверхности.
-            bool toPoint = GUILayout.Toggle(_toPoint, T("lndToPoint"), styles.Toggle);
+            bool toPoint = styles.Check(_toPoint, T("lndToPoint"), width);
             if (toPoint != _toPoint)
             {
                 _pendingToPoint = toPoint;
@@ -637,17 +637,17 @@ namespace KerbNavigator.Maneuvers
             }
 
             GUILayout.Space(4f);
-            bool autoStage = GUILayout.Toggle(_autoStage, T("ascAutoStage"), styles.Toggle);
+            bool autoStage = styles.Check(_autoStage, T("ascAutoStage"), width);
             if (autoStage != _autoStage)
             {
                 _pendingAutoStage = autoStage;
             }
-            bool gear = GUILayout.Toggle(_gear, T("lndGear"), styles.Toggle);
+            bool gear = styles.Check(_gear, T("lndGear"), width);
             if (gear != _gear)
             {
                 _pendingGear = gear;
             }
-            bool chutes = GUILayout.Toggle(_chutes, T("lndChutes"), styles.Toggle);
+            bool chutes = styles.Check(_chutes, T("lndChutes"), width);
             if (chutes != _chutes)
             {
                 _pendingChutes = chutes;

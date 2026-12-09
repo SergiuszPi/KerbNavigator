@@ -202,6 +202,25 @@ namespace KerbNavigator.Maneuvers
         /// <summary>До этого игрового времени цель SAS стоит на месте - выдержка после ускорения.</summary>
         private double _settleUntil;
 
+        /// <summary>
+        /// Режим с направлением, который стоит вместо «на узел», пока игра его не даёт из-за малого остатка
+        /// (<see cref="SasModes.NodeRefused"/>, 2026-12-09); <c>null</c> - запасного нет. Направление и в нём подменяет
+        /// <see cref="Steer"/>.
+        /// </summary>
+        private VesselAutopilot.AutopilotMode? _standIn;
+
+        /// <summary>Строка журнала о запасном режиме уже есть - у этого узла одна.</summary>
+        private bool _standInLogged;
+
+        /// <summary>Режимы с направлением, годные вместо «на узел»: какой первым разрешит игра.</summary>
+        private static readonly VesselAutopilot.AutopilotMode[] StandIns =
+        {
+            VesselAutopilot.AutopilotMode.Prograde, VesselAutopilot.AutopilotMode.Normal,
+            VesselAutopilot.AutopilotMode.RadialOut, VesselAutopilot.AutopilotMode.Target,
+            VesselAutopilot.AutopilotMode.Retrograde, VesselAutopilot.AutopilotMode.Antinormal,
+            VesselAutopilot.AutopilotMode.RadialIn, VesselAutopilot.AutopilotMode.AntiTarget,
+        };
+
         /// <summary>Ось, которую SAS держит при ускорении и выдержке после него (<see cref="Settle"/>); ноль - взять нынешнюю.</summary>
         private Vector3d _steerAim;
 
@@ -436,6 +455,8 @@ namespace KerbNavigator.Maneuvers
             _calm.Reset();
             _settleUntil = 0.0;
             _steerAim = Vector3d.zero;
+            _standIn = null;
+            _standInLogged = false;
             Calming = false;
             Swing = 0.0;
             WarpHeldBy = null;
@@ -1427,11 +1448,57 @@ namespace KerbNavigator.Maneuvers
         private void HoldMode()
         {
             const VesselAutopilot.AutopilotMode mode = VesselAutopilot.AutopilotMode.Maneuver;
-            if ((_vessel.Autopilot.Mode != mode || !_vessel.ActionGroups[KSPActionGroup.SAS])
-                && _vessel.Autopilot.CanSetMode(mode))
+            VesselAutopilot autopilot = _vessel.Autopilot;
+            bool sas = _vessel.ActionGroups[KSPActionGroup.SAS];
+            if (autopilot.Mode == mode && sas)
+            {
+                _standIn = null;
+                return;
+            }
+            if (autopilot.CanSetMode(mode))
             {
                 _vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, true);
-                _vessel.Autopilot.SetMode(mode);
+                autopilot.SetMode(mode);
+                _standIn = null;
+                return;
+            }
+
+            // Игра не даёт «на узел»: узел больше 1 м/с, а остаток меньше (SasModes.NodeRefused, 2026-12-09). Она сама
+            // переводит SAS на удержание, а удержание направления не читает: прежде нос так и стоял в 10,9° от узла
+            // после начала разгона. До разгона ставим режим с направлением - его подменяет Steer, как и «на узел». В
+            // разгоне - как было: удержание держит ось хвоста, а направление малого остатка к концу мечется.
+            double node = _node.DeltaV.magnitude;
+            if (Current == Phase.Burn || !SasModes.NodeRefused(node, Remaining))
+            {
+                if (_standIn.HasValue && autopilot.Mode == _standIn.Value
+                    && autopilot.CanSetMode(VesselAutopilot.AutopilotMode.StabilityAssist))
+                {
+                    autopilot.SetMode(VesselAutopilot.AutopilotMode.StabilityAssist);
+                }
+                _standIn = null;
+                return;
+            }
+            if (_standIn.HasValue && autopilot.Mode == _standIn.Value && sas)
+            {
+                return;
+            }
+            foreach (VesselAutopilot.AutopilotMode standIn in StandIns)
+            {
+                if (!autopilot.CanSetMode(standIn))
+                {
+                    continue;
+                }
+                _vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, true);
+                autopilot.SetMode(standIn);
+                _standIn = standIn;
+                if (!_standInLogged)
+                {
+                    _standInLogged = true;
+                    Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                        "[KerbNavigator] игра не даёт SAS «на узел»: узел {0:0.00} м/с, остаток {1:0.00} м/с меньше 1 - SAS в режиме {2}, направление на узел ведёт исполнитель, до оси {3:0.0}°",
+                        node, Remaining, standIn, Angle));
+                }
+                return;
             }
         }
 
@@ -1555,6 +1622,13 @@ namespace KerbNavigator.Maneuvers
                     {
                         TimeWarp.fetch.CancelAutoWarp(0, false);
                     }
+                    // Запасной режим (SasModes.NodeRefused) без исполнителя повёл бы нос, например, по ходу.
+                    if (_standIn.HasValue && _vessel.Autopilot != null && _vessel.Autopilot.Mode == _standIn.Value
+                        && _vessel.Autopilot.CanSetMode(VesselAutopilot.AutopilotMode.StabilityAssist))
+                    {
+                        _vessel.Autopilot.SetMode(VesselAutopilot.AutopilotMode.StabilityAssist);
+                    }
+                    _standIn = null;
                     if (removeNode && _node != null && _vessel.patchedConicSolver != null
                         && _vessel.patchedConicSolver.maneuverNodes.Contains(_node))
                     {

@@ -59,6 +59,7 @@ namespace KerbNavigator.Checks
             CheckLongBurn();
             CheckPlaneBurn();
             CheckAscentNodes();
+            CheckNodeRefused();
             CheckSurface();
             CheckBurnTail();
             CheckWarpTurn();
@@ -6517,6 +6518,18 @@ namespace KerbNavigator.Checks
         /// больше 6 минут и снята галочка «все узлы» или «все этапы». С 2026-11-11 пауза за 5 минут, прежде за минуту, и
         /// название будильника - что делает манёвр.
         /// </summary>
+        private static void CheckNodeRefused()
+        {
+            Console.WriteLine("SAS «на узел» при малом остатке:");
+            // Сближение у Мохо 2026-12-09: узел 1,13 м/с (dV из сохранения: -0,29; 0,017; -1,095).
+            True("узел 1,13 м/с, остаток 0,99 - игра снимет режим", SasModes.NodeRefused(1.13, 0.99));
+            True("узел 1,13 м/с, остаток 1,05 - не снимет", !SasModes.NodeRefused(1.13, 1.05));
+            True("узел 0,97 м/с (поправка того же сближения), остаток 0,5 - не снимет: узел до 1 м/с годится всегда",
+                !SasModes.NodeRefused(0.97, 0.5));
+            True("узел 17,8 м/с, хвост 0,4 - снимет: в разгоне так было и раньше", SasModes.NodeRefused(17.8, 0.4));
+            True("ровно 1 м/с остатка - не снимет: у игры строго меньше", !SasModes.NodeRefused(1.13, 1.0));
+        }
+
         private static void CheckPauseReminder()
         {
             Console.WriteLine("«Напомнить»:");

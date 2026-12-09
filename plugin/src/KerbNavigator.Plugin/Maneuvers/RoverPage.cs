@@ -779,7 +779,7 @@ namespace KerbNavigator.Maneuvers
             }
 
             GUILayout.Space(4f);
-            bool avoid = GUILayout.Toggle(_avoid, T("rvrAvoid"), styles.Toggle);
+            bool avoid = styles.Check(_avoid, T("rvrAvoid"), width);
             if (avoid != _avoid)
             {
                 _pendingAvoid = avoid;

@@ -21,5 +21,20 @@ namespace KerbNavigator.Domain.Maneuvers
         {
             return listed != available;
         }
+
+        /// <summary>
+        /// Снимет ли игра режим SAS «на узел» из-за малого остатка (2026-12-09). По <c>VesselAutopilot.ManeuverLockInvalid</c>
+        /// (сверено инспектором) узел годится, если его Δv не больше 1 м/с, а если больше - пока остаток
+        /// (<c>GetBurnVector</c>) не меньше 1 м/с. Сближение у Мохо: этап «Уравнять скорости» 1,13 м/с, при развороте с
+        /// включённым RCS остаток, по-видимому, ушёл ниже 1 м/с - игра перевела SAS на удержание, а оно направления не читает
+        /// (KSP-PLUGIN-LESSONS.md). Нос стоял в 10,9° от узла, SAS подавал 1e-5, «Жду разворота» висело после начала
+        /// разгона. Сравнение - по квадратам, как у игры.
+        /// </summary>
+        /// <param name="node">Δv узла, м/с.</param>
+        /// <param name="remaining">Остаток разгона, м/с.</param>
+        public static bool NodeRefused(double node, double remaining)
+        {
+            return node * node > 1.0 && remaining * remaining < 1.0;
+        }
     }
 }

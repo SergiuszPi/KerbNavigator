@@ -845,12 +845,12 @@ namespace KerbNavigator.Maneuvers
             _turnEnd = ManeuversTab.DrawField(styles, "ascTurnEnd", T("ascTurnEnd"), _turnEnd, km, width);
 
             GUILayout.Space(4f);
-            bool autoStage = GUILayout.Toggle(_autoStage, T("ascAutoStage"), styles.Toggle);
+            bool autoStage = styles.Check(_autoStage, T("ascAutoStage"), width);
             if (autoStage != _autoStage)
             {
                 _pendingAutoStage = autoStage;
             }
-            bool limitAoa = GUILayout.Toggle(_limitAoa, T("ascLimitAoa"), styles.Toggle);
+            bool limitAoa = styles.Check(_limitAoa, T("ascLimitAoa"), width);
             if (limitAoa != _limitAoa)
             {
                 _pendingLimitAoa = limitAoa;

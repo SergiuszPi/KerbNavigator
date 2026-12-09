@@ -803,8 +803,8 @@ namespace KerbNavigator.Maneuvers
 
         void ICompactPage.DrawCompactExtras(float width, WindowStyles styles)
         {
-            DrawExecAll(styles);
-            DrawSafeTurn(styles, 0f);
+            DrawExecAll(styles, width);
+            DrawSafeTurn(styles, 0f, width);
         }
 
         private bool LoadSystem()
@@ -2047,7 +2047,7 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Нажата «Напомнить» - здесь, в компактном окне или на «Сближении»: пауза в «Будильнике» игры за минуту до
+        /// Нажата «Напомнить» - здесь или на «Сближении»: пауза в «Будильнике» игры за минуту до
         /// начала манёвра, без окна правки и без сигнала - к узлу (<see cref="NodeReminder.Create"/>) или, между этапами
         /// сближения, к следующему этапу по плану (<see cref="NodeReminder.CreateStage"/>). Узел не трогается и не
         /// выполняется. Итог - строкой напоминания (<see cref="RefreshRemind"/>), а не <c>_status</c>: в компактном
@@ -3191,9 +3191,8 @@ namespace KerbNavigator.Maneuvers
         /// <summary>
         /// Компактное окно: название, настройки строкой, «Остановить» и «Развернуть», под
         /// ними - что делает автопилот. Кнопки выше хода, как и на подвкладках: ход меняет
-        /// число строк, а «Остановить» не должна прыгать под курсором. Под ними -
-        /// «Напомнить», пока исполнитель ждёт узел «Выполнить манёвр» или этапа сближения
-        /// (2026-11-10, просьба автора; <see cref="RemindTarget"/>), под ходом - строка напоминания.
+        /// число строк, а «Остановить» не должна прыгать под курсором. Под ходом - строка
+        /// своего напоминания; кнопки «Напомнить» здесь нет с 2026-12-09.
         /// </summary>
         public override void DrawCompact(float width, WindowStyles styles)
         {
@@ -3221,7 +3220,6 @@ namespace KerbNavigator.Maneuvers
                 _pendingExpand = true;
             }
             GUILayout.EndHorizontal();
-            _remind.DrawRow(styles, width);
 
             page.DrawCompactExtras(width, styles);
             if (page.CompactStatus != null)
@@ -3229,7 +3227,12 @@ namespace KerbNavigator.Maneuvers
                 GUILayout.Space(4f);
                 GUILayout.Label(page.CompactStatus, styles.Paragraph, GUILayout.Width(width));
             }
-            _remind.DrawLine(styles, width);
+            // Кнопки «Напомнить» здесь нет (2026-12-09, просьба автора: компактному окну она не нужна, напомнить можно
+            // из развёрнутого), а строка своего напоминания осталась: когда оно сработает.
+            if (_remind.Line != null)
+            {
+                GUILayout.Label(_remind.Line, styles.MutedLabel, GUILayout.Width(width));
+            }
         }
 
         /// <summary>Почему подвкладка закрыта наукой и как открыть; <c>null</c> - открыта.</summary>
@@ -3402,7 +3405,7 @@ namespace KerbNavigator.Maneuvers
                     }
                     _returnPe = DrawField(_styles, "returnPe", T("retPe"), _returnPe,
                         W("km").Replace("{0:N0}", "").Trim(), width);
-                    bool flat = GUILayout.Toggle(_returnFlat, T("retFlat"), _styles.Toggle);
+                    bool flat = _styles.Check(_returnFlat, T("retFlat"), width);
                     if (flat != _returnFlat)
                     {
                         _pendingReturnFlat = flat;
@@ -3850,8 +3853,8 @@ namespace KerbNavigator.Maneuvers
                 GUILayout.EndHorizontal();
             }
 
-            DrawExecAll(_styles);
-            DrawSafeTurn(_styles, width);
+            DrawExecAll(_styles, width);
+            DrawSafeTurn(_styles, width, width);
 
             // Подсказка - по кнопке под курсором в прошлом кадре: в разметке и в
             // отрисовке одного кадра текст тот же. Ходу исполнения она уступает,
@@ -3890,9 +3893,9 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>«Выполнять все узлы подряд»: исполнитель читает её в конце каждого узла, поэтому менять можно и на ходу.</summary>
-        private void DrawExecAll(WindowStyles styles)
+        private void DrawExecAll(WindowStyles styles, float width)
         {
-            bool all = GUILayout.Toggle(_all, T("execAll"), styles.Toggle);
+            bool all = styles.Check(_all, T("execAll"), width);
             if (all != _all)
             {
                 _pendingAll = all;
@@ -3905,7 +3908,7 @@ namespace KerbNavigator.Maneuvers
         /// аппарата, от неё зависит, включён ли он сам. Пояснение - только в основном окне
         /// (<paramref name="noteWidth"/> больше нуля): компактное окно узкое. Исполнитель читает его каждый кадр.
         /// </summary>
-        private void DrawSafeTurn(WindowStyles styles, float noteWidth)
+        private void DrawSafeTurn(WindowStyles styles, float noteWidth, float width)
         {
             Vessel vessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
             if (vessel == null)
@@ -3913,7 +3916,7 @@ namespace KerbNavigator.Maneuvers
                 return;
             }
             bool on = SafeTurnChoice.On(vessel);
-            bool want = GUILayout.Toggle(on, string.Format(T("safeTurn"), SafeTurnChoice.Length(vessel)), styles.Toggle);
+            bool want = styles.Check(on, string.Format(T("safeTurn"), SafeTurnChoice.Length(vessel)), width);
             if (want != on)
             {
                 _pendingSafeTurn = want;

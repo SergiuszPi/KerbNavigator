@@ -41,7 +41,7 @@ namespace KerbNavigator.Maneuvers
         /// <summary>«Свернуть»: снова компактное окно. Намерение, применяет вкладка.</summary>
         private readonly Action _collapse;
 
-        /// <summary>«Напомнить» - общая с «Построить манёвр» и компактным окном: к узлу этапа, пока он ждёт разгона.</summary>
+        /// <summary>«Напомнить» - общая с «Построить манёвр»: к узлу этапа, пока он ждёт разгона.</summary>
         private readonly RemindButton _remind;
 
         /// <summary>Поле «Подойти на», м - строка как набрана. Пишет отрисовка, читает Update.</summary>
@@ -154,7 +154,7 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Единственная настройка сближения, которую автопилот читает на ходу.</summary>
         public void DrawCompactExtras(float width, WindowStyles styles)
         {
-            bool all = GUILayout.Toggle(_pilot.All, T("rdvAll"), styles.Toggle);
+            bool all = styles.Check(_pilot.All, T("rdvAll"), width);
             if (all != _pilot.All)
             {
                 _pendingAll = all;
@@ -481,6 +481,18 @@ namespace KerbNavigator.Maneuvers
                 : ManeuversTab.Km(meters);
         }
 
+        /// <summary>Встают ли в ряд все пять кнопок хода: «Сблизиться», «Напомнить», «Остановить», «Свернуть», «Закрыть».</summary>
+        private static bool RowFits(WindowStyles styles, float width)
+        {
+            GUIStyle button = styles.Button;
+            float sum = 0f;
+            foreach (string key in new[] { "rdvGo", "remind", "stop", "collapse", "close" })
+            {
+                sum += button.CalcSize(new GUIContent(T(key))).x + button.margin.horizontal;
+            }
+            return sum <= width;
+        }
+
         private static string Speed(double value)
         {
             return string.Format(Numbers, T("speed"), value);
@@ -509,13 +521,21 @@ namespace KerbNavigator.Maneuvers
             GUILayout.Label(T("rdvNote"), styles.MutedLabel, GUILayout.Width(width));
             styles.DrawSeparator();
 
+            // «Напомнить» - в одном ряду с остальными кнопками (2026-12-09, просьба автора; прежде - своим рядом
+            // под ними). На ходу кнопок пять, по-русски около 580 точек при 560 у окна: тогда бледную на ходу
+            // «Сблизиться» не рисуем, чтобы ряд не вылез за край. Есть ли «Напомнить», решает вкладка
+            // (ManeuversTab.RemindTarget).
             GUILayout.BeginHorizontal(GUILayout.Width(width));
-            GUI.enabled = was && !_pilot.Running && _planHint == null;
-            if (GUILayout.Button(T("rdvGo"), styles.Button))
+            if (!(Underway && _remind.Visible && !RowFits(styles, width)))
             {
-                _pendingPlan = true;
+                GUI.enabled = was && !_pilot.Running && _planHint == null;
+                if (GUILayout.Button(T("rdvGo"), styles.Button))
+                {
+                    _pendingPlan = true;
+                }
+                GUI.enabled = was;
             }
-            GUI.enabled = was;
+            _remind.DrawInline(styles);
             if (Underway)
             {
                 if (ManeuversTab.DrawStop(styles, host))
@@ -530,10 +550,6 @@ namespace KerbNavigator.Maneuvers
             GUILayout.FlexibleSpace();
             ManeuversTab.DrawClose(styles, host);
             GUILayout.EndHorizontal();
-            // «Напомнить» (2026-11-10, просьба автора): этап ждёт разгона или следующий ждёт «Выполнить», «Выполнить все этапы»
-            // снята. Под этим рядом, а не у «Выполнить»: этапы на ходу пересчитываются, и тот ряд бывает спрятан. Есть ли
-            // кнопка, решает вкладка (ManeuversTab.RemindTarget).
-            _remind.DrawRow(styles, width);
 
             if (_stages != null)
             {
@@ -551,7 +567,7 @@ namespace KerbNavigator.Maneuvers
                 }
                 GUI.enabled = was;
                 GUILayout.Space(12f);
-                bool all = GUILayout.Toggle(_pilot.All, T("rdvAll"), styles.Toggle);
+                bool all = styles.Check(_pilot.All, T("rdvAll"), width);
                 if (all != _pilot.All)
                 {
                     _pendingAll = all;

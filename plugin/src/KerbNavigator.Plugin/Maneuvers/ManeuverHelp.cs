@@ -37,7 +37,7 @@ namespace KerbNavigator.Maneuvers
                     + "100x100 км», у этапа сближения - его название. "
                     + "Кнопка работает, пока до манёвра "
                     + "больше 6 минут, с галочкой «Выполнять все узлы подряд» и без неё; во время исполнения - рядом со "
-                    + "«Свернуть» и в компактном окне, и начало манёвра тогда - по «Выполнить манёвр»: у долгого манёвра "
+                    + "«Свернуть», и начало манёвра тогда - по «Выполнить манёвр»: у долгого манёвра "
                     + "оно раньше, чем на навболе. Закрыли сообщение - игра продолжается, а будильник удаляется сам; "
                     + "сняли узел - снимается и он. Сам манёвр «Напомнить» не выполняет. Напоминание к узлу уже есть - "
                     + "кнопка бледная. Нельзя напомнить - кнопка тоже бледная, а наведите на неё - строка под кнопками скажет почему: манёвр уже идёт или до него не больше 6 минут. Узлов нет - кнопки нет."),
@@ -160,7 +160,7 @@ namespace KerbNavigator.Maneuvers
                     + "который держит направление на узел: пилот 3-го уровня или зонд с полным SAS. Во время "
                     + "исполнения основное окно сменяется компактным; в развёрнутом кнопка - «Остановить», под ней «Свернуть». "
                     + "Окно можно закрыть, исполнение продолжится. Сама кнопка будильников не ставит: паузу за 5 минут "
-                    + "до начала манёвра ставит «Напомнить», она есть и в компактном окне (раздел «Построить манёвр»)."),
+                    + "до начала манёвра ставит «Напомнить» (раздел «Построить манёвр»)."),
                 new HelpSection("Долгий манёвр",
                     "Манёвр, половина которого дольше 10° витка, - долгий: направление узла неподвижно, а аппарат "
                     + "за манёвр проходит большую часть витка, и тяга «на узел» в начале уходит вбок и назад. Такой "
@@ -332,8 +332,8 @@ namespace KerbNavigator.Maneuvers
                     + "видно, во что оно обойдётся, ещё до первого узла. План - будто каждый узел исполнен точно; "
                     + "исполнение неточно, поэтому после каждого этапа список пересчитывается. «Выполнить» исполняет "
                     + "все этапы подряд до конца: галочка «Выполнить все этапы» включена сразу; снять - один этап и "
-                    + "остановка. С галочкой и без неё под «Сблизиться» есть «Напомнить», если до манёвра следующего этапа "
-                    + "больше 6 минут, - и между этапами, и пока этап ждёт манёвра (тогда и в компактном окне): пауза "
+                    + "остановка. С галочкой и без неё рядом со «Сблизиться» есть «Напомнить», если до манёвра следующего этапа "
+                    + "больше 6 минут, - и между этапами, и пока этап ждёт манёвра: пауза "
                     + "в «Будильнике» игры за 5 минут до начала манёвра, с сообщением, без сигнала. Между этапами узла ещё "
                     + "нет, и пауза ставится по плану; «Выполнить» поставит узел этапа - пауза перейдёт на него. Закрыли "
                     + "сообщение - игра продолжается, а будильник удаляется сам; остановили автопилот на этапе - "
@@ -432,7 +432,7 @@ namespace KerbNavigator.Maneuvers
                     + "km”, or a rendezvous stage's name. "
                     + "The "
                     + "button works while the burn is more than 6 minutes away, with “Execute all nodes in a row” "
-                    + "on or off; during the execution it sits next to “Collapse” and in the compact window, and the burn "
+                    + "on or off; during the execution it sits next to “Collapse”, and the burn "
                     + "start is then the one of “Execute maneuver”: for a long burn it is earlier than on the navball. "
                     + "Close the message and the game goes on, and the alarm removes itself; remove the node and the "
                     + "alarm goes too. “Remind” does not execute the maneuver. If the node already has a reminder, the "
@@ -564,7 +564,7 @@ namespace KerbNavigator.Maneuvers
                     + "once. SAS must hold the maneuver direction: a level 3 pilot or a probe core with full SAS. "
                     + "While it runs, the main window gives way to the compact one; expanded, the button reads “Stop” with “Collapse” below it. "
                     + "The window may be closed, the execution goes on. The button itself sets no alarm: the pause 5 "
-                    + "minutes before the burn is set by “Remind”, which is in the compact window too (see “Build "
+                    + "minutes before the burn is set by “Remind” (see “Build "
                     + "maneuver”)."),
                 new HelpSection("Long burn",
                     "A burn whose half takes more than 10° of the orbit is long: the node's direction is fixed in "
@@ -757,9 +757,9 @@ namespace KerbNavigator.Maneuvers
                     + "the total - so you see what it will cost before the first node. The plan assumes every node is "
                     + "flown exactly; execution is not exact, so the list is recounted after each stage. “Execute” "
                     + "flies all the stages to the end: “Execute all stages” is on from the start; clear it for one "
-                    + "stage and a stop. On or off, “Remind” is under “Rendezvous” while the next stage's burn is "
-                    + "more than 6 minutes away - both between stages and while a stage waits for its burn (then in "
-                    + "the compact window too): a pause in the game's Alarm Clock 5 minutes before the burn starts, with a "
+                    + "stage and a stop. On or off, “Remind” is next to “Rendezvous” while the next stage's burn is "
+                    + "more than 6 minutes away - both between stages and while a stage waits for its burn"
+                    + ": a pause in the game's Alarm Clock 5 minutes before the burn starts, with a "
                     + "message, without a sound. Between stages there is no node yet, so the pause goes by the plan; once "
                     + "“Execute” places the stage's node, the pause moves to it. Close the message and the game goes on, "
                     + "and the alarm removes itself; stop the autopilot during a stage and the alarm is removed too. The "
@@ -864,7 +864,7 @@ namespace KerbNavigator.Maneuvers
                     + "etapie zbliżenia - jego nazwa. "
                     + "Przycisk działa, dopóki do "
                     + "impulsu zostało ponad 6 minut, z polem „Wykonuj wszystkie węzły po kolei” zaznaczonym lub nie; w "
-                    + "trakcie wykonania stoi obok „Zwiń” i w oknie kompaktowym, a początek impulsu liczy wtedy „Wykonaj "
+                    + "trakcie wykonania stoi obok „Zwiń”, a początek impulsu liczy wtedy „Wykonaj "
                     + "manewr”: przy długim impulsie wypada wcześniej niż na navballu. Po zamknięciu komunikatu gra "
                     + "toczy się dalej, a budzik sam się usuwa; usunięcie węzła usuwa i budzik. „Przypomnij” nie "
                     + "wykonuje manewru. Jeśli węzeł ma już przypomnienie, przycisk jest wyszarzony. Gdy przypomnieć nie można, przycisk też jest wyszarzony; po najechaniu na niego wiersz pod przyciskami mówi dlaczego: impuls już trwa albo do niego zostało 6 minut lub mniej. Nie ma węzłów - nie ma przycisku."),
@@ -989,7 +989,7 @@ namespace KerbNavigator.Maneuvers
                     + "stałe, które od razu palą się pełnym ciągiem. SAS musi trzymać kierunek na węzeł: pilot 3. "
                     + "poziomu albo sonda z pełnym SAS. W trakcie główne okno ustępuje kompaktowemu; po rozwinięciu przycisk to „Zatrzymaj”, a pod nim „Zwiń”. Okno można zamknąć, "
                     + "wykonanie trwa dalej. Sam przycisk nie ustawia budzików: pauzę 5 minut przed impulsem ustawia "
-                    + "„Przypomnij”, dostępny też w oknie kompaktowym (rozdział „Zbuduj manewr”)."),
+                    + "„Przypomnij” (rozdział „Zbuduj manewr”)."),
                 new HelpSection("Długi impuls",
                     "Impuls, którego połowa trwa dłużej niż 10° orbity, jest długi: kierunek węzła stoi w miejscu, "
                     + "a statek w czasie impulsu przebywa większą część orbity, więc ciąg „na węzeł” na początku "
@@ -1175,9 +1175,9 @@ namespace KerbNavigator.Maneuvers
                     + "więc koszt jeszcze przed pierwszym węzłem. Plan zakłada, że każdy węzeł jest wykonany "
                     + "dokładnie; wykonanie nie jest dokładne, więc lista jest liczona od nowa po każdym etapie. "
                     + "„Wykonaj” wykonuje wszystkie etapy do końca: pole „Wykonaj wszystkie etapy” jest od razu włączone; "
-                    + "odznaczone - jeden etap i postój. Przy zaznaczonym i odznaczonym polu pod „Zbliż się” jest „Przypomnij”, jeśli "
+                    + "odznaczone - jeden etap i postój. Przy zaznaczonym i odznaczonym polu obok „Zbliż się” jest „Przypomnij”, jeśli "
                     + "do impulsu następnego etapu zostało ponad 6 minut - i między etapami, i gdy etap czeka na "
-                    + "impuls (wtedy też w oknie kompaktowym): pauza w Budziku gry 5 minut przed początkiem impulsu, z "
+                    + "impuls: pauza w Budziku gry 5 minut przed początkiem impulsu, z "
                     + "komunikatem, bez dźwięku. Między etapami węzła jeszcze nie ma, więc pauza idzie według planu; gdy "
                     + "„Wykonaj” postawi węzeł etapu, pauza przejdzie na niego. Po zamknięciu komunikatu gra toczy się "
                     + "dalej, a budzik sam się usuwa; zatrzymanie autopilota w trakcie etapu też go usuwa. Sam autopilot "
@@ -1279,8 +1279,8 @@ namespace KerbNavigator.Maneuvers
                     + "100x100 km“, bei einer Rendezvous-Etappe deren Name. "
                     + "Der "
                     + "Knopf wirkt, solange das Brennen mehr als sechs Minuten entfernt ist, mit oder ohne „Alle Knoten nacheinander "
-                    + "ausführen“; während der Ausführung steht er neben „Einklappen“ und im kompakten "
-                    + "Fenster, und der Beginn des Brennens ist dann der von „Manöver ausführen“: bei langem Brennen "
+                    + "ausführen“; während der Ausführung steht er neben „Einklappen“"
+                    + ", und der Beginn des Brennens ist dann der von „Manöver ausführen“: bei langem Brennen "
                     + "früher als am Navball. Nach dem Schließen der Meldung läuft das Spiel weiter, und der Wecker "
                     + "löscht sich selbst; wird der Knoten entfernt, verschwindet er ebenfalls. „Erinnern“ führt das "
                     + "Manöver nicht aus. Hat der Knoten schon eine Erinnerung, ist der Knopf ausgegraut. Lässt sich nicht erinnern, ist der Knopf ebenfalls ausgegraut; fährt man darüber, sagt die Zeile unter den Knöpfen warum: das Brennen läuft schon oder ist höchstens 6 Minuten entfernt. Ohne Knoten kein Knopf."),
@@ -1419,7 +1419,7 @@ namespace KerbNavigator.Maneuvers
                     + "sofort mit vollem Schub brennen. SAS muss die Knotenrichtung halten: ein Pilot der Stufe 3 "
                     + "oder eine Sonde mit vollem SAS. Währenddessen weicht das Hauptfenster dem kompakten; aufgeklappt heißt der Knopf „Anhalten“, darunter steht „Einklappen“. Das Fenster darf "
                     + "zu, die Ausführung läuft weiter. Der Knopf selbst stellt keinen Wecker: die Pause fünf Minuten vor "
-                    + "dem Brennen stellt „Erinnern“, das auch im kompakten Fenster steht (Abschnitt „Manöver "
+                    + "dem Brennen stellt „Erinnern“ (Abschnitt „Manöver "
                     + "erstellen“)."),
                 new HelpSection("Langes Brennen",
                     "Ein Brennen, dessen Hälfte länger als 10° des Orbits dauert, ist lang: Die Knotenrichtung "
@@ -1628,9 +1628,9 @@ namespace KerbNavigator.Maneuvers
                     + "jeder Knoten genau ausgeführt wird; die Ausführung ist nicht genau, daher wird die Liste nach "
                     + "jeder Etappe neu berechnet. „Ausführen“ führt alle Etappen bis zum Ende aus: „Alle Etappen "
                     + "ausführen“ ist von Anfang an gesetzt; ohne das Häkchen eine Etappe, dann Halt. Mit und ohne Häkchen "
-                    + "steht „Erinnern“ unter „Annähern“, solange das Brennen der nächsten Etappe mehr als sechs Minuten "
-                    + "entfernt ist - zwischen den Etappen und während eine Etappe auf ihr Brennen wartet (dann auch im "
-                    + "kompakten Fenster): eine Pause im Wecker des Spiels fünf Minuten vor Beginn des Brennens, mit "
+                    + "steht „Erinnern“ neben „Annähern“, solange das Brennen der nächsten Etappe mehr als sechs Minuten "
+                    + "entfernt ist - zwischen den Etappen und während eine Etappe auf ihr Brennen wartet"
+                    + ": eine Pause im Wecker des Spiels fünf Minuten vor Beginn des Brennens, mit "
                     + "Meldung, ohne Ton. Zwischen den Etappen gibt es noch keinen Knoten, die Pause geht nach Plan; setzt "
                     + "„Ausführen“ den Knoten der Etappe, wandert die Pause dorthin. Nach dem Schließen der Meldung läuft "
                     + "das Spiel weiter, und der Wecker löscht sich selbst; wird der Autopilot während einer Etappe "
@@ -1741,8 +1741,8 @@ namespace KerbNavigator.Maneuvers
                     + "Dans le Réveil, il s'appelle « vaisseau -> ce que fait la manœuvre » : « transfert : Kerbin », "
                     + "« orbite 100x100 km », ou le nom de l'étape de rendez-vous. "
                     + "Le bouton fonctionne tant que la poussée est à plus de six minutes, que « Exécuter "
-                    + "tous les nœuds à la suite » soit cochée ou non ; pendant l'exécution, il est à côté de « Réduire » et "
-                    + "dans la fenêtre compacte, et le début de la poussée est alors celui d'« Exécuter la manœuvre » : "
+                    + "tous les nœuds à la suite » soit cochée ou non ; pendant l'exécution, il est à côté de « Réduire »"
+                    + ", et le début de la poussée est alors celui d'« Exécuter la manœuvre » : "
                     + "pour une poussée longue, il est plus tôt que sur la navball. Une fois le message fermé, le jeu "
                     + "reprend et le réveil s'efface de lui-même ; nœud supprimé, il s'efface aussi. « Rappel » "
                     + "n'exécute pas la manœuvre. Si le nœud a déjà un rappel, le bouton est grisé. Quand aucun rappel n'est possible, le bouton est grisé aussi ; au survol, la ligne sous les boutons dit pourquoi : la poussée est déjà en cours ou à 6 minutes ou moins. Sans nœud, pas de bouton."),
@@ -1881,7 +1881,7 @@ namespace KerbNavigator.Maneuvers
                     + "à pleine poussée. Le SAS doit tenir la direction du nœud : un pilote de niveau 3 ou une sonde "
                     + "à SAS complet. Pendant l'exécution, la fenêtre principale laisse place à la compacte ; une fois agrandie, le bouton devient « Arrêter », avec « Réduire » dessous. La fenêtre peut être "
                     + "fermée, l'exécution continue. Le bouton lui-même ne règle aucun réveil : la pause cinq minutes "
-                    + "avant la poussée, c'est « Rappel », présent aussi dans la fenêtre compacte (section « Créer une "
+                    + "avant la poussée, c'est « Rappel » (section « Créer une "
                     + "manœuvre »)."),
                 new HelpSection("Poussée longue",
                     "Une poussée dont la moitié dure plus de 10° d'orbite est longue : la direction du nœud est "
@@ -2089,9 +2089,9 @@ namespace KerbNavigator.Maneuvers
                     + "coût, plus le total - on voit le prix avant le premier nœud. Le plan suppose chaque nœud "
                     + "exécuté exactement ; l'exécution ne l'est pas, donc la liste est recalculée après chaque étape. "
                     + "« Exécuter » exécute toutes les étapes jusqu'au bout : « Exécuter toutes les étapes » est cochée "
-                    + "d'emblée ; décochée - une étape puis l'arrêt. Cochée ou non, « Rappel » est sous « Rejoindre » tant que "
+                    + "d'emblée ; décochée - une étape puis l'arrêt. Cochée ou non, « Rappel » est à côté de « Rejoindre » tant que "
                     + "la poussée de l'étape suivante est à plus de six minutes - entre les étapes comme pendant qu'une "
-                    + "étape attend sa poussée (alors aussi dans la fenêtre compacte) : une pause dans le Réveil du jeu "
+                    + "étape attend sa poussée : une pause dans le Réveil du jeu "
                     + "cinq minutes avant le début de la poussée, avec message, sans son. Entre les étapes, le nœud n'existe "
                     + "pas encore et la pause suit le plan ; quand « Exécuter » pose le nœud de l'étape, la pause passe "
                     + "dessus. Une fois le message fermé, le jeu reprend et le réveil s'efface de lui-même ; arrêter le "
@@ -2202,8 +2202,8 @@ namespace KerbNavigator.Maneuvers
                     + "En el Despertador se llama «nave -> qué hace la maniobra»: «traslado: Kerbin», «órbita 100x100 "
                     + "km» o el nombre de la etapa de encuentro. "
                     + "El botón funciona mientras falten más de seis minutos para el encendido, con «Ejecutar todos "
-                    + "los nodos seguidos» marcada o no; durante la ejecución está junto a «Contraer» y en la ventana "
-                    + "compacta, y el inicio del encendido es entonces el de «Ejecutar maniobra»: en un encendido largo "
+                    + "los nodos seguidos» marcada o no; durante la ejecución está junto a «Contraer»"
+                    + ", y el inicio del encendido es entonces el de «Ejecutar maniobra»: en un encendido largo "
                     + "es antes que en la navball. Al cerrar el mensaje, el juego continúa y la alarma se borra sola; al "
                     + "quitar el nodo también se borra. «Recordar» no ejecuta la maniobra. Si el nodo ya tiene un "
                     + "recordatorio, el botón está atenuado. Si no se puede recordar, el botón también está atenuado; al pasar el cursor, la línea bajo los botones dice por qué: el encendido ya está en curso o faltan 6 minutos o menos. Sin nodos no hay botón."),
@@ -2338,8 +2338,8 @@ namespace KerbNavigator.Maneuvers
                     + "los propulsores sólidos, que arden a pleno empuje al instante. El SAS debe mantener la "
                     + "dirección del nodo: un piloto de nivel 3 o una sonda con SAS completo. Mientras tanto la ventana principal cede el sitio a la compacta; al expandirla, el "
                     + "botón dice «Detener», con «Contraer» debajo. La ventana se puede cerrar, la ejecución sigue. "
-                    + "El botón en sí no pone alarmas: la pausa cinco minutos antes del encendido la pone «Recordar», que "
-                    + "también está en la ventana compacta (sección «Crear maniobra»)."),
+                    + "El botón en sí no pone alarmas: la pausa cinco minutos antes del encendido la pone «Recordar» "
+                    + "(sección «Crear maniobra»)."),
                 new HelpSection("Encendido largo",
                     "Un encendido cuya mitad dura más de 10° de órbita es largo: la dirección del nodo está fija "
                     + "en el espacio, pero durante el encendido la nave recorre la mayor parte de la órbita, así que "
@@ -2535,9 +2535,9 @@ namespace KerbNavigator.Maneuvers
                     + "total; así se ve el precio antes del primer nodo. El plan supone que cada nodo se ejecuta con "
                     + "exactitud; la ejecución no es exacta, por eso la lista se recalcula tras cada etapa. "
                     + "«Ejecutar» ejecuta todas las etapas hasta el final: «Ejecutar todas las etapas» viene marcada; "
-                    + "desmarcada, una etapa y se detiene. Marcada o no, «Recordar» está bajo «Acercarse» mientras falten "
+                    + "desmarcada, una etapa y se detiene. Marcada o no, «Recordar» está junto a «Acercarse» mientras falten "
                     + "más de seis minutos para el encendido de la etapa siguiente - entre etapas y mientras una etapa "
-                    + "espera su encendido (entonces también en la ventana compacta): una pausa en el Despertador del "
+                    + "espera su encendido: una pausa en el Despertador del "
                     + "juego cinco minutos antes de que empiece el encendido, con mensaje, sin sonido. Entre etapas aún no hay "
                     + "nodo, y la pausa va según el plan; cuando «Ejecutar» pone el nodo de la etapa, la pausa pasa a él. "
                     + "Al cerrar el mensaje, el juego continúa y la alarma se borra sola; al detener el piloto automático "
@@ -2643,8 +2643,8 @@ namespace KerbNavigator.Maneuvers
                     + "Nella Sveglia si chiama «veicolo -> cosa fa la manovra»: «trasferimento: Kerbin», «orbita "
                     + "100x100 km» o il nome della fase di rendezvous. "
                     + "Il pulsante funziona finché all'accensione mancano più di sei minuti, con «Esegui tutti i nodi "
-                    + "di seguito» attiva o no; durante l'esecuzione sta accanto a «Comprimi» e nella finestra "
-                    + "compatta, e l'inizio dell'accensione è allora quello di «Esegui manovra»: per un'accensione lunga "
+                    + "di seguito» attiva o no; durante l'esecuzione sta accanto a «Comprimi»"
+                    + ", e l'inizio dell'accensione è allora quello di «Esegui manovra»: per un'accensione lunga "
                     + "è prima che sulla navball. Chiuso il messaggio, il gioco riprende e la sveglia si cancella da "
                     + "sola; tolto il nodo, si cancella anche lei. «Ricorda» non esegue la manovra. Se il nodo ha già un "
                     + "promemoria, il pulsante è disattivato. Se non si può ricordare, il pulsante è disattivato anche allora; passandoci sopra, la riga sotto i pulsanti dice perché: l'accensione è già in corso o mancano 6 minuti o meno. Senza nodi niente pulsante."),
@@ -2780,7 +2780,7 @@ namespace KerbNavigator.Maneuvers
                     + "spinta. Il SAS deve tenere la direzione del nodo: un pilota di livello 3 o una sonda con SAS "
                     + "completo. Durante l'esecuzione la finestra principale lascia il posto a quella compatta; una volta espansa, il pulsante diventa «Ferma», con «Comprimi» sotto. La finestra si può chiudere, "
                     + "l'esecuzione continua. Il pulsante da solo non imposta sveglie: la pausa cinque minuti prima "
-                    + "dell'accensione la imposta «Ricorda», presente anche nella finestra compatta (sezione «Crea "
+                    + "dell'accensione la imposta «Ricorda» (sezione «Crea "
                     + "manovra»)."),
                 new HelpSection("Accensione lunga",
                     "Un'accensione la cui metà dura più di 10° d'orbita è lunga: la direzione del nodo è fissa "
@@ -2978,9 +2978,9 @@ namespace KerbNavigator.Maneuvers
                     + "totale - così il prezzo si vede prima del primo nodo. Il piano suppone ogni nodo eseguito con "
                     + "esattezza; l'esecuzione non lo è, quindi l'elenco si ricalcola dopo ogni fase. «Esegui» esegue "
                     + "tutte le fasi fino alla fine: «Esegui tutte le fasi» è già attiva; disattivata, una fase e si ferma. "
-                    + "Attiva o no, «Ricorda» è sotto «Avvicinati» finché all'accensione della fase successiva mancano "
-                    + "più di sei minuti - tra le fasi e mentre una fase attende la sua accensione (allora anche nella "
-                    + "finestra compatta): una pausa nella Sveglia del gioco cinque minuti prima dell'inizio dell'accensione, "
+                    + "Attiva o no, «Ricorda» è accanto ad «Avvicinati» finché all'accensione della fase successiva mancano "
+                    + "più di sei minuti - tra le fasi e mentre una fase attende la sua accensione"
+                    + ": una pausa nella Sveglia del gioco cinque minuti prima dell'inizio dell'accensione, "
                     + "con messaggio, senza suono. Tra le fasi il nodo non c'è ancora e la pausa segue il piano; quando "
                     + "«Esegui» mette il nodo della fase, la pausa passa su di esso. Chiuso il messaggio, il gioco "
                     + "riprende e la sveglia si cancella da sola; fermando il pilota automatico durante una fase si "
@@ -3085,7 +3085,7 @@ namespace KerbNavigator.Maneuvers
                     + "100x100 km” ou o nome da etapa do encontro. "
                     + "O botão "
                     + "funciona enquanto faltam mais de seis minutos para a queima, com “Executar todos os nós em sequência” "
-                    + "marcada ou não; durante a execução fica ao lado de “Recolher” e na janela compacta, e o início "
+                    + "marcada ou não; durante a execução fica ao lado de “Recolher”, e o início "
                     + "da queima é então o de “Executar manobra”: numa queima longa é antes do que no navball. Fechada a "
                     + "mensagem, o jogo continua e o alarme se apaga sozinho; removido o nó, ele também se apaga. "
                     + "“Lembrar” não executa a manobra. Se o nó já tem um lembrete, o botão fica esmaecido. Quando não dá para lembrar, o botão também fica esmaecido; ao passar o cursor, a linha sob os botões diz por quê: a queima já está em andamento ou faltam 6 minutos ou menos. Sem nós, sem botão."),
@@ -3209,8 +3209,8 @@ namespace KerbNavigator.Maneuvers
                     + "início da queima - é assim que se faz com propulsores sólidos, que queimam com empuxo total "
                     + "na hora. O SAS precisa manter a direção do nó: um piloto de nível 3 ou uma sonda com SAS "
                     + "completo. Durante a execução a janela principal dá lugar à compacta; expandida, o botão vira «Parar», com «Recolher» abaixo. A janela pode ser fechada, a execução "
-                    + "continua. O botão em si não coloca alarmes: a pausa cinco minutos antes da queima é do «Lembrar», que "
-                    + "também está na janela compacta (seção «Criar manobra»)."),
+                    + "continua. O botão em si não coloca alarmes: a pausa cinco minutos antes da queima é do «Lembrar» "
+                    + "(seção «Criar manobra»)."),
                 new HelpSection("Queima longa",
                     "Uma queima cuja metade dura mais de 10° da órbita é longa: a direção do nó é fixa no espaço, "
                     + "mas durante a queima a nave percorre a maior parte da órbita, então o empuxo «para o nó» no "
@@ -3398,9 +3398,9 @@ namespace KerbNavigator.Maneuvers
                     + "total - assim o preço aparece antes do primeiro nó. O plano supõe cada nó executado com "
                     + "exatidão; a execução não é exata, por isso a lista é recalculada após cada etapa. “Executar” "
                     + "executa todas as etapas até o fim: “Executar todas as etapas” já vem marcada; desmarcada, uma "
-                    + "etapa e para. Marcada ou não, “Lembrar” fica sob “Aproximar” enquanto faltam mais de seis minutos para "
-                    + "a queima da próxima etapa - entre as etapas e enquanto uma etapa espera a queima (então também na "
-                    + "janela compacta): uma pausa no Despertador do jogo cinco minutos antes do início da queima, com "
+                    + "etapa e para. Marcada ou não, “Lembrar” fica ao lado de “Aproximar” enquanto faltam mais de seis minutos para "
+                    + "a queima da próxima etapa - entre as etapas e enquanto uma etapa espera a queima"
+                    + ": uma pausa no Despertador do jogo cinco minutos antes do início da queima, com "
                     + "mensagem, sem som. Entre as etapas ainda não há nó, e a pausa segue o plano; quando “Executar” "
                     + "coloca o nó da etapa, a pausa passa para ele. Fechada a mensagem, o jogo continua e o alarme se "
                     + "apaga sozinho; parar o piloto automático durante uma etapa também o apaga. O piloto automático por "
@@ -3500,7 +3500,7 @@ namespace KerbNavigator.Maneuvers
                     + "アラームクロックでの名前は「機体 -> マニューバーの内容」です（「遷移：Kerbin」「軌道 100x100 km」、"
                     + "ランデブーなら段階名）。"
                     + "ボタンが使えるのは、噴射開始まで"
-                    + "6分を超えているときです（「すべてのノードを順に実行」のオン・オフは問いません）。実行中は「縮小」の隣とコンパクトウィンドウにあり、"
+                    + "6分を超えているときです（「すべてのノードを順に実行」のオン・オフは問いません）。実行中は「縮小」の隣にあり、"
                     + "噴射開始は「マニューバーを実行」の計算によります。長い噴射ではナビボールより早くなります。メッセージを閉じると"
                     + "ゲームが再開し、アラームは自動で削除されます。ノードを消したときも削除されます。「リマインド」はマニューバーを"
                     + "実行しません。ノードにすでに通知があればボタンは淡色になります。リマインドできないときもボタンは淡色で、カーソルを合わせるとボタンの下の行に理由が出ます：噴射がすでに始まっている、または開始まで6分以下。ノードがなければボタンはありません。"),
@@ -3608,8 +3608,8 @@ namespace KerbNavigator.Maneuvers
                     + "開始時にボタンがそのステージを自動で起動します。すぐに全推力で燃焼する固体ロケットブースター"
                     + "ではこの方法が必要です。SASがノード方向を保持できること（レベル3のパイロットか完全なSASの"
                     + "プローブ）が必要です。実行中はメインウィンドウの代わりにコンパクトウィンドウが開きます。展開するとボタンは「停止」になり、その下に「縮小」が現れます。ウィンドウを閉じても実行は続きます。"
-                    + "ボタン自体はアラームを設定しません。噴射の5分前の一時停止は「リマインド」が設定し、コンパクトウィンドウにも"
-                    + "あります（「マニューバーを作成」の項）。"),
+                    + "ボタン自体はアラームを設定しません。噴射の5分前の一時停止は「リマインド」が設定します"
+                    + "（「マニューバーを作成」の項）。"),
                 new HelpSection("長い噴射",
                     "噴射の半分が軌道の10°より長くかかる場合、それは長い噴射です。ノードの方向は空間に固定されていますが、"
                     + "噴射中に機体は軌道の大部分を進むため、最初は「ノードへ」の推力が横や後ろを向いてしまいます。"
@@ -3766,8 +3766,8 @@ namespace KerbNavigator.Maneuvers
                     + "費用がわかります。計画は各ノードが正確に実行される前提です。実際の実行は正確ではないので、"
                     + "段階ごとに一覧を計算し直します。「実行」は最後まですべての段階を実行します：「すべての段階を実行」は"
                     + "最初からオンです。オフにすると次の段階を実行して止まります。"
-                    + "オンでもオフでも、次の段階の噴射開始まで6分を超えていれば、「接近」の下に「リマインド」があります。段階の間でも、"
-                    + "段階が噴射を待っている間でも同じです（そのときはコンパクトウィンドウにもあります）。噴射開始の5分前にゲームの"
+                    + "オンでもオフでも、次の段階の噴射開始まで6分を超えていれば、「接近」の隣に「リマインド」があります。段階の間でも、"
+                    + "段階が噴射を待っている間でも同じです。噴射開始の5分前にゲームの"
                     + "アラームクロックへ一時停止を設定し、メッセージは出しますが音はありません。段階の間はまだノードがないので計画で"
                     + "設定し、「実行」が段階のノードを置くと一時停止はそのノードに移ります。メッセージを閉じるとゲームが再開し、"
                     + "アラームは自動で削除されます。段階の途中でオートパイロットを止めたときも削除されます。オートパイロット自体は"
@@ -3852,8 +3852,8 @@ namespace KerbNavigator.Maneuvers
                     + "“创建机动”会用同一对天体打开这里的“前往其他行星”，并立即创建节点。"
                     + "“执行机动”下方的“提醒”会在游戏的闹钟里设置暂停：最近节点点火开始前 5 分钟，带消息，不带提示音，也不弹出"
                     + "编辑窗口。在闹钟里它的名称是“载具 -> 机动做什么”（如“转移：Kerbin”“轨道 100x100 km”，"
-                    + "交会时为阶段名）。距点火开始超过 6 分钟时这个按钮就可用，不论是否勾选“依次执行所有节点”；执行期间它在“收起”旁边和紧凑窗口"
-                    + "里，这时点火开始按“执行机动”计算：长时间点火比导航球上的更早。关闭消息后游戏继续，闹钟自动删除；删除节点时"
+                    + "交会时为阶段名）。距点火开始超过 6 分钟时这个按钮就可用，不论是否勾选“依次执行所有节点”；执行期间它在“收起”旁边"
+                    + "，这时点火开始按“执行机动”计算：长时间点火比导航球上的更早。关闭消息后游戏继续，闹钟自动删除；删除节点时"
                     + "闹钟也会删除。“提醒”不会执行机动。节点已有提醒时按钮变灰。无法提醒时按钮同样变灰，鼠标悬停时按钮下方一行会说明原因：点火已经开始或距开始不超过 6 分钟。没有节点就没有按钮。"),
                 new HelpSection("霍曼转移",
                     "“到目标”前往游戏中的目标，在地图上或用 Kerb Spacecrafts Finder 的准星选择；目标必须绕同一天体运行。逃逸节点"
@@ -3937,7 +3937,7 @@ namespace KerbNavigator.Maneuvers
                     + "机无需事先开启：按钮会在点火开始时自行激活它们所在的级-固体助推器一点燃就全推力燃烧，正"
                     + "需要这样。SAS 必须能保持节点方向：需要 3 级飞行员或具备完整 SAS 的探测器核心。执行期间主窗口让位给紧凑窗口；展开后按"
                     + "钮变为「停止」，其下方为「收起」；可以关闭窗口，执行会继续。"
-                    + "按钮本身不设闹钟：点火前 5 分钟的暂停由“提醒”设置，紧凑窗口里也有（见“创建机动”一节）。"),
+                    + "按钮本身不设闹钟：点火前 5 分钟的暂停由“提醒”设置（见“创建机动”一节）。"),
                 new HelpSection("长时间点火",
                     "点火的一半时间超过轨道的 10° 时即为长时间点火：节点方向在空间中是固定的，而点火期间飞船沿轨道"
                     + "走过很大一段，因此开始时「朝向节点」的推力会偏向侧面和后方。按钮会沿轨道引导这种点火-保持与"
@@ -4061,8 +4061,8 @@ namespace KerbNavigator.Maneuvers
                     + "“交会”会先把交会分成若干阶段：做什么、还有多久、花费多少，以及合计-在第一个节点之前就能"
                     + "看到代价。计划假定每个节点都精确执行；实际执行并不精确，因此每完成一个阶段都会重新计算列表。"
                     + "“执行”会一直执行到结束：“执行全部阶段”默认已勾选；取消勾选则执行下一个阶段后停止。"
-                    + "无论是否勾选，只要下一阶段点火开始还在 6 分钟以后，“交会”下方就有“提醒”：阶段之间和阶段等待点火期间都有"
-                    + "（后者在紧凑窗口里也有）。点火开始前 5 分钟在游戏的闹钟里设置暂停，带消息，不带提示音。阶段之间还没有节点，"
+                    + "无论是否勾选，只要下一阶段点火开始还在 6 分钟以后，“交会”旁边就有“提醒”：阶段之间和阶段等待点火期间都有"
+                    + "。点火开始前 5 分钟在游戏的闹钟里设置暂停，带消息，不带提示音。阶段之间还没有节点，"
                     + "暂停按计划设置；“执行”放下该阶段的节点后，暂停就转到节点上。关闭消息后游戏继续，闹钟自动删除；阶段途中停止"
                     + "自动驾驶时也会删除。自动驾驶本身不设闹钟。"),
                 new HelpSection("对接",

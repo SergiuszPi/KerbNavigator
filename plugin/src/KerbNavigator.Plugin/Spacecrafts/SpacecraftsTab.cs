@@ -1577,7 +1577,7 @@ namespace KerbNavigator.Spacecrafts
             }
 
             GUILayout.BeginHorizontal();
-            bool show = GUILayout.Toggle(_filter.ShowHidden, label, _styles.Toggle, GUILayout.ExpandWidth(false));
+            bool show = _styles.Check(_filter.ShowHidden, label);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             if (show != _filter.ShowHidden)
