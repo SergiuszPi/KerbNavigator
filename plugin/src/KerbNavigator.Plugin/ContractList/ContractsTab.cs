@@ -1,0 +1,373 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using KerbNavigator.Domain.ContractList;
+using KerbNavigator.Ui;
+using UnityEngine;
+
+namespace KerbNavigator.ContractList
+{
+    /// <summary>
+    /// Вкладка Contracts - принятые контракты одним списком (2026-12-10, просьба автора: в самой игре
+    /// читать их неудобно). Строка - название и награда деньгами, клик разворачивает весь текст.
+    /// Поиск по словам и переключатель архива. Только показ: принять или отменить здесь нельзя.
+    /// </summary>
+    internal sealed class ContractsTab : NavigatorTab
+    {
+        private const float WindowHeight = 600f;
+        private const float PriceWidth = 100f;
+        private const int TaskIndent = 4;
+
+        /// <summary>Как часто перечитывать контракты: задачи отмечаются в полёте, пока окно открыто.</summary>
+        private const float RefreshSeconds = 1f;
+
+        private const string SearchField = "KerbNavigator.contracts.search";
+
+        private WindowStyles _styles;
+        private GUIStyle _search;
+        private GUIStyle _rowTitle;
+        private GUIStyle _price;
+
+        // --- Список: собирается в Update, отрисовка только читает.
+        private List<ContractCard> _all = new List<ContractCard>();
+        private List<ContractCard> _shown = new List<ContractCard>();
+        private readonly Dictionary<Guid, string> _details = new Dictionary<Guid, string>();
+        private readonly HashSet<Guid> _open = new HashSet<Guid>();
+        private string _message;
+        private float _readAt;
+        private bool _dirty = true;
+        private Lang _builtLang;
+        private Vector2 _scroll;
+
+        // --- Намерения из отрисовки.
+        private string _field = "";
+        private string _query = "";
+        private bool _archive;
+        private bool _wantArchive;
+        private Guid? _toggle;
+        private bool _typing;
+
+        private readonly TabHelp _help = new TabHelp(ContractsHelp.Texts);
+
+        public override string Title
+        {
+            get { return "Contracts"; }
+        }
+
+        public override float Height
+        {
+            get { return WindowHeight; }
+        }
+
+        public override bool HasHelp
+        {
+            get { return true; }
+        }
+
+        public override bool HelpOpen
+        {
+            get { return _help.Open; }
+            set { _help.Request(value); }
+        }
+
+        public override bool Typing
+        {
+            get { return _typing; }
+        }
+
+        /// <summary>Контракты другой игры или другого сохранения - с прежними ничего общего.</summary>
+        public override void OnSceneChange(GameScenes scene)
+        {
+            _all = new List<ContractCard>();
+            _shown = new List<ContractCard>();
+            _details.Clear();
+            _message = null;
+            _toggle = null;
+            _typing = false;
+            _dirty = true;
+            if (scene == GameScenes.MAINMENU)
+            {
+                _open.Clear();
+                _field = _query = "";
+                _archive = _wantArchive = false;
+            }
+        }
+
+        public override void OnShow(bool windowOpened)
+        {
+            _dirty = true;
+        }
+
+        public override void OnHide()
+        {
+            _typing = false;
+        }
+
+        public override void Update()
+        {
+            if (_help.Update())
+            {
+                _typing = false;
+            }
+            if (!Shown)
+            {
+                return;
+            }
+
+            bool select = false;
+            if (_toggle.HasValue)
+            {
+                if (!_open.Remove(_toggle.Value))
+                {
+                    _open.Add(_toggle.Value);
+                }
+                _toggle = null;
+                select = true;
+            }
+
+            if (_field != _query || _wantArchive != _archive)
+            {
+                _query = _field;
+                _archive = _wantArchive;
+                _scroll = Vector2.zero;
+                select = true;
+            }
+
+            if (_dirty || _builtLang != ModLanguage.Current || Time.realtimeSinceStartup - _readAt > RefreshSeconds)
+            {
+                Read();
+                select = true;
+            }
+
+            if (select)
+            {
+                Select();
+            }
+        }
+
+        private void Read()
+        {
+            _dirty = false;
+            _builtLang = ModLanguage.Current;
+            _readAt = Time.realtimeSinceStartup;
+            _details.Clear();
+            _all = ContractReader.Career && ContractReader.Ready ? ContractReader.Read() : new List<ContractCard>();
+        }
+
+        private void Select()
+        {
+            _shown = ContractBook.Select(_all, _query, _archive);
+
+            ContractsStrings s = ContractsStrings.Current;
+            _message = !ContractReader.Career ? s.CareerOnly
+                : !ContractReader.Ready ? s.Loading
+                : _shown.Count > 0 ? null
+                : _query.Trim().Length > 0 ? s.NothingFound : s.NoActive;
+
+            foreach (ContractCard card in _shown)
+            {
+                if (_open.Contains(card.Id) && !_details.ContainsKey(card.Id))
+                {
+                    _details[card.Id] = Details(card, s);
+                }
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // Отрисовка: только читает состояние и ставит намерения
+        // -------------------------------------------------------------------
+
+        public override void Draw()
+        {
+            if (_styles == null || _styles.IsStale)
+            {
+                _styles = new WindowStyles();
+                _search = new GUIStyle(_styles.TextField) { alignment = TextAnchor.MiddleLeft };
+                _rowTitle = new GUIStyle(_styles.ListLabel)
+                {
+                    wordWrap = true,
+                    alignment = TextAnchor.UpperLeft,
+                    clipping = TextClipping.Overflow,
+                };
+                _price = new GUIStyle(_styles.ListValue) { alignment = TextAnchor.UpperRight };
+            }
+
+            if (_help.Open)
+            {
+                _help.Draw(_styles, Host);
+                return;
+            }
+
+            // Ввод в поле кончается на Enter и Esc - иначе клавиши так и остались бы у окна, а не у игры.
+            Event e = Event.current;
+            if (_typing && e.type == EventType.KeyDown
+                && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.keyCode == KeyCode.Escape))
+            {
+                GUIUtility.keyboardControl = 0;
+                e.Use();
+            }
+
+            ContractsStrings s = ContractsStrings.Current;
+            RectOffset pad = _styles.Window.padding;
+            float width = Host.WindowWidth - pad.left - pad.right - Host.ScrollbarWidth - 2f;
+            float titleWidth = width - PriceWidth - _styles.Row.padding.left - _styles.Row.padding.right;
+
+            GUILayout.BeginHorizontal();
+            _styles.Caption(s.Search);
+            GUI.SetNextControlName(SearchField);
+            _field = GUILayout.TextField(_field, 60, _search, GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
+            if (_typing)
+            {
+                _styles.FieldFocus.Draw(GUILayoutUtility.GetLastRect(), false, false, false, false);
+            }
+            GUILayout.Space(10f);
+            _wantArchive = _styles.Check(_wantArchive, s.Archive);
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            GUILayout.Space(_styles.Row.padding.left);
+            GUILayout.Label(s.Name, _styles.MutedLabel, GUILayout.Width(titleWidth));
+            GUILayout.FlexibleSpace();
+            GUILayout.Label(s.Reward, _styles.MutedLabel);
+            GUILayout.Space(Host.ScrollbarWidth + _styles.Row.padding.right);
+            GUILayout.EndHorizontal();
+
+            _scroll = GUILayout.BeginScrollView(_scroll, false, false,
+                GUIStyle.none, _styles.VerticalScrollbar, GUILayout.ExpandHeight(true));
+            if (_message != null)
+            {
+                GUILayout.Label(_message, _styles.Paragraph, GUILayout.Width(width));
+            }
+            foreach (ContractCard card in _shown)
+            {
+                DrawCard(card, s, width, titleWidth);
+            }
+            GUILayout.EndScrollView();
+
+            if (e.type == EventType.Repaint)
+            {
+                _typing = GUI.GetNameOfFocusedControl() == SearchField;
+            }
+        }
+
+        private void DrawCard(ContractCard card, ContractsStrings s, float width, float titleWidth)
+        {
+            bool open = _open.Contains(card.Id);
+
+            GUILayout.BeginHorizontal(open ? _styles.RowActive : _styles.Row, GUILayout.Width(width));
+            string title = (open ? "- " : "+ ") + card.Title;
+            if (card.Status != ContractStatus.Active)
+            {
+                title += "  <color=#9EA3AD>(" + StatusName(card.Status, s) + ")</color>";
+            }
+            GUILayout.Label(title, _rowTitle, GUILayout.Width(titleWidth));
+            GUILayout.FlexibleSpace();
+            GUILayout.Label(Number(card.Funds), _price, GUILayout.Width(PriceWidth));
+            GUILayout.EndHorizontal();
+
+            // Кнопка без вида поверх строки: нажимается вся, вместе с ценой.
+            if (GUI.Button(GUILayoutUtility.GetLastRect(), GUIContent.none, GUIStyle.none))
+            {
+                _toggle = card.Id;
+                GUIUtility.keyboardControl = 0;
+            }
+
+            string details;
+            if (open && _details.TryGetValue(card.Id, out details))
+            {
+                GUILayout.Label(details, _styles.Paragraph, GUILayout.Width(width));
+            }
+        }
+
+        // -------------------------------------------------------------------
+        // Текст развёрнутого контракта - один абзац, собирается в Update
+        // -------------------------------------------------------------------
+
+        private static string Details(ContractCard card, ContractsStrings s)
+        {
+            var text = new StringBuilder();
+            Block(text, card.Agent);
+            Block(text, card.Description);
+            Block(text, card.Synopsis);
+
+            if (card.Tasks.Count > 0)
+            {
+                text.Append("<color=#FF991A>").Append(s.Tasks).Append("</color>\n");
+                foreach (ContractTask task in card.Tasks)
+                {
+                    // Отступ пробелами: абзац один, а вложенность видна.
+                    string indent = new string(' ', task.Depth * TaskIndent);
+                    string mark = task.Mark == TaskMark.Done ? "<color=#73E073>[+]</color> "
+                        : task.Mark == TaskMark.Failed ? "<color=#FF6666>[x]</color> " : "[ ] ";
+                    text.Append(indent).Append(mark).Append(task.Title);
+                    if (task.Optional)
+                    {
+                        text.Append(" (").Append(s.Optional).Append(')');
+                    }
+                    text.Append('\n');
+                    if (task.Notes.Length > 0)
+                    {
+                        text.Append(indent).Append("    ").Append(task.Notes.Trim()).Append('\n');
+                    }
+                }
+                text.Append('\n');
+            }
+
+            Block(text, card.Notes);
+
+            Line(text, s.Funds, card.Funds);
+            Line(text, s.Advance, card.Advance);
+            Line(text, s.Science, card.Science);
+            Line(text, s.Reputation, card.Reputation);
+            if (card.Deadline > 0)
+            {
+                text.Append(s.Deadline).Append(": ").Append(Date(card.Deadline)).Append('\n');
+            }
+            if (card.Status != ContractStatus.Active && card.Finished > 0)
+            {
+                text.Append(StatusName(card.Status, s)).Append(": ").Append(Date(card.Finished)).Append('\n');
+            }
+
+            return text.ToString().TrimEnd();
+        }
+
+        private static void Block(StringBuilder text, string block)
+        {
+            if (!string.IsNullOrEmpty(block) && block.Trim().Length > 0)
+            {
+                text.Append(block.Trim()).Append("\n\n");
+            }
+        }
+
+        private static void Line(StringBuilder text, string name, double value)
+        {
+            if (Math.Abs(value) >= 0.5)
+            {
+                text.Append(name).Append(": <color=#8CD9FF>").Append(Number(value)).Append("</color>\n");
+            }
+        }
+
+        private static string Number(double value)
+        {
+            return value.ToString("N0", CultureInfo.InvariantCulture);
+        }
+
+        private static string Date(double time)
+        {
+            return KSPUtil.dateTimeFormatter.PrintDateCompact(time, false, false);
+        }
+
+        private static string StatusName(ContractStatus status, ContractsStrings s)
+        {
+            switch (status)
+            {
+                case ContractStatus.Completed: return s.Completed;
+                case ContractStatus.Failed: return s.Failed;
+                case ContractStatus.Cancelled: return s.Cancelled;
+                case ContractStatus.Expired: return s.Expired;
+                default: return "";
+            }
+        }
+    }
+}

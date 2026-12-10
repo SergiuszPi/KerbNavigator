@@ -278,7 +278,7 @@ namespace KerbNavigator.Spacecrafts
 
         public override string Title
         {
-            get { return "Kerb Spacecrafts Finder"; }
+            get { return "Spacecrafts Finder"; }
         }
 
         public override float Height

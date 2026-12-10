@@ -1,0 +1,136 @@
+using System;
+using System.Collections.Generic;
+
+namespace KerbNavigator.Domain.ContractList
+{
+    // Пространство имён - не «Contracts»: так называется пространство самой игры, и своё затенило бы его.
+
+    /// <summary>Состояние контракта. Только принятые: предложенные в Центре управления на вкладке не показываются.</summary>
+    public enum ContractStatus
+    {
+        Active,
+        Completed,
+        Failed,
+        Cancelled,
+        Expired,
+    }
+
+    /// <summary>Отметка задачи контракта.</summary>
+    public enum TaskMark
+    {
+        Open,
+        Done,
+        Failed,
+    }
+
+    /// <summary>Задача контракта. Вложенность - числом: список показывается плоским с отступом.</summary>
+    public sealed class ContractTask
+    {
+        public string Title = "";
+        public string Notes = "";
+        public TaskMark Mark;
+        public int Depth;
+        public bool Optional;
+    }
+
+    /// <summary>Снимок одного контракта простыми типами - его собирает плагин из игры.</summary>
+    public sealed class ContractCard
+    {
+        public Guid Id;
+        public ContractStatus Status;
+        public string Title = "";
+        public string Agent = "";
+        public string Synopsis = "";
+        public string Description = "";
+        public string Notes = "";
+        public List<ContractTask> Tasks = new List<ContractTask>();
+
+        /// <summary>Награда за выполнение - уже с поправками стратегий, как её считает игра.</summary>
+        public double Funds;
+        public double Advance;
+        public double Science;
+        public double Reputation;
+
+        /// <summary>Время игры, секунды. 0 - срока нет.</summary>
+        public double Deadline;
+
+        /// <summary>Когда закончен - по нему сортируется архив.</summary>
+        public double Finished;
+    }
+
+    /// <summary>Что показывать в списке и в каком порядке.</summary>
+    public static class ContractBook
+    {
+        /// <summary>
+        /// Активные - в том порядке, в каком их отдала игра. С <paramref name="archive"/> за ними
+        /// завершённые, свежие первыми. <paramref name="query"/> - слова через пробел, найтись должны
+        /// все, в любом из текстов контракта.
+        /// </summary>
+        public static List<ContractCard> Select(IList<ContractCard> cards, string query, bool archive)
+        {
+            string[] words = Words(query);
+            var active = new List<ContractCard>();
+            var finished = new List<ContractCard>();
+            foreach (ContractCard card in cards)
+            {
+                bool isActive = card.Status == ContractStatus.Active;
+                if (!isActive && !archive)
+                {
+                    continue;
+                }
+                if (words.Length > 0 && !Matches(card, words))
+                {
+                    continue;
+                }
+                (isActive ? active : finished).Add(card);
+            }
+
+            // List.Sort не сохраняет порядок равных, поэтому ничья решается номером в исходном списке.
+            var order = new Dictionary<ContractCard, int>();
+            for (int i = 0; i < finished.Count; i++)
+            {
+                order[finished[i]] = i;
+            }
+            finished.Sort((a, b) =>
+            {
+                int byTime = b.Finished.CompareTo(a.Finished);
+                return byTime != 0 ? byTime : order[a].CompareTo(order[b]);
+            });
+
+            active.AddRange(finished);
+            return active;
+        }
+
+        private static string[] Words(string query)
+        {
+            return Fold(query).Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        /// <summary>Регистр и «ё» поиску не важны.</summary>
+        private static string Fold(string text)
+        {
+            return string.IsNullOrEmpty(text) ? "" : text.ToUpperInvariant().Replace('Ё', 'Е');
+        }
+
+        private static bool Matches(ContractCard card, string[] words)
+        {
+            var texts = new List<string> { card.Title, card.Agent, card.Synopsis, card.Description, card.Notes };
+            foreach (ContractTask task in card.Tasks)
+            {
+                texts.Add(task.Title);
+                texts.Add(task.Notes);
+            }
+
+            // Перевод строки между текстами: слово не должно найтись на их стыке.
+            string all = Fold(string.Join("\n", texts.ToArray()));
+            foreach (string word in words)
+            {
+                if (all.IndexOf(word, StringComparison.Ordinal) < 0)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+}

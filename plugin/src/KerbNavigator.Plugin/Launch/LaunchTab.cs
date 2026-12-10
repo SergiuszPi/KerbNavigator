@@ -235,7 +235,7 @@ namespace KerbNavigator.Launch
 
         public override string Title
         {
-            get { return "Kerb Window Finder"; }
+            get { return "Window Finder"; }
         }
 
         public override float Height

@@ -402,7 +402,7 @@ namespace KerbNavigator.Maneuvers
 
         public override string Title
         {
-            get { return "Kerb Maneuvers"; }
+            get { return "Maneuvers"; }
         }
 
         public override float Height

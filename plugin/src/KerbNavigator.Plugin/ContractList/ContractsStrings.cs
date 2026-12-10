@@ -1,0 +1,113 @@
+using System.Collections.Generic;
+using KerbNavigator.Ui;
+
+namespace KerbNavigator.ContractList
+{
+    /// <summary>
+    /// Строки вкладки Contracts на десяти языках окна. Поля вместо ключей: пропущенный перевод не
+    /// соберётся, а двойного ключа, который бросает только в игре, быть не может.
+    /// </summary>
+    internal sealed class ContractsStrings
+    {
+        public string Search, Archive, Name, Reward, NoActive, NothingFound, CareerOnly, Loading;
+        public string Tasks, Optional, Funds, Advance, Science, Reputation, Deadline;
+        public string Completed, Failed, Cancelled, Expired;
+
+        public static ContractsStrings Current
+        {
+            get
+            {
+                ContractsStrings found;
+                return All.TryGetValue(ModLanguage.Current, out found) ? found : All[Lang.English];
+            }
+        }
+
+        private static readonly Dictionary<Lang, ContractsStrings> All = new Dictionary<Lang, ContractsStrings>
+        {
+            { Lang.English, new ContractsStrings {
+                Search = "Search:", Archive = "Show archive", Name = "Contract", Reward = "Funds",
+                NoActive = "No active contracts.", NothingFound = "Nothing found.",
+                CareerOnly = "Contracts exist only in career mode.", Loading = "The game is still loading contracts.",
+                Tasks = "Objectives", Optional = "optional", Funds = "Funds", Advance = "Advance",
+                Science = "Science", Reputation = "Reputation", Deadline = "Deadline",
+                Completed = "Completed", Failed = "Failed", Cancelled = "Cancelled", Expired = "Expired",
+            } },
+            { Lang.Russian, new ContractsStrings {
+                Search = "Поиск:", Archive = "Показать архив", Name = "Контракт", Reward = "Деньги",
+                NoActive = "Активных контрактов нет.", NothingFound = "Ничего не найдено.",
+                CareerOnly = "Контракты есть только в режиме карьеры.", Loading = "Игра ещё загружает контракты.",
+                Tasks = "Задачи", Optional = "по желанию", Funds = "Деньги", Advance = "Аванс",
+                Science = "Наука", Reputation = "Репутация", Deadline = "Срок",
+                Completed = "Выполнен", Failed = "Провален", Cancelled = "Отменён", Expired = "Просрочен",
+            } },
+            { Lang.Polish, new ContractsStrings {
+                Search = "Szukaj:", Archive = "Pokaż archiwum", Name = "Kontrakt", Reward = "Fundusze",
+                NoActive = "Brak aktywnych kontraktów.", NothingFound = "Nic nie znaleziono.",
+                CareerOnly = "Kontrakty są tylko w trybie kariery.", Loading = "Gra jeszcze wczytuje kontrakty.",
+                Tasks = "Zadania", Optional = "opcjonalne", Funds = "Fundusze", Advance = "Zaliczka",
+                Science = "Nauka", Reputation = "Reputacja", Deadline = "Termin",
+                Completed = "Wykonany", Failed = "Nieudany", Cancelled = "Anulowany", Expired = "Przeterminowany",
+            } },
+            { Lang.German, new ContractsStrings {
+                Search = "Suche:", Archive = "Archiv zeigen", Name = "Vertrag", Reward = "Geld",
+                NoActive = "Keine aktiven Verträge.", NothingFound = "Nichts gefunden.",
+                CareerOnly = "Verträge gibt es nur im Karrieremodus.", Loading = "Das Spiel lädt die Verträge noch.",
+                Tasks = "Ziele", Optional = "optional", Funds = "Geld", Advance = "Vorschuss",
+                Science = "Wissenschaft", Reputation = "Ruf", Deadline = "Frist",
+                Completed = "Erfüllt", Failed = "Gescheitert", Cancelled = "Abgebrochen", Expired = "Abgelaufen",
+            } },
+            { Lang.French, new ContractsStrings {
+                Search = "Recherche :", Archive = "Afficher les archives", Name = "Contrat", Reward = "Fonds",
+                NoActive = "Aucun contrat actif.", NothingFound = "Aucun résultat.",
+                CareerOnly = "Les contrats n'existent qu'en mode carrière.",
+                Loading = "Le jeu charge encore les contrats.",
+                Tasks = "Objectifs", Optional = "facultatif", Funds = "Fonds", Advance = "Avance",
+                Science = "Science", Reputation = "Réputation", Deadline = "Échéance",
+                Completed = "Réussi", Failed = "Échoué", Cancelled = "Annulé", Expired = "Expiré",
+            } },
+            { Lang.Spanish, new ContractsStrings {
+                Search = "Buscar:", Archive = "Ver archivo", Name = "Contrato", Reward = "Fondos",
+                NoActive = "No hay contratos activos.", NothingFound = "No se encontró nada.",
+                CareerOnly = "Los contratos solo existen en el modo carrera.",
+                Loading = "El juego aún está cargando los contratos.",
+                Tasks = "Objetivos", Optional = "opcional", Funds = "Fondos", Advance = "Anticipo",
+                Science = "Ciencia", Reputation = "Reputación", Deadline = "Plazo",
+                Completed = "Cumplido", Failed = "Fallido", Cancelled = "Cancelado", Expired = "Vencido",
+            } },
+            { Lang.Italian, new ContractsStrings {
+                Search = "Cerca:", Archive = "Mostra archivio", Name = "Contratto", Reward = "Fondi",
+                NoActive = "Nessun contratto attivo.", NothingFound = "Nessun risultato.",
+                CareerOnly = "I contratti esistono solo in modalità carriera.",
+                Loading = "Il gioco sta ancora caricando i contratti.",
+                Tasks = "Obiettivi", Optional = "facoltativo", Funds = "Fondi", Advance = "Anticipo",
+                Science = "Scienza", Reputation = "Reputazione", Deadline = "Scadenza",
+                Completed = "Completato", Failed = "Fallito", Cancelled = "Annullato", Expired = "Scaduto",
+            } },
+            { Lang.Portuguese, new ContractsStrings {
+                Search = "Buscar:", Archive = "Mostrar arquivo", Name = "Contrato", Reward = "Fundos",
+                NoActive = "Nenhum contrato ativo.", NothingFound = "Nada encontrado.",
+                CareerOnly = "Os contratos só existem no modo carreira.",
+                Loading = "O jogo ainda está carregando os contratos.",
+                Tasks = "Objetivos", Optional = "opcional", Funds = "Fundos", Advance = "Adiantamento",
+                Science = "Ciência", Reputation = "Reputação", Deadline = "Prazo",
+                Completed = "Cumprido", Failed = "Falhou", Cancelled = "Cancelado", Expired = "Expirado",
+            } },
+            { Lang.Japanese, new ContractsStrings {
+                Search = "検索:", Archive = "アーカイブも表示", Name = "契約", Reward = "資金",
+                NoActive = "進行中の契約はありません。", NothingFound = "見つかりません。",
+                CareerOnly = "契約はキャリアモードにしかありません。", Loading = "契約を読み込み中です。",
+                Tasks = "目標", Optional = "任意", Funds = "資金", Advance = "前金",
+                Science = "サイエンス", Reputation = "評判", Deadline = "期限",
+                Completed = "達成", Failed = "失敗", Cancelled = "取消", Expired = "期限切れ",
+            } },
+            { Lang.Chinese, new ContractsStrings {
+                Search = "搜索:", Archive = "显示存档合同", Name = "合同", Reward = "资金",
+                NoActive = "没有进行中的合同。", NothingFound = "没有找到。",
+                CareerOnly = "只有生涯模式才有合同。", Loading = "游戏仍在载入合同。",
+                Tasks = "目标", Optional = "可选", Funds = "资金", Advance = "预付款",
+                Science = "科学点", Reputation = "声望", Deadline = "期限",
+                Completed = "已完成", Failed = "已失败", Cancelled = "已取消", Expired = "已过期",
+            } },
+        };
+    }
+}

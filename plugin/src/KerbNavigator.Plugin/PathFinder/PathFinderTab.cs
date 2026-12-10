@@ -230,7 +230,7 @@ namespace KerbNavigator.PathFinder
 
         public override string Title
         {
-            get { return "Kerb Path Finder"; }
+            get { return "Path Finder"; }
         }
 
         public override bool HasHelp

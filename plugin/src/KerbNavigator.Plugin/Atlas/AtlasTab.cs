@@ -142,7 +142,7 @@ namespace KerbNavigator.Atlas
 
         public override string Title
         {
-            get { return "Kerb Atlas"; }
+            get { return "Atlas"; }
         }
 
         public override float Height

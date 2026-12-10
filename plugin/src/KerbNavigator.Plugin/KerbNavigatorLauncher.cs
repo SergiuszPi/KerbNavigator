@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using KerbNavigator.Atlas;
+using KerbNavigator.ContractList;
 using KerbNavigator.Domain;
 using KerbNavigator.Launch;
 using KerbNavigator.Maneuvers;
@@ -180,6 +181,7 @@ namespace KerbNavigator
             new ManeuversTab(),
             new LaunchTab(),
             new PathFinderTab(),
+            new ContractsTab(),
             new AtlasTab(),
         };
 
@@ -1157,8 +1159,8 @@ namespace KerbNavigator
         }
 
         /// <summary>
-        /// Ярлыки вкладок - по ширине названий: четыре поровну не влезают,
-        /// «Kerb Spacecrafts Finder» вдвое длиннее «Kerb Atlas». Лишняя ширина
+        /// Ярлыки вкладок - по ширине названий: пять поровну не влезали,
+        /// «Spacecrafts Finder» втрое длиннее «Atlas». Лишняя ширина
         /// делится поровну; не хватает - шрифт ярлыков мельче, пока не влезет.
         /// Недоступная в этой сцене вкладка бледная и не нажимается, но место
         /// своё держит: ярлыки не прыгают при входе в редактор.

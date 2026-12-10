@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Интеграция с игрой: одна кнопка на панели, одно окно на IMGUI и пять
+    Интеграция с игрой: одна кнопка на панели, одно окно на IMGUI и шесть
     вкладок в нём - Kerb Spacecrafts Finder, Kerb Path Finder, Kerb Window
-    Finder, Kerb Maneuvers, Kerb Atlas. Код первых двух перенесён из
+    Finder, Kerb Maneuvers, Contracts, Kerb Atlas. Код первых двух перенесён из
     одноимённых плагинов, каждый в своё пространство имён
     (KerbNavigator.Spacecrafts, KerbNavigator.PathFinder).
 
