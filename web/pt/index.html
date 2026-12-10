@@ -63,6 +63,7 @@
         <li><a href="#mod-path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17C15 17 9 7 16.5 6.5"/></svg><span><b>Path Finder</b><small>Delta-v passo a passo</small></span></a></li>
         <li><a href="#mod-windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span><b>Windows</b><small>Contagem das janelas</small></span></a></li>
         <li><a href="#mod-maneuvers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4 3 5 8 3 13H9C7 11 8 6 12 3Z"/><circle cx="12" cy="10" r="1.8"/><path d="m9 13-3 4v2l3-2m6-4 3 4v2l-3-2M12 19v2"/></svg><span><b>Maneuvers</b><small>Nós e autopilotos</small></span></a></li>
+        <li><a href="#mod-contracts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/><path d="M9 11h7M9 15h7M9 7h4"/></svg><span><b>Contracts</b><small>Contratos aceitos à mão</small></span></a></li>
         <li><a href="#mod-atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-20 12 12)"/></svg><span><b>Atlas</b><small>Todos os corpos do seu jogo</small></span></a></li>
       </ul>
       <p class="eyebrow">Kerbal Space Program &bull; Mod de navegação</p>
@@ -87,47 +88,55 @@
 
       <div class="p p-info">
     <section id="tabs">
-      <h2>Cinco abas, uma janela</h2>
+      <h2>Seis abas, uma janela</h2>
       <div class="tabs">
 
         <article class="tab" id="mod-spacecrafts">
           <div>
-            <h3>Kerb Spacecrafts Finder</h3>
+            <h3>Spacecrafts Finder</h3>
             <p>Uma lista das suas naves com busca, salto até a nave e limpeza de destroços e de jogos salvos antigos.</p>
           </div>
-          <figure class="shot"><img src="../img/pt/spacecrafts.png" alt="Aba Kerb Spacecrafts Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pt/spacecrafts.png" alt="Aba Spacecrafts Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
         <article class="tab" id="mod-path">
           <div>
-            <h3>Kerb Path Finder</h3>
+            <h3>Path Finder</h3>
             <p>Um planejador de delta-v: uma rota entre corpos com o custo passo a passo, levando em conta as janelas de lançamento. Funciona com o sistema original e com pacotes de planetas: os números dos corpos de um pacote são calculados a partir do seu jogo.</p>
           </div>
-          <figure class="shot"><img src="../img/pt/path.png" alt="Aba Kerb Path Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pt/path.png" alt="Aba Path Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
         <article class="tab" id="mod-windows">
           <div>
-            <h3>Kerb Window Finder</h3>
+            <h3>Window Finder</h3>
             <p>Janelas de lançamento com contagem regressiva: quando abre a próxima transferência e quanto ela custa.</p>
           </div>
-          <figure class="shot"><img src="../img/pt/windows.png" alt="Aba Kerb Window Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pt/windows.png" alt="Aba Window Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
         <article class="tab" id="mod-maneuvers">
           <div>
-            <h3>Kerb Maneuvers</h3>
+            <h3>Maneuvers</h3>
             <p>Nós de manobra e sua execução, além de autopilotos para subida, pouso, direção do rover, encontro e acoplagem. Nos modos carreira e ciência, os recursos são liberados com a árvore tecnológica.</p>
           </div>
-          <figure class="shot"><img src="../img/pt/maneuvers.png" alt="Aba Kerb Maneuvers" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pt/maneuvers.png" alt="Aba Maneuvers" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab" id="mod-contracts">
+          <div>
+            <h3>Contracts</h3>
+            <p>Os contratos aceitos em uma lista: título e recompensa em fundos, o texto inteiro com um clique, busca por palavras e um arquivo dos encerrados.</p>
+          </div>
+          <figure class="shot"><img src="../img/en/contracts.png" alt="Aba Contracts" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
           <div>
-            <h3>Kerb Atlas</h3>
+            <h3>Atlas</h3>
             <p>Uma referência dos corpos celestes: parâmetros lidos do seu jogo, uma breve história de cada corpo e uma marca «Visitado».</p>
           </div>
-          <figure class="shot"><img src="../img/pt/atlas.png" alt="Aba Kerb Atlas" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pt/atlas.png" alt="Aba Atlas" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
       </div>
@@ -148,7 +157,7 @@
             <h3>Ajuda em cada aba</h3>
             <p>O botão «?» no cabeçalho abre uma explicação da aba atual: o que ela mostra, como ler os números e para que serve cada elemento. A ajuda existe nos dez idiomas.</p>
           </div>
-          <figure class="shot"><img src="../img/pt/atlas-help.png" alt="A ajuda integrada da aba Kerb Atlas" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pt/atlas-help.png" alt="A ajuda integrada da aba Atlas" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
       </div>
     </section>

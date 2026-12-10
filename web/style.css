@@ -99,7 +99,7 @@ a:hover { text-decoration-thickness: 2px; }
 .banner { position: relative; overflow: hidden; background: #070b1a url("img/space.svg") right center / cover no-repeat; color: #fff; }
 .banner .wrap { position: relative; padding-top: 20px; padding-bottom: 34px; }
 .art { position: absolute; right: 0; bottom: 0; width: min(42%, 420px); pointer-events: none; }
-.strip { list-style: none; margin: 0 0 46px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.strip { list-style: none; margin: 0 0 46px; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
 .strip a {
   display: flex;
   gap: 10px;

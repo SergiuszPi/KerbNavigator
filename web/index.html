@@ -63,6 +63,7 @@
         <li><a href="#mod-path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17C15 17 9 7 16.5 6.5"/></svg><span><b>Path Finder</b><small>Delta-v, step by step</small></span></a></li>
         <li><a href="#mod-windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span><b>Windows</b><small>Launch window countdown</small></span></a></li>
         <li><a href="#mod-maneuvers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4 3 5 8 3 13H9C7 11 8 6 12 3Z"/><circle cx="12" cy="10" r="1.8"/><path d="m9 13-3 4v2l3-2m6-4 3 4v2l-3-2M12 19v2"/></svg><span><b>Maneuvers</b><small>Nodes and autopilots</small></span></a></li>
+        <li><a href="#mod-contracts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/><path d="M9 11h7M9 15h7M9 7h4"/></svg><span><b>Contracts</b><small>Accepted contracts at hand</small></span></a></li>
         <li><a href="#mod-atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-20 12 12)"/></svg><span><b>Atlas</b><small>Every body of your game</small></span></a></li>
       </ul>
       <p class="eyebrow">Kerbal Space Program &bull; Navigation mod</p>
@@ -87,47 +88,55 @@
 
       <div class="p p-info">
     <section id="tabs">
-      <h2>Five tabs, one window</h2>
+      <h2>Six tabs, one window</h2>
       <div class="tabs">
 
         <article class="tab" id="mod-spacecrafts">
           <div>
-            <h3>Kerb Spacecrafts Finder</h3>
+            <h3>Spacecrafts Finder</h3>
             <p>A list of your vessels with search, a jump to the vessel, and cleanup of debris and old saves.</p>
           </div>
-          <figure class="shot"><img src="img/en/spacecrafts.png" alt="Kerb Spacecrafts Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/spacecrafts.png" alt="Spacecrafts Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
         <article class="tab" id="mod-path">
           <div>
-            <h3>Kerb Path Finder</h3>
+            <h3>Path Finder</h3>
             <p>A delta-v planner: a route between bodies priced step by step, with launch windows taken into account. Works with the stock system and with planet packs - numbers for pack bodies are computed from your game.</p>
           </div>
-          <figure class="shot"><img src="img/en/path.png" alt="Kerb Path Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/path.png" alt="Path Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
         <article class="tab" id="mod-windows">
           <div>
-            <h3>Kerb Window Finder</h3>
+            <h3>Window Finder</h3>
             <p>Launch windows with a countdown, so you know when the next transfer opens and what it costs.</p>
           </div>
-          <figure class="shot"><img src="img/en/windows.png" alt="Kerb Window Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/windows.png" alt="Window Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
         <article class="tab" id="mod-maneuvers">
           <div>
-            <h3>Kerb Maneuvers</h3>
+            <h3>Maneuvers</h3>
             <p>Maneuver nodes and their execution, plus autopilots for ascent, landing, rover driving, rendezvous and docking. Features unlock with the tech tree in career and science modes.</p>
           </div>
-          <figure class="shot"><img src="img/en/maneuvers.png" alt="Kerb Maneuvers tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/maneuvers.png" alt="Maneuvers tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
+
+        <article class="tab" id="mod-contracts">
+          <div>
+            <h3>Contracts</h3>
+            <p>Your accepted contracts in one list: the title and the funds reward, the whole text on click, search by words and an archive of finished ones.</p>
+          </div>
+          <figure class="shot"><img src="img/en/contracts.png" alt="Contracts tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
           <div>
-            <h3>Kerb Atlas</h3>
+            <h3>Atlas</h3>
             <p>A reference for the bodies: parameters read from your game, a short story of each body, and a "Visited" mark.</p>
           </div>
-          <figure class="shot"><img src="img/en/atlas.png" alt="Kerb Atlas tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/atlas.png" alt="Atlas tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
       </div>
@@ -148,7 +157,7 @@
             <h3>Help on every tab</h3>
             <p>The "?" button in the header opens an explanation of the current tab: what it shows, how to read the numbers and what each control does. The same help is in all ten languages.</p>
           </div>
-          <figure class="shot"><img src="img/en/atlas-help.png" alt="The built-in help of the Kerb Atlas tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/atlas-help.png" alt="The built-in help of the Atlas tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
       </div>
     </section>
