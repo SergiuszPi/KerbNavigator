@@ -236,6 +236,11 @@ namespace KerbNavigator.Maneuvers
         private Moment? _pendingWhen;
         private NodeChoice _incWhere = NodeChoice.Cheapest;
         private NodeChoice? _pendingWhere;
+
+        /// <summary>"Взять по цели" у наклонения (2026-12-10): поворот в плоскость цели, а не к числу из поля.</summary>
+        private bool _incToTarget;
+        private bool? _pendingIncToTarget;
+        private string _targetInclination = "-";
         private bool _all;
         private bool? _pendingAll;
         private bool? _pendingSafeTurn;
@@ -883,6 +888,12 @@ namespace KerbNavigator.Maneuvers
                 _pendingWhere = null;
                 _dirty = true;
             }
+            if (_pendingIncToTarget.HasValue)
+            {
+                _incToTarget = _pendingIncToTarget.Value;
+                _pendingIncToTarget = null;
+                _dirty = true;
+            }
             if (_pendingReturnFlat.HasValue)
             {
                 _returnFlat = _pendingReturnFlat.Value;
@@ -1230,6 +1241,25 @@ namespace KerbNavigator.Maneuvers
                 }
 
                 case Operation.Inclination:
+                    if (_incToTarget)
+                    {
+                        ITargetable planeTarget = PlaneTarget(orbit, out error);
+                        if (planeTarget == null)
+                        {
+                            return error;
+                        }
+                        Vec3 rt, vt;
+                        NodePlanner.StateOf(planeTarget.GetOrbit())(Planetarium.GetUniversalTime(), out rt, out vt);
+                        Vec3 targetNormal = Vec3.Cross(rt, vt);
+                        error = PlaneNodeTime(shape, targetNormal, earliest, out t);
+                        if (error != null)
+                        {
+                            return error;
+                        }
+                        shape.StateAt(t, out r, out v);
+                        trouble = Rendezvous.ToPlane(r, v, targetNormal, out dv);
+                        break;
+                    }
                     if (!Parse(_inclination, out value) || value < 0.0 || value > 180.0)
                     {
                         return T("badInclination");
@@ -1471,6 +1501,45 @@ namespace KerbNavigator.Maneuvers
                 return null;
             }
             return target;
+        }
+
+        /// <summary>Цель, чью плоскость можно взять: есть и обращается вокруг того же тела. Нет - надпись почему.</summary>
+        private ITargetable PlaneTarget(Orbit orbit, out string error)
+        {
+            error = null;
+            ITargetable target = FlightGlobals.fetch != null ? FlightGlobals.fetch.VesselTarget : null;
+            Orbit targetOrbit = target != null ? target.GetOrbit() : null;
+            if (targetOrbit == null)
+            {
+                error = T("noTarget");
+                return null;
+            }
+            if (targetOrbit.referenceBody != orbit.referenceBody)
+            {
+                error = string.Format(T("incTargetOther"), TargetName(target), Name(orbit.referenceBody.bodyName));
+                return null;
+            }
+            return target;
+        }
+
+        /// <summary>
+        /// Узел на пересечении с плоскостью цели: ближайший или тот, где дешевле. Плоскости совпадают -
+        /// поворачивать нечего; встречные (180°) линии пересечения не имеют - годится любая точка.
+        /// </summary>
+        private string PlaneNodeTime(OrbitShape shape, Vec3 targetNormal, double earliest, out double time)
+        {
+            time = earliest;
+            double tilt = Rendezvous.RelativeInclination(shape.Normal, targetNormal);
+            if (tilt < 0.01)
+            {
+                return T("incSamePlane");
+            }
+            if (tilt > 179.99)
+            {
+                return null;
+            }
+            time = Rendezvous.NextRelativeNode(shape, targetNormal, earliest, _incWhere == NodeChoice.Cheapest);
+            return double.IsNaN(time) ? T("tNoNode") : null;
         }
 
         private string TargetName(ITargetable target)
@@ -2347,7 +2416,18 @@ namespace KerbNavigator.Maneuvers
                     break;
                 case Operation.Inclination:
                     _note = T("incNote");
-                    if (!Parse(_inclination, out value) || value < 0.0 || value > 180.0)
+                    if (_incToTarget)
+                    {
+                        _note = T("incTargetNote");
+                        ITargetable planeTarget = orbit != null ? PlaneTarget(orbit, out error) : null;
+                        _targetInclination = planeTarget != null
+                            ? Number(planeTarget.GetOrbit().inclination, "0.#") : "-";
+                        if (error != null)
+                        {
+                            _note = error;
+                        }
+                    }
+                    else if (!Parse(_inclination, out value) || value < 0.0 || value > 180.0)
                     {
                         error = T("badInclination");
                     }
@@ -3415,7 +3495,23 @@ namespace KerbNavigator.Maneuvers
                     break;
 
                 case Operation.Inclination:
-                    _inclination = DrawField(_styles, "inclination", T("newInc"), _inclination, "°", width);
+                    // С "Взять по цели" поле бледное и показывает наклонение цели; набранное число ждёт.
+                    bool enabled = GUI.enabled;
+                    GUI.enabled = enabled && !_incToTarget;
+                    if (_incToTarget)
+                    {
+                        DrawField(_styles, "inclination", T("newInc"), _targetInclination, "°", width);
+                    }
+                    else
+                    {
+                        _inclination = DrawField(_styles, "inclination", T("newInc"), _inclination, "°", width);
+                    }
+                    GUI.enabled = enabled;
+                    bool toTarget = _styles.Check(_incToTarget, T("incToTarget"), width);
+                    if (toTarget != _incToTarget)
+                    {
+                        _pendingIncToTarget = toTarget;
+                    }
                     GUILayout.Space(4f);
                     GUILayout.Label(T("where"), _styles.Label, GUILayout.Width(width));
                     DrawOption(T("nodeNearest"), _incWhere == NodeChoice.Nearest,
@@ -3953,20 +4049,21 @@ namespace KerbNavigator.Maneuvers
             bool want;
             if (noteWidth > 0f)
             {
-                GUILayout.BeginHorizontal(GUILayout.Width(width));
-                // Переключатель ниже кнопки - по её середине.
-                GUILayout.BeginVertical(GUILayout.ExpandWidth(false), GUILayout.Height(OptionHeight));
-                GUILayout.FlexibleSpace();
-                want = styles.Check(on, label, width - 36f);
-                GUILayout.FlexibleSpace();
-                GUILayout.EndVertical();
-                GUILayout.Space(6f);
-                if (GUILayout.Button("?", styles.Button, GUILayout.Width(26f), GUILayout.Height(OptionHeight)))
+                // Строка одним прямоугольником (2026-12-10, снимок автора): в раскладке "?" отставала от подписи
+                // на отступы переключателя и стояла ниже её середины. Теперь кнопка - сразу за текстом, а середины
+                // переключателя и кнопки - на одной высоте.
+                Rect row = GUILayoutUtility.GetRect(width, OptionHeight, GUILayout.Width(width));
+                var content = new GUIContent(label);
+                float textStart = styles.Toggle.padding.left + styles.Toggle.contentOffset.x;
+                float textWidth = styles.Label.CalcSize(content).x - styles.Label.padding.horizontal;
+                float checkWidth = Mathf.Min(Mathf.Ceil(textStart + textWidth + styles.Toggle.padding.right), width - 32f);
+                float checkHeight = styles.Toggle.CalcHeight(content, checkWidth);
+                want = GUI.Toggle(new Rect(row.x, row.y + (row.height - checkHeight) * 0.5f, checkWidth, checkHeight),
+                    on, content, styles.Toggle);
+                if (GUI.Button(new Rect(row.x + checkWidth + 2f, row.y + 2f, 22f, row.height - 4f), "?", styles.InfoButton))
                 {
                     _pendingSafeTurnHelp = true;
                 }
-                GUILayout.FlexibleSpace();
-                GUILayout.EndHorizontal();
                 if (_safeTurnHelp)
                 {
                     GUILayout.Label(T("safeTurnNote"), styles.MutedLabel, GUILayout.Width(noteWidth));

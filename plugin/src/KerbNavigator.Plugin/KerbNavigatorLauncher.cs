@@ -105,10 +105,10 @@ namespace KerbNavigator
         public const float TitleBarHeight = 44f;
 
         /// <summary>
-        /// Кнопки справа в заголовке - шестерёнка, язык, «?», крестик -
+        /// Кнопки справа в заголовке - ИИ, шестерёнка, язык, «?», крестик -
         /// занимают столько от правого края: за них окно не таскается.
         /// </summary>
-        private const float HeaderButtonsWidth = 144f;
+        private const float HeaderButtonsWidth = 176f;
 
         /// <summary>
         /// Сколько заголовка, за который можно взять, остаётся на экране, когда
@@ -200,6 +200,9 @@ namespace KerbNavigator
 
         /// <summary>Меню под шестерёнкой (2026-10-30): туристы только в системе родной планеты.</summary>
         private readonly SettingsMenu _settings = new SettingsMenu();
+
+        /// <summary>«Спросить ИИ» (2026-12-10): вместо содержимого вкладки, кнопка в заголовке.</summary>
+        private readonly AiPanel _ai = new AiPanel();
 
         /// <summary>
         /// Идёт смена сцены: от запроса загрузки до готовности интерфейса новой
@@ -399,6 +402,7 @@ namespace KerbNavigator
             _loadingNow = true;
             _langPickerOpen = false;
             _settings.Open = false;
+            _ai.Reset();
             Unlock();
 
             if (!SceneAllowed(scene))
@@ -509,6 +513,7 @@ namespace KerbNavigator
                 _tabs[_current].OnHide();
             }
             _windowOpen = false;
+            _ai.Close();
             _langPickerOpen = false;
             _settings.Open = false;
             Unlock();
@@ -606,6 +611,7 @@ namespace KerbNavigator
 
             if (_pendingTab >= 0)
             {
+                _ai.Request(false);
                 SwitchTo(_pendingTab);
                 _pendingTab = -1;
             }
@@ -613,6 +619,16 @@ namespace KerbNavigator
             if (_windowOpen && SceneAllowed(HighLogic.LoadedScene))
             {
                 EnsureTabAvailable();
+            }
+
+            // После переключения вкладки: клик по ярлыку закрывает панель ИИ.
+            try
+            {
+                _ai.Update(_windowOpen && !_loadingNow);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError(Tag + " ИИ: " + e);
             }
 
             // Каждой вкладке, а не только открытой: у них есть фоновая работа -
@@ -739,7 +755,7 @@ namespace KerbNavigator
             // Finder нужен полный экран, маршруту - ровно столько, сколько
             // заняли шаги. Ширина - одна на все вкладки.
             _windowRect.width = WindowWidth;
-            _windowRect.height = Mathf.Min(tab.Height + TabStripHeight, Screen.height - 2f * ScreenMargin);
+            _windowRect.height = Mathf.Min((_ai.Open ? AiPanel.Height : tab.Height) + TabStripHeight, Screen.height - 2f * ScreenMargin);
 
             // Высота меняется - со вкладкой, с числом шагов маршрута, - и низ
             // не должен уезжать за край экрана: тогда окно поднимается
@@ -780,7 +796,7 @@ namespace KerbNavigator
             // Поле числа под фокусом (2026-10-29, Kerb Maneuvers) - клавиши его,
             // где бы ни был курсор: иначе цифры и пробел ушли бы в игру -
             // группы действий, ступень. Клик мимо окна снимает с поля фокус.
-            bool typing = tab.Typing;
+            bool typing = _ai.Open ? _ai.Typing : tab.Typing;
             Event e = Event.current;
             if (typing && e.type == EventType.MouseDown && !_windowRect.Contains(e.mousePosition))
             {
@@ -961,14 +977,22 @@ namespace KerbNavigator
 
             // Справка - у той вкладки, что её написала. Место под неё
             // держится и без неё: кнопка языка не прыгает при переключении.
-            if (tab.HasHelp)
+            if (tab.HasHelp || _ai.Open)
             {
                 var helpRect = new Rect(_windowRect.width - 68f, 10f, 26f, 26f);
                 if (GUI.Button(helpRect, GUIContent.none, _styles.CloseButton))
                 {
-                    tab.HelpOpen = !tab.HelpOpen;
+                    // При открытой панели ИИ «?» - её справка, а не вкладки (2026-12-10).
+                    if (_ai.Open)
+                    {
+                        _ai.HelpOpen = !_ai.HelpOpen;
+                    }
+                    else
+                    {
+                        tab.HelpOpen = !tab.HelpOpen;
+                    }
                 }
-                GUI.Label(helpRect, tab.HelpOpen ? "←" : "?", _styles.CloseGlyph);
+                GUI.Label(helpRect, (_ai.Open ? _ai.HelpOpen : tab.HelpOpen) ? "←" : "?", _styles.CloseGlyph);
             }
 
             // Язык - один на всё окно. Игра знает девять языков, польского
@@ -982,7 +1006,7 @@ namespace KerbNavigator
 
             // Шестерёнка - меню настроек (2026-10-30), левее всех: язык, «?» и
             // крестик остались на своих местах.
-            var gearRect = new Rect(_windowRect.width - HeaderButtonsWidth, 10f, 26f, 26f);
+            var gearRect = new Rect(_windowRect.width - 144f, 10f, 26f, 26f);
             if (GUI.Button(gearRect, GUIContent.none, _styles.CloseButton))
             {
                 _settings.Open = true;
@@ -990,10 +1014,18 @@ namespace KerbNavigator
             GUI.DrawTexture(new Rect(gearRect.center.x - GearIcon.Size / 2f, gearRect.center.y - GearIcon.Size / 2f,
                 GearIcon.Size, GearIcon.Size), GearIcon.Texture);
 
+            // ИИ - левее всех (2026-12-10): остальные кнопки остались на местах.
+            var aiRect = new Rect(_windowRect.width - HeaderButtonsWidth, 10f, 28f, 26f);
+            if (GUI.Button(aiRect, GUIContent.none, _styles.CloseButton))
+            {
+                _ai.Request(!_ai.Open);
+            }
+            GUI.Label(aiRect, _ai.Open ? "←" : AiStrings.Short, AiGlyph());
+
             // Пока меню открыто, всё под ним бледное и не нажимается.
             GUI.enabled = !_langPickerOpen && !_settings.Open;
 
-            DrawHeaderNote(gearRect.x);
+            DrawHeaderNote(aiRect.x);
 
             DrawTabStrip();
             _styles.DrawSeparator();
@@ -1002,7 +1034,14 @@ namespace KerbNavigator
                 ContentTop = GUILayoutUtility.GetLastRect().yMax;
             }
 
-            tab.Draw();
+            if (_ai.Open)
+            {
+                _ai.Draw(_styles, this);
+            }
+            else
+            {
+                tab.Draw();
+            }
 
             GUI.enabled = true;
             DrawLanguagePicker();
@@ -1068,9 +1107,14 @@ namespace KerbNavigator
                 NavigatorTab tab = _tabs[i];
                 GUI.enabled = was && tab.AvailableIn(HighLogic.LoadedScene);
                 if (GUILayout.Button(tab.Title, i == _current ? _styles.TabActive : _styles.Tab,
-                        GUILayout.Width(_tabWidths[i]), GUILayout.Height(TabHeight)) && i != _current)
+                        GUILayout.Width(_tabWidths[i]), GUILayout.Height(TabHeight)))
                 {
-                    _pendingTab = i;
+                    // Клик по ярлыку открытой вкладки закрывает панель ИИ и возвращает к ней.
+                    _ai.Request(false);
+                    if (i != _current)
+                    {
+                        _pendingTab = i;
+                    }
                 }
             }
             GUI.enabled = was;
@@ -1144,6 +1188,21 @@ namespace KerbNavigator
                 }
             }
             return -1;
+        }
+
+        private GUIStyle _aiGlyph;
+        private WindowStyles _aiGlyphOf;
+
+        /// <summary>Подпись из двух букв: кегль глифов заголовка для неё велик.</summary>
+        private GUIStyle AiGlyph()
+        {
+            if (_aiGlyph == null || _aiGlyphOf != _styles)
+            {
+                _aiGlyph = new GUIStyle(_styles.CloseGlyph);
+                _aiGlyph.fontSize = 16;
+                _aiGlyphOf = _styles;
+            }
+            return _aiGlyph;
         }
 
         private GUIStyle _languageGlyph;

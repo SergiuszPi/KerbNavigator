@@ -18,6 +18,18 @@ German, French, Spanish, Italian, Portuguese, Japanese and Chinese.
 
 Works with the stock system and with planet packs: the numbers for a pack's bodies are computed from your game's data.
 
+## Ask AI
+
+The AI button in the window header builds a question with the numbers from your game (ship, body, route, launch
+window). "Copy for AI" only puts that text into the clipboard.
+
+**The only network access in the mod** is the "Ask" button in the "Ask right here" section. It is off until you type
+your own service address, model and key and accept the warning. On each click the mod sends, over HTTPS and only to
+the address you typed: your question, the data you ticked (ship situation, orbit, mass, crew count, stage delta-v and
+thrust, part counts and charge, body facts, route and launch window; not the ship name), the model name, and your key.
+Nothing goes to the mod author, and the mod collects no statistics. The key is kept until you quit the game, or, if you
+tick "remember the key", as plain text in `GameData/KerbNavigator/PluginData/ai-settings.txt`.
+
 ## Status
 
 Version 0.6.2, early. The calculations are checked automatically (a console run of the model without the game), but

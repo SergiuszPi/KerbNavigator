@@ -3636,6 +3636,17 @@ namespace KerbNavigator.Checks
                 new Vec3(-v * Math.Sin(a30), v * Math.Cos(a30), 0.0), KerbinMu, 0.0);
             Near("узел с плоскостью цели - через 150°, с", Rendezvous.NextRelativeNode(circle, normal, 0.0),
                 150.0 / 360.0 * circle.Period, 0.5);
+            // «Где дешевле» у эллипса - узел дальше от тела, ближайший - тот, что раньше (2026-12-10).
+            OrbitShape long30 = OrbitShape.Of(new Vec3(680000.0 * Math.Cos(a30), 680000.0 * Math.Sin(a30), 0.0),
+                new Vec3(-1.1 * v * Math.Sin(a30), 1.1 * v * Math.Cos(a30), 0.0), KerbinMu, 0.0);
+            // Перицентр - на 30°: с апоцентра ближайший узел - у перицентра, дальний - следом.
+            double cheap = Rendezvous.NextRelativeNode(long30, normal, long30.Period / 2.0);
+            double soon = Rendezvous.NextRelativeNode(long30, normal, long30.Period / 2.0, false);
+            True("ближайший узел раньше дешёвого", soon < cheap);
+            Vec3 rs, vs, rc, vc;
+            long30.StateAt(soon, out rs, out vs);
+            long30.StateAt(cheap, out rc, out vc);
+            True("дешёвый узел дальше от тела", rc.Length > rs.Length);
 
             // Перехват по Ламберту: с 680 км в точку на 90° впереди на 700 км за 600 с.
             var r0 = new Vec3(680000.0, 0.0, 0.0);

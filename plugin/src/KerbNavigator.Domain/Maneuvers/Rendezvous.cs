@@ -760,8 +760,9 @@ namespace KerbNavigator.Domain.Maneuvers
         /// пересекает (линия N₁ × N₂), - из двух тот, где аппарат дальше от
         /// центра: он там медленнее, и поворот плоскости дешевле. Равны
         /// (круговая орбита) - ближайший. Плоскости совпадают - <c>NaN</c>.
+        /// <paramref name="cheapest"/> ложь - всегда ближайший ("где" у "Взять по цели", 2026-12-10).
         /// </summary>
-        public static double NextRelativeNode(OrbitShape shape, Vec3 targetNormal, double after)
+        public static double NextRelativeNode(OrbitShape shape, Vec3 targetNormal, double after, bool cheapest = true)
         {
             Vec3 line = Vec3.Cross(shape.Normal, targetNormal);
             if (line.Length <= 1e-12 * shape.Normal.Length * targetNormal.Length)
@@ -777,7 +778,7 @@ namespace KerbNavigator.Domain.Maneuvers
             Vec3 r1, v1, r2, v2;
             shape.StateAt(t1, out r1, out v1);
             shape.StateAt(t2, out r2, out v2);
-            if (Math.Abs(r1.Length - r2.Length) <= 1e-6 * r1.Length)
+            if (!cheapest || Math.Abs(r1.Length - r2.Length) <= 1e-6 * r1.Length)
             {
                 return Math.Min(t1, t2);
             }

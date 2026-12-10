@@ -71,6 +71,11 @@
       <HintPath>$(KSPManaged)\UnityEngine.UIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <!-- Запрос к сервису ИИ игрока (Ui/AiAsk.cs) - единственный выход мода в сеть. -->
+    <Reference Include="UnityEngine.UnityWebRequestModule">
+      <HintPath>$(KSPManaged)\UnityEngine.UnityWebRequestModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityEngine.ImageConversionModule">
       <HintPath>$(KSPManaged)\UnityEngine.ImageConversionModule.dll</HintPath>
       <Private>false</Private>

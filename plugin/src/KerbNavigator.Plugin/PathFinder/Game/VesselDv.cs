@@ -173,6 +173,13 @@ namespace KerbNavigator.PathFinder.Game
         /// Номер работающей сейчас ступени, или <c>int.MinValue</c> вне полёта.
         /// Совпадений с этим значением не бывает - нумерация неотрицательная.
         /// </summary>
+        /// <summary>Ступени в порядке работы - для текста ИИ (2026-12-10). Пусто - игра ещё не посчитала.</summary>
+        public static List<DeltaVStageInfo> Stages()
+        {
+            VesselDeltaV dv = Source();
+            return Ready(dv) ? FiringOrder(dv) : new List<DeltaVStageInfo>();
+        }
+
         private static int BurningStage()
         {
             return HighLogic.LoadedSceneIsFlight && FlightGlobals.ActiveVessel != null

@@ -77,6 +77,9 @@ namespace KerbNavigator.Ui
 
         public GUIStyle Button { get; private set; }
 
+        /// <summary>Кнопка "?" вплотную к подписи: без полей, знак по центру.</summary>
+        public GUIStyle InfoButton { get; private set; }
+
         /// <summary>Флажок скина с нашей подписью - как переключатели Kerb Path Finder.</summary>
         public GUIStyle Toggle { get; private set; }
 
@@ -280,6 +283,10 @@ namespace KerbNavigator.Ui
             Button.font = font;
             Button.fontSize = BodySize;
             Button.padding = new RectOffset(12, 12, 5, 5);
+
+            InfoButton = new GUIStyle(Button);
+            InfoButton.padding = new RectOffset(0, 0, 0, 0);
+            InfoButton.alignment = TextAnchor.MiddleCenter;
 
             // Как у Kerb Path Finder: у скина переключатель узкий, подпись
             // сидит ниже кружка, - отступы и сдвиг подписи оттуда же.

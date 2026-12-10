@@ -2461,7 +2461,7 @@ namespace KerbNavigator.PathFinder
             return body != null ? body.Name : bodyId;
         }
 
-        private static string ManeuverLabel(ManeuverKind kind)
+        internal static string ManeuverLabel(ManeuverKind kind)
         {
             switch (kind)
             {
