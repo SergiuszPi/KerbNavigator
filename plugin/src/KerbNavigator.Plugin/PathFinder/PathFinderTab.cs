@@ -541,35 +541,10 @@ namespace KerbNavigator.PathFinder
                     found.Add(new NodeId(body, NodeKind.Low));
                     return found;
 
-                case Vessel.Situations.FLYING:
-                case Vessel.Situations.SUB_ORBITAL:
-                    // Одна ситуация на две противоположные вещи: корабль либо
-                    // уходит с поверхности, либо падает на неё. Различает знак
-                    // вертикальной скорости - больше ничего в состоянии игры
-                    // эти случаи не разделяет.
-                    //
-                    // Вверх: поверхность уже позади. На первом взлёте это
-                    // начало маршрута, и пройденным ничего не окажется; на
-                    // взлёте обратного пути так засчитывается всё, что было до
-                    // него.
-                    //
-                    // Вниз: поверхности ещё НЕ достиг, посадка в процессе.
-                    // Считать её выполненной нельзя - именно это и случилось,
-                    // когда сюда попадал один только узел поверхности: спуск к
-                    // Муне объявлялся посадкой, а следующим шагом оказывался
-                    // взлёт обратного пути, к которому цеплялась поправка.
-                    if (vessel.verticalSpeed >= 0.0)
-                    {
-                        found.Add(new NodeId(body, NodeKind.Surface));
-                        found.Add(new NodeId(body, NodeKind.Low));
-                    }
-                    else
-                    {
-                        found.Add(new NodeId(body, NodeKind.Low));
-                        found.Add(new NodeId(body, NodeKind.Surface));
-                    }
-                    return found;
-
+                // FLYING и SUB_ORBITAL - не узел маршрута. Раньше набор высоты засчитывался
+                // поверхностью: сход с орбиты, пока корабль ещё чуть поднимался, считался
+                // состоявшейся посадкой, а подскок после касания - взлётом (2026-12-10).
+                // Что позади в полёте, знают отметки о посадках и учёт этапов.
                 default:
                     return found;
             }
@@ -677,7 +652,8 @@ namespace KerbNavigator.PathFinder
         {
             _passedSteps = 0;
 
-            if (!_countProgress || _route == null || !HighLogic.LoadedSceneIsFlight)
+            // Пока идёт загрузка, корабль ещё прежний или не распакован.
+            if (_route == null || !HighLogic.LoadedSceneIsFlight || Host == null || Host.LoadingNow)
             {
                 return;
             }
@@ -690,6 +666,26 @@ namespace KerbNavigator.PathFinder
                 return;
             }
 
+            LandingLog log = Log(active);
+            int seen = SeenSteps();
+
+            // Учёт этапов идёт и без галочки «Учитывать пройденное», и при ручной отметке:
+            // столбец «факт» спросят потом, а задним числом его не восстановить.
+            if (log != null)
+            {
+                if (log.Ledger == null || log.Ledger.Signature != _routeSignature)
+                {
+                    // Маршрут другой - прежний учёт по номерам шагов ничего не значит.
+                    log.Ledger = StageLedger.Start(_routeSignature, log.Spent, seen);
+                }
+                WriteFlightLog(active, log, seen);
+            }
+
+            if (!_countProgress)
+            {
+                return;
+            }
+
             // Ручная отметка старше любой автоматики: игрок видит свой полёт,
             // а плагин только догадывается о нём по состоянию корабля.
             if (_manualPassed >= 0)
@@ -698,11 +694,18 @@ namespace KerbNavigator.PathFinder
                 return;
             }
 
+            _passedSteps = log != null && log.Ledger != null
+                ? System.Math.Max(seen, log.Ledger.PassedSteps)
+                : seen;
+        }
+
+        /// <summary>Сколько шагов позади по тому, где корабль сейчас и где уже садился.</summary>
+        private int SeenSteps()
+        {
             // Посадка, которая уже была, снимает двусмысленность обратного
             // пути: одна и та же орбита встречается в маршруте дважды, и
             // теперь известно, какая из двух.
             int floor = LandingFloor();
-            _passedSteps = floor;
 
             foreach (NodeId here in CurrentNodes())
             {
@@ -710,7 +713,7 @@ namespace KerbNavigator.PathFinder
                 {
                     // Корабль в самом начале маршрута. Остальные варианты
                     // смотреть незачем: они заведомо дальше по пути.
-                    return;
+                    return 0;
                 }
 
                 for (int i = floor; i < _route.Steps.Count; i++)
@@ -718,100 +721,65 @@ namespace KerbNavigator.PathFinder
                     NodeId? to = _route.Steps[i].To;
                     if (to.HasValue && to.Value.Equals(here))
                     {
-                        _passedSteps = i + 1;
-                        RecordBoundaries();
-                        return;
+                        return i + 1;
                     }
                 }
             }
 
-            RecordBoundaries();
+            return floor;
         }
 
         /// <summary>
-        /// Запоминает, сколько было израсходовано к моменту, когда шаг стал
-        /// пройденным. Разность соседних границ и есть цена шага по факту.
-        /// <para>
-        /// Прогресс может перескочить сразу через несколько шагов - например,
-        /// когда игра загружена посреди миссии. Разделить расход между ними
-        /// нечем, поэтому все, кроме последнего, помечаются неизвестными, и в
-        /// таблице у них пусто. Итог при этом не теряется.
-        /// </para>
+        /// Дописывает завершённые этапы в журнал полётов - план против факта. Этап завершён,
+        /// когда начался следующий; последнему начинаться нечему, и он пишется, когда пройден и
+        /// двигатели смолкли: орбита замыкается ещё посреди скругления.
         /// </summary>
-        private void RecordBoundaries()
+        private void WriteFlightLog(Vessel vessel, LandingLog log, int seen)
         {
-            LandingLog log = Log(FlightGlobals.ActiveVessel);
-            if (log == null)
-            {
-                return;
-            }
+            StageLedger ledger = log.Ledger;
+            int first, last, face;
+            double? actual;
 
-            if (log.RouteSignature != _routeSignature)
+            while (ledger.TryGetStage(ledger.Logged, log.Spent, out first, out last, out face, out actual)
+                   && (ledger.Logged < ledger.ClosedStages
+                       || last == _route.Steps.Count - 1 && seen == _route.Steps.Count
+                       && !ledger.InBurn && actual.HasValue))
             {
-                // Маршрут другой - привязка по номерам шагов ничего не значит.
-                log.ResetBoundaries(_routeSignature);
-            }
+                ledger.Logged++;
 
-            int missing = _passedSteps - log.BoundaryCount;
-            for (int i = 0; i < missing; i++)
-            {
-                int index = log.BoundaryCount;
-                log.AddBoundary(i == missing - 1 ? log.Spent : LandingLog.Unknown);
-
-                // В журнал попадают только измеренные этапы. Перескочённые
-                // писать нечем: разделить их расход не из чего.
-                double? spent = SpentOn(index);
-                if (spent.HasValue)
+                // Этапы, начала которых никто не видел, писать нечем.
+                if (!actual.HasValue || face >= _route.Steps.Count || _rows == null)
                 {
-                    LogStep(index, spent.Value);
+                    continue;
                 }
+
+                double min = 0.0;
+                double max = 0.0;
+                for (int i = first; i <= last && i < _route.Steps.Count; i++)
+                {
+                    min += _route.Steps[i].Dv;
+                    max += _route.Steps[i].DvMax;
+                }
+
+                string from = _fromIndex >= 0 && _fromIndex < _rows.Count
+                    ? _rows[_fromIndex].Body.Id : null;
+                string to = _toIndex >= 0 && _toIndex < _rows.Count
+                    ? _rows[_toIndex].Body.Id : null;
+
+                MissionLog.Append(vessel.vesselName, from, to, face, _route.Steps[face],
+                    min, max, actual.Value);
             }
         }
 
         /// <summary>
-        /// Дописывает завершённый этап в журнал полётов - план против факта.
-        /// </summary>
-        private void LogStep(int index, double spent)
-        {
-            if (index < 0 || index >= _route.Steps.Count || _rows == null)
-            {
-                return;
-            }
-
-            Vessel vessel = FlightGlobals.ActiveVessel;
-            string name = vessel != null ? vessel.vesselName : null;
-
-            string from = _fromIndex >= 0 && _fromIndex < _rows.Count
-                ? _rows[_fromIndex].Body.Id : null;
-            string to = _toIndex >= 0 && _toIndex < _rows.Count
-                ? _rows[_toIndex].Body.Id : null;
-
-            MissionLog.Append(name, from, to, index, _route.Steps[index], spent);
-        }
-
-        /// <summary>
-        /// Фактический расход на шаге, если он измерен. Нужны обе границы:
-        /// без предыдущей разность посчитать не из чего.
+        /// Фактический расход в строке шага, если он измерен.
         /// </summary>
         private double? SpentOn(int index)
         {
             LandingLog log = Log(FlightGlobals.ActiveVessel);
-            if (log == null || log.RouteSignature != _routeSignature
-                || index >= log.BoundaryCount)
-            {
-                return null;
-            }
-
-            double to = log.BoundaryAt(index);
-            double from = index == 0 ? log.BoundaryBase : log.BoundaryAt(index - 1);
-
-            if (to <= LandingLog.Unknown || from <= LandingLog.Unknown)
-            {
-                return null;
-            }
-
-            double spent = to - from;
-            return spent >= 0.0 ? spent : (double?)null;
+            return log != null && log.Ledger != null && log.Ledger.Signature == _routeSignature
+                ? log.Ledger.SpentAt(index, log.Spent)
+                : null;
         }
 
         /// <summary>
@@ -946,13 +914,14 @@ namespace KerbNavigator.PathFinder
         /// </summary>
         private void TrackSpend()
         {
-            if (!HighLogic.LoadedSceneIsFlight)
+            if (!HighLogic.LoadedSceneIsFlight || Host == null || Host.LoadingNow)
             {
                 return;
             }
 
             Vessel vessel = FlightGlobals.ActiveVessel;
-            if (vessel == null || vessel.parts == null || vessel.totalMass <= 0.0)
+            if (vessel == null || vessel.parts == null || vessel.totalMass <= 0.0
+                || vessel.mainBody == null || vessel.orbit == null)
             {
                 return;
             }
@@ -982,13 +951,39 @@ namespace KerbNavigator.PathFinder
                 }
             }
 
-            if (thrust <= 0.0)
+            // Тяга в килоньютонах, масса в тоннах - частное сразу в м/с².
+            if (thrust > 0.0)
             {
-                return;
+                log.Spent += thrust / vessel.totalMass * TimeWarp.fixedDeltaTime;
             }
 
-            // Тяга в килоньютонах, масса в тоннах - частное сразу в м/с².
-            log.Spent += thrust / vessel.totalMass * TimeWarp.fixedDeltaTime;
+            if (log.Ledger != null)
+            {
+                log.Ledger.Observe(Sample(vessel, log.Spent, thrust > 0.0));
+            }
+        }
+
+        private static FlightSample Sample(Vessel vessel, double spent, bool burning)
+        {
+            CelestialBody body = vessel.mainBody;
+            Orbit orbit = vessel.orbit;
+            Vessel.Situations situation = vessel.situation;
+            return new FlightSample
+            {
+                Body = body.bodyName.ToLowerInvariant(),
+                Grounded = vessel.LandedOrSplashed || situation == Vessel.Situations.PRELAUNCH,
+                InOrbit = situation == Vessel.Situations.ORBITING
+                          || situation == Vessel.Situations.ESCAPING
+                          || situation == Vessel.Situations.DOCKED,
+                Leaving = orbit.patchEndTransition == Orbit.PatchTransitionType.ESCAPE
+                          || orbit.patchEndTransition == Orbit.PatchTransitionType.ENCOUNTER,
+                Burning = burning,
+                Spent = spent,
+                Time = Planetarium.GetUniversalTime(),
+                ApR = orbit.eccentricity < 1.0 ? orbit.ApR : -1.0,
+                PeR = orbit.PeR,
+                Floor = body.Radius + (body.atmosphere ? body.atmosphereDepth : 0.0),
+            };
         }
 
         public override void Update()
@@ -1532,13 +1527,7 @@ namespace KerbNavigator.PathFinder
 
             _routeDirty = false;
 
-            var signature = new System.Text.StringBuilder();
-            foreach (Step step in _route.Steps)
-            {
-                signature.Append((int)step.Kind).Append(':')
-                    .Append(step.BodyId).Append('|');
-            }
-            _routeSignature = signature.ToString();
+            _routeSignature = StageLedger.SignatureOf(_route.Steps);
             _routeVessel = FlightGlobals.ActiveVessel != null
                 ? FlightGlobals.ActiveVessel.id
                 : System.Guid.Empty;
@@ -1811,14 +1800,6 @@ namespace KerbNavigator.PathFinder
                 if (passed)
                 {
                     double? spent = SpentOn(i);
-
-                    // Свёрнутая коррекция прибавляется и к факту, иначе
-                    // показанное не сойдётся с тем, что ушло на деле.
-                    if (spent.HasValue && merged != null)
-                    {
-                        double? before = SpentOn(i - 1);
-                        spent = before.HasValue ? spent + before : null;
-                    }
 
                     GUILayout.Label(
                         spent.HasValue

@@ -51,7 +51,7 @@ namespace KerbNavigator.PathFinder.Export
         /// побочная функция, и ронять из-за него полёт нельзя.
         /// </summary>
         public static void Append(string vessel, string routeFrom, string routeTo,
-            int stepIndex, Step step, double actual)
+            int stepIndex, Step step, double plannedMin, double plannedMax, double actual)
         {
             try
             {
@@ -73,8 +73,8 @@ namespace KerbNavigator.PathFinder.Export
                 line.Append(stepIndex.ToString(Inv)).Append(Separator);
                 line.Append(Csv(step.Kind.ToString())).Append(Separator);
                 line.Append(Csv(step.BodyId)).Append(Separator);
-                line.Append(step.Dv.ToString("F1", Inv)).Append(Separator);
-                line.Append(step.DvMax.ToString("F1", Inv)).Append(Separator);
+                line.Append(plannedMin.ToString("F1", Inv)).Append(Separator);
+                line.Append(plannedMax.ToString("F1", Inv)).Append(Separator);
                 line.Append(actual.ToString("F1", Inv)).Append(Separator);
                 line.Append(step.Aerobraked ? "1" : "0");
                 line.AppendLine();

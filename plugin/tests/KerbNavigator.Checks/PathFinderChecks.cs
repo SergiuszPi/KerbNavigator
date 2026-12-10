@@ -21,7 +21,7 @@ namespace KerbNavigator.Checks
     /// Формат вывода намеренно совпадает с проверками сайта.
     /// </para>
     /// </summary>
-    internal static class PathFinderChecks
+    internal static partial class PathFinderChecks
     {
         private static int _passed;
         private static int _failed;
@@ -56,6 +56,7 @@ namespace KerbNavigator.Checks
             CheckMoonList(vectors);
             CheckDirectEdge(vectors);
             CheckNoThirdPlanet(vectors);
+            CheckStages();
 
             Console.WriteLine(new string('=', 70));
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
