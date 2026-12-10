@@ -51,6 +51,8 @@ namespace KerbNavigator.Maneuvers
 
         private const float PageHeight = 28f;
 
+        private const float PageGap = 4f;
+
         /// <summary>Мельче подписи подвкладок не ужимаются: дальше их не прочесть.</summary>
         private const int MinPageFont = 12;
 
@@ -388,6 +390,7 @@ namespace KerbNavigator.Maneuvers
         // --- Ширины подписей подвкладок: заново - когда сменились язык, ширина или стили.
         private float[] _pageWidths;
         private float _pageWidthsFor;
+        private int _pageRow;
         private Lang _pageLang;
         private WindowStyles _pageStylesFor;
 
@@ -3423,78 +3426,105 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>
         /// Подвкладки - плашками, как ярлыки окна: по ширине подписей, лишняя
-        /// ширина поровну; не влезли - шрифт мельче, до 12. Подписи - на языке
-        /// окна, в отличие от ярлыков: это действия, а не названия вкладок.
+        /// ширина поровну. Подписи - на языке окна, в отличие от ярлыков: это
+        /// действия, а не названия вкладок. Не влезли в один ряд полным шрифтом -
+        /// два ряда: раньше шрифт ужимался, и по-русски семь подписей читались
+        /// заметно мельче ярлыков (2026-12-10, просьба автора).
         /// </summary>
         private void DrawPages(float width)
         {
-            const float gap = 4f;
-            FitPages(width - gap * (PageKeys.Length - 1));
+            FitPages(width);
             string tip = null;
-            GUILayout.BeginHorizontal(GUILayout.Width(width), GUILayout.Height(PageHeight));
-            for (int i = 0; i < PageKeys.Length; i++)
+            for (int first = 0; first < PageKeys.Length; first += _pageRow)
             {
-                if (i > 0)
+                if (first > 0)
                 {
-                    GUILayout.Space(gap);
+                    GUILayout.Space(PageGap);
                 }
-                string locked = Locked((Page)i);
-                Color color = GUI.contentColor;
-                if (locked != null)
+                GUILayout.BeginHorizontal(GUILayout.Width(width), GUILayout.Height(PageHeight));
+                for (int i = first; i < Math.Min(first + _pageRow, PageKeys.Length); i++)
                 {
-                    GUI.contentColor = LockedTab;
+                    if (i > first)
+                    {
+                        GUILayout.Space(PageGap);
+                    }
+                    string locked = Locked((Page)i);
+                    Color color = GUI.contentColor;
+                    if (locked != null)
+                    {
+                        GUI.contentColor = LockedTab;
+                    }
+                    if (GUILayout.Button(T(PageKeys[i]), (int)_page == i ? _styles.TabActive : _styles.Tab,
+                            GUILayout.Width(_pageWidths[i]), GUILayout.Height(PageHeight)) && (int)_page != i)
+                    {
+                        _pendingPage = (Page)i;
+                    }
+                    GUI.contentColor = color;
+                    if (locked != null && Event.current.type == EventType.Repaint
+                        && GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition))
+                    {
+                        tip = locked;
+                    }
                 }
-                if (GUILayout.Button(T(PageKeys[i]), (int)_page == i ? _styles.TabActive : _styles.Tab,
-                        GUILayout.Width(_pageWidths[i]), GUILayout.Height(PageHeight)) && (int)_page != i)
-                {
-                    _pendingPage = (Page)i;
-                }
-                GUI.contentColor = color;
-                if (locked != null && Event.current.type == EventType.Repaint
-                    && GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition))
-                {
-                    tip = locked;
-                }
+                GUILayout.EndHorizontal();
             }
-            GUILayout.EndHorizontal();
             if (Event.current.type == EventType.Repaint)
             {
                 _tabTip = tip;
             }
         }
 
-        private void FitPages(float available)
+        private void FitPages(float width)
         {
             if (_pageWidths != null && _pageStylesFor == _styles && _pageLang == ModLanguage.Current
-                && Mathf.Approximately(_pageWidthsFor, available))
+                && Mathf.Approximately(_pageWidthsFor, width))
             {
                 return;
             }
             _pageStylesFor = _styles;
             _pageLang = ModLanguage.Current;
-            _pageWidthsFor = available;
+            _pageWidthsFor = width;
             _pageWidths = new float[PageKeys.Length];
 
-            for (int size = _styles.Tab.fontSize; ; size--)
+            // Полный размер - как у мелких надписей: у самих Tab он после подгонки
+            // остаётся ужатым и при смене языка назад не вырос бы.
+            int size = _styles.MutedLabel.fontSize;
+            _pageRow = PageKeys.Length;
+            if (!FitRows(size))
             {
-                _styles.Tab.fontSize = size;
-                _styles.TabActive.fontSize = size;
+                // Первый ряд длиннее на одну: «Построить манёвр» и три автопилота.
+                _pageRow = (PageKeys.Length + 1) / 2;
+                while (!FitRows(size) && size > MinPageFont)
+                {
+                    size--;
+                }
+            }
+        }
+
+        /// <summary>Ставит шрифт и ширины рядами по <see cref="_pageRow"/>; <c>false</c> - какой-то ряд не влез.</summary>
+        private bool FitRows(int size)
+        {
+            _styles.Tab.fontSize = size;
+            _styles.TabActive.fontSize = size;
+            bool fits = true;
+            for (int first = 0; first < PageKeys.Length; first += _pageRow)
+            {
+                int end = Math.Min(first + _pageRow, PageKeys.Length);
+                float available = _pageWidthsFor - PageGap * (end - first - 1);
                 float needed = 0f;
-                for (int i = 0; i < PageKeys.Length; i++)
+                for (int i = first; i < end; i++)
                 {
                     _pageWidths[i] = _styles.TabActive.CalcSize(new GUIContent(T(PageKeys[i]))).x;
                     needed += _pageWidths[i];
                 }
-                if (needed <= available || size <= MinPageFont)
+                fits &= needed <= available;
+                float extra = Mathf.Max(0f, (available - needed) / (end - first));
+                for (int i = first; i < end; i++)
                 {
-                    float extra = Mathf.Max(0f, (available - needed) / PageKeys.Length);
-                    for (int i = 0; i < PageKeys.Length; i++)
-                    {
-                        _pageWidths[i] += extra;
-                    }
-                    return;
+                    _pageWidths[i] += extra;
                 }
             }
+            return fits;
         }
 
         private void DrawBuild(float width)
