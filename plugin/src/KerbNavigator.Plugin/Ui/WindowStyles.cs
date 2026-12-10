@@ -83,6 +83,8 @@ namespace KerbNavigator.Ui
         /// <summary>Флажок скина с нашей подписью - как переключатели Kerb Path Finder.</summary>
         public GUIStyle Toggle { get; private set; }
 
+        private GUIStyle _caption;
+
         /// <summary>
         /// Переключатель с названием, по которому тоже можно щёлкнуть (2026-12-09, автор прислал снимок компактного окна:
         /// «здесь не нажимаются по названию»). У <c>GUILayout.Toggle</c> с текстом место на экране выходит уже подписи:
@@ -97,6 +99,19 @@ namespace KerbNavigator.Ui
             Rect rect = GUILayoutUtility.GetRect(width, Toggle.CalcHeight(content, width), Toggle,
                 GUILayout.ExpandWidth(false));
             return GUI.Toggle(rect, on, content, Toggle);
+        }
+
+        /// <summary>
+        /// Подпись в одной строке с переключателями: тот же стиль без кружка и то же место по высоте. Обычная надпись
+        /// стояла выше их текста, и подгонка одних отступов не помогла (2026-12-10, два снимка автора).
+        /// </summary>
+        public void Caption(string text)
+        {
+            var content = new GUIContent(text);
+            float width = Mathf.Ceil(Label.CalcSize(content).x + _caption.padding.horizontal);
+            Rect rect = GUILayoutUtility.GetRect(width, Toggle.CalcHeight(content, width), _caption,
+                GUILayout.ExpandWidth(false));
+            GUI.Label(rect, content, _caption);
         }
 
 
@@ -303,6 +318,22 @@ namespace KerbNavigator.Ui
             Toggle.margin = new RectOffset(0, 14, 3, 3);
             Toggle.alignment = TextAnchor.MiddleLeft;
             Toggle.contentOffset = new Vector2(7f, 0f);
+
+            // Копия переключателя, а не надписи: высота, выравнивание и прочее от скина должны совпасть. Фоны (кружок)
+            // убраны во всех состояниях.
+            _caption = new GUIStyle(Toggle);
+            var plain = new GUIStyleState { textColor = Body };
+            _caption.normal = plain;
+            _caption.hover = plain;
+            _caption.active = plain;
+            _caption.focused = plain;
+            _caption.onNormal = plain;
+            _caption.onHover = plain;
+            _caption.onActive = plain;
+            _caption.onFocused = plain;
+            _caption.padding = new RectOffset(2, 2, Toggle.padding.top, Toggle.padding.bottom);
+            _caption.margin = new RectOffset(0, 6, Toggle.margin.top, Toggle.margin.bottom);
+            _caption.contentOffset = Vector2.zero;
 
             // Копия, а не свой стиль с нуля: имя стиля остаётся прежним, и
             // бегунок полосы IMGUI находит по нему тот же, что у скина.

@@ -76,6 +76,24 @@ namespace KerbNavigator.Domain.Maneuvers
         public double PathBrake;
     }
 
+    /// <summary>Узел <see cref="LandingPlane.TurnOver"/>: поворот плоскости над точку.</summary>
+    public struct OverPoint
+    {
+        public bool Found;
+
+        /// <summary>Когда узел, секунды игрового времени.</summary>
+        public double Time;
+
+        /// <summary>Импульс в осях орбиты, м/с.</summary>
+        public Vec3 DeltaV;
+
+        /// <summary>На сколько поворачивается плоскость, °.</summary>
+        public double Angle;
+
+        /// <summary>Когда аппарат пройдёт над точкой.</summary>
+        public double Pass;
+    }
+
     /// <summary>
     /// Плоскость орбиты перед посадкой в точку (2026-11-03, автор: «автопилот посадки должен сам
     /// выровнять плоскость с целью»; Минмус, наклонение 9,7°, точка на широте −34,4° - сход не
@@ -295,6 +313,99 @@ namespace KerbNavigator.Domain.Maneuvers
                 choice.Why = "поворот не по карману";
             }
             return choice;
+        }
+
+        /// <summary>Пролёт после узла - не раньше этой доли витка: успеть сбросить ступень и начать сход (он примерно за 95°).</summary>
+        private const double OverLead = 0.6;
+
+        /// <summary>Точек на виток в поиске узла «над целью».</summary>
+        private const int OverSamples = 72;
+
+        /// <summary>
+        /// Поворот плоскости так, чтобы орбита прошла над точкой на поверхности, - без схода (2026-12-10, автор:
+        /// «хочу изменить наклонение и сбросить ступень», садится потом посадочная). Тело вращается: плоскость -
+        /// через точку там, где та будет при пролёте. <paramref name="cheapest"/> ложь - первый по времени из
+        /// дешёвых моментов. Орбита не замкнута или точка всюду на радиусе - <c>false</c>. Орбита уже проходит над
+        /// точкой - импульс меньше 1 м/с.
+        /// </summary>
+        /// <param name="target">Направление на точку в момент <paramref name="reference"/>, оси орбиты.</param>
+        public static bool TurnOver(OrbitShape orbit, double earliest, Vec3 axis, double rate, Vec3 target,
+            double reference, bool cheapest, out OverPoint plan)
+        {
+            plan = new OverPoint();
+            if (!orbit.Closed)
+            {
+                return false;
+            }
+            double step = orbit.Period / OverSamples;
+            var samples = new OverPoint[OverSamples * 3 / 2 + 1];
+            double low = double.PositiveInfinity;
+            int at = -1;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                samples[i] = OverAt(orbit, earliest + i * step, axis, rate, target, reference);
+                if (i <= OverSamples && samples[i].DeltaV.Length < low && samples[i].Found)
+                {
+                    low = samples[i].DeltaV.Length;
+                    at = i;
+                }
+            }
+            if (at < 0)
+            {
+                return false;
+            }
+            if (!cheapest)
+            {
+                for (int i = 1; i < samples.Length - 1; i++)
+                {
+                    double cost = samples[i].DeltaV.Length;
+                    if (samples[i].Found && cost <= samples[i - 1].DeltaV.Length && cost <= samples[i + 1].DeltaV.Length
+                        && cost <= 1.2 * low + MinTurn)
+                    {
+                        at = i;
+                        break;
+                    }
+                }
+            }
+            plan = samples[at];
+            for (int k = -9; k <= 9; k++)
+            {
+                double time = samples[at].Time + k * step / 10.0;
+                OverPoint fine = OverAt(orbit, time, axis, rate, target, reference);
+                if (time >= earliest && fine.Found && fine.DeltaV.Length < plan.DeltaV.Length)
+                {
+                    plan = fine;
+                }
+            }
+            return true;
+        }
+
+        private static OverPoint OverAt(OrbitShape orbit, double time, Vec3 axis, double rate, Vec3 target, double reference)
+        {
+            var plan = new OverPoint { Time = time };
+            Vec3 r, v;
+            orbit.StateAt(time, out r, out v);
+            double anomaly = orbit.AnomalyOf(r);
+            double pass = time + orbit.Period;
+            Vec3 dv;
+            double angle, arc;
+            for (int i = 0; i < Refine; i++)
+            {
+                if (!Turned(r, v, PointLanding.Rotate(target, axis, rate * (pass - reference)), out dv, out angle, out arc))
+                {
+                    return plan;
+                }
+                double next = orbit.NextAnomaly(anomaly + arc, time);
+                pass = next - time < OverLead * orbit.Period ? next + orbit.Period : next;
+            }
+            if (Turned(r, v, PointLanding.Rotate(target, axis, rate * (pass - reference)), out dv, out angle, out arc))
+            {
+                plan.Found = true;
+                plan.DeltaV = dv;
+                plan.Angle = angle * 180.0 / Math.PI;
+                plan.Pass = pass;
+            }
+            return plan;
         }
 
         /// <summary>

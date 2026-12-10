@@ -64,7 +64,6 @@ namespace KerbNavigator.Ui
         private float _previewAt;
         private Vector2 _scroll;
         private GUIStyle _area;
-        private GUIStyle _rowLabel;
         private WindowStyles _areaOf;
 
         public bool Open
@@ -279,13 +278,6 @@ namespace KerbNavigator.Ui
                 _area = new GUIStyle(styles.TextField);
                 _area.alignment = TextAnchor.UpperLeft;
                 _area.wordWrap = true;
-
-                // Подпись «тело» - с отступами и высотой переключателей: обычная стояла выше их строки
-                // (2026-12-10, снимок автора).
-                _rowLabel = new GUIStyle(styles.Label);
-                _rowLabel.alignment = TextAnchor.MiddleLeft;
-                _rowLabel.padding = new RectOffset(2, 2, styles.Toggle.padding.top, styles.Toggle.padding.bottom);
-                _rowLabel.margin = new RectOffset(0, 6, styles.Toggle.margin.top, styles.Toggle.margin.bottom);
                 _areaOf = styles;
             }
 
@@ -317,6 +309,7 @@ namespace KerbNavigator.Ui
             {
                 _copy = true;
             }
+            _ask.DrawButton(styles);
             if (GUILayout.Button(AiStrings.T(_preview == null ? "show" : "hide"), styles.Button))
             {
                 _toggleText = true;
@@ -362,7 +355,7 @@ namespace KerbNavigator.Ui
             }
             GUI.enabled = was;
 
-            GUILayout.Label(AiStrings.T("body"), _rowLabel, GUILayout.ExpandWidth(false));
+            styles.Caption(AiStrings.T("body"));
             string current = _body >= 0 && _body < _labels.Count ? _labels[_body] : AiStrings.T("none");
             if (GUILayout.Button(current + "   ▾", styles.Button, GUILayout.Width(150f)))
             {

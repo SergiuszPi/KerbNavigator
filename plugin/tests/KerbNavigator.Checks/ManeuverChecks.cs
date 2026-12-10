@@ -3648,6 +3648,35 @@ namespace KerbNavigator.Checks
             long30.StateAt(cheap, out rc, out vc);
             True("дешёвый узел дальше от тела", rc.Length > rs.Length);
 
+            // Над целью на поверхности (2026-12-10): Муна, орбита 32,5 км с наклонением 0,7°, кербонавт на 21,37°.
+            const double MunMu = 6.5138398e10;
+            double munRate = 2.0 * Math.PI / 138984.38;
+            double ring = 232500.0, around = Math.Sqrt(MunMu / ring), lean = 0.7 * Math.PI / 180.0;
+            OrbitShape low = OrbitShape.Of(new Vec3(ring, 0.0, 0.0),
+                new Vec3(0.0, around * Math.Cos(lean), around * Math.Sin(lean)), MunMu, 0.0);
+            double lat = 21.37 * Math.PI / 180.0;
+            var spot = new Vec3(Math.Cos(lat) * Math.Cos(2.0), Math.Cos(lat) * Math.Sin(2.0), Math.Sin(lat)) * 200000.0;
+            OverPoint over, first = new OverPoint();
+            True("узел над целью найден", LandingPlane.TurnOver(low, 60.0, North, munRate, spot, 0.0, true, out over)
+                && LandingPlane.TurnOver(low, 60.0, North, munRate, spot, 0.0, false, out first));
+            Vec3 ro, vo;
+            low.StateAt(over.Time, out ro, out vo);
+            OrbitShape after = OrbitShape.Of(ro, vo + over.DeltaV, MunMu, over.Time);
+            Vec3 then = PointLanding.Rotate(spot, North, munRate * over.Pass);
+            Near("цель в новой плоскости при пролёте", Vec3.Dot(after.Normal, then) / after.Normal.Length / then.Length, 0.0, 1e-6);
+            Vec3 rp, vp;
+            after.StateAt(over.Pass, out rp, out vp);
+            Near("и аппарат над ней, °", OrbitShape.Angle(rp, then), 0.0, 0.5);
+            Near("скорость той же величины, м/с", (vo + over.DeltaV).Length, vo.Length, 1e-6);
+            Near("цена - 2·v·sin(Δ/2), м/с", over.DeltaV.Length, 2.0 * vo.Length * Math.Sin(over.Angle * Math.PI / 360.0), 1e-3);
+            True("поворот - около широты цели", over.Angle > 20.0 && over.Angle < 23.0);
+            True("пролёт не раньше 0,6 витка после узла", over.Pass - over.Time >= 0.6 * low.Period - 1.0);
+            True("ближайший не позже дешёвого и не намного дороже", first.Time <= over.Time + 1.0
+                && first.DeltaV.Length <= 1.2 * over.DeltaV.Length + 1.0);
+            OrbitShape flat = OrbitShape.Of(new Vec3(ring, 0.0, 0.0), new Vec3(0.0, around, 0.0), MunMu, 0.0);
+            True("экватор над экватором - поворачивать нечего", LandingPlane.TurnOver(flat, 60.0, North, munRate,
+                new Vec3(0.0, 200000.0, 0.0), 0.0, true, out over) && over.DeltaV.Length < 1.0);
+
             // Перехват по Ламберту: с 680 км в точку на 90° впереди на 700 км за 600 с.
             var r0 = new Vec3(680000.0, 0.0, 0.0);
             var v0 = new Vec3(0.0, v, 0.0);

@@ -10,7 +10,7 @@ using UnityEngine.Networking;
 namespace KerbNavigator.Ui
 {
     /// <summary>
-    /// «Спрашивать прямо здесь» в панели ИИ (2026-12-10, просьба автора): адрес, модель и ключ игрока, запрос и ответ.
+    /// Запрос по своему ключу в панели ИИ (2026-12-10, просьба автора): адрес, модель и ключ игрока, запрос и ответ.
     /// Единственное место мода, которое выходит в сеть, и только по кнопке «Спросить» после согласия с
     /// предупреждением. Ключ уходит лишь по указанному адресу и не попадает в журнал: в нём только статус ответа.
     /// Рисование ставит намерения, всё меняют <see cref="Poll"/> и <see cref="Update"/>.
@@ -45,7 +45,10 @@ namespace KerbNavigator.Ui
         private bool _retried;
         private float _started;
 
-        private bool _ready;
+        /// <summary>Есть вопрос, и окно запуска досчитано.</summary>
+        private bool _canAsk;
+        /// <summary>Вписаны адрес, модель и ключ, и принято предупреждение.</summary>
+        private bool _configured;
         private string _waitLine;
         private string _error;
         private List<string> _answer;
@@ -141,16 +144,24 @@ namespace KerbNavigator.Ui
                 Abort();
             }
 
-            _ready = hasQuestion && !waitingWindow && _settings.Agreed && Filled(_settings.Address)
-                     && Filled(_settings.Model) && Filled(_settings.Key);
+            _canAsk = hasQuestion && !waitingWindow;
+            _configured = _settings.Agreed && Filled(_settings.Address) && Filled(_settings.Model)
+                          && Filled(_settings.Key);
 
             if (_ask)
             {
                 _ask = false;
-                if (_ready && _request == null)
+                if (!_canAsk || _request != null)
+                {
+                    return;
+                }
+                if (_configured)
                 {
                     Start(build);
                 }
+                // Ничего не вписано или запрос не ушёл - раскрыть настройки; ушёл - свернуть: ответ встаёт под ними.
+                _expanded = _request == null;
+                _showTerms = !_settings.Agreed;
             }
         }
 
@@ -280,6 +291,30 @@ namespace KerbNavigator.Ui
             }
         }
 
+        /// <summary>
+        /// «Спросить» или «Остановить» - в одном ряду с копированием. Сначала кнопка стояла под полями ключа и
+        /// предупреждением, и до неё приходилось долго листать (2026-12-10, автор).
+        /// </summary>
+        public void DrawButton(WindowStyles styles)
+        {
+            if (_request != null)
+            {
+                if (GUILayout.Button(AiStrings.T("stop"), styles.Button))
+                {
+                    _stop = true;
+                }
+                return;
+            }
+            bool was = GUI.enabled;
+            GUI.enabled = was && _canAsk;
+            if (GUILayout.Button(AiStrings.T("ask"), styles.Button))
+            {
+                _ask = true;
+            }
+            GUI.enabled = was;
+        }
+
+        /// <summary>Свёрнутые настройки ключа, под ними ожидание, ошибка и ответ.</summary>
         public void Draw(WindowStyles styles, float width)
         {
             if (_settings == null)
@@ -292,11 +327,15 @@ namespace KerbNavigator.Ui
             {
                 _toggle = true;
             }
-            if (!_expanded)
+            if (_expanded)
             {
-                return;
+                DrawSettings(styles, width);
             }
+            DrawResult(styles, width);
+        }
 
+        private void DrawSettings(WindowStyles styles, float width)
+        {
             float field = width - LabelWidth - 16f;
 
             GUILayout.BeginHorizontal(GUILayout.Width(width));
@@ -340,29 +379,18 @@ namespace KerbNavigator.Ui
                 }
             }
 
-            if (_request == null)
+            if (!_configured)
             {
-                bool was = GUI.enabled;
-                GUI.enabled = was && _ready;
-                if (GUILayout.Button(AiStrings.T("ask"), styles.Button, GUILayout.Width(width)))
-                {
-                    _ask = true;
-                }
-                GUI.enabled = was;
-                if (!_ready)
-                {
-                    GUILayout.Label(AiStrings.T("needAll"), styles.MutedLabel, GUILayout.Width(width));
-                }
+                GUILayout.Label(AiStrings.T("needAll"), styles.MutedLabel, GUILayout.Width(width));
             }
-            else
+        }
+
+        private void DrawResult(WindowStyles styles, float width)
+        {
+            if (_request != null)
             {
-                if (GUILayout.Button(AiStrings.T("stop"), styles.Button, GUILayout.Width(width)))
-                {
-                    _stop = true;
-                }
                 GUILayout.Label(_waitLine ?? string.Empty, styles.Label, GUILayout.Width(width));
             }
-
             if (_error != null)
             {
                 GUILayout.Label(_error, _text, GUILayout.Width(width));

@@ -1248,6 +1248,24 @@ namespace KerbNavigator.Maneuvers
                         {
                             return error;
                         }
+                        if (OnSurface(planeTarget))
+                        {
+                            OverPoint over;
+                            error = OverNode(orbit, shape, planeTarget, earliest, out over);
+                            if (error != null)
+                            {
+                                return error;
+                            }
+                            Vessel craft = planeTarget.GetVessel();
+                            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                                "{0} поворот над цель {1}: широта {2:0.00}°, долгота {3:0.00}°, поворот {4:0.00}°, пролёт через {5:0} с после узла",
+                                Tag, TargetName(planeTarget), craft.latitude, craft.longitude, over.Angle, over.Pass - over.Time));
+                            t = over.Time;
+                            shape.StateAt(t, out r, out v);
+                            dv = over.DeltaV;
+                            trouble = PlanTrouble.None;
+                            break;
+                        }
                         Vec3 rt, vt;
                         NodePlanner.StateOf(planeTarget.GetOrbit())(Planetarium.GetUniversalTime(), out rt, out vt);
                         Vec3 targetNormal = Vec3.Cross(rt, vt);
@@ -1540,6 +1558,31 @@ namespace KerbNavigator.Maneuvers
             }
             time = Rendezvous.NextRelativeNode(shape, targetNormal, earliest, _incWhere == NodeChoice.Cheapest);
             return double.IsNaN(time) ? T("tNoNode") : null;
+        }
+
+        private static bool OnSurface(ITargetable target)
+        {
+            Vessel craft = target.GetVessel();
+            return craft != null && (craft.LandedOrSplashed || craft.situation == Vessel.Situations.PRELAUNCH);
+        }
+
+        /// <summary>
+        /// Цель стоит на поверхности (2026-12-10): плоскости у неё нет, поворот - так, чтобы орбита прошла над ней
+        /// (<see cref="LandingPlane.TurnOver"/>). Нет узла - надпись почему.
+        /// </summary>
+        private string OverNode(Orbit orbit, OrbitShape shape, ITargetable target, double earliest, out OverPoint over)
+        {
+            Vessel craft = target.GetVessel();
+            CelestialBody body = orbit.referenceBody;
+            // Оси орбит - мировые с перестановкой xzy, как у посадки в точку.
+            Vector3d w = body.GetWorldSurfacePosition(craft.latitude, craft.longitude, craft.altitude) - body.position;
+            double rate = body.rotates && Math.Abs(body.rotationPeriod) > 0.0 ? 2.0 * Math.PI / body.rotationPeriod : 0.0;
+            if (!LandingPlane.TurnOver(shape, earliest, NodePlanner.North(orbit), rate, new Vec3(w.x, w.z, w.y),
+                Planetarium.GetUniversalTime(), _incWhere == NodeChoice.Cheapest, out over))
+            {
+                return T("tNeedClosed");
+            }
+            return over.DeltaV.Length < 1.0 ? T("incOverAlready") : null;
         }
 
         private string TargetName(ITargetable target)
@@ -2420,8 +2463,27 @@ namespace KerbNavigator.Maneuvers
                     {
                         _note = T("incTargetNote");
                         ITargetable planeTarget = orbit != null ? PlaneTarget(orbit, out error) : null;
-                        _targetInclination = planeTarget != null
-                            ? Number(planeTarget.GetOrbit().inclination, "0.#") : "-";
+                        _targetInclination = "-";
+                        if (planeTarget != null && OnSurface(planeTarget))
+                        {
+                            // У цели на поверхности своего наклонения нет: в поле - то, что выйдет после узла.
+                            _note = T("incOverNote");
+                            double now = Planetarium.GetUniversalTime();
+                            OrbitShape shape = NodePlanner.Shape(orbit, now);
+                            OverPoint over;
+                            error = OverNode(orbit, shape, planeTarget, Math.Max(earliest, now), out over);
+                            if (error == null)
+                            {
+                                Vec3 r, v;
+                                shape.StateAt(over.Time, out r, out v);
+                                _targetInclination = Number(OrbitShape.Of(r, v + over.DeltaV, shape.Mu, over.Time)
+                                    .Inclination(NodePlanner.North(orbit)), "0.#");
+                            }
+                        }
+                        else if (planeTarget != null)
+                        {
+                            _targetInclination = Number(planeTarget.GetOrbit().inclination, "0.#");
+                        }
                         if (error != null)
                         {
                             _note = error;

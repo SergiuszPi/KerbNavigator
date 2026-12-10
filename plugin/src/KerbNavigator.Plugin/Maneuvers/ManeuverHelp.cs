@@ -76,7 +76,7 @@ namespace KerbNavigator.Maneuvers
                     + "и поворот на тот же угол дешевле; у круговой орбиты узлы равны, и берётся ближайший. Наклонение - к "
                     + "экватору тела, от 0 до 180°; больше 90° - обратная орбита. У экваториальной орбиты узлов нет - поворот "
                     + "в любой точке, через минуту."
-                    + " «Взять по цели» поворачивает не к числу из поля, а в плоскость выбранной цели: узел - там, где орбита её пересекает («где дешевле» - где аппарат дальше от тела), после него плоскости совпадают. Одинаковое наклонение этого не даёт: орбиты могут быть повёрнуты вокруг оси тела по-разному. Цель - вокруг того же тела; в поле бледно видно её наклонение."),
+                    + " «Взять по цели» поворачивает не к числу из поля, а в плоскость выбранной цели: узел - там, где орбита её пересекает («где дешевле» - где аппарат дальше от тела), после него плоскости совпадают. Одинаковое наклонение этого не даёт: орбиты могут быть повёрнуты вокруг оси тела по-разному. Цель - вокруг того же тела; в поле бледно видно её наклонение. A target on the surface has no plane of its own: the node turns the orbit so that it passes over the target about one orbit later, allowing for the body's rotation, without a deorbit; the field shows the resulting inclination. Then you can drop the stage and land with the lander using “Landing”. Do not wait long: the body rotates and the target leaves the plane."),
                 new HelpSection("Переход к другой планете",
                     "По умолчанию «Откуда» - тело, у которого сейчас аппарат: перешёл аппарат к другому телу - "
                     + "«Откуда» за ним, а выбранное вручную держится, пока тело то же. На орбите вокруг солнца "
@@ -479,7 +479,7 @@ namespace KerbNavigator.Maneuvers
                     + "is slower there, and the same turn costs less; on a circular orbit the nodes are equal and the nearest "
                     + "is taken. The inclination is to the body's equator, from 0 to 180°; above 90° the orbit is retrograde. "
                     + "An equatorial orbit has no nodes - the turn then goes anywhere, a minute ahead."
-                    + " “Match the target” turns not to the number in the field but into the plane of the selected target: the node is where your orbit crosses that plane (“cheaper node” is the one farther from the body), and after it the planes coincide. Equal inclination alone does not do that: the orbits can be turned differently around the body's axis. The target orbits the same body; its inclination shows greyed in the field."),
+                    + " “Match the target” turns not to the number in the field but into the plane of the selected target: the node is where your orbit crosses that plane (“cheaper node” is the one farther from the body), and after it the planes coincide. Equal inclination alone does not do that: the orbits can be turned differently around the body's axis. The target orbits the same body; its inclination shows greyed in the field. У цели на поверхности своей плоскости нет: узел поворачивает орбиту так, чтобы примерно через виток она прошла над целью с учётом вращения тела, без схода; в поле - наклонение, которое выйдет. Дальше можно сбросить ступень и сесть посадочной через «Посадку». Долго не тянуть: тело вращается, и цель уходит из плоскости."),
                 new HelpSection("Transfer to another planet",
                     "By default “From” is the body the vessel is at now: when the vessel moves on to another body, "
                     + "“From” follows it, and a body picked by hand stays while the body is the same. In orbit "
@@ -912,7 +912,7 @@ namespace KerbNavigator.Maneuvers
                     + "tam wolniejszy i ten sam obrót kosztuje mniej; na orbicie kołowej węzły są równe i bierze się najbliższy. "
                     + "Nachylenie liczy się względem równika ciała, od 0 do 180°; powyżej 90° orbita jest wsteczna. Orbita "
                     + "równikowa nie ma węzłów - obrót następuje wtedy w dowolnym punkcie, za minutę."
-                    + " „Weź z celu” obraca nie do liczby z pola, lecz w płaszczyznę wybranego celu: węzeł jest tam, gdzie orbita ją przecina („gdzie taniej” - dalej od ciała), a potem płaszczyzny się pokrywają. Samo równe nachylenie tego nie daje: orbity mogą być różnie obrócone wokół osi ciała. Cel krąży wokół tego samego ciała; jego nachylenie widać blado w polu."),
+                    + " „Weź z celu” obraca nie do liczby z pola, lecz w płaszczyznę wybranego celu: węzeł jest tam, gdzie orbita ją przecina („gdzie taniej” - dalej od ciała), a potem płaszczyzny się pokrywają. Samo równe nachylenie tego nie daje: orbity mogą być różnie obrócone wokół osi ciała. Cel krąży wokół tego samego ciała; jego nachylenie widać blado w polu. Cel na powierzchni nie ma własnej płaszczyzny: węzeł obraca orbitę tak, by mniej więcej po okrążeniu przeszła nad celem z uwzględnieniem obrotu ciała, bez zejścia; w polu widać wynikowe nachylenie. Potem można odrzucić stopień i wylądować przez „Lądowanie”. Nie zwlekać: ciało się obraca i cel ucieka z płaszczyzny."),
                 new HelpSection("Przelot na inną planetę",
                     "Domyślnie „Skąd” to ciało, przy którym jest teraz statek: gdy statek przejdzie do innego "
                     + "ciała, „Skąd” idzie za nim, a ciało wybrane ręcznie zostaje, dopóki ciało jest to samo. Na "
@@ -1336,7 +1336,7 @@ namespace KerbNavigator.Maneuvers
                     + "Kreisorbit sind die Knoten gleich, und der nächste wird genommen. Die Inklination bezieht sich auf den "
                     + "Äquator des Körpers, von 0 bis 180°; über 90° ist der Orbit rückläufig. Ein äquatorialer Orbit hat keine "
                     + "Knoten - dann wird an beliebiger Stelle gedreht, eine Minute voraus."
-                    + " „Vom Ziel nehmen“ dreht nicht auf die Zahl im Feld, sondern in die Bahnebene des gewählten Ziels: der Knoten liegt, wo der Orbit sie kreuzt („wo billiger“ - weiter vom Körper), danach fallen die Ebenen zusammen. Gleiche Inklination allein reicht nicht: die Orbits können verschieden um die Achse des Körpers gedreht sein. Das Ziel umkreist denselben Körper; seine Inklination steht blass im Feld."),
+                    + " „Vom Ziel nehmen“ dreht nicht auf die Zahl im Feld, sondern in die Bahnebene des gewählten Ziels: der Knoten liegt, wo der Orbit sie kreuzt („wo billiger“ - weiter vom Körper), danach fallen die Ebenen zusammen. Gleiche Inklination allein reicht nicht: die Orbits können verschieden um die Achse des Körpers gedreht sein. Das Ziel umkreist denselben Körper; seine Inklination steht blass im Feld. Ein Ziel auf der Oberfläche hat keine eigene Ebene: der Knoten dreht den Orbit so, dass er unter Berücksichtigung der Körperdrehung etwa einen Umlauf später über das Ziel führt, ohne Abstieg; im Feld steht die entstehende Inklination. Danach kann die Stufe abgeworfen und mit „Landung“ gelandet werden. Nicht lange warten: der Körper dreht sich und das Ziel verlässt die Ebene."),
                 new HelpSection("Transfer zu einem anderen Planeten",
                     "Standardmäßig ist „Von“ der Körper, bei dem das Fahrzeug gerade ist: wechselt das Fahrzeug zu "
                     + "einem anderen Körper, folgt „Von“ ihm, und ein von Hand gewählter Körper bleibt, solange es "
@@ -1801,7 +1801,7 @@ namespace KerbNavigator.Maneuvers
                     + "valent et le plus proche est pris. L'inclinaison se mesure par rapport à l'équateur du corps, de 0 à "
                     + "180° ; au-delà de 90° l'orbite est rétrograde. Une orbite équatoriale n'a pas de nœuds : la rotation se "
                     + "fait alors n'importe où, une minute plus tard."
-                    + " « Prendre de la cible » ne tourne pas vers le nombre du champ mais dans le plan de la cible choisie : le nœud est là où l'orbite le coupe (« moins cher » : le plus loin du corps), ensuite les plans coïncident. Une inclinaison égale n'y suffit pas : les orbites peuvent être tournées différemment autour de l'axe du corps. La cible orbite le même corps ; son inclinaison apparaît en grisé dans le champ."),
+                    + " « Prendre de la cible » ne tourne pas vers le nombre du champ mais dans le plan de la cible choisie : le nœud est là où l'orbite le coupe (« moins cher » : le plus loin du corps), ensuite les plans coïncident. Une inclinaison égale n'y suffit pas : les orbites peuvent être tournées différemment autour de l'axe du corps. La cible orbite le même corps ; son inclinaison apparaît en grisé dans le champ. Une cible au sol n'a pas de plan propre : le nœud tourne l'orbite pour qu'elle passe au-dessus de la cible environ une orbite plus tard, rotation du corps comprise, sans désorbitation ; le champ montre l'inclinaison obtenue. On peut ensuite larguer l'étage et se poser avec « Atterrissage ». Ne pas tarder : le corps tourne et la cible quitte le plan."),
                 new HelpSection("Transfert vers une autre planète",
                     "Par défaut, « Départ » est le corps auprès duquel se trouve le véhicule : quand le véhicule "
                     + "passe à un autre corps, « Départ » le suit, et un corps choisi à la main reste tant que le "
@@ -2265,7 +2265,7 @@ namespace KerbNavigator.Maneuvers
                     + "el más cercano. La inclinación es respecto al ecuador del cuerpo, de 0 a 180°; por encima de 90° la "
                     + "órbita es retrógrada. Una órbita ecuatorial no tiene nodos: el giro se hace entonces en cualquier punto, "
                     + "dentro de un minuto."
-                    + " «Tomar del objetivo» no gira al número del campo sino al plano del objetivo elegido: el nodo está donde la órbita lo corta («donde sea más barato»: el más lejano del cuerpo), y después los planos coinciden. Una inclinación igual no basta: las órbitas pueden estar giradas de forma distinta alrededor del eje del cuerpo. El objetivo orbita el mismo cuerpo; su inclinación se ve atenuada en el campo."),
+                    + " «Tomar del objetivo» no gira al número del campo sino al plano del objetivo elegido: el nodo está donde la órbita lo corta («donde sea más barato»: el más lejano del cuerpo), y después los planos coinciden. Una inclinación igual no basta: las órbitas pueden estar giradas de forma distinta alrededor del eje del cuerpo. El objetivo orbita el mismo cuerpo; su inclinación se ve atenuada en el campo. Un objetivo en la superficie no tiene plano propio: el nodo gira la órbita para que pase sobre él una órbita después, contando la rotación del cuerpo, sin salir de órbita; el campo muestra la inclinación resultante. Después se puede soltar la etapa y aterrizar con «Aterrizaje». No tardar: el cuerpo gira y el objetivo sale del plano."),
                 new HelpSection("Transferencia a otro planeta",
                     "Por defecto, «Desde» es el cuerpo junto al que está ahora la nave: cuando la nave pasa a otro "
                     + "cuerpo, «Desde» la sigue, y un cuerpo elegido a mano se mantiene mientras el cuerpo sea el "
@@ -2711,7 +2711,7 @@ namespace KerbNavigator.Maneuvers
                     + "il più vicino. L'inclinazione è rispetto all'equatore del corpo, da 0 a 180°; oltre 90° l'orbita è "
                     + "retrograda. Un'orbita equatoriale non ha nodi: la rotazione avviene allora in un punto qualsiasi, tra "
                     + "un minuto."
-                    + " «Prendi dal bersaglio» non ruota al numero del campo ma nel piano del bersaglio scelto: il nodo è dove l'orbita lo taglia («dove costa meno»: il più lontano dal corpo), dopo i piani coincidono. La stessa inclinazione non basta: le orbite possono essere ruotate in modo diverso intorno all'asse del corpo. Il bersaglio orbita lo stesso corpo; la sua inclinazione si vede sbiadita nel campo."),
+                    + " «Prendi dal bersaglio» non ruota al numero del campo ma nel piano del bersaglio scelto: il nodo è dove l'orbita lo taglia («dove costa meno»: il più lontano dal corpo), dopo i piani coincidono. La stessa inclinazione non basta: le orbite possono essere ruotate in modo diverso intorno all'asse del corpo. Il bersaglio orbita lo stesso corpo; la sua inclinazione si vede sbiadita nel campo. Un bersaglio in superficie non ha un piano proprio: il nodo ruota l'orbita perché passi sopra il bersaglio circa un'orbita dopo, contando la rotazione del corpo, senza uscire dall'orbita; il campo mostra l'inclinazione risultante. Poi si può sganciare lo stadio e atterrare con «Atterraggio». Non aspettare a lungo: il corpo ruota e il bersaglio esce dal piano."),
                 new HelpSection("Trasferimento verso un altro pianeta",
                     "Per impostazione predefinita «Da» è il corpo presso cui si trova ora il veicolo: quando il "
                     + "veicolo passa a un altro corpo, «Da» lo segue, e un corpo scelto a mano resta finché il corpo "
@@ -3154,7 +3154,7 @@ namespace KerbNavigator.Maneuvers
                     + "lenta, e o mesmo giro custa menos; numa órbita circular os nós se equivalem e o mais próximo é usado. A "
                     + "inclinação é em relação ao equador do corpo, de 0 a 180°; acima de 90° a órbita é retrógrada. Uma órbita "
                     + "equatorial não tem nós: o giro então é feito em qualquer ponto, daqui a um minuto."
-                    + " “Pegar do alvo” não gira para o número do campo, e sim para o plano do alvo escolhido: o nó fica onde a órbita o cruza (“onde for mais barato”: o mais distante do corpo), e depois os planos coincidem. Só a mesma inclinação não basta: as órbitas podem estar giradas de modos diferentes em torno do eixo do corpo. O alvo orbita o mesmo corpo; a inclinação dele aparece esmaecida no campo."),
+                    + " “Pegar do alvo” não gira para o número do campo, e sim para o plano do alvo escolhido: o nó fica onde a órbita o cruza (“onde for mais barato”: o mais distante do corpo), e depois os planos coincidem. Só a mesma inclinação não basta: as órbitas podem estar giradas de modos diferentes em torno do eixo do corpo. O alvo orbita o mesmo corpo; a inclinação dele aparece esmaecida no campo. Um alvo na superfície não tem plano próprio: o nó gira a órbita para que ela passe sobre o alvo cerca de uma órbita depois, contando a rotação do corpo, sem sair de órbita; o campo mostra a inclinação resultante. Depois dá para descartar o estágio e pousar com “Pouso”. Não demore: o corpo gira e o alvo sai do plano."),
                 new HelpSection("Transferência para outro planeta",
                     "Por padrão, “De” é o corpo junto ao qual a nave está agora: quando a nave passa para outro "
                     + "corpo, “De” a acompanha, e um corpo escolhido à mão fica enquanto o corpo for o mesmo. Em "
@@ -3568,7 +3568,7 @@ namespace KerbNavigator.Maneuvers
                     + "「安い方のノード」は2つのうち天体から遠い方です。そこでは機体が遅く、同じ角度を回すのが安く済みます。円軌道"
                     + "では両方が同じなので近い方を使います。傾斜角は天体の赤道に対して0〜180°で、90°を超えると逆行軌道です。赤道"
                     + "軌道にはノードがないため、1分後の任意の点で回します。"
-                    + " 「ターゲットに合わせる」は欄の数値ではなく、選んだターゲットの軌道面へ回します。ノードは軌道がその面を横切る点（「安い方のノード」は天体から遠い方）で、噴射後は軌道面が一致します。傾斜角が同じだけでは一致しません。天体の軸まわりの向きが違うことがあります。ターゲットは同じ天体を回るもので、その傾斜角は欄に薄く表示されます。"),
+                    + " 「ターゲットに合わせる」は欄の数値ではなく、選んだターゲットの軌道面へ回します。ノードは軌道がその面を横切る点（「安い方のノード」は天体から遠い方）で、噴射後は軌道面が一致します。傾斜角が同じだけでは一致しません。天体の軸まわりの向きが違うことがあります。ターゲットは同じ天体を回るもので、その傾斜角は欄に薄く表示されます。 地表のターゲットには固有の軌道面がありません。ノードは天体の自転を考慮し、約1周後に軌道がターゲットの上空を通るように回します。離脱はせず、欄には結果の傾斜角が表示されます。その後ステージを分離して「着陸」で降ろせます。時間を空けすぎないでください。天体が自転してターゲットが軌道面から外れます。"),
                 new HelpSection("別の惑星への遷移",
                     "既定では「出発」は機体がいま周回している天体です。機体が別の天体へ移ると「出発」もそれに従い、"
                     + "手で選んだ天体は天体が同じあいだ保たれます。太陽を回る軌道では「出発」は変わりません。「軌道を"
@@ -3914,7 +3914,7 @@ namespace KerbNavigator.Maneuvers
                     "轨道面在赤道节点旋转，即轨道穿过赤道的地方；速度大小不变，推力为 2·v·sin(Δi/2)。“更省的节点”是两个节点中离"
                     + "天体更远的那个：载具在那里更慢，同样的旋转更省；圆轨道上两个节点相同，取最近的。倾角相对天体赤道，范围 0 到 "
                     + "180°；超过 90° 为逆行轨道。赤道轨道没有节点-此时在一分钟后的任意点旋转。"
-                    + " “按目标设置”不是转到栏中的数值，而是转入所选目标的轨道面：节点在轨道穿过该面处（“更省的节点”是离天体更远的那个），之后两个轨道面重合。仅倾角相同做不到这一点：两条轨道绕天体轴线的朝向可能不同。目标须绕同一天体运行；它的倾角以灰色显示在栏中。"),
+                    + " “按目标设置”不是转到栏中的数值，而是转入所选目标的轨道面：节点在轨道穿过该面处（“更省的节点”是离天体更远的那个），之后两个轨道面重合。仅倾角相同做不到这一点：两条轨道绕天体轴线的朝向可能不同。目标须绕同一天体运行；它的倾角以灰色显示在栏中。 地表目标没有自己的轨道面：节点考虑天体自转旋转轨道，使约一圈后从目标上方经过，不离轨；栏中显示由此得到的倾角。之后可以抛弃该级，用“着陆”让着陆器降落。不要拖太久：天体在自转，目标会离开轨道面。"),
                 new HelpSection("前往其他行星",
                     "默认情况下，“出发”是载具当前所在的天体：载具转到另一个天体时，“出发”随之改变；手动选择的天体"
                     + "在所在天体不变时保持不变。绕太阳的轨道上“出发”不变-“修正轨道”以它为准；载具到达“到达”的天体"
