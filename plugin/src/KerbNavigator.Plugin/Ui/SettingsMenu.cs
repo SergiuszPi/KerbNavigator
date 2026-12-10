@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using KerbNavigator.Domain;
 using KerbNavigator.Domain.Atlas;
 using KerbNavigator.Tours;
 using UnityEngine;
@@ -6,61 +7,75 @@ using UnityEngine;
 namespace KerbNavigator.Ui
 {
     /// <summary>
-    /// Меню настроек под шестерёнкой в заголовке окна (2026-10-30): «туристы
-    /// только в системе родной планеты» (<see cref="TourPatch"/>,
-    /// <see cref="TourFilter"/>), с пояснением и счётчиком снятых туров; с 2026-11-02 -
-    /// «Включить отладку» (<see cref="DebugMode"/>) и кнопка «Скачать логи»
-    /// (<see cref="LogDownload"/>), что с архивом - строкой под ней; с 2026-12-04 внизу - «Поддержать автора»
-    /// (<see cref="SupportLink"/>): кнопка со ссылкой и «Больше не показывать».
+    /// Настройки под шестерёнкой в заголовке окна: «туристы только в системе родной планеты»
+    /// (<see cref="TourPatch"/>, <see cref="TourFilter"/>), с пояснением и счётчиком снятых туров; место окон
+    /// (<see cref="WindowPlace"/>); «Включить отладку» (<see cref="DebugMode"/>) и «Скачать логи»
+    /// (<see cref="LogDownload"/>); внизу - «Поддержать автора» (<see cref="SupportLink"/>).
     /// <para>
-    /// Устроено как меню языков у хозяина окна: рисуется абсолютными
-    /// координатами и последним - поверх вкладки, а клик при открытом меню
-    /// забирает оно, где бы клик ни был: по переключателю - смена, мимо меню -
-    /// закрытие. Смена - намерение, применяет <see cref="Update"/>.
-    /// Переключатель меню не закрывает: результат виден тут же, в счётчике.
+    /// С 2026-12-10 это панель вместо содержимого вкладки, как «ИИ» и справка (просьба автора): выпадающее меню
+    /// рисовалось абсолютными координатами, и с выбором места не поместилось бы в окно. Рисование только ставит
+    /// намерения, применяет <see cref="Update"/>.
     /// </para>
     /// </summary>
     internal sealed class SettingsMenu
     {
-        private const float Width = 380f;
-        private const float Pad = 10f;
-
-        /// <summary>Отступ между настройками.</summary>
-        private const float Gap = 10f;
+        public const float Height = 600f;
 
         /// <summary>Пояснения начинаются там же, где текст переключателя: <c>Toggle.padding.left</c> плюс <c>contentOffset.x</c>.</summary>
         private const float TextIndent = 33f;
 
+        private const string PlaceKey = "windowPlace";
+
+        /// <summary>Строки сетки выбора: слева левый край экрана, справа правый.</summary>
+        private static readonly WindowPlace[][] Places =
+        {
+            new[] { Domain.WindowPlace.LeftTop, Domain.WindowPlace.RightTop },
+            new[] { Domain.WindowPlace.LeftMiddle, Domain.WindowPlace.RightMiddle },
+            new[] { Domain.WindowPlace.LeftBottom, Domain.WindowPlace.RightBottom },
+        };
+
         private readonly LogDownload _logs = new LogDownload();
+
+        private bool _open;
+        private bool? _pendingOpen;
+        private Vector2 _scroll;
 
         // --- Клики в отрисовке; применяет Update.
         private bool _toggleTours;
         private bool _toggleDebug;
         private bool _downloadLogs;
-        private bool _openSupport;
-        private bool _hideSupport;
+        private WindowPlace? _pendingPlace;
 
-        /// <summary>Места частей меню.</summary>
-        private struct Parts
+        public static WindowPlace WindowPlace
         {
-            public Rect Panel;
-            public Rect Toggle;
-            public Rect Hint;
-            public Rect Note;
-            public Rect Debug;
-            public Rect DebugHint;
-            public Rect Download;
-            public Rect LogStatus;
-            public Rect SupportText;
-            public Rect SupportOpen;
-            public Rect SupportHide;
+            get { return WindowPlaces.From(LocalSettings.GetInt(PlaceKey)); }
         }
 
-        public bool Open { get; set; }
+        public bool Open
+        {
+            get { return _open; }
+        }
+
+        public void Request(bool open)
+        {
+            _pendingOpen = open;
+        }
+
+        /// <summary>Окно мода закрыли или сменилась сцена. Не из отрисовки.</summary>
+        public void Close()
+        {
+            _pendingOpen = null;
+            _open = false;
+        }
 
         /// <summary>Каждый кадр, из Update хозяина окна.</summary>
         public void Update()
         {
+            if (_pendingOpen.HasValue)
+            {
+                _open = _pendingOpen.Value;
+                _pendingOpen = null;
+            }
             if (_toggleTours)
             {
                 _toggleTours = false;
@@ -76,171 +91,105 @@ namespace KerbNavigator.Ui
                 _downloadLogs = false;
                 _logs.Start();
             }
-            if (_openSupport)
+            if (_pendingPlace.HasValue)
             {
-                _openSupport = false;
-                SupportLink.RequestOpen();
-            }
-            if (_hideSupport)
-            {
-                _hideSupport = false;
-                SupportLink.RequestHide();
+                LocalSettings.SetInt(PlaceKey, (int)_pendingPlace.Value);
+                _pendingPlace = null;
             }
             _logs.Update();
         }
 
-        /// <summary>Нажатие мыши при открытом меню - из начала отрисовки окна, раньше всего остального.</summary>
-        public void Click(Event e, float windowWidth, WindowStyles styles)
+        public void Draw(WindowStyles styles, KerbNavigatorLauncher host)
         {
-            Parts parts = Layout(windowWidth, styles);
-
-            if (parts.Toggle.Contains(e.mousePosition))
-            {
-                _toggleTours = TourFilter.Available;
-            }
-            else if (parts.Debug.Contains(e.mousePosition))
-            {
-                _toggleDebug = true;
-            }
-            else if (parts.Download.Contains(e.mousePosition))
-            {
-                _downloadLogs = !_logs.Busy;
-            }
-            else if (parts.SupportOpen.Contains(e.mousePosition))
-            {
-                _openSupport = true;
-            }
-            else if (parts.SupportHide.Contains(e.mousePosition))
-            {
-                _hideSupport = true;
-            }
-            else if (!parts.Panel.Contains(e.mousePosition))
-            {
-                Open = false;
-            }
-            e.Use();
-        }
-
-        /// <summary>Картинка меню, только в перерисовке. Клики разбирает <see cref="Click"/>.</summary>
-        public void Draw(float windowWidth, WindowStyles styles)
-        {
-            if (!Open || Event.current.type != EventType.Repaint)
-            {
-                return;
-            }
-
-            Parts parts = Layout(windowWidth, styles);
-            GUI.Box(parts.Panel, GUIContent.none, styles.Panel);
-            Vector2 mouse = Event.current.mousePosition;
+            float width = host.WindowWidth - styles.Window.padding.left - styles.Window.padding.right
+                          - host.ScrollbarWidth - 2f;
+            _scroll = GUILayout.BeginScrollView(_scroll, false, false,
+                GUIStyle.none, styles.VerticalScrollbar, GUILayout.ExpandHeight(true));
+            GUILayout.Label(SettingsStrings.T("title"), styles.SectionHeader, GUILayout.Width(width));
 
             // Вне карьеры и в редакторе переключатель бледный: настройку там
             // не прочесть и не сменить - см. TourFilter.Available.
             bool available = TourFilter.Available;
             bool was = GUI.enabled;
             GUI.enabled = was && available;
-            bool hover = available && parts.Toggle.Contains(mouse);
-            styles.Toggle.Draw(parts.Toggle, new GUIContent(Label()), hover, false, TourFilter.On, false);
-            GUI.enabled = was;
-
-            GUI.Label(parts.Hint, Hint(), styles.MutedLabel);
-            string text = Note();
-            if (text != null)
+            if (styles.Check(TourFilter.On, Label(), width) != TourFilter.On)
             {
-                GUI.Label(parts.Note, text, styles.MutedLabel);
+                _toggleTours = true;
+            }
+            GUI.enabled = was;
+            Note(styles, Hint(), width);
+            string note = ToursNote();
+            if (note != null)
+            {
+                Note(styles, note, width);
             }
 
-            styles.Toggle.Draw(parts.Debug, new GUIContent(SettingsStrings.T("debug")), parts.Debug.Contains(mouse), false,
-                DebugMode.On, false);
-            GUI.Label(parts.DebugHint, SettingsStrings.T("debugHint"), styles.MutedLabel);
+            styles.DrawSeparator();
+            GUILayout.Label(SettingsStrings.T("place"), styles.Label, GUILayout.Width(width));
+            Note(styles, SettingsStrings.T("placeHint"), width);
+            WindowPlace chosen = WindowPlace;
+            float column = (width - TextIndent) / 2f;
+            foreach (WindowPlace[] row in Places)
+            {
+                GUILayout.BeginHorizontal(GUILayout.Width(width));
+                GUILayout.Space(TextIndent);
+                foreach (WindowPlace place in row)
+                {
+                    GUILayout.BeginHorizontal(GUILayout.Width(column));
+                    // Нажатие по уже выбранному ничего не меняет.
+                    if (styles.Check(place == chosen, SettingsStrings.T("place" + place), column) && place != chosen)
+                    {
+                        _pendingPlace = place;
+                    }
+                    GUILayout.FlexibleSpace();
+                    GUILayout.EndHorizontal();
+                }
+                GUILayout.EndHorizontal();
+            }
+
+            styles.DrawSeparator();
+            if (styles.Check(DebugMode.On, SettingsStrings.T("debug"), width) != DebugMode.On)
+            {
+                _toggleDebug = true;
+            }
+            Note(styles, SettingsStrings.T("debugHint"), width);
 
             // Пока архив собирается, кнопка бледная.
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUILayout.Space(TextIndent);
             GUI.enabled = was && !_logs.Busy;
-            styles.Button.Draw(parts.Download, new GUIContent(SettingsStrings.T("logsDownload")),
-                !_logs.Busy && parts.Download.Contains(mouse), false, false, false);
+            if (GUILayout.Button(SettingsStrings.T("logsDownload"), styles.Button, GUILayout.ExpandWidth(false)))
+            {
+                _downloadLogs = true;
+            }
             GUI.enabled = was;
+            GUILayout.EndHorizontal();
             if (_logs.Status != null)
             {
-                GUI.Label(parts.LogStatus, _logs.Status, styles.MutedLabel);
+                Note(styles, _logs.Status, width);
             }
 
-            if (!SupportLink.Visible)
+            if (SupportLink.Visible)
             {
-                return;
+                styles.DrawSeparator();
+                SupportLink.DrawInHelp(styles, width);
             }
-            GUI.Label(parts.SupportText, SupportLink.T(SupportLink.Hidden ? "thanks" : "text"), styles.MutedLabel);
-            if (!SupportLink.Hidden)
+            GUILayout.EndScrollView();
+
+            styles.DrawSeparator();
+            if (GUILayout.Button(SettingsStrings.T("back"), styles.Button))
             {
-                styles.Button.Draw(parts.SupportOpen, new GUIContent(SupportLink.T("button")),
-                    parts.SupportOpen.Contains(mouse), false, false, false);
-                if (SupportLink.CanHide)
-                {
-                    styles.Button.Draw(parts.SupportHide, new GUIContent(SupportLink.T("hide")),
-                        parts.SupportHide.Contains(mouse), false, false, false);
-                }
+                Request(false);
             }
         }
 
-        /// <summary>
-        /// Места частей меню - одни и те же для клика и для картинки. Под
-        /// кнопками заголовка, у правого края окна, как меню языков.
-        /// </summary>
-        private Parts Layout(float windowWidth, WindowStyles styles)
+        /// <summary>Бледная строка под переключателем, с отступом до его подписи.</summary>
+        private static void Note(WindowStyles styles, string text, float width)
         {
-            float x = windowWidth - Width - 12f;
-            const float y = 42f;
-            float inner = Width - 2f * Pad;
-            float text = inner - TextIndent;
-            var parts = new Parts();
-
-            float toggleHeight = styles.Toggle.CalcHeight(new GUIContent(Label()), inner);
-            parts.Toggle = new Rect(x + Pad, y + Pad, inner, toggleHeight);
-
-            float hintHeight = styles.MutedLabel.CalcHeight(new GUIContent(Hint()), text);
-            parts.Hint = new Rect(parts.Toggle.x + TextIndent, parts.Toggle.yMax + 2f, text, hintHeight);
-
-            string noteText = Note();
-            float noteHeight = noteText != null ? styles.MutedLabel.CalcHeight(new GUIContent(noteText), text) : 0f;
-            parts.Note = new Rect(parts.Hint.x, parts.Hint.yMax + 4f, text, noteHeight);
-
-            float debugHeight = styles.Toggle.CalcHeight(new GUIContent(SettingsStrings.T("debug")), inner);
-            parts.Debug = new Rect(parts.Toggle.x, parts.Note.yMax + Gap, inner, debugHeight);
-
-            float debugHintHeight = styles.MutedLabel.CalcHeight(new GUIContent(SettingsStrings.T("debugHint")), text);
-            parts.DebugHint = new Rect(parts.Hint.x, parts.Debug.yMax + 2f, text, debugHintHeight);
-
-            Vector2 button = styles.Button.CalcSize(new GUIContent(SettingsStrings.T("logsDownload")));
-            parts.Download = new Rect(parts.Hint.x, parts.DebugHint.yMax + Gap, Mathf.Min(button.x, text), button.y);
-
-            string status = _logs.Status;
-            float statusHeight = status != null ? styles.MutedLabel.CalcHeight(new GUIContent(status), text) : 0f;
-            parts.LogStatus = new Rect(parts.Hint.x, parts.Download.yMax + 4f, text, statusHeight);
-
-            // «Поддержать автора»: пояснение и две кнопки; после «Больше не показывать» - одна благодарность.
-            // До 5-го запуска игры блока нет совсем, до 10-го нет и «Больше не показывать» (SupportLink).
-            float bottom = parts.LogStatus.yMax;
-            if (SupportLink.Visible)
-            {
-                bool supportHidden = SupportLink.Hidden;
-                string supportText = SupportLink.T(supportHidden ? "thanks" : "text");
-                float supportHeight = styles.MutedLabel.CalcHeight(new GUIContent(supportText), text);
-                parts.SupportText = new Rect(parts.Hint.x, parts.LogStatus.yMax + Gap, text, supportHeight);
-                bottom = parts.SupportText.yMax;
-                if (!supportHidden)
-                {
-                    Vector2 open = styles.Button.CalcSize(new GUIContent(SupportLink.T("button")));
-                    parts.SupportOpen = new Rect(parts.Hint.x, bottom + 4f, Mathf.Min(open.x, text), open.y);
-                    bottom = parts.SupportOpen.yMax;
-                    if (SupportLink.CanHide)
-                    {
-                        Vector2 hide = styles.Button.CalcSize(new GUIContent(SupportLink.T("hide")));
-                        parts.SupportHide = new Rect(parts.Hint.x, bottom + 4f, Mathf.Min(hide.x, text), hide.y);
-                        bottom = parts.SupportHide.yMax;
-                    }
-                }
-            }
-
-            parts.Panel = new Rect(x, y, Width, bottom + Pad - y);
-            return parts;
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUILayout.Space(TextIndent);
+            GUILayout.Label(text, styles.MutedLabel, GUILayout.Width(width - TextIndent));
+            GUILayout.EndHorizontal();
         }
 
         private static string Label()
@@ -286,7 +235,7 @@ namespace KerbNavigator.Ui
         /// Строка под пояснением: где настройка доступна - когда здесь нет; при
         /// включённой - сколько туров снято.
         /// </summary>
-        private string Note()
+        private static string ToursNote()
         {
             if (!TourFilter.Available)
             {

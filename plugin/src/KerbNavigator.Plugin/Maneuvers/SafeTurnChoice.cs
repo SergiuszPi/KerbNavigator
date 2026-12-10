@@ -43,6 +43,13 @@ namespace KerbNavigator.Maneuvers
             return LongVessel.SafeTurn(Choices.TryGetValue(vessel.id, out choice) ? choice : (bool?)null, Length(vessel));
         }
 
+        /// <summary>Показывать ли переключатель у аппарата (<see cref="LongVessel.ShowSafeTurn"/>).</summary>
+        public static bool Shown(Vessel vessel)
+        {
+            bool choice;
+            return LongVessel.ShowSafeTurn(Choices.TryGetValue(vessel.id, out choice) ? choice : (bool?)null, Length(vessel));
+        }
+
         /// <summary>Выбор автора для аппарата.</summary>
         public static void Set(Vessel vessel, bool on)
         {

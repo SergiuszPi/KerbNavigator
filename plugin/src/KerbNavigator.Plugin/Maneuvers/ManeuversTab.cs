@@ -813,7 +813,7 @@ namespace KerbNavigator.Maneuvers
         void ICompactPage.DrawCompactExtras(float width, WindowStyles styles)
         {
             DrawExecAll(styles, width);
-            DrawSafeTurn(styles, 0f, width);
+            DrawSafeTurn(styles, width);
         }
 
         private bool LoadSystem()
@@ -4043,7 +4043,7 @@ namespace KerbNavigator.Maneuvers
             }
 
             DrawExecAll(_styles, width);
-            DrawSafeTurn(_styles, width, width);
+            DrawSafeTurn(_styles, width);
 
             // Подсказка - по кнопке под курсором в прошлом кадре: в разметке и в
             // отрисовке одного кадра текст тот же. Ходу исполнения она уступает,
@@ -4094,46 +4094,37 @@ namespace KerbNavigator.Maneuvers
         /// <summary>
         /// «Безопасный поворот» (<see cref="SafeTurnChoice"/>, 2026-12-08, просьба автора): у станции 67,8 м разворот
         /// к узлу на 92° по 0,4°/с шёл около 4 минут игрового времени, автор хочет решать сам. В подписи - длина
-        /// аппарата, от неё зависит, включён ли он сам. Пояснение - только в основном окне
-        /// (<paramref name="noteWidth"/> больше нуля): компактное окно узкое. Там оно открывается кнопкой «?» за
-        /// подписью (2026-12-10, просьба автора; прежде висело под переключателем всегда). Исполнитель читает его
-        /// каждый кадр.
+        /// аппарата, от неё зависит, включён ли он сам; у короткого его нет вовсе (<see cref="SafeTurnChoice.Shown"/>).
+        /// Пояснение открывается кнопкой «?» за подписью (2026-12-10, просьба автора; прежде висело под переключателем
+        /// всегда, а в компактном окне его не было). Исполнитель читает переключатель каждый кадр.
         /// </summary>
-        private void DrawSafeTurn(WindowStyles styles, float noteWidth, float width)
+        private void DrawSafeTurn(WindowStyles styles, float width)
         {
             Vessel vessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
-            if (vessel == null)
+            if (vessel == null || !SafeTurnChoice.Shown(vessel))
             {
                 return;
             }
             bool on = SafeTurnChoice.On(vessel);
             string label = string.Format(T("safeTurn"), SafeTurnChoice.Length(vessel));
-            bool want;
-            if (noteWidth > 0f)
+            // Строка одним прямоугольником (2026-12-10, снимок автора): в раскладке "?" отставала от подписи
+            // на отступы переключателя и стояла ниже её середины. Теперь кнопка - сразу за текстом, а середины
+            // переключателя и кнопки - на одной высоте.
+            Rect row = GUILayoutUtility.GetRect(width, OptionHeight, GUILayout.Width(width));
+            var content = new GUIContent(label);
+            float textStart = styles.Toggle.padding.left + styles.Toggle.contentOffset.x;
+            float textWidth = styles.Label.CalcSize(content).x - styles.Label.padding.horizontal;
+            float checkWidth = Mathf.Min(Mathf.Ceil(textStart + textWidth + styles.Toggle.padding.right), width - 32f);
+            float checkHeight = styles.Toggle.CalcHeight(content, checkWidth);
+            bool want = GUI.Toggle(new Rect(row.x, row.y + (row.height - checkHeight) * 0.5f, checkWidth, checkHeight),
+                on, content, styles.Toggle);
+            if (GUI.Button(new Rect(row.x + checkWidth + 2f, row.y + 2f, 22f, row.height - 4f), "?", styles.InfoButton))
             {
-                // Строка одним прямоугольником (2026-12-10, снимок автора): в раскладке "?" отставала от подписи
-                // на отступы переключателя и стояла ниже её середины. Теперь кнопка - сразу за текстом, а середины
-                // переключателя и кнопки - на одной высоте.
-                Rect row = GUILayoutUtility.GetRect(width, OptionHeight, GUILayout.Width(width));
-                var content = new GUIContent(label);
-                float textStart = styles.Toggle.padding.left + styles.Toggle.contentOffset.x;
-                float textWidth = styles.Label.CalcSize(content).x - styles.Label.padding.horizontal;
-                float checkWidth = Mathf.Min(Mathf.Ceil(textStart + textWidth + styles.Toggle.padding.right), width - 32f);
-                float checkHeight = styles.Toggle.CalcHeight(content, checkWidth);
-                want = GUI.Toggle(new Rect(row.x, row.y + (row.height - checkHeight) * 0.5f, checkWidth, checkHeight),
-                    on, content, styles.Toggle);
-                if (GUI.Button(new Rect(row.x + checkWidth + 2f, row.y + 2f, 22f, row.height - 4f), "?", styles.InfoButton))
-                {
-                    _pendingSafeTurnHelp = true;
-                }
-                if (_safeTurnHelp)
-                {
-                    GUILayout.Label(T("safeTurnNote"), styles.MutedLabel, GUILayout.Width(noteWidth));
-                }
+                _pendingSafeTurnHelp = true;
             }
-            else
+            if (_safeTurnHelp)
             {
-                want = styles.Check(on, label, width);
+                GUILayout.Label(T("safeTurnNote"), styles.MutedLabel, GUILayout.Width(width));
             }
             if (want != on)
             {

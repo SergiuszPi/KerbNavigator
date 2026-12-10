@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using KerbNavigator.Domain;
 using KerbNavigator.Domain.Diagnostics;
 
 namespace KerbNavigator.Checks
@@ -62,9 +63,38 @@ namespace KerbNavigator.Checks
                 True("пустой архив читается", read.Entries.Count == 0);
             }
 
+            Places();
+
             Console.WriteLine(new string('=', 70));
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
             return _failed == 0 ? 0 : 1;
+        }
+
+        /// <summary>Место окон из настроек: экран 1920x1080, окно 340x200, поля 12, 68 справа, 54 сверху.</summary>
+        private static void Places()
+        {
+            double x, y;
+            Spot(WindowPlace.RightTop, out x, out y);
+            True("место: справа сверху - x 1512, y 54", x == 1512.0 && y == 54.0);
+            Spot(WindowPlace.RightMiddle, out x, out y);
+            True("место: справа по центру - y (1080 - 200) / 2 = 440", x == 1512.0 && y == 440.0);
+            Spot(WindowPlace.RightBottom, out x, out y);
+            True("место: справа снизу - y 1080 - 200 - 12 = 868", x == 1512.0 && y == 868.0);
+            Spot(WindowPlace.LeftTop, out x, out y);
+            True("место: слева сверху - x 12", x == 12.0 && y == 54.0);
+            Spot(WindowPlace.LeftMiddle, out x, out y);
+            True("место: слева по центру", x == 12.0 && y == 440.0);
+            Spot(WindowPlace.LeftBottom, out x, out y);
+            True("место: слева снизу", x == 12.0 && y == 868.0);
+            WindowPlaces.Spot(WindowPlace.RightBottom, 1024, 600, 640, 700, 12, 68, 54, 12, out x, out y);
+            True("место: окно выше экрана - заголовок не уходит за верх", y == 0.0);
+            True("место: в файле пусто (0) - справа сверху", WindowPlaces.From(0) == WindowPlace.RightTop);
+            True("место: незнакомое число - справа сверху", WindowPlaces.From(17) == WindowPlace.RightTop);
+        }
+
+        private static void Spot(WindowPlace place, out double x, out double y)
+        {
+            WindowPlaces.Spot(place, 1920, 1080, 340, 200, 12, 68, 54, 12, out x, out y);
         }
 
         private static byte[] Unpacked(ZipArchive archive, string name)

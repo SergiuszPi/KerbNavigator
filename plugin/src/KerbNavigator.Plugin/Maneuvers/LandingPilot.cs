@@ -283,6 +283,10 @@ namespace KerbNavigator.Maneuvers
         private float _throttle;
         private double _want;
         private double _brakeWant;
+
+        // Для журнала посадки в точку: сколько до цели вдоль хода и сколько тормозить расчётной тягой, м.
+        private double _range;
+        private double _brakeDistance;
         private double _predictedAt;
         private double _deorbitTarget;
 
@@ -1502,6 +1506,12 @@ namespace KerbNavigator.Maneuvers
                 "[KerbNavigator] посадка: торможение на высоте {0:0} м над рельефом, скорость {1:0.0} м/с, "
                 + "запас у остановки {2:0} м из нужных {3:0} м, нос от нужного {4:0}°, разворот {5:0.00} °/с²",
                 Height, Speed, Clearance, _reserve, _noseOff, _quiet * 180.0 / Math.PI));
+            if (_settings.ToPoint && !_body.atmosphere)
+            {
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] посадка в точку: до цели вдоль хода {0:0} м, путь торможения расчётной тягой {1:0} м",
+                    _range, _brakeDistance));
+            }
         }
 
         /// <summary>Как далеко нос от вертикали, °.</summary>
@@ -1767,6 +1777,20 @@ namespace KerbNavigator.Maneuvers
                 {
                     braking = LandingSlope.Shared(craft, LandingSlope.LateShare);
                 }
+            }
+            // В точку без атмосферы тяга ещё и целится по дальности (Descent.PointBrake, 2026-12-10): без этого
+            // аппарат улетал на километры дальше расчёта.
+            if (_settings.ToPoint && !_body.atmosphere && sideways)
+            {
+                Vector3d target = (TargetWorld() - _body.position).normalized;
+                _range = _body.Radius * Math.Atan2(Vector3d.Dot(target, along), Vector3d.Dot(target, up));
+                BrakeStop aimed;
+                _brakeWant = Descent.PointBrake(altitude, vertical, speed, _body.Radius, _body.gravParameter, braking, seen, _range,
+                    late, Current == Phase.Brake, out aimed);
+                _brakeDistance = aimed.Distance;
+                _reserve = aimed.Reserve;
+                Clearance = aimed.Clearance;
+                return;
             }
             BrakeStop stop = Descent.Brake(altitude, vertical, speed, _body.Radius, _body.gravParameter, braking, density, seen);
             _reserve = stop.Reserve;

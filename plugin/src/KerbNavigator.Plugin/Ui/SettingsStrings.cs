@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace KerbNavigator.Ui
 {
     /// <summary>
-    /// Строки меню настроек под шестерёнкой (2026-10-30) - на десяти языках
+    /// Строки панели настроек под шестерёнкой (2026-10-30) - на десяти языках
     /// окна. Чего нет в таблице языка, берётся из английской. Имена тел
     /// подставляются в именительном падеже - как во всех вкладках, - поэтому
     /// строка целей построена списком через двоеточие.
@@ -31,6 +31,16 @@ namespace KerbNavigator.Ui
         {
             { Lang.English, new Dictionary<string, string>
             {
+                { "title", "Settings" },
+                { "place", "Where windows appear" },
+                { "placeHint", "Applies to both the main and the compact window. A window you drag stays there until you pick a place again or restart the game." },
+                { "placeLeftTop", "Left, top" },
+                { "placeRightTop", "Right, top" },
+                { "placeLeftMiddle", "Left, middle" },
+                { "placeRightMiddle", "Right, middle" },
+                { "placeLeftBottom", "Left, bottom" },
+                { "placeRightBottom", "Right, bottom" },
+                { "back", "Back" },
                 { "homeTours", "Tourists: nearby tours only" },
                 { "homeToursTargets", "Targets: {0}; {1}: flyby and orbit, that is, leaving "
                                       + "the sphere of influence." },
@@ -54,6 +64,16 @@ namespace KerbNavigator.Ui
             } },
             { Lang.Russian, new Dictionary<string, string>
             {
+                { "title", "Настройки" },
+                { "place", "Где показывать окна" },
+                { "placeHint", "Действует и на основное, и на компактное окно. Утащенное окно остаётся там, пока не выберете место снова или не перезапустите игру." },
+                { "placeLeftTop", "Слева сверху" },
+                { "placeRightTop", "Справа сверху" },
+                { "placeLeftMiddle", "Слева по центру" },
+                { "placeRightMiddle", "Справа по центру" },
+                { "placeLeftBottom", "Слева снизу" },
+                { "placeRightBottom", "Справа снизу" },
+                { "back", "Назад" },
                 { "homeTours", "Туристы: только ближние туры" },
                 { "homeToursTargets", "Цели: {0}; {1} - пролёт и орбита, то есть выход "
                                       + "из сферы влияния." },
@@ -77,6 +97,16 @@ namespace KerbNavigator.Ui
             } },
             { Lang.Polish, new Dictionary<string, string>
             {
+                { "title", "Ustawienia" },
+                { "place", "Gdzie pokazywać okna" },
+                { "placeHint", "Dotyczy okna głównego i małego. Przeciągnięte okno zostaje tam, dopóki nie wybierzesz miejsca ponownie lub nie uruchomisz gry od nowa." },
+                { "placeLeftTop", "Z lewej u góry" },
+                { "placeRightTop", "Z prawej u góry" },
+                { "placeLeftMiddle", "Z lewej pośrodku" },
+                { "placeRightMiddle", "Z prawej pośrodku" },
+                { "placeLeftBottom", "Z lewej na dole" },
+                { "placeRightBottom", "Z prawej na dole" },
+                { "back", "Wstecz" },
                 { "homeTours", "Turyści: tylko bliskie wycieczki" },
                 { "homeToursTargets", "Cele: {0}; {1} - przelot i orbita, czyli wyjście "
                                       + "ze strefy wpływów." },
@@ -100,6 +130,16 @@ namespace KerbNavigator.Ui
             } },
             { Lang.German, new Dictionary<string, string>
             {
+                { "title", "Einstellungen" },
+                { "place", "Wo Fenster erscheinen" },
+                { "placeHint", "Gilt für das Haupt- und das kleine Fenster. Ein verschobenes Fenster bleibt dort, bis du erneut einen Platz wählst oder das Spiel neu startest." },
+                { "placeLeftTop", "Links oben" },
+                { "placeRightTop", "Rechts oben" },
+                { "placeLeftMiddle", "Links Mitte" },
+                { "placeRightMiddle", "Rechts Mitte" },
+                { "placeLeftBottom", "Links unten" },
+                { "placeRightBottom", "Rechts unten" },
+                { "back", "Zurück" },
                 { "homeTours", "Touristen: nur nahe Reisen" },
                 { "homeToursTargets", "Ziele: {0}; {1} – Vorbeiflug und Umlaufbahn, also das Verlassen "
                                       + "der Einflusssphäre." },
@@ -124,6 +164,16 @@ namespace KerbNavigator.Ui
             } },
             { Lang.French, new Dictionary<string, string>
             {
+                { "title", "Réglages" },
+                { "place", "Emplacement des fenêtres" },
+                { "placeHint", "Vaut pour la fenêtre principale et la fenêtre réduite. Une fenêtre déplacée y reste jusqu'à un nouveau choix ou au redémarrage du jeu." },
+                { "placeLeftTop", "En haut à gauche" },
+                { "placeRightTop", "En haut à droite" },
+                { "placeLeftMiddle", "Au milieu à gauche" },
+                { "placeRightMiddle", "Au milieu à droite" },
+                { "placeLeftBottom", "En bas à gauche" },
+                { "placeRightBottom", "En bas à droite" },
+                { "back", "Retour" },
                 { "homeTours", "Touristes : voyages proches uniquement" },
                 { "homeToursTargets", "Destinations : {0} ; {1} - survol et orbite, c'est-à-dire sortir "
                                       + "de la sphère d'influence." },
@@ -148,6 +198,16 @@ namespace KerbNavigator.Ui
             } },
             { Lang.Spanish, new Dictionary<string, string>
             {
+                { "title", "Ajustes" },
+                { "place", "Dónde mostrar las ventanas" },
+                { "placeHint", "Vale para la ventana principal y la compacta. Una ventana arrastrada se queda allí hasta que elijas un sitio de nuevo o reinicies el juego." },
+                { "placeLeftTop", "Arriba a la izquierda" },
+                { "placeRightTop", "Arriba a la derecha" },
+                { "placeLeftMiddle", "Centro izquierda" },
+                { "placeRightMiddle", "Centro derecha" },
+                { "placeLeftBottom", "Abajo a la izquierda" },
+                { "placeRightBottom", "Abajo a la derecha" },
+                { "back", "Atrás" },
                 { "homeTours", "Turistas: solo viajes cercanos" },
                 { "homeToursTargets", "Destinos: {0}; {1}: sobrevuelo y órbita, es decir, salir "
                                       + "de la esfera de influencia." },
@@ -172,6 +232,16 @@ namespace KerbNavigator.Ui
             } },
             { Lang.Italian, new Dictionary<string, string>
             {
+                { "title", "Impostazioni" },
+                { "place", "Dove mostrare le finestre" },
+                { "placeHint", "Vale per la finestra principale e per quella compatta. Una finestra trascinata resta lì finché non scegli di nuovo un posto o riavvii il gioco." },
+                { "placeLeftTop", "In alto a sinistra" },
+                { "placeRightTop", "In alto a destra" },
+                { "placeLeftMiddle", "Al centro a sinistra" },
+                { "placeRightMiddle", "Al centro a destra" },
+                { "placeLeftBottom", "In basso a sinistra" },
+                { "placeRightBottom", "In basso a destra" },
+                { "back", "Indietro" },
                 { "homeTours", "Turisti: solo viaggi vicini" },
                 { "homeToursTargets", "Destinazioni: {0}; {1}: sorvolo e orbita, cioè uscire "
                                       + "dalla sfera d'influenza." },
@@ -196,6 +266,16 @@ namespace KerbNavigator.Ui
             } },
             { Lang.Portuguese, new Dictionary<string, string>
             {
+                { "title", "Configurações" },
+                { "place", "Onde mostrar as janelas" },
+                { "placeHint", "Vale para a janela principal e a compacta. Uma janela arrastada fica ali até você escolher um lugar de novo ou reiniciar o jogo." },
+                { "placeLeftTop", "Em cima à esquerda" },
+                { "placeRightTop", "Em cima à direita" },
+                { "placeLeftMiddle", "No meio à esquerda" },
+                { "placeRightMiddle", "No meio à direita" },
+                { "placeLeftBottom", "Embaixo à esquerda" },
+                { "placeRightBottom", "Embaixo à direita" },
+                { "back", "Voltar" },
                 { "homeTours", "Turistas: só viagens próximas" },
                 { "homeToursTargets", "Destinos: {0}; {1}: sobrevoo e órbita, ou seja, sair "
                                       + "da esfera de influência." },
@@ -220,6 +300,16 @@ namespace KerbNavigator.Ui
             } },
             { Lang.Japanese, new Dictionary<string, string>
             {
+                { "title", "設定" },
+                { "place", "ウィンドウの表示位置" },
+                { "placeHint", "メインと小さいウィンドウの両方に適用されます。ドラッグしたウィンドウは、位置を選び直すかゲームを再起動するまでその場に残ります。" },
+                { "placeLeftTop", "左上" },
+                { "placeRightTop", "右上" },
+                { "placeLeftMiddle", "左中央" },
+                { "placeRightMiddle", "右中央" },
+                { "placeLeftBottom", "左下" },
+                { "placeRightBottom", "右下" },
+                { "back", "戻る" },
                 { "homeTours", "観光客：近場のツアーのみ" },
                 { "homeToursTargets", "目的地：{0}。{1}はフライバイと周回のみ（影響圏を出るだけ）。" },
                 { "homeToursHint", "どの難易度のツアーもゲームがこの範囲で組みます。"
@@ -241,6 +331,16 @@ namespace KerbNavigator.Ui
             } },
             { Lang.Chinese, new Dictionary<string, string>
             {
+                { "title", "设置" },
+                { "place", "窗口显示位置" },
+                { "placeHint", "对主窗口和小窗口都有效。拖动过的窗口会留在原处，直到重新选择位置或重启游戏。" },
+                { "placeLeftTop", "左上" },
+                { "placeRightTop", "右上" },
+                { "placeLeftMiddle", "左侧居中" },
+                { "placeRightMiddle", "右侧居中" },
+                { "placeLeftBottom", "左下" },
+                { "placeRightBottom", "右下" },
+                { "back", "返回" },
                 { "homeTours", "游客：仅限近程旅游" },
                 { "homeToursTargets", "目的地：{0}；{1}仅限飞掠和环绕，即离开引力范围。" },
                 { "homeToursHint", "游戏会自行生成任意等级的此类旅游；已提供的远程旅游会被无惩罚撤下。"

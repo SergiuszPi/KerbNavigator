@@ -624,6 +624,70 @@ namespace KerbNavigator.Domain.Maneuvers
             return above >= 0.0 ? Share : Math.Min(1.0, Share + (1.0 - Share) * -above / (0.5 * Reserve));
         }
 
+        /// <summary>Тяга торможения в точку не ниже этой доли: слабее тормозить - долго висеть над рельефом и жечь топливо.</summary>
+        public const double PointLeast = 0.6;
+
+        /// <summary>Торможение в точку начинать по дальности, только если останавливаться не выше этого над рельефом, м.</summary>
+        private const double RangeHigh = 1500.0;
+
+        /// <summary>Бисекций тяги торможения в точку: шестой хватает на 0,6 % тяги.</summary>
+        private const int RangeSteps = 6;
+
+        /// <summary>
+        /// Тяга торможения при посадке в точку без атмосферы (2026-12-10): та, с которой остановка
+        /// придётся на цель. Раньше тяга шла только по запасу над рельефом (<see cref="BrakeThrottle"/>).
+        /// Расчёт схода считает, что <see cref="Share"/> тяги идёт с первой секунды, а по запасу она
+        /// набиралась постепенно: аппарат проседал на 250 м ниже расчёта и на пологом пути улетал на
+        /// километры дальше. На Муне вышло 4,7 км мимо - дальше подлёта, и сел на крутом склоне.
+        /// Промах же самого схода во время торможения не исправлял никто.
+        /// <para>
+        /// До торможения: пора, когда подошёл запас, как раньше, или когда с <see cref="Share"/> тяги
+        /// остановка уже дальше цели. В торможении: наименьшая тяга от <see cref="PointLeast"/> до
+        /// полной, с которой остановка не дальше цели и не ниже нужного запаса.
+        /// </para>
+        /// </summary>
+        /// <param name="range">Сколько до цели по поверхности вдоль хода, м; позади - меньше нуля.</param>
+        /// <param name="late">Через сколько секунд пойдёт тяга (<see cref="Late"/>): за это время уходит высота.</param>
+        /// <param name="braking">Уже тормозим.</param>
+        /// <param name="stop">Остановка с расчётной тягой; запас - уже без потери за <paramref name="late"/>.</param>
+        /// <returns>Доля тяги; ноль - тормозить рано.</returns>
+        public static double PointBrake(double altitude, double vertical, double horizontal, double radius, double mu,
+            Lander lander, Func<double, double> terrain, double range, double late, bool braking, out BrakeStop stop)
+        {
+            stop = Brake(altitude, vertical, horizontal, radius, mu, lander, null, terrain);
+            double lost = late * Math.Abs(vertical);
+            stop.Clearance -= lost;
+            if (!braking)
+            {
+                if (BrakeThrottle(stop.Clearance, vertical, stop.Reserve) > 0.0)
+                {
+                    return Share;
+                }
+                // Дальше четверти радиуса - это ещё цель на следующем витке или почти за спиной.
+                bool beyond = stop.Stops && vertical < 0.0 && range > 0.0 && range < 0.25 * radius
+                              && stop.Distance >= range && stop.Clearance < RangeHigh;
+                return beyond ? Share : 0.0;
+            }
+            double low = PointLeast;
+            double high = 1.0;
+            for (int i = 0; i < RangeSteps; i++)
+            {
+                double share = 0.5 * (low + high);
+                Lander part = lander;
+                part.Thrust = lander.Thrust * share / Share;
+                BrakeStop tried = Brake(altitude, vertical, horizontal, radius, mu, part, null, terrain);
+                if (!tried.Stops || tried.Distance > range || tried.Clearance - lost < tried.Reserve)
+                {
+                    low = share;
+                }
+                else
+                {
+                    high = share;
+                }
+            }
+            return high;
+        }
+
         /// <summary>
         /// Скорость спуска на высоте <paramref name="height"/> над рельефом, м/с
         /// вниз: у земли - скорость касания, выше растёт на

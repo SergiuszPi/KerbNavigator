@@ -69,6 +69,17 @@ namespace KerbNavigator.Domain.Launch
             return choice ?? length >= SafeTurnLength;
         }
 
+        /// <summary>
+        /// Показывать ли переключатель (2026-12-10, просьба автора: у корабля 14 м он только занимал место). С
+        /// <see cref="MinLength"/>, а не с <see cref="SafeTurnLength"/>: DSM-People-Sarnus 43,7 м разваливался, и
+        /// включить поворот ему должно быть чем. Включённый автором виден и у короткого (например, после
+        /// расстыковки): иначе поворот работал бы скрытно и выключить его было бы нечем.
+        /// </summary>
+        public static bool ShowSafeTurn(bool? choice, double length)
+        {
+            return choice == true || length >= MinLength;
+        }
+
         /// <summary>Длина - наибольшее расстояние между центрами деталей, м; пусто - ноль.</summary>
         public static double Span(IList<Vec3> centres)
         {

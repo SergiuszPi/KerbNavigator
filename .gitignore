@@ -10,3 +10,8 @@ release/
 GameData/
 PluginData/
 *.zip
+
+# Личное и черновики, на GitHub не уходят (2026-12-10). Косая черта в начале - только папка в корне: web/img/ остаётся в репозитории.
+/.claude/
+/img/
+/web-drafts/

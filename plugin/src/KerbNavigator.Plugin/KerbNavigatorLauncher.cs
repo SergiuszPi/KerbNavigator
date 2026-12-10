@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using KerbNavigator.Atlas;
+using KerbNavigator.Domain;
 using KerbNavigator.Launch;
 using KerbNavigator.Maneuvers;
 using KerbNavigator.PathFinder;
@@ -136,6 +137,10 @@ namespace KerbNavigator
         private bool _windowOpen;
         private Rect _windowRect;
         private bool _rectInitialised;
+
+        /// <summary>Выбранное место, на котором окно сейчас стоит; <see cref="_dragged"/> - его оттуда утащили.</summary>
+        private WindowPlace _place;
+        private bool _dragged;
         private bool _inputLocked;
 
         /// <summary>
@@ -147,6 +152,8 @@ namespace KerbNavigator
         // --- Компактное окно автопилота (2026-11-03). Место своё и живёт, как у основного.
         private Rect _compactRect;
         private bool _compactPlaced;
+        private WindowPlace _compactPlace;
+        private bool _compactDragged;
         private bool _compactParkedBelow;
 
         /// <summary>Компактное окно уже на экране: смена на него снимает фокус с поля основного.</summary>
@@ -198,7 +205,7 @@ namespace KerbNavigator
 
         private bool _langPickerOpen;
 
-        /// <summary>Меню под шестерёнкой (2026-10-30): туристы только в системе родной планеты.</summary>
+        /// <summary>Панель настроек под шестерёнкой (меню с 2026-10-30, панель с 2026-12-10).</summary>
         private readonly SettingsMenu _settings = new SettingsMenu();
 
         /// <summary>«Спросить ИИ» (2026-12-10): вместо содержимого вкладки, кнопка в заголовке.</summary>
@@ -252,10 +259,10 @@ namespace KerbNavigator
             get { return _windowOpen && !_loadingNow && SceneAllowed(HighLogic.LoadedScene); }
         }
 
-        /// <summary>Открыто меню языков или настроек: всё под ним бледное и не нажимается.</summary>
+        /// <summary>Открыто меню языков: всё под ним бледное и не нажимается.</summary>
         public bool MenuOpen
         {
-            get { return _langPickerOpen || _settings.Open; }
+            get { return _langPickerOpen; }
         }
 
         /// <summary>Закрыть окно изнутри вкладки. Применяется в Update, кнопка на панели гаснет тоже.</summary>
@@ -401,7 +408,7 @@ namespace KerbNavigator
             _sceneLoading = true;
             _loadingNow = true;
             _langPickerOpen = false;
-            _settings.Open = false;
+            _settings.Close();
             _ai.Reset();
             Unlock();
 
@@ -515,7 +522,7 @@ namespace KerbNavigator
             _windowOpen = false;
             _ai.Close();
             _langPickerOpen = false;
-            _settings.Open = false;
+            _settings.Close();
             Unlock();
         }
 
@@ -534,26 +541,50 @@ namespace KerbNavigator
         }
 
         /// <summary>
-        /// Первое открытие - у правого края. В центре управления и ангаре
-        /// панель кнопок горизонтальная сверху, в полёте и на карте -
-        /// вертикальная справа, и тогда окно отступает на её ширину. Дальше
-        /// окно остаётся там, куда его утащили, хоть за краем экрана, - лишь бы
-        /// заголовок был под рукой (<see cref="KeepReachable"/>): разрешение
-        /// между открытиями могло смениться.
+        /// Первое открытие - на месте из настроек (прежде всегда справа сверху). Дальше окно остаётся там, куда его
+        /// утащили, хоть за краем экрана, - лишь бы заголовок был под рукой (<see cref="KeepReachable"/>):
+        /// разрешение между открытиями могло смениться.
         /// </summary>
         private void PlaceWindow()
         {
             if (!_rectInitialised)
             {
-                bool toolbarOnRight = ApplicationLauncher.Instance != null
-                                      && !ApplicationLauncher.Instance.IsPositionedAtTop;
-                float right = Screen.width - WindowWidth - ScreenMargin - (toolbarOnRight ? ToolbarWidth : 0f);
-                float top = ScreenMargin + (toolbarOnRight ? 0f : 42f);
-                _windowRect = new Rect(right, top, WindowWidth, _tabs[_current].Height + TabStripHeight);
+                _windowRect = new Rect(0f, 0f, WindowWidth, _tabs[_current].Height + TabStripHeight);
                 _rectInitialised = true;
+                MoveToPlace();
             }
 
             KeepReachable();
+        }
+
+        /// <summary>Место из настроек (<see cref="SettingsMenu.WindowPlace"/>), одно для обоих окон.</summary>
+        private static WindowPlace Place()
+        {
+            return SettingsMenu.WindowPlace;
+        }
+
+        private void MoveToPlace()
+        {
+            _place = Place();
+            _dragged = false;
+            _parkedBelow = false;
+            _windowRect.position = Spot(_place, WindowWidth, _windowRect.height);
+        }
+
+        /// <summary>
+        /// Угол окна по выбранному месту. В центре управления и ангаре панель кнопок горизонтальная сверху, в
+        /// полёте и на карте - вертикальная справа, и тогда окно справа отступает на её ширину.
+        /// </summary>
+        private static Vector2 Spot(WindowPlace place, float width, float height)
+        {
+            bool toolbarOnRight = ApplicationLauncher.Instance != null
+                                  && !ApplicationLauncher.Instance.IsPositionedAtTop;
+            double x;
+            double y;
+            WindowPlaces.Spot(place, Screen.width, Screen.height, width, height,
+                ScreenMargin, ScreenMargin + (toolbarOnRight ? ToolbarWidth : 0f),
+                ScreenMargin + (toolbarOnRight ? 0f : 42f), ScreenMargin, out x, out y);
+            return new Vector2((float)x, (float)y);
         }
 
         /// <summary>
@@ -612,6 +643,7 @@ namespace KerbNavigator
             if (_pendingTab >= 0)
             {
                 _ai.Request(false);
+                _settings.Request(false);
                 SwitchTo(_pendingTab);
                 _pendingTab = -1;
             }
@@ -755,7 +787,15 @@ namespace KerbNavigator
             // Finder нужен полный экран, маршруту - ровно столько, сколько
             // заняли шаги. Ширина - одна на все вкладки.
             _windowRect.width = WindowWidth;
-            _windowRect.height = Mathf.Min((_ai.Open ? AiPanel.Height : tab.Height) + TabStripHeight, Screen.height - 2f * ScreenMargin);
+            _windowRect.height = Mathf.Min(((_ai.Open ? AiPanel.Height : _settings.Open ? SettingsMenu.Height : tab.Height)) + TabStripHeight, Screen.height - 2f * ScreenMargin);
+
+            // Выбранное в настройках место (2026-12-10). Сменили - окно переезжает сразу. В нижних углах низ
+            // держится у края и после смены вкладки; в остальных местах верх не двигается, чтобы ярлыки не
+            // прыгали под курсором.
+            if (_place != Place() || (!_dragged && WindowPlaces.AtBottom(_place)))
+            {
+                MoveToPlace();
+            }
 
             // Высота меняется - со вкладкой, с числом шагов маршрута, - и низ
             // не должен уезжать за край экрана: тогда окно поднимается
@@ -791,12 +831,13 @@ namespace KerbNavigator
             if (_windowRect.position != placed)
             {
                 _parkedBelow = _windowRect.yMax > Screen.height;
+                _dragged = true;
             }
 
             // Поле числа под фокусом (2026-10-29, Kerb Maneuvers) - клавиши его,
             // где бы ни был курсор: иначе цифры и пробел ушли бы в игру -
             // группы действий, ступень. Клик мимо окна снимает с поля фокус.
-            bool typing = _ai.Open ? _ai.Typing : tab.Typing;
+            bool typing = _ai.Open ? _ai.Typing : !_settings.Open && tab.Typing;
             Event e = Event.current;
             if (typing && e.type == EventType.MouseDown && !_windowRect.Contains(e.mousePosition))
             {
@@ -876,12 +917,23 @@ namespace KerbNavigator
                 _compactOn = true;
                 GUIUtility.keyboardControl = 0;
             }
-            if (!_compactPlaced)
+            if (!_compactPlaced || _compactPlace != Place())
             {
                 _compactPlaced = true;
-                _compactRect = new Rect(_windowRect.xMax - CompactWidth, _windowRect.y, CompactWidth, 0f);
+                _compactPlace = Place();
+                _compactDragged = false;
+                _compactParkedBelow = false;
+                _compactRect.width = CompactWidth;
             }
-            KeepReachable(ref _compactRect, Grip, _compactParkedBelow);
+            if (_compactDragged)
+            {
+                KeepReachable(ref _compactRect, Grip, _compactParkedBelow);
+            }
+            else
+            {
+                // Высота меняется со строкой хода: пока окно не утащили, оно держится у выбранного места.
+                _compactRect.position = Spot(_compactPlace, CompactWidth, _compactRect.height);
+            }
 
             bool overWindow = _compactRect.Contains(MouseGui());
             GUI.depth = overWindow ? -100 : 0;
@@ -902,6 +954,7 @@ namespace KerbNavigator
             if (_compactRect.position != placed)
             {
                 _compactParkedBelow = _compactRect.yMax > Screen.height;
+                _compactDragged = true;
             }
 
             HoldInput(_compactRect.Contains(MouseGui()));
@@ -958,12 +1011,6 @@ namespace KerbNavigator
                 e.Use();
             }
 
-            // Меню настроек - так же: клик его, где бы ни был.
-            if (_settings.Open && e.type == EventType.MouseDown)
-            {
-                _settings.Click(e, _windowRect.width, _styles);
-            }
-
             GUILayout.Label("Kerb Navigator", _styles.WindowTitle);
 
             // Кнопки заголовка - пустые, глиф отдельной надписью поверх:
@@ -977,7 +1024,7 @@ namespace KerbNavigator
 
             // Справка - у той вкладки, что её написала. Место под неё
             // держится и без неё: кнопка языка не прыгает при переключении.
-            if (tab.HasHelp || _ai.Open)
+            if (!_settings.Open && (tab.HasHelp || _ai.Open))
             {
                 var helpRect = new Rect(_windowRect.width - 68f, 10f, 26f, 26f);
                 if (GUI.Button(helpRect, GUIContent.none, _styles.CloseButton))
@@ -1004,26 +1051,35 @@ namespace KerbNavigator
             }
             GUI.Label(langRect, ModLanguage.ShortName, LanguageGlyph());
 
-            // Шестерёнка - меню настроек (2026-10-30), левее всех: язык, «?» и
+            // Шестерёнка - панель настроек (2026-10-30), левее всех: язык, «?» и
             // крестик остались на своих местах.
             var gearRect = new Rect(_windowRect.width - 144f, 10f, 26f, 26f);
             if (GUI.Button(gearRect, GUIContent.none, _styles.CloseButton))
             {
-                _settings.Open = true;
+                _settings.Request(!_settings.Open);
+                _ai.Request(false);
             }
-            GUI.DrawTexture(new Rect(gearRect.center.x - GearIcon.Size / 2f, gearRect.center.y - GearIcon.Size / 2f,
-                GearIcon.Size, GearIcon.Size), GearIcon.Texture);
+            if (_settings.Open)
+            {
+                GUI.Label(gearRect, "←", _styles.CloseGlyph);
+            }
+            else
+            {
+                GUI.DrawTexture(new Rect(gearRect.center.x - GearIcon.Size / 2f, gearRect.center.y - GearIcon.Size / 2f,
+                    GearIcon.Size, GearIcon.Size), GearIcon.Texture);
+            }
 
             // ИИ - левее всех (2026-12-10): остальные кнопки остались на местах.
             var aiRect = new Rect(_windowRect.width - HeaderButtonsWidth, 10f, 28f, 26f);
             if (GUI.Button(aiRect, GUIContent.none, _styles.CloseButton))
             {
                 _ai.Request(!_ai.Open);
+                _settings.Request(false);
             }
             GUI.Label(aiRect, _ai.Open ? "←" : AiStrings.Short, AiGlyph());
 
-            // Пока меню открыто, всё под ним бледное и не нажимается.
-            GUI.enabled = !_langPickerOpen && !_settings.Open;
+            // Пока меню языков открыто, всё под ним бледное и не нажимается.
+            GUI.enabled = !_langPickerOpen;
 
             DrawHeaderNote(aiRect.x);
 
@@ -1038,6 +1094,10 @@ namespace KerbNavigator
             {
                 _ai.Draw(_styles, this);
             }
+            else if (_settings.Open)
+            {
+                _settings.Draw(_styles, this);
+            }
             else
             {
                 tab.Draw();
@@ -1045,7 +1105,6 @@ namespace KerbNavigator
 
             GUI.enabled = true;
             DrawLanguagePicker();
-            _settings.Draw(_windowRect.width, _styles);
 
             GUI.DragWindow(new Rect(0f, 0f, _windowRect.width, TitleBarHeight));
         }
@@ -1111,6 +1170,7 @@ namespace KerbNavigator
                 {
                     // Клик по ярлыку открытой вкладки закрывает панель ИИ и возвращает к ней.
                     _ai.Request(false);
+                    _settings.Request(false);
                     if (i != _current)
                     {
                         _pendingTab = i;

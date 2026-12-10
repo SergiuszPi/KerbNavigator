@@ -2021,6 +2021,7 @@ namespace KerbNavigator.Checks
             CheckLandingSlope();
             CheckLandingTurn();
             CheckPointLanding();
+            CheckPointBrake();
         }
 
         /// <summary>
@@ -2796,6 +2797,149 @@ namespace KerbNavigator.Checks
             double vc = Math.Sqrt(body.Mu / low);
             double tilt = 10.0 * Math.PI / 180.0;
             return OrbitShape.Of(new Vec3(low, 0.0, 0.0), new Vec3(0.0, vc * Math.Cos(tilt), vc * Math.Sin(tilt)), body.Mu, 0.0);
+        }
+
+        /// <summary>
+        /// Торможение в точку без атмосферы (2026-12-10): спасатель у Муны, состояние - из сохранения за минуту до
+        /// торможения, площадка 2 715 м, цель - как в журнале. Тяга только по запасу улетала на 3,6 км на ровном (в игре
+        /// вышло 4,7 км), хотя расчёт схода обещал 600 м. Полёт здесь - в осях орбиты, с поворотом тела.
+        /// </summary>
+        private static void CheckPointBrake()
+        {
+            Console.WriteLine("Торможение в точку без атмосферы:");
+            const double deg = Math.PI / 180.0;
+            double rate = 2.0 * Math.PI / 138984.38;
+            double lat = 21.130826718, lon = -10.750967;
+            double a = 205977.1934, e = 0.1257653, anomaly = 4.6867688;
+            double eccentric = anomaly;
+            for (int i = 0; i < 50; i++)
+            {
+                eccentric = anomaly + e * Math.Sin(eccentric);
+            }
+            double nu = 2.0 * Math.Atan2(Math.Sqrt(1.0 + e) * Math.Sin(eccentric / 2.0), Math.Sqrt(1.0 - e) * Math.Cos(eccentric / 2.0));
+            double h = Math.Sqrt(MunMu / (a * (1.0 - e * e)));
+            double azimuth = Math.Asin(Math.Cos(21.3816684 * deg) / Math.Cos(lat * deg));
+            Vec3 up = Surface(lat, lon);
+            var east = new Vec3(-Math.Sin(lon * deg), Math.Cos(lon * deg), 0.0);
+            Vec3 north = Vec3.Cross(up, east);
+            Vec3 r = up * (MunRadius + 9848.0);
+            Vec3 v = up * (h * e * Math.Sin(nu))
+                     + (east * Math.Sin(azimuth) + north * Math.Cos(azimuth)) * (h * (1.0 + e * Math.Cos(nu)));
+            Vec3 target = Surface(21.3675, 0.8483);
+            var lander = new Lander(60.0, 9.1, 345.0, 0.0) { TurnAccel = 33.07 * deg };
+            const double ground = 2718.7;
+            Func<double, double, double> flat = (x, range) => ground;
+
+            double lowest, miss;
+            miss = FlyToPoint(r, v, rate, lander, target, flat, false, out lowest);
+            True(string.Format("по одному запасу - мимо на {0:0} м (в игре 4 741)", miss), miss > 3000.0 && miss < 5000.0);
+            miss = FlyToPoint(r, v, rate, lander, target, flat, true, out lowest);
+            True(string.Format("с прицелом по дальности - {0:0} м, ниже всего {1:0} м над рельефом", miss, lowest),
+                miss < 100.0 && lowest > 0.0);
+
+            // За целью рельеф уходит вниз: по запасу аппарат уезжал ещё дальше.
+            Func<double, double, double> slope = (x, range) => ground - Math.Max(0.0, Math.Min(600.0, 0.2 * (x - range)));
+            miss = FlyToPoint(r, v, rate, lander, target, slope, true, out lowest);
+            True(string.Format("склон за целью - {0:0} м", miss), miss < 100.0 && lowest > 0.0);
+
+            // Гора 400 м в 2-6 км перед целью: над ней - запас, цель не теряется.
+            Func<double, double, double> hill = (x, range) => range - x > 2000.0 && range - x < 6000.0 ? ground + 400.0 : ground;
+            miss = FlyToPoint(r, v, rate, lander, target, hill, true, out lowest);
+            True(string.Format("гора перед целью - {0:0} м, над ней {1:0} м", miss, lowest), miss < 100.0 && lowest > 0.0);
+
+            // Расчёт схода сел точно в цель, а дальше - полёт: цель там, куда он сажает этот самый аппарат. По одному
+            // запасу уезжало и тогда. Дальше расчётной тяга слабее и ниже над рельефом - хватает на подлёт, не на всё.
+            OrbitShape orbit = OrbitShape.Of(r, v, MunMu, 0.0);
+            foreach (double thrust in new[] { 48.0, 60.0, 90.0 })
+            {
+                var other = new Lander(thrust, 9.1, 345.0, 0.0) { TurnAccel = 33.07 * deg };
+                LandingSpot spot = PointLanding.Predict(orbit, 0.0, 0.0, new Vec3(0.0, 0.0, 1.0), rate, MunRadius, other, ground);
+                double old = FlyToPoint(r, v, rate, other, spot.Point, flat, false, out lowest);
+                True(string.Format("{0:0} кН, расчёт в цель: по одному запасу - мимо на {1:0} м", thrust, old), old > 1000.0);
+                foreach (double offset in new[] { -1500.0, 0.0, 1500.0 })
+                {
+                    Vec3 aim = PointLanding.Ahead(spot.Point, spot.Heading, offset / MunRadius);
+                    miss = FlyToPoint(r, v, rate, other, aim, flat, true, out lowest);
+                    True(string.Format("{0:0} кН, цель от расчётной {1:+0;-0;0} м - мимо на {2:0} м, ниже всего {3:0} м", thrust,
+                        offset, miss, lowest), miss < (offset > 0.0 ? 1000.0 : 100.0) && lowest > 0.0);
+                }
+            }
+
+            BrakeStop stop;
+            double want = Descent.PointBrake(30000.0, -70.0, 549.0, MunRadius, MunMu, lander, x => ground, 25000.0, 0.0, false,
+                out stop);
+            Near("высоко над рельефом по дальности тормозить рано", want, 0.0, 1e-12);
+            want = Descent.PointBrake(9848.0, -70.0, 549.0, MunRadius, MunMu, lander, x => ground, -3000.0, 0.0,
+                true, out stop);
+            Near("цель позади - полная тяга", want, 1.0, 0.01);
+        }
+
+        /// <summary>
+        /// Полёт торможения шагом 0,02 с, решение о тяге - раз в 0,1 с, как у автопилота. <paramref name="terrain"/> - рельеф
+        /// по пути: от пройденного и расстояния до цели. Промах - вдоль хода, м; <paramref name="lowest"/> - наименьшая
+        /// высота над рельефом под аппаратом.
+        /// </summary>
+        private static double FlyToPoint(Vec3 r, Vec3 v, double rate, Lander lander, Vec3 target,
+            Func<double, double, double> terrain, bool aim, out double lowest)
+        {
+            var axis = new Vec3(0.0, 0.0, 1.0);
+            double t = 0.0, next = 0.0, want = 0.0, mass = lander.Mass, reserve = Descent.Reserve, range = 0.0;
+            bool braking = false;
+            const double dt = 0.02;
+            lowest = double.MaxValue;
+            while (t < 600.0)
+            {
+                Vec3 up = r / r.Length;
+                Vec3 surface = v - Vec3.Cross(axis * rate, r);
+                double vertical = Vec3.Dot(surface, up);
+                Vec3 flatVelocity = surface - up * vertical;
+                double horizontal = flatVelocity.Length;
+                double speed = surface.Length;
+                Vec3 aimed = PointLanding.Rotate(target, axis, rate * t);
+                Vec3 along = horizontal > 0.1 ? flatVelocity / horizontal : aimed - up * Vec3.Dot(aimed, up);
+                range = MunRadius * Math.Atan2(Vec3.Dot(aimed, along / along.Length), Vec3.Dot(aimed, up));
+                double here = r.Length - MunRadius - terrain(0.0, range);
+                lowest = Math.Min(lowest, here);
+                if (t >= next)
+                {
+                    next = t + 0.1;
+                    Lander now = lander;
+                    now.Mass = mass;
+                    double distance = range;
+                    Func<double, double> path = x => terrain(x, distance);
+                    BrakeStop stop;
+                    if (aim && horizontal > 0.1)
+                    {
+                        want = Descent.PointBrake(r.Length - MunRadius, vertical, horizontal, MunRadius, MunMu, now, path, range,
+                            0.0, braking, out stop);
+                    }
+                    else
+                    {
+                        stop = Descent.Brake(r.Length - MunRadius, vertical, horizontal, MunRadius, MunMu, now, null, path);
+                        want = Descent.BrakeThrottle(stop.Clearance, vertical, stop.Reserve);
+                    }
+                    want = vertical < 0.0 ? want : 0.0;
+                    reserve = stop.Reserve;
+                    braking = braking || want > 0.0;
+                }
+                if (braking && Descent.BrakeOver(speed, horizontal, here, reserve))
+                {
+                    break;
+                }
+                if (here <= 0.0)
+                {
+                    break;
+                }
+                double accel = lander.Thrust / mass;
+                double throttle = braking ? Descent.BrakeShare(want, speed, accel) : 0.0;
+                Vec3 gravity = r * (-MunMu / (r.Length * r.Length * r.Length));
+                Vec3 push = speed > 1e-6 ? surface * (-throttle * accel / speed) : new Vec3();
+                v = v + (gravity + push) * dt;
+                r = r + v * dt;
+                mass -= throttle * lander.Thrust / (lander.Isp * Burn.G0) * dt;
+                t += dt;
+            }
+            return Math.Abs(range);
         }
 
         /// <summary>
@@ -5296,6 +5440,12 @@ namespace KerbNavigator.Checks
             True("не выбирали: Space-Hotel 49.9 м - выключен", !LongVessel.SafeTurn(null, 49.9));
             True("автор выключил у станции 67.8 м - выключен", !LongVessel.SafeTurn(false, 67.8));
             True("автор включил у ускорителя 17.4 м - включён", LongVessel.SafeTurn(true, 17.4));
+
+            // Переключатель виден с 40 м, а включённый автором - и короче (2026-12-10).
+            True("переключатель: 14 м, не выбирали - скрыт", !LongVessel.ShowSafeTurn(null, 14.0));
+            True("переключатель: 39.9 м, выключен автором - скрыт", !LongVessel.ShowSafeTurn(false, 39.9));
+            True("переключатель: 40 м - виден", LongVessel.ShowSafeTurn(null, 40.0));
+            True("переключатель: 17.4 м, включён автором - виден", LongVessel.ShowSafeTurn(true, 17.4));
         }
 
         /// <summary>

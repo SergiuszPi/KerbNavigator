@@ -29,7 +29,6 @@ namespace KerbNavigator.Ui
         private string _saved;
 
         private bool _expanded;
-        private bool _showTerms;
         private bool _typing;
 
         private bool _toggle;
@@ -75,7 +74,6 @@ namespace KerbNavigator.Ui
             {
                 Load();
             }
-            _showTerms = !_settings.Agreed;
         }
 
         /// <summary>Панель закрыта: запрос отменяется, ответ стирается. Ключ остаётся до выхода из игры.</summary>
@@ -118,7 +116,6 @@ namespace KerbNavigator.Ui
             {
                 _toggle = false;
                 _expanded = !_expanded;
-                _showTerms = !_settings.Agreed;
             }
             if (_pendingRemember.HasValue)
             {
@@ -161,7 +158,6 @@ namespace KerbNavigator.Ui
                 }
                 // Ничего не вписано или запрос не ушёл - раскрыть настройки; ушёл - свернуть: ответ встаёт под ними.
                 _expanded = _request == null;
-                _showTerms = !_settings.Agreed;
             }
         }
 
@@ -369,14 +365,13 @@ namespace KerbNavigator.Ui
             {
                 _pendingRemember = remember;
             }
-            if (_showTerms)
+            // Видно всегда, пока раздел раскрыт (2026-12-10, автор): после согласия текст негде было перечитать, а
+            // снять галочку нечем - «Забыть» стирает только ключ.
+            GUILayout.Label(AiStrings.T("terms"), styles.Paragraph, GUILayout.Width(width));
+            bool agreed = styles.Check(_settings.Agreed, AiStrings.T("agree"), width);
+            if (agreed != _settings.Agreed)
             {
-                GUILayout.Label(AiStrings.T("terms"), styles.Paragraph, GUILayout.Width(width));
-                bool agreed = styles.Check(_settings.Agreed, AiStrings.T("agree"), width);
-                if (agreed != _settings.Agreed)
-                {
-                    _pendingAgreed = agreed;
-                }
+                _pendingAgreed = agreed;
             }
 
             if (!_configured)
