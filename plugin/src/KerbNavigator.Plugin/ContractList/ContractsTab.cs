@@ -19,8 +19,7 @@ namespace KerbNavigator.ContractList
         private const float PriceWidth = 100f;
         private const int TaskIndent = 4;
 
-        /// <summary>Как часто перечитывать контракты: задачи отмечаются в полёте, пока окно открыто.</summary>
-        private const float RefreshSeconds = 1f;
+        private const long SlowReadMs = 20;
 
         private const string SearchField = "KerbNavigator.contracts.search";
 
@@ -35,8 +34,9 @@ namespace KerbNavigator.ContractList
         private readonly Dictionary<Guid, string> _details = new Dictionary<Guid, string>();
         private readonly HashSet<Guid> _open = new HashSet<Guid>();
         private string _message;
-        private float _readAt;
         private bool _dirty = true;
+        private bool _watching;
+        private bool _waiting;
         private Lang _builtLang;
         private Vector2 _scroll;
 
@@ -85,6 +85,7 @@ namespace KerbNavigator.ContractList
             _message = null;
             _toggle = null;
             _typing = false;
+            ContractReader.Forget();
             _dirty = true;
             if (scene == GameScenes.MAINMENU)
             {
@@ -96,6 +97,7 @@ namespace KerbNavigator.ContractList
 
         public override void OnShow(bool windowOpened)
         {
+            ContractReader.Forget();
             _dirty = true;
         }
 
@@ -126,6 +128,9 @@ namespace KerbNavigator.ContractList
                 select = true;
             }
 
+            // Архив читается только когда он на экране.
+            _dirty |= _wantArchive != _archive;
+
             if (_field != _query || _wantArchive != _archive)
             {
                 _query = _field;
@@ -134,7 +139,11 @@ namespace KerbNavigator.ContractList
                 select = true;
             }
 
-            if (_dirty || _builtLang != ModLanguage.Current || Time.realtimeSinceStartup - _readAt > RefreshSeconds)
+            // По таймеру не перечитываем (2026-12-10, замечание автора): новые контракты появляются только после
+            // Центра управления, а задачи и сроки меняет сама игра и сообщает об этом событием.
+            Watch();
+            _dirty |= _waiting && ContractReader.Ready;
+            if (_dirty || _builtLang != ModLanguage.Current)
             {
                 Read();
                 select = true;
@@ -146,13 +155,51 @@ namespace KerbNavigator.ContractList
             }
         }
 
+        /// <summary>Подписка на всю игру: вкладка живёт до выхода из неё, отписываться незачем.</summary>
+        private void Watch()
+        {
+            if (_watching)
+            {
+                return;
+            }
+
+            _watching = true;
+            GameEvents.Contract.onAccepted.Add(Changed);
+            GameEvents.Contract.onFinished.Add(Changed);
+            GameEvents.Contract.onParameterChange.Add(TaskChanged);
+            GameEvents.Contract.onContractsLoaded.Add(Loaded);
+        }
+
+        private void Changed(Contracts.Contract contract)
+        {
+            _dirty = true;
+        }
+
+        private void TaskChanged(Contracts.Contract contract, Contracts.ContractParameter parameter)
+        {
+            _dirty = true;
+        }
+
+        private void Loaded()
+        {
+            _dirty = true;
+        }
+
         private void Read()
         {
             _dirty = false;
             _builtLang = ModLanguage.Current;
-            _readAt = Time.realtimeSinceStartup;
+            _waiting = ContractReader.Career && !ContractReader.Ready;
             _details.Clear();
-            _all = ContractReader.Career && ContractReader.Ready ? ContractReader.Read() : new List<ContractCard>();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            _all = ContractReader.Career && ContractReader.Ready ? ContractReader.Read(_wantArchive) : new List<ContractCard>();
+
+            // Долгое чтение - заминка всей игры: пусть в журнале будет число, а не догадка.
+            if (watch.ElapsedMilliseconds >= SlowReadMs)
+            {
+                Debug.Log("[KerbNavigator] контракты читались " + watch.ElapsedMilliseconds + " мс: " + _all.Count
+                          + (_wantArchive ? ", с архивом" : ""));
+            }
         }
 
         private void Select()

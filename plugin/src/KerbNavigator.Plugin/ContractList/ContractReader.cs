@@ -14,6 +14,18 @@ namespace KerbNavigator.ContractList
         /// <summary>Об одном и том же негодном контракте - одна строка в журнале, а не по строке в секунду.</summary>
         private static readonly HashSet<Guid> Broken = new HashSet<Guid>();
 
+        /// <summary>
+        /// Тексты контрактов, уже взятые у игры. Раз в секунду заново собирались все, вместе с архивом
+        /// (2026-12-10: 15 активных и 172 завершённых), - и окно с этой вкладкой таскалось рывками.
+        /// Тексты и награды теперь читаются один раз за показ; заново - только по событию игры.
+        /// </summary>
+        private static readonly Dictionary<Guid, ContractCard> Cache = new Dictionary<Guid, ContractCard>();
+
+        public static void Forget()
+        {
+            Cache.Clear();
+        }
+
         /// <summary>Контракты есть только в карьере.</summary>
         public static bool Career
         {
@@ -26,7 +38,7 @@ namespace KerbNavigator.ContractList
             get { return ContractSystem.Instance != null && ContractSystem.loaded; }
         }
 
-        public static List<ContractCard> Read()
+        public static List<ContractCard> Read(bool archive)
         {
             var cards = new List<ContractCard>();
             ContractSystem system = ContractSystem.Instance;
@@ -36,7 +48,10 @@ namespace KerbNavigator.ContractList
             }
 
             Add(cards, system.Contracts);
-            Add(cards, system.ContractsFinished);
+            if (archive)
+            {
+                Add(cards, system.ContractsFinished);
+            }
             return cards;
         }
 
@@ -57,7 +72,18 @@ namespace KerbNavigator.ContractList
 
                 try
                 {
-                    cards.Add(Card(contract, status));
+                    ContractCard card;
+                    if (!Cache.TryGetValue(contract.ContractGuid, out card) || card.Status != status)
+                    {
+                        card = Card(contract, status);
+                        Cache[contract.ContractGuid] = card;
+                    }
+                    else if (status == ContractStatus.Active)
+                    {
+                        card.Deadline = contract.DateDeadline;
+                        card.Tasks = Tasks(contract);
+                    }
+                    cards.Add(card);
                 }
                 catch (Exception e)
                 {
@@ -108,11 +134,18 @@ namespace KerbNavigator.ContractList
             card.Advance = CurrencyModifierQuery.RunQuery(TransactionReasons.ContractAdvance,
                 (float)contract.FundsAdvance, 0f, 0f).GetTotal(Currency.Funds);
 
+            card.Tasks = Tasks(contract);
+            return card;
+        }
+
+        private static List<ContractTask> Tasks(Contract contract)
+        {
+            var tasks = new List<ContractTask>();
             for (int i = 0; i < contract.ParameterCount; i++)
             {
-                AddTask(card.Tasks, contract.GetParameter(i), 0);
+                AddTask(tasks, contract.GetParameter(i), 0);
             }
-            return card;
+            return tasks;
         }
 
         private static void AddTask(List<ContractTask> tasks, ContractParameter parameter, int depth)
