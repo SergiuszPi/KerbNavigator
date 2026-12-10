@@ -129,7 +129,7 @@
             <h3>Contracts</h3>
             <p>Deine angenommenen Verträge in einer Liste: Titel und Geldprämie, der ganze Text per Klick, Wortsuche und ein Archiv der abgeschlossenen.</p>
           </div>
-          <figure class="shot"><img src="../img/en/contracts.png" alt="Reiter Contracts" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/de/contracts.png" alt="Reiter Contracts" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
@@ -158,7 +158,7 @@
             <h3>Hilfe in jedem Reiter</h3>
             <p>Die Schaltfläche „?“ in der Kopfzeile öffnet eine Erklärung des aktuellen Reiters: was er zeigt, wie man die Zahlen liest und was jedes Element tut. Die Hilfe gibt es in allen zehn Sprachen.</p>
           </div>
-          <figure class="shot"><img src="../img/de/atlas-help.png" alt="Die eingebaute Hilfe des Reiters Atlas" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/de/help.png" alt="Die eingebaute Hilfe des Reiters Spacecrafts Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
       </div>
     </section>
@@ -190,13 +190,18 @@
       <div class="p p-ai">
     <section id="ai">
       <h2>KI fragen</h2>
-      <div class="cols">
-        <div class="card">
-          <p>Der KI-Knopf in der Fensterleiste stellt eine Frage mit Zahlen aus deinem Spiel zusammen: Schiff, Himmelskörper, Route. „Für KI kopieren“ legt den Text nur in die Zwischenablage, du fügst ihn in einen beliebigen KI-Chat ein. „Fragen“ antwortet im Fenster mit deinem eigenen Schlüssel für einen Dienst mit OpenAI-kompatibler API.</p>
-        </div>
-        <div class="card">
-          <p>Das ist der einzige Netzzugriff der Mod. Gesendet wird nichts, bis du Adresse, Modell und Schlüssel deines Dienstes eingibst und die Warnung bestätigst. Danach sendet jedes „Fragen“ per HTTPS nur an diese Adresse: deine Frage, die angehakten Daten (ohne Schiffsnamen), den Modellnamen und deinen Schlüssel. Der Autor der Mod bekommt nichts. Andere installierte Mods können den Schlüssel lesen, nimm daher einen eigenen Schlüssel mit Ausgabenlimit.</p>
-        </div>
+      <div class="tabs">
+        <article class="tab">
+          <div class="stack">
+            <div class="card">
+              <p>Der KI-Knopf in der Fensterleiste stellt eine Frage mit Zahlen aus deinem Spiel zusammen: Schiff, Himmelskörper, Route. „Für KI kopieren“ legt den Text nur in die Zwischenablage, du fügst ihn in einen beliebigen KI-Chat ein. „Fragen“ antwortet im Fenster mit deinem eigenen Schlüssel für einen Dienst mit OpenAI-kompatibler API.</p>
+            </div>
+            <div class="card">
+              <p>Das ist der einzige Netzzugriff der Mod. Gesendet wird nichts, bis du Adresse, Modell und Schlüssel deines Dienstes eingibst und die Warnung bestätigst. Danach sendet jedes „Fragen“ per HTTPS nur an diese Adresse: deine Frage, die angehakten Daten (ohne Schiffsnamen), den Modellnamen und deinen Schlüssel. Der Autor der Mod bekommt nichts. Andere installierte Mods können den Schlüssel lesen, nimm daher einen eigenen Schlüssel mit Ausgabenlimit.</p>
+            </div>
+          </div>
+          <figure class="shot"><img src="../img/de/ai.png" alt="KI fragen" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
       </div>
     </section>
 

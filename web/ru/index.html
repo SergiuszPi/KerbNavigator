@@ -129,7 +129,7 @@
             <h3>Contracts</h3>
             <p>Принятые контракты одним списком: название и награда деньгами, весь текст по клику, поиск по словам и архив завершённых.</p>
           </div>
-          <figure class="shot"><img src="../img/en/contracts.png" alt="Вкладка Contracts" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ru/contracts.png" alt="Вкладка Contracts" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
@@ -158,7 +158,7 @@
             <h3>Справка на каждой вкладке</h3>
             <p>Кнопка «?» в шапке открывает объяснение текущей вкладки: что она показывает, как читать числа и что делает каждый элемент. Справка есть на всех десяти языках.</p>
           </div>
-          <figure class="shot"><img src="../img/ru/atlas-help.png" alt="Встроенная справка вкладки Atlas" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ru/help.png" alt="Встроенная справка вкладки Spacecrafts Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
       </div>
     </section>
@@ -190,13 +190,18 @@
       <div class="p p-ai">
     <section id="ai">
       <h2>Спросить ИИ</h2>
-      <div class="cols">
-        <div class="card">
-          <p>Кнопка ИИ в шапке окна собирает вопрос с числами из вашей игры: корабль, тело, маршрут. «Скопировать для ИИ» только кладёт текст в буфер обмена, его можно вставить в любой ИИ-чат. «Спросить» отвечает прямо в окне по вашему ключу от сервиса с OpenAI-совместимым API.</p>
-        </div>
-        <div class="card">
-          <p>Это единственный выход мода в сеть. Ничего не отправляется, пока вы не впишете адрес сервиса, модель и ключ и не примете предупреждение. Дальше каждое нажатие «Спросить» отправляет по HTTPS и только по указанному вами адресу: ваш вопрос, отмеченные данные (без названия корабля), название модели и ваш ключ. Автору мода ничего не уходит. Другие установленные моды могут прочитать ключ, поэтому заведите отдельный ключ с лимитом расходов.</p>
-        </div>
+      <div class="tabs">
+        <article class="tab">
+          <div class="stack">
+            <div class="card">
+              <p>Кнопка ИИ в шапке окна собирает вопрос с числами из вашей игры: корабль, тело, маршрут. «Скопировать для ИИ» только кладёт текст в буфер обмена, его можно вставить в любой ИИ-чат. «Спросить» отвечает прямо в окне по вашему ключу от сервиса с OpenAI-совместимым API.</p>
+            </div>
+            <div class="card">
+              <p>Это единственный выход мода в сеть. Ничего не отправляется, пока вы не впишете адрес сервиса, модель и ключ и не примете предупреждение. Дальше каждое нажатие «Спросить» отправляет по HTTPS и только по указанному вами адресу: ваш вопрос, отмеченные данные (без названия корабля), название модели и ваш ключ. Автору мода ничего не уходит. Другие установленные моды могут прочитать ключ, поэтому заведите отдельный ключ с лимитом расходов.</p>
+            </div>
+          </div>
+          <figure class="shot"><img src="../img/ru/ai.png" alt="Спросить ИИ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
       </div>
     </section>
 

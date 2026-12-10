@@ -49,7 +49,7 @@ const T = {
     l1alt: 'The language menu of Kerb Navigator',
     l2h: 'Help on every tab',
     l2p: 'The "?" button in the header opens an explanation of the current tab: what it shows, how to read the numbers and what each control does. The same help is in all ten languages.',
-    l2alt: 'The built-in help of the Atlas tab',
+    l2alt: 'The built-in help of the Spacecrafts Finder tab',
     h2install: 'Install',
     byHand: 'By hand',
     s1: `Download <code>KerbNavigator-&lt;version&gt;.zip</code> from <a href="${REL}">Releases</a>.`,
@@ -98,7 +98,7 @@ const T = {
     l1alt: 'Меню выбора языка Kerb Navigator',
     l2h: 'Справка на каждой вкладке',
     l2p: 'Кнопка «?» в шапке открывает объяснение текущей вкладки: что она показывает, как читать числа и что делает каждый элемент. Справка есть на всех десяти языках.',
-    l2alt: 'Встроенная справка вкладки Atlas',
+    l2alt: 'Встроенная справка вкладки Spacecrafts Finder',
     h2install: 'Установка',
     byHand: 'Вручную',
     s1: `Скачайте <code>KerbNavigator-&lt;версия&gt;.zip</code> со страницы <a href="${REL}">Releases</a>.`,
@@ -147,7 +147,7 @@ const T = {
     l1alt: 'Menu wyboru języka Kerb Navigator',
     l2h: 'Pomoc w każdej zakładce',
     l2p: 'Przycisk „?” w nagłówku otwiera objaśnienie bieżącej zakładki: co pokazuje, jak czytać liczby i do czego służy każdy element. Pomoc jest we wszystkich dziesięciu językach.',
-    l2alt: 'Wbudowana pomoc zakładki Atlas',
+    l2alt: 'Wbudowana pomoc zakładki Spacecrafts Finder',
     h2install: 'Instalacja',
     byHand: 'Ręcznie',
     s1: `Pobierz <code>KerbNavigator-&lt;wersja&gt;.zip</code> ze strony <a href="${REL}">Releases</a>.`,
@@ -196,7 +196,7 @@ const T = {
     l1alt: 'Das Sprachmenü von Kerb Navigator',
     l2h: 'Hilfe in jedem Reiter',
     l2p: 'Die Schaltfläche „?“ in der Kopfzeile öffnet eine Erklärung des aktuellen Reiters: was er zeigt, wie man die Zahlen liest und was jedes Element tut. Die Hilfe gibt es in allen zehn Sprachen.',
-    l2alt: 'Die eingebaute Hilfe des Reiters Atlas',
+    l2alt: 'Die eingebaute Hilfe des Reiters Spacecrafts Finder',
     h2install: 'Installation',
     byHand: 'Von Hand',
     s1: `Lade <code>KerbNavigator-&lt;Version&gt;.zip</code> von <a href="${REL}">Releases</a> herunter.`,
@@ -245,7 +245,7 @@ const T = {
     l1alt: 'Le menu de langue de Kerb Navigator',
     l2h: 'Une aide dans chaque onglet',
     l2p: 'Le bouton « ? » de l\'en-tête ouvre une explication de l\'onglet courant : ce qu\'il affiche, comment lire les nombres et à quoi sert chaque élément. L\'aide existe dans les dix langues.',
-    l2alt: 'L\'aide intégrée de l\'onglet Atlas',
+    l2alt: 'L\'aide intégrée de l\'onglet Spacecrafts Finder',
     h2install: 'Installation',
     byHand: 'À la main',
     s1: `Téléchargez <code>KerbNavigator-&lt;version&gt;.zip</code> depuis <a href="${REL}">Releases</a>.`,
@@ -294,7 +294,7 @@ const T = {
     l1alt: 'El menú de idioma de Kerb Navigator',
     l2h: 'Ayuda en cada pestaña',
     l2p: 'El botón «?» de la cabecera abre una explicación de la pestaña actual: qué muestra, cómo leer los números y qué hace cada elemento. La ayuda está en los diez idiomas.',
-    l2alt: 'La ayuda integrada de la pestaña Atlas',
+    l2alt: 'La ayuda integrada de la pestaña Spacecrafts Finder',
     h2install: 'Instalación',
     byHand: 'A mano',
     s1: `Descarga <code>KerbNavigator-&lt;versión&gt;.zip</code> desde <a href="${REL}">Releases</a>.`,
@@ -343,7 +343,7 @@ const T = {
     l1alt: 'Il menu della lingua di Kerb Navigator',
     l2h: 'Aiuto in ogni scheda',
     l2p: 'Il pulsante «?» nell\'intestazione apre una spiegazione della scheda corrente: cosa mostra, come leggere i numeri e a cosa serve ogni elemento. L\'aiuto c\'è in tutte e dieci le lingue.',
-    l2alt: 'L\'aiuto integrato della scheda Atlas',
+    l2alt: 'L\'aiuto integrato della scheda Spacecrafts Finder',
     h2install: 'Installazione',
     byHand: 'A mano',
     s1: `Scarica <code>KerbNavigator-&lt;versione&gt;.zip</code> da <a href="${REL}">Releases</a>.`,
@@ -392,7 +392,7 @@ const T = {
     l1alt: 'O menu de idioma do Kerb Navigator',
     l2h: 'Ajuda em cada aba',
     l2p: 'O botão «?» no cabeçalho abre uma explicação da aba atual: o que ela mostra, como ler os números e para que serve cada elemento. A ajuda existe nos dez idiomas.',
-    l2alt: 'A ajuda integrada da aba Atlas',
+    l2alt: 'A ajuda integrada da aba Spacecrafts Finder',
     h2install: 'Instalação',
     byHand: 'Manualmente',
     s1: `Baixe <code>KerbNavigator-&lt;versão&gt;.zip</code> em <a href="${REL}">Releases</a>.`,
@@ -441,7 +441,7 @@ const T = {
     l1alt: 'Kerb Navigator の言語メニュー',
     l2h: 'すべてのタブにヘルプ',
     l2p: '上部の「?」ボタンで、現在のタブの説明が開きます。何が表示されるか、数値の読み方、各操作の意味を確認できます。ヘルプは 10 言語すべてに対応しています。',
-    l2alt: 'Atlas タブの内蔵ヘルプ',
+    l2alt: 'Spacecrafts Finder タブの内蔵ヘルプ',
     h2install: 'インストール',
     byHand: '手動で',
     s1: `<a href="${REL}">Releases</a> から <code>KerbNavigator-&lt;バージョン&gt;.zip</code> をダウンロードします。`,
@@ -490,7 +490,7 @@ const T = {
     l1alt: 'Kerb Navigator 的语言菜单',
     l2h: '每个标签页都有帮助',
     l2p: '标题栏中的“?”按钮会打开当前标签页的说明：它显示什么、如何读取数字，以及每个控件的作用。帮助提供全部十种语言。',
-    l2alt: 'Atlas 标签页的内置帮助',
+    l2alt: 'Spacecrafts Finder 标签页的内置帮助',
     h2install: '安装',
     byHand: '手动安装',
     s1: `从 <a href="${REL}">Releases</a> 下载 <code>KerbNavigator-&lt;版本&gt;.zip</code>。`,
@@ -656,7 +656,7 @@ ${tabs}
             <h3>${t.l2h}</h3>
             <p>${t.l2p}</p>
           </div>
-          <figure class="shot"><img src="${up}img/${shot('atlas-help')}/atlas-help.png" alt="${t.l2alt}" loading="lazy" ${ONERR}></figure>
+          <figure class="shot"><img src="${up}img/${shot('help')}/help.png" alt="${t.l2alt}" loading="lazy" ${ONERR}></figure>
         </article>
       </div>
     </section>
@@ -688,13 +688,18 @@ ${tabs}
       <div class="p p-ai">
     <section id="ai">
       <h2>${t.aiH}</h2>
-      <div class="cols">
-        <div class="card">
-          <p>${t.aiP}</p>
-        </div>
-        <div class="card">
-          <p>${t.aiNet}</p>
-        </div>
+      <div class="tabs">
+        <article class="tab">
+          <div class="stack">
+            <div class="card">
+              <p>${t.aiP}</p>
+            </div>
+            <div class="card">
+              <p>${t.aiNet}</p>
+            </div>
+          </div>
+          <figure class="shot"><img src="${up}img/${shot('ai')}/ai.png" alt="${t.aiH}" loading="lazy" ${ONERR}></figure>
+        </article>
       </div>
     </section>
 

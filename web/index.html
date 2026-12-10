@@ -158,7 +158,7 @@
             <h3>Help on every tab</h3>
             <p>The "?" button in the header opens an explanation of the current tab: what it shows, how to read the numbers and what each control does. The same help is in all ten languages.</p>
           </div>
-          <figure class="shot"><img src="img/en/atlas-help.png" alt="The built-in help of the Atlas tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/help.png" alt="The built-in help of the Spacecrafts Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
       </div>
     </section>
@@ -190,13 +190,18 @@
       <div class="p p-ai">
     <section id="ai">
       <h2>Ask AI</h2>
-      <div class="cols">
-        <div class="card">
-          <p>The "Ask AI" button in the window header builds a question with numbers from your game: the vessel, the body, the route. "Copy for AI" only puts the text on the clipboard, so you can paste it into any AI chat. "Ask" answers inside the window with your own key for a service with an OpenAI-compatible API.</p>
-        </div>
-        <div class="card">
-          <p>This is the only network access of the mod. Nothing is sent until you enter the address, model and key of your service and accept the warning. Then each press of "Ask" sends over HTTPS, only to the address you gave: your question, the data you ticked (without the vessel name), the model name and your key. Nothing goes to the mod author. Other installed mods can read the key, so use a separate key with a spending limit.</p>
-        </div>
+      <div class="tabs">
+        <article class="tab">
+          <div class="stack">
+            <div class="card">
+              <p>The "Ask AI" button in the window header builds a question with numbers from your game: the vessel, the body, the route. "Copy for AI" only puts the text on the clipboard, so you can paste it into any AI chat. "Ask" answers inside the window with your own key for a service with an OpenAI-compatible API.</p>
+            </div>
+            <div class="card">
+              <p>This is the only network access of the mod. Nothing is sent until you enter the address, model and key of your service and accept the warning. Then each press of "Ask" sends over HTTPS, only to the address you gave: your question, the data you ticked (without the vessel name), the model name and your key. Nothing goes to the mod author. Other installed mods can read the key, so use a separate key with a spending limit.</p>
+            </div>
+          </div>
+          <figure class="shot"><img src="img/en/ai.png" alt="Ask AI" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
       </div>
     </section>
 

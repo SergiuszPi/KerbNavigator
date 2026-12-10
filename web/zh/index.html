@@ -129,7 +129,7 @@
             <h3>Contracts</h3>
             <p>已接受的合同列表：名称和资金奖励，点击查看全文，支持按词搜索和已结束合同的存档。</p>
           </div>
-          <figure class="shot"><img src="../img/en/contracts.png" alt="Contracts 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/zh/contracts.png" alt="Contracts 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
@@ -158,7 +158,7 @@
             <h3>每个标签页都有帮助</h3>
             <p>标题栏中的“?”按钮会打开当前标签页的说明：它显示什么、如何读取数字，以及每个控件的作用。帮助提供全部十种语言。</p>
           </div>
-          <figure class="shot"><img src="../img/zh/atlas-help.png" alt="Atlas 标签页的内置帮助" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/zh/help.png" alt="Spacecrafts Finder 标签页的内置帮助" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
       </div>
     </section>
@@ -190,13 +190,18 @@
       <div class="p p-ai">
     <section id="ai">
       <h2>询问 AI</h2>
-      <div class="cols">
-        <div class="card">
-          <p>窗口顶部的 AI 按钮会用游戏中的数据（载具、天体、航线）组成一个问题。“复制给 AI”只把文本放进剪贴板，可粘贴到任意 AI 聊天。“提问”用你自己的密钥（服务需兼容 OpenAI API）在窗口内给出回答。</p>
-        </div>
-        <div class="card">
-          <p>这是模组唯一的联网功能。在你填写服务地址、模型和密钥并接受警告之前，不会发送任何内容。之后每按一次“提问”，仅通过 HTTPS 向你指定的地址发送：你的问题、勾选的数据（不含载具名称）、模型名称和密钥。模组作者收不到任何内容。其他已安装的模组可以读取密钥，请使用带消费上限的单独密钥。</p>
-        </div>
+      <div class="tabs">
+        <article class="tab">
+          <div class="stack">
+            <div class="card">
+              <p>窗口顶部的 AI 按钮会用游戏中的数据（载具、天体、航线）组成一个问题。“复制给 AI”只把文本放进剪贴板，可粘贴到任意 AI 聊天。“提问”用你自己的密钥（服务需兼容 OpenAI API）在窗口内给出回答。</p>
+            </div>
+            <div class="card">
+              <p>这是模组唯一的联网功能。在你填写服务地址、模型和密钥并接受警告之前，不会发送任何内容。之后每按一次“提问”，仅通过 HTTPS 向你指定的地址发送：你的问题、勾选的数据（不含载具名称）、模型名称和密钥。模组作者收不到任何内容。其他已安装的模组可以读取密钥，请使用带消费上限的单独密钥。</p>
+            </div>
+          </div>
+          <figure class="shot"><img src="../img/zh/ai.png" alt="询问 AI" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
       </div>
     </section>
 
