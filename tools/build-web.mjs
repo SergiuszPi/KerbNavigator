@@ -576,7 +576,7 @@ function page(code) {
   const tiles = TABS.map(([file, , , label, svg], i) => `        <li><a href="#mod-${file}">${svg}<span><b>${label}</b><small>${t.tiles[i]}</small></span></a></li>`).join('\n');
   const values = [
     'GPL-3.0', '1.12.5', '<a href="https://github.com/SergiuszPi">SergiuszPi</a>', VERSION,
-    `<a href="${REPO}">KerbNavigator</a>`, LANGS.length, `<a href="${COFFEE}">${t.coffeeBtn}</a>`, t.noDeps,
+    `<a href="${REPO}">KerbNavigator</a>`, LANGS.length, `<a class="btn coffee" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.coffeeBtn}</a>`, t.noDeps,
   ];
   const facts = t.facts.map((k, i) => `            <div><dt>${k}</dt><dd>${values[i]}</dd></div>`).join('\n');
   const panes = [['info', t.info], ['install', t.navInstall], ['help', t.navHelp], ['details', t.details]];
