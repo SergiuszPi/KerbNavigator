@@ -1263,7 +1263,7 @@ namespace KerbNavigator.Maneuvers
                 {
                     // Сменили аппарат посреди взлёта (2026-11-06): газ неактивного - в его ctrlState, игра его
                     // не обнуляет, и брошенная ракета, по коду игры, тянула бы дальше без руля
-                    // (KSP-PLUGIN-LESSONS.md, «Неактивный аппарат держит газ»); в игре не проверено.
+                    // (KSP-PLUGIN-LESSONS.md, «Неактивный аппарат держит газ»).
                     _vessel.ctrlState.mainThrottle = 0f;
                     Debug.Log(string.Format(CultureInfo.InvariantCulture,
                         "[KerbNavigator] взлёт: «{0}» уже не активный - газ в ноль", _vessel.GetDisplayName()));

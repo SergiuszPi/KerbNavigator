@@ -584,7 +584,7 @@ namespace KerbNavigator.Maneuvers
                     // X, Y, Z (FlightInputHandler.FixedUpdate), а газ и руль колёс оставляет - моторы
                     // колёс читают их из ctrlState. Прежде тормоза ставились только активному, и ровер,
                     // брошенный рядом (кербонавт вышел на прогулку), по коду игры ехал бы дальше вслепую с
-                    // последними газом и рулём, пока игра не уберёт его «на рельсы»; в игре не проверено.
+                    // последними газом и рулём, пока игра не уберёт его «на рельсы».
                     _vessel.ctrlState.wheelThrottle = 0f;
                     _vessel.ctrlState.wheelSteer = 0f;
                     Debug.Log(string.Format(CultureInfo.InvariantCulture,

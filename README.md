@@ -36,9 +36,8 @@ that. Install mods you trust, make a separate key with a spending limit just for
 
 ## Status
 
-Version 0.6.2, early. The calculations are checked automatically (a console run of the model without the game), but
-not everything has been verified in the game itself, especially the autopilots. The list of what is still unverified
-is in `DEVELOPMENT.md` (in Russian), section 8. Autopilots do not replace the player's attention: watch the vessel and
+Version 0.6.2, early. The calculations are checked automatically (a console run of the model without the game).
+Autopilots do not replace the player's attention: watch the vessel and
 save before complex maneuvers.
 
 ## Installation

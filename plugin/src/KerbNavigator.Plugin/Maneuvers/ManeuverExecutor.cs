@@ -1657,7 +1657,7 @@ namespace KerbNavigator.Maneuvers
                     // Сменили аппарат посреди узла (2026-11-06). Неактивному игра газ не обнуляет, а
                     // двигатели берут его из ctrlState (KSP-PLUGIN-LESSONS.md, «Неактивный аппарат держит
                     // газ»). Прежде ноль ставился только активному, и брошенный посреди разгона аппарат, по
-                    // коду игры, тянул бы дальше с последним газом и без руля; в игре не проверено.
+                    // коду игры, тянул бы дальше с последним газом и без руля.
                     _vessel.ctrlState.mainThrottle = 0f;
                     Debug.Log(string.Format(CultureInfo.InvariantCulture,
                         "[KerbNavigator] узел: «{0}» уже не активный - газ в ноль", _vessel.GetDisplayName()));
