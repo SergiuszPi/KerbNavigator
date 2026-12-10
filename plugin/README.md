@@ -59,7 +59,7 @@ dotnet run --project plugin/tests/KerbNavigator.Checks
 1. **Кнопка и окно.** Одна кнопка - голубая планета с кольцом и прорезанной «i»,
    края гладкие; прежних двух нет.
    Окно «Kerb Navigator», под заголовком пять ярлыков в порядке Kerb Spacecrafts
-   Finder, Kerb Path Finder, Kerb Window Finder, Kerb Maneuvers, Kerb Atlas, все
+   Finder, Kerb Maneuvers, Kerb Window Finder, Kerb Path Finder, Kerb Atlas, все
    названия читаются целиком (шрифт мельче прежнего - около 12); открыт Kerb
    Spacecrafts Finder. В `GameData` - папка `KerbNavigator`, старой `KerbInfo` нет.
 2. **Kerb Spacecrafts Finder** - как раньше, по списку из

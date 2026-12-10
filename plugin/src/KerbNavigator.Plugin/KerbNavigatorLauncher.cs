@@ -170,16 +170,16 @@ namespace KerbNavigator
         }
 
         /// <summary>
-        /// Порядок ярлыков - по просьбе: аппараты, маршрут, окна запуска,
-        /// манёвры - за окнами, откуда в них ведёт «Построить манёвр»
-        /// (2026-10-29); справочник - последним (2026-10-27).
+        /// Порядок ярлыков - по просьбе: аппараты, манёвры, окна запуска, маршрут
+        /// (2026-12-10 манёвры и маршрут поменяны местами; до того манёвры стояли за
+        /// окнами с 2026-10-29); справочник - последним (2026-10-27).
         /// </summary>
         private readonly List<NavigatorTab> _tabs = new List<NavigatorTab>
         {
             new SpacecraftsTab(),
-            new PathFinderTab(),
-            new LaunchTab(),
             new ManeuversTab(),
+            new LaunchTab(),
+            new PathFinderTab(),
             new AtlasTab(),
         };
 

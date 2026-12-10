@@ -11,9 +11,9 @@ German, French, Spanish, Italian, Portuguese, Japanese and Chinese.
 | Tab | What it does |
 |---|---|
 | Kerb Spacecrafts Finder | A list of your vessels: search, jump to a vessel, cleanup of debris and old saves |
-| Kerb Path Finder | A delta-v planner: a route between bodies with launch windows taken into account |
-| Kerb Window Finder | Launch windows with a countdown |
 | Kerb Maneuvers | Maneuver nodes and their execution; autopilots for ascent, landing, rover, rendezvous and docking; a helicopter autopilot is in development |
+| Kerb Window Finder | Launch windows with a countdown |
+| Kerb Path Finder | A delta-v planner: a route between bodies with launch windows taken into account |
 | Kerb Atlas | A body reference: parameters from the game, a description, a "Visited" mark |
 
 Works with the stock system and with planet packs: the numbers for a pack's bodies are computed from your game's data.
