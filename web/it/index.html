@@ -83,6 +83,7 @@
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Panoramica</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Installazione</label>
+      <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Chiedi all'IA</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Aiuto</label>
       <input type="radio" name="pane" id="pane-details"><label for="pane-details">Info sulla mod</label>
 
@@ -142,18 +143,6 @@
       </div>
     </section>
 
-    <section id="ai">
-      <h2>Chiedi all'IA</h2>
-      <div class="cols">
-        <div class="card">
-          <p>Il pulsante IA in cima alla finestra compone una domanda con i numeri della tua partita: veicolo, corpo, rotta. «Copia per l'IA» mette solo il testo negli appunti, da incollare in qualsiasi chat IA. «Chiedi» risponde nella finestra con la tua chiave di un servizio con API compatibile con OpenAI.</p>
-        </div>
-        <div class="card">
-          <p>È l'unico accesso alla rete della mod. Non viene inviato nulla finché non inserisci indirizzo del servizio, modello e chiave e accetti l'avvertenza. Poi ogni «Chiedi» invia in HTTPS, solo a quell'indirizzo: la tua domanda, i dati spuntati (senza il nome del veicolo), il nome del modello e la tua chiave. All'autore della mod non arriva nulla. Altre mod installate possono leggere la chiave: usa una chiave separata con un limite di spesa.</p>
-        </div>
-      </div>
-    </section>
-
     <section id="languages">
       <h2>Nella tua lingua</h2>
       <div class="tabs">
@@ -194,6 +183,21 @@
         </div>
       </div>
       <div class="note"><strong>Versione iniziale.</strong> Salva prima delle manovre complesse e tieni d'occhio il tuo veicolo.</div>
+    </section>
+
+      </div>
+
+      <div class="p p-ai">
+    <section id="ai">
+      <h2>Chiedi all'IA</h2>
+      <div class="cols">
+        <div class="card">
+          <p>Il pulsante IA in cima alla finestra compone una domanda con i numeri della tua partita: veicolo, corpo, rotta. «Copia per l'IA» mette solo il testo negli appunti, da incollare in qualsiasi chat IA. «Chiedi» risponde nella finestra con la tua chiave di un servizio con API compatibile con OpenAI.</p>
+        </div>
+        <div class="card">
+          <p>È l'unico accesso alla rete della mod. Non viene inviato nulla finché non inserisci indirizzo del servizio, modello e chiave e accetti l'avvertenza. Poi ogni «Chiedi» invia in HTTPS, solo a quell'indirizzo: la tua domanda, i dati spuntati (senza il nome del veicolo), il nome del modello e la tua chiave. All'autore della mod non arriva nulla. Altre mod installate possono leggere la chiave: usa una chiave separata con un limite di spesa.</p>
+        </div>
+      </div>
     </section>
 
       </div>

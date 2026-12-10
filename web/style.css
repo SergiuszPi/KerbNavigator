@@ -130,7 +130,7 @@ a:hover { text-decoration-thickness: 2px; }
 .titlebar .btn { flex: none; min-width: 260px; text-align: center; background: transparent; border-color: var(--accent); color: var(--accent); }
 
 /* Вкладки страницы: переключатели без скриптов. */
-.pane { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 36px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.pane { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 36px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .pane > input { position: absolute; opacity: 0; pointer-events: none; }
 .pane > label { grid-row: 1; display: grid; place-items: center; padding: 10px 6px; text-align: center; overflow-wrap: anywhere; cursor: pointer; background: var(--panel-2); color: var(--accent); }
 .pane > input:checked + label { background: var(--panel); color: var(--text); font-weight: 700; }
@@ -138,6 +138,7 @@ a:hover { text-decoration-thickness: 2px; }
 .p { display: none; grid-column: 1 / -1; min-width: 0; padding: 0 18px 18px; }
 #pane-info:checked ~ .p-info,
 #pane-install:checked ~ .p-install,
+#pane-ai:checked ~ .p-ai,
 #pane-help:checked ~ .p-help,
 #pane-details:checked ~ .p-details { display: block; }
 .p > section:first-child { border-top: 0; padding-top: 22px; }
@@ -258,3 +259,8 @@ section.support p { margin: 0; color: var(--muted); max-width: 640px; }
 
 footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 14px; }
 footer p { margin: 6px 0; }
+/* Пять вкладок на телефоне: при обычном шрифте «Установка» и «Помощь» ломались посреди слова. */
+@media (max-width: 480px) {
+  .pane { grid-template-columns: repeat(5, auto); }
+  .pane > label { font-size: 11px; padding: 10px 1px; overflow-wrap: normal; }
+}

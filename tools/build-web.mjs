@@ -579,7 +579,7 @@ function page(code) {
     `<a href="${REPO}">KerbNavigator</a>`, LANGS.length, `<a class="btn coffee" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.coffeeBtn}</a>`, t.noDeps,
   ];
   const facts = t.facts.map((k, i) => `            <div><dt>${k}</dt><dd>${values[i]}</dd></div>`).join('\n');
-  const panes = [['info', t.info], ['install', t.navInstall], ['help', t.navHelp], ['details', t.details]];
+  const panes = [['info', t.info], ['install', t.navInstall], ['ai', t.aiH], ['help', t.navHelp], ['details', t.details]];
 
   return `<!DOCTYPE html>
 <html lang="${code}">
@@ -641,18 +641,6 @@ ${tabs}
       </div>
     </section>
 
-    <section id="ai">
-      <h2>${t.aiH}</h2>
-      <div class="cols">
-        <div class="card">
-          <p>${t.aiP}</p>
-        </div>
-        <div class="card">
-          <p>${t.aiNet}</p>
-        </div>
-      </div>
-    </section>
-
     <section id="languages">
       <h2>${t.h2lang}</h2>
       <div class="tabs">
@@ -693,6 +681,21 @@ ${tabs}
         </div>
       </div>
       <div class="note">${t.note}</div>
+    </section>
+
+      </div>
+
+      <div class="p p-ai">
+    <section id="ai">
+      <h2>${t.aiH}</h2>
+      <div class="cols">
+        <div class="card">
+          <p>${t.aiP}</p>
+        </div>
+        <div class="card">
+          <p>${t.aiNet}</p>
+        </div>
+      </div>
     </section>
 
       </div>

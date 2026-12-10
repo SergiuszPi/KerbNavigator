@@ -83,6 +83,7 @@
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Informações</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Instalação</label>
+      <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Perguntar à IA</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Ajuda</label>
       <input type="radio" name="pane" id="pane-details"><label for="pane-details">Sobre o mod</label>
 
@@ -142,18 +143,6 @@
       </div>
     </section>
 
-    <section id="ai">
-      <h2>Perguntar à IA</h2>
-      <div class="cols">
-        <div class="card">
-          <p>O botão IA no topo da janela monta uma pergunta com números do seu jogo: nave, corpo, rota. "Copiar para a IA" só coloca o texto na área de transferência, para colar em qualquer chat de IA. "Perguntar" responde na janela com a sua própria chave de um serviço com API compatível com OpenAI.</p>
-        </div>
-        <div class="card">
-          <p>É o único acesso do mod à rede. Nada é enviado até você informar o endereço do serviço, o modelo e a chave e aceitar o aviso. Depois, cada "Perguntar" envia por HTTPS, só para esse endereço: a sua pergunta, os dados marcados (sem o nome da nave), o nome do modelo e a sua chave. O autor do mod não recebe nada. Outros mods instalados podem ler a chave: use uma chave separada com limite de gastos.</p>
-        </div>
-      </div>
-    </section>
-
     <section id="languages">
       <h2>No seu idioma</h2>
       <div class="tabs">
@@ -194,6 +183,21 @@
         </div>
       </div>
       <div class="note"><strong>Versão inicial.</strong> Salve antes de manobras complexas e fique de olho na sua nave.</div>
+    </section>
+
+      </div>
+
+      <div class="p p-ai">
+    <section id="ai">
+      <h2>Perguntar à IA</h2>
+      <div class="cols">
+        <div class="card">
+          <p>O botão IA no topo da janela monta uma pergunta com números do seu jogo: nave, corpo, rota. "Copiar para a IA" só coloca o texto na área de transferência, para colar em qualquer chat de IA. "Perguntar" responde na janela com a sua própria chave de um serviço com API compatível com OpenAI.</p>
+        </div>
+        <div class="card">
+          <p>É o único acesso do mod à rede. Nada é enviado até você informar o endereço do serviço, o modelo e a chave e aceitar o aviso. Depois, cada "Perguntar" envia por HTTPS, só para esse endereço: a sua pergunta, os dados marcados (sem o nome da nave), o nome do modelo e a sua chave. O autor do mod não recebe nada. Outros mods instalados podem ler a chave: use uma chave separada com limite de gastos.</p>
+        </div>
+      </div>
     </section>
 
       </div>

@@ -83,6 +83,7 @@
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Informacje</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Instalacja</label>
+      <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Zapytaj AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Pomoc</label>
       <input type="radio" name="pane" id="pane-details"><label for="pane-details">O modzie</label>
 
@@ -142,18 +143,6 @@
       </div>
     </section>
 
-    <section id="ai">
-      <h2>Zapytaj AI</h2>
-      <div class="cols">
-        <div class="card">
-          <p>Przycisk AI w nagłówku okna układa pytanie z liczbami z twojej gry: statek, ciało, trasa. „Kopiuj dla AI” tylko wkłada tekst do schowka, można go wkleić do dowolnego czatu AI. „Zapytaj” odpowiada w oknie, z twoim kluczem do usługi z API zgodnym z OpenAI.</p>
-        </div>
-        <div class="card">
-          <p>To jedyne połączenie moda z siecią. Nic nie jest wysyłane, dopóki nie wpiszesz adresu usługi, modelu i klucza i nie zaakceptujesz ostrzeżenia. Potem każde „Zapytaj” wysyła przez HTTPS, tylko pod podany adres: twoje pytanie, zaznaczone dane (bez nazwy statku), nazwę modelu i klucz. Autor moda niczego nie dostaje. Inne zainstalowane mody mogą odczytać klucz, więc użyj osobnego klucza z limitem wydatków.</p>
-        </div>
-      </div>
-    </section>
-
     <section id="languages">
       <h2>W twoim języku</h2>
       <div class="tabs">
@@ -194,6 +183,21 @@
         </div>
       </div>
       <div class="note"><strong>Wczesna wersja.</strong> Zapisuj grę przed trudnymi manewrami i miej statek na oku.</div>
+    </section>
+
+      </div>
+
+      <div class="p p-ai">
+    <section id="ai">
+      <h2>Zapytaj AI</h2>
+      <div class="cols">
+        <div class="card">
+          <p>Przycisk AI w nagłówku okna układa pytanie z liczbami z twojej gry: statek, ciało, trasa. „Kopiuj dla AI” tylko wkłada tekst do schowka, można go wkleić do dowolnego czatu AI. „Zapytaj” odpowiada w oknie, z twoim kluczem do usługi z API zgodnym z OpenAI.</p>
+        </div>
+        <div class="card">
+          <p>To jedyne połączenie moda z siecią. Nic nie jest wysyłane, dopóki nie wpiszesz adresu usługi, modelu i klucza i nie zaakceptujesz ostrzeżenia. Potem każde „Zapytaj” wysyła przez HTTPS, tylko pod podany adres: twoje pytanie, zaznaczone dane (bez nazwy statku), nazwę modelu i klucz. Autor moda niczego nie dostaje. Inne zainstalowane mody mogą odczytać klucz, więc użyj osobnego klucza z limitem wydatków.</p>
+        </div>
+      </div>
     </section>
 
       </div>

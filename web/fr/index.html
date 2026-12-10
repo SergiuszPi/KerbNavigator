@@ -83,6 +83,7 @@
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Présentation</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Installation</label>
+      <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Demander à l'IA</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Aide</label>
       <input type="radio" name="pane" id="pane-details"><label for="pane-details">À propos</label>
 
@@ -142,18 +143,6 @@
       </div>
     </section>
 
-    <section id="ai">
-      <h2>Demander à l'IA</h2>
-      <div class="cols">
-        <div class="card">
-          <p>Le bouton IA en haut de la fenêtre compose une question avec les chiffres de votre partie : vaisseau, corps, trajet. « Copier pour l'IA » met seulement le texte dans le presse-papiers, à coller dans n'importe quel chat d'IA. « Demander » répond dans la fenêtre avec votre propre clé d'un service à API compatible OpenAI.</p>
-        </div>
-        <div class="card">
-          <p>C'est le seul accès réseau du mod. Rien n'est envoyé tant que vous n'avez pas saisi l'adresse du service, le modèle et la clé, et accepté l'avertissement. Ensuite, chaque « Demander » envoie en HTTPS, uniquement à cette adresse : votre question, les données cochées (sans le nom du vaisseau), le nom du modèle et votre clé. L'auteur du mod ne reçoit rien. D'autres mods installés peuvent lire la clé : utilisez une clé séparée avec un plafond de dépenses.</p>
-        </div>
-      </div>
-    </section>
-
     <section id="languages">
       <h2>Dans votre langue</h2>
       <div class="tabs">
@@ -194,6 +183,21 @@
         </div>
       </div>
       <div class="note"><strong>Version préliminaire.</strong> Sauvegardez avant les manœuvres complexes et gardez un œil sur votre vaisseau.</div>
+    </section>
+
+      </div>
+
+      <div class="p p-ai">
+    <section id="ai">
+      <h2>Demander à l'IA</h2>
+      <div class="cols">
+        <div class="card">
+          <p>Le bouton IA en haut de la fenêtre compose une question avec les chiffres de votre partie : vaisseau, corps, trajet. « Copier pour l'IA » met seulement le texte dans le presse-papiers, à coller dans n'importe quel chat d'IA. « Demander » répond dans la fenêtre avec votre propre clé d'un service à API compatible OpenAI.</p>
+        </div>
+        <div class="card">
+          <p>C'est le seul accès réseau du mod. Rien n'est envoyé tant que vous n'avez pas saisi l'adresse du service, le modèle et la clé, et accepté l'avertissement. Ensuite, chaque « Demander » envoie en HTTPS, uniquement à cette adresse : votre question, les données cochées (sans le nom du vaisseau), le nom du modèle et votre clé. L'auteur du mod ne reçoit rien. D'autres mods installés peuvent lire la clé : utilisez une clé séparée avec un plafond de dépenses.</p>
+        </div>
+      </div>
     </section>
 
       </div>

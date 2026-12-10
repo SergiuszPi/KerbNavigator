@@ -83,6 +83,7 @@
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">介绍</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">安装</label>
+      <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">询问 AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">帮助</label>
       <input type="radio" name="pane" id="pane-details"><label for="pane-details">模组信息</label>
 
@@ -142,18 +143,6 @@
       </div>
     </section>
 
-    <section id="ai">
-      <h2>询问 AI</h2>
-      <div class="cols">
-        <div class="card">
-          <p>窗口顶部的 AI 按钮会用游戏中的数据（载具、天体、航线）组成一个问题。“复制给 AI”只把文本放进剪贴板，可粘贴到任意 AI 聊天。“提问”用你自己的密钥（服务需兼容 OpenAI API）在窗口内给出回答。</p>
-        </div>
-        <div class="card">
-          <p>这是模组唯一的联网功能。在你填写服务地址、模型和密钥并接受警告之前，不会发送任何内容。之后每按一次“提问”，仅通过 HTTPS 向你指定的地址发送：你的问题、勾选的数据（不含载具名称）、模型名称和密钥。模组作者收不到任何内容。其他已安装的模组可以读取密钥，请使用带消费上限的单独密钥。</p>
-        </div>
-      </div>
-    </section>
-
     <section id="languages">
       <h2>使用你的语言</h2>
       <div class="tabs">
@@ -194,6 +183,21 @@
         </div>
       </div>
       <div class="note"><strong>早期版本。</strong>执行复杂机动前请先存档，并留意你的载具。</div>
+    </section>
+
+      </div>
+
+      <div class="p p-ai">
+    <section id="ai">
+      <h2>询问 AI</h2>
+      <div class="cols">
+        <div class="card">
+          <p>窗口顶部的 AI 按钮会用游戏中的数据（载具、天体、航线）组成一个问题。“复制给 AI”只把文本放进剪贴板，可粘贴到任意 AI 聊天。“提问”用你自己的密钥（服务需兼容 OpenAI API）在窗口内给出回答。</p>
+        </div>
+        <div class="card">
+          <p>这是模组唯一的联网功能。在你填写服务地址、模型和密钥并接受警告之前，不会发送任何内容。之后每按一次“提问”，仅通过 HTTPS 向你指定的地址发送：你的问题、勾选的数据（不含载具名称）、模型名称和密钥。模组作者收不到任何内容。其他已安装的模组可以读取密钥，请使用带消费上限的单独密钥。</p>
+        </div>
+      </div>
     </section>
 
       </div>

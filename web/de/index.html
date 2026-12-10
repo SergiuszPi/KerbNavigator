@@ -83,6 +83,7 @@
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Übersicht</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Installation</label>
+      <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">KI fragen</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Hilfe</label>
       <input type="radio" name="pane" id="pane-details"><label for="pane-details">Über die Mod</label>
 
@@ -142,18 +143,6 @@
       </div>
     </section>
 
-    <section id="ai">
-      <h2>KI fragen</h2>
-      <div class="cols">
-        <div class="card">
-          <p>Der KI-Knopf in der Fensterleiste stellt eine Frage mit Zahlen aus deinem Spiel zusammen: Schiff, Himmelskörper, Route. „Für KI kopieren“ legt den Text nur in die Zwischenablage, du fügst ihn in einen beliebigen KI-Chat ein. „Fragen“ antwortet im Fenster mit deinem eigenen Schlüssel für einen Dienst mit OpenAI-kompatibler API.</p>
-        </div>
-        <div class="card">
-          <p>Das ist der einzige Netzzugriff der Mod. Gesendet wird nichts, bis du Adresse, Modell und Schlüssel deines Dienstes eingibst und die Warnung bestätigst. Danach sendet jedes „Fragen“ per HTTPS nur an diese Adresse: deine Frage, die angehakten Daten (ohne Schiffsnamen), den Modellnamen und deinen Schlüssel. Der Autor der Mod bekommt nichts. Andere installierte Mods können den Schlüssel lesen, nimm daher einen eigenen Schlüssel mit Ausgabenlimit.</p>
-        </div>
-      </div>
-    </section>
-
     <section id="languages">
       <h2>In deiner Sprache</h2>
       <div class="tabs">
@@ -194,6 +183,21 @@
         </div>
       </div>
       <div class="note"><strong>Frühe Version.</strong> Speichere vor komplexen Manövern und behalte dein Schiff im Auge.</div>
+    </section>
+
+      </div>
+
+      <div class="p p-ai">
+    <section id="ai">
+      <h2>KI fragen</h2>
+      <div class="cols">
+        <div class="card">
+          <p>Der KI-Knopf in der Fensterleiste stellt eine Frage mit Zahlen aus deinem Spiel zusammen: Schiff, Himmelskörper, Route. „Für KI kopieren“ legt den Text nur in die Zwischenablage, du fügst ihn in einen beliebigen KI-Chat ein. „Fragen“ antwortet im Fenster mit deinem eigenen Schlüssel für einen Dienst mit OpenAI-kompatibler API.</p>
+        </div>
+        <div class="card">
+          <p>Das ist der einzige Netzzugriff der Mod. Gesendet wird nichts, bis du Adresse, Modell und Schlüssel deines Dienstes eingibst und die Warnung bestätigst. Danach sendet jedes „Fragen“ per HTTPS nur an diese Adresse: deine Frage, die angehakten Daten (ohne Schiffsnamen), den Modellnamen und deinen Schlüssel. Der Autor der Mod bekommt nichts. Andere installierte Mods können den Schlüssel lesen, nimm daher einen eigenen Schlüssel mit Ausgabenlimit.</p>
+        </div>
+      </div>
     </section>
 
       </div>

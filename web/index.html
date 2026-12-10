@@ -83,6 +83,7 @@
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Information</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Install</label>
+      <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Ask AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Help</label>
       <input type="radio" name="pane" id="pane-details"><label for="pane-details">Mod details</label>
 
@@ -142,18 +143,6 @@
       </div>
     </section>
 
-    <section id="ai">
-      <h2>Ask AI</h2>
-      <div class="cols">
-        <div class="card">
-          <p>The "Ask AI" button in the window header builds a question with numbers from your game: the vessel, the body, the route. "Copy for AI" only puts the text on the clipboard, so you can paste it into any AI chat. "Ask" answers inside the window with your own key for a service with an OpenAI-compatible API.</p>
-        </div>
-        <div class="card">
-          <p>This is the only network access of the mod. Nothing is sent until you enter the address, model and key of your service and accept the warning. Then each press of "Ask" sends over HTTPS, only to the address you gave: your question, the data you ticked (without the vessel name), the model name and your key. Nothing goes to the mod author. Other installed mods can read the key, so use a separate key with a spending limit.</p>
-        </div>
-      </div>
-    </section>
-
     <section id="languages">
       <h2>In your language</h2>
       <div class="tabs">
@@ -194,6 +183,21 @@
         </div>
       </div>
       <div class="note"><strong>Early version.</strong> Save before complex maneuvers and keep an eye on your vessel.</div>
+    </section>
+
+      </div>
+
+      <div class="p p-ai">
+    <section id="ai">
+      <h2>Ask AI</h2>
+      <div class="cols">
+        <div class="card">
+          <p>The "Ask AI" button in the window header builds a question with numbers from your game: the vessel, the body, the route. "Copy for AI" only puts the text on the clipboard, so you can paste it into any AI chat. "Ask" answers inside the window with your own key for a service with an OpenAI-compatible API.</p>
+        </div>
+        <div class="card">
+          <p>This is the only network access of the mod. Nothing is sent until you enter the address, model and key of your service and accept the warning. Then each press of "Ask" sends over HTTPS, only to the address you gave: your question, the data you ticked (without the vessel name), the model name and your key. Nothing goes to the mod author. Other installed mods can read the key, so use a separate key with a spending limit.</p>
+        </div>
+      </div>
     </section>
 
       </div>

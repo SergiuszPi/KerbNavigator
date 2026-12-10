@@ -83,6 +83,7 @@
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">概要</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">インストール</label>
+      <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">AI に聞く</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">ヘルプ</label>
       <input type="radio" name="pane" id="pane-details"><label for="pane-details">MOD 情報</label>
 
@@ -142,18 +143,6 @@
       </div>
     </section>
 
-    <section id="ai">
-      <h2>AI に聞く</h2>
-      <div class="cols">
-        <div class="card">
-          <p>ウィンドウ上部の AI ボタンは、ゲーム内の数値 (機体、天体、ルート) を入れた質問文を作ります。「AI 用にコピー」はテキストをクリップボードに入れるだけで、好きな AI チャットに貼り付けられます。「質問する」は、OpenAI 互換 API を持つサービスの自分のキーを使い、ウィンドウ内に回答を表示します。</p>
-        </div>
-        <div class="card">
-          <p>MOD がネットワークを使うのはこれだけです。サービスのアドレス、モデル、キーを入力して注意書きに同意するまで何も送信しません。その後は「質問する」を押すたびに、指定したアドレスにだけ HTTPS で、質問、チェックしたデータ (機体名は含まない)、モデル名、キーを送ります。MOD 作者には何も届きません。他の MOD はキーを読めるため、利用上限を付けた専用のキーを使ってください。</p>
-        </div>
-      </div>
-    </section>
-
     <section id="languages">
       <h2>あなたの言語で</h2>
       <div class="tabs">
@@ -194,6 +183,21 @@
         </div>
       </div>
       <div class="note"><strong>初期バージョンです。</strong>複雑なマニューバの前にはセーブし、機体から目を離さないでください。</div>
+    </section>
+
+      </div>
+
+      <div class="p p-ai">
+    <section id="ai">
+      <h2>AI に聞く</h2>
+      <div class="cols">
+        <div class="card">
+          <p>ウィンドウ上部の AI ボタンは、ゲーム内の数値 (機体、天体、ルート) を入れた質問文を作ります。「AI 用にコピー」はテキストをクリップボードに入れるだけで、好きな AI チャットに貼り付けられます。「質問する」は、OpenAI 互換 API を持つサービスの自分のキーを使い、ウィンドウ内に回答を表示します。</p>
+        </div>
+        <div class="card">
+          <p>MOD がネットワークを使うのはこれだけです。サービスのアドレス、モデル、キーを入力して注意書きに同意するまで何も送信しません。その後は「質問する」を押すたびに、指定したアドレスにだけ HTTPS で、質問、チェックしたデータ (機体名は含まない)、モデル名、キーを送ります。MOD 作者には何も届きません。他の MOD はキーを読めるため、利用上限を付けた専用のキーを使ってください。</p>
+        </div>
+      </div>
     </section>
 
       </div>
