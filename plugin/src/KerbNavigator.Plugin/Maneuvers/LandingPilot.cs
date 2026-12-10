@@ -101,7 +101,7 @@ namespace KerbNavigator.Maneuvers
     /// (<see cref="Descent.NoseShare"/>): она ушла бы вбок. Опоры выпускаются ниже 1,5 км
     /// над рельефом или с началом спуска.</item>
     /// <item>Касание (<c>Vessel.LandedOrSplashed</c>) - тяга ноль, SAS держит
-    /// положение.</item>
+    /// положение; на суше ещё несколько секунд смотрит крен и выравнивает на RCS (<see cref="Phase.Level"/>).</item>
     /// </list>
     /// <para>
     /// В точку (2026-10-31, <see cref="PointLanding"/>):
@@ -142,7 +142,7 @@ namespace KerbNavigator.Maneuvers
     /// </summary>
     internal sealed class LandingPilot
     {
-        public enum Phase { Idle, Deorbit, Node, Coast, Trim, Brake, Final }
+        public enum Phase { Idle, Deorbit, Node, Coast, Trim, Brake, Final, Level }
 
         /// <summary>Поворотов плоскости за посадку - не больше: второй только добирает, если первый исполнен неточно.</summary>
         private const int MaxTurns = 2;
@@ -344,6 +344,16 @@ namespace KerbNavigator.Maneuvers
         private bool _wasPacked;
         private double _settleUntil;
 
+        // --- Выравнивание после касания (Phase.Level).
+        private LandingLevel _level;
+        private string _landedOutcome;
+        private string _levelEnd;
+        private double _levelUntil;
+        private bool _levelLogged;
+
+        /// <summary>RCS включили мы: в конце выключить.</summary>
+        private bool _levelRcs;
+
         private double _startedAt;
         private double _recordAt;
 
@@ -448,6 +458,15 @@ namespace KerbNavigator.Maneuvers
         {
             get { return Current != Phase.Idle; }
         }
+
+        /// <summary>Идёт выравнивание после касания.</summary>
+        public bool Leveling
+        {
+            get { return Current == Phase.Level && _level.Leveling; }
+        }
+
+        /// <summary>Крен после касания, ° (<see cref="LandingLevel.Lean"/>).</summary>
+        public double Lean { get; private set; }
 
         /// <summary>Чем кончилась последняя посадка - ключ строки; <c>null</c> - не было.</summary>
         public string Outcome { get; private set; }
@@ -1281,7 +1300,8 @@ namespace KerbNavigator.Maneuvers
             {
                 NodePlanner.RemoveAll(_vessel);
             }
-            Finish("lndStopped");
+            // Уже сели: останавливается только выравнивание.
+            Finish(Current == Phase.Level ? _landedOutcome : "lndStopped");
         }
 
         /// <summary>
@@ -1295,6 +1315,7 @@ namespace KerbNavigator.Maneuvers
                 Detach();
                 _vessel = null;
                 Current = Phase.Idle;
+                _levelRcs = false;
             }
             ClearOutcome();
         }
@@ -1308,6 +1329,176 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
+        private bool Lost()
+        {
+            return !HighLogic.LoadedSceneIsFlight || _vessel == null || FlightGlobals.ActiveVessel != _vessel
+                || _vessel.mainBody != _body;
+        }
+
+        private static bool HasRcs(Vessel vessel)
+        {
+            foreach (ModuleRCS rcs in vessel.FindPartModulesImplementing<ModuleRCS>())
+            {
+                if (rcs.isEnabled && rcs.rcsEnabled && !rcs.flameout)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Касание на суше (2026-12-10, <see cref="LandingLevel"/>): тяга ноль, SAS держит, как раньше, а посадка
+        /// кончается не сразу - несколько секунд смотрим крен.
+        /// </summary>
+        private void StartLevel(string outcome)
+        {
+            _landedOutcome = outcome;
+            _level = new LandingLevel();
+            _levelRcs = false;
+            _levelEnd = null;
+            _levelLogged = false;
+            // Запас на случай, когда шагов физики с вводом нет: аппарат неуправляем.
+            _levelUntil = Planetarium.GetUniversalTime() + LandingLevel.Watch + LandingLevel.MaxHold + 2.0;
+            _recordAt = 0.0;
+            Current = Phase.Level;
+            _vessel.OnFlyByWire -= Drive;
+            _throttle = 0f;
+            _want = 0.0;
+            FlightInputHandler.state.mainThrottle = 0f;
+            _vessel.ctrlState.mainThrottle = 0f;
+            StopWarp();
+            _hold.Reset();
+            HoldSas();
+        }
+
+        private void UpdateLevel()
+        {
+            string why = _levelEnd;
+            if (Lost())
+            {
+                why = "аппарат сменился";
+            }
+            else if (_vessel.packed)
+            {
+                why = "ускорение времени";
+            }
+            else if (why == null && Planetarium.GetUniversalTime() > _levelUntil)
+            {
+                why = "вышел срок";
+            }
+            if (why == null)
+            {
+                return;
+            }
+            if (_level.Leveling)
+            {
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] посадка: выравнивание окончено ({0}) через {1:0.0} с, крен {2:0.0}°, наибольший был {3:0.0}°",
+                    why, _level.Held, Lean, _level.Peak));
+            }
+            else
+            {
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] посадка: RCS не понадобился ({0}), наибольший крен {1:0.0}°", why, _level.Peak));
+            }
+            Finish(_landedOutcome);
+        }
+
+        /// <summary>
+        /// Шаг физики после касания: крен, а дошёл до порога - RCS и свой регулятор носом к вертикали. SAS на это
+        /// время выключен: удержание сбрасывает цель, когда ему кажется, что оно уже на ней (KSP-PLUGIN-LESSONS.md).
+        /// Игрок взялся за управление - дальше он.
+        /// </summary>
+        private void Level(FlightCtrlState state)
+        {
+            if (_levelEnd != null)
+            {
+                return;
+            }
+            Vector3d up = (_vessel.CoMD - _body.position).normalized;
+            Vector3d nose = _vessel.ReferenceTransform.up;
+            Vector3d ground = _vessel.terrainNormal;
+            Lean = LandingLevel.Lean(Vector3d.Angle(nose, up),
+                ground.sqrMagnitude > 0.5 ? Vector3d.Angle(nose, ground) : double.NaN);
+            Vector3d spin = _vessel.angularVelocityD;
+            double rate = Math.Sqrt(spin.x * spin.x + spin.z * spin.z) * 180.0 / Math.PI;
+            Record(rate);
+
+            FlightCtrlState input = FlightInputHandler.state;
+            if (input.mainThrottle > 0.01f || Math.Abs(input.pitch - input.pitchTrim) >= 0.1f
+                || Math.Abs(input.yaw - input.yawTrim) >= 0.1f || Math.Abs(input.roll - input.rollTrim) >= 0.1f)
+            {
+                _levelEnd = "управление у игрока";
+                return;
+            }
+            if (_level.Leveling && _vessel.ActionGroups[KSPActionGroup.SAS])
+            {
+                _levelEnd = "включён SAS";
+                return;
+            }
+            if (_levelRcs && !_vessel.ActionGroups[KSPActionGroup.RCS])
+            {
+                _levelRcs = false;
+                _levelEnd = "RCS выключен";
+                return;
+            }
+
+            LandingLevel.Step step = _level.Next(TimeWarp.fixedDeltaTime, Lean, rate);
+            if (step == LandingLevel.Step.End)
+            {
+                _levelEnd = _level.Leveling && Lean >= LandingLevel.Done ? "дольше нельзя" : "ровно";
+                return;
+            }
+            if (step != LandingLevel.Step.Level)
+            {
+                return;
+            }
+            if (!_levelLogged)
+            {
+                _levelLogged = true;
+                _vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, false);
+                _levelRcs = !_vessel.ActionGroups[KSPActionGroup.RCS];
+                if (_levelRcs)
+                {
+                    _vessel.ActionGroups.SetGroup(KSPActionGroup.RCS, true);
+                }
+                _hold.Reset();
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] посадка: крен {0:0.0}° после касания - выравниваю, RCS {1}",
+                    Lean, _levelRcs ? "включён" : "уже был включён"));
+            }
+            Vector3d belly = Quaternion.FromToRotation(nose, up) * _vessel.ReferenceTransform.forward;
+            _hold.Drive(_vessel, V(up), V(belly), state);
+        }
+
+        /// <summary>Строка после касания раз в секунду, с отладкой: крен, вращение поперёк носа, идёт ли выравнивание.</summary>
+        private void Record(double rate)
+        {
+            double now = Planetarium.GetUniversalTime();
+            if (now < _recordAt || !DebugMode.On)
+            {
+                return;
+            }
+            _recordAt = now + RecordStep;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] посадка касание: крен {0:0.0}°, вращение {1:0.0}°/с, выравнивание {2:0.0} с, RCS {3}",
+                Lean, rate, _level.Held, _vessel.ActionGroups[KSPActionGroup.RCS] ? "вкл" : "выкл"));
+        }
+
+        /// <summary>SAS держит там, где аппарат сейчас, а не крутится к последней цели.</summary>
+        private void HoldSas()
+        {
+            if (_vessel.Autopilot != null && _vessel.Autopilot.SAS != null && _vessel.ReferenceTransform != null
+                && _vessel.Autopilot.CanSetMode(VesselAutopilot.AutopilotMode.StabilityAssist))
+            {
+                _vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, true);
+                _vessel.Autopilot.SetMode(VesselAutopilot.AutopilotMode.StabilityAssist);
+                _vessel.Autopilot.SAS.LockRotation(_vessel.ReferenceTransform.rotation);
+                _vessel.Autopilot.SAS.SetTargetOrientation(_vessel.ReferenceTransform.up, false);
+            }
+        }
+
         /// <summary>Каждый кадр: касание, фазы, ускорение времени, опоры, парашюты, ступени.</summary>
         public void Update()
         {
@@ -1315,8 +1506,12 @@ namespace KerbNavigator.Maneuvers
             {
                 return;
             }
-            if (!HighLogic.LoadedSceneIsFlight || _vessel == null || FlightGlobals.ActiveVessel != _vessel
-                || _vessel.mainBody != _body)
+            if (Current == Phase.Level)
+            {
+                UpdateLevel();
+                return;
+            }
+            if (Lost())
             {
                 if (Current == Phase.Node && _executor.Running)
                 {
@@ -1333,7 +1528,16 @@ namespace KerbNavigator.Maneuvers
                     Vector3d up = (_vessel.CoMD - _body.position).normalized;
                     PointDistance = PointOffset(up).magnitude;
                 }
-                Finish(_settings.ToPoint ? "lndDonePoint" : "lndDone");
+                string landed = _settings.ToPoint ? "lndDonePoint" : "lndDone";
+                // Удар посреди узла - исполнитель ещё ведёт аппарат; на воде выравнивать нечего.
+                if (Current != Phase.Node && !_vessel.Splashed && HasRcs(_vessel))
+                {
+                    StartLevel(landed);
+                }
+                else
+                {
+                    Finish(landed);
+                }
                 return;
             }
 
@@ -1531,6 +1735,11 @@ namespace KerbNavigator.Maneuvers
             // Узел исполняет «Выполнить манёвр» - SAS ведёт он.
             if (Current == Phase.Idle || Current == Phase.Node || _vessel == null || _vessel.ReferenceTransform == null)
             {
+                return;
+            }
+            if (Current == Phase.Level)
+            {
+                Level(state);
                 return;
             }
 
@@ -2438,19 +2647,18 @@ namespace KerbNavigator.Maneuvers
             if (_vessel != null)
             {
                 Detach();
+                // RCS включали мы - вернуть выключенным, и у брошенного аппарата тоже.
+                if (_levelRcs)
+                {
+                    _vessel.ActionGroups.SetGroup(KSPActionGroup.RCS, false);
+                    Debug.Log("[KerbNavigator] посадка: RCS выключен");
+                }
                 if (_vessel == FlightGlobals.ActiveVessel)
                 {
                     FlightInputHandler.state.mainThrottle = 0f;
                     StopWarp();
-                    // Регулятор отцеплен: держит SAS, если он есть, - где сейчас, а не крутиться к последней цели.
-                    if (_vessel.Autopilot != null && _vessel.Autopilot.SAS != null && _vessel.ReferenceTransform != null
-                        && _vessel.Autopilot.CanSetMode(VesselAutopilot.AutopilotMode.StabilityAssist))
-                    {
-                        _vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, true);
-                        _vessel.Autopilot.SetMode(VesselAutopilot.AutopilotMode.StabilityAssist);
-                        _vessel.Autopilot.SAS.LockRotation(_vessel.ReferenceTransform.rotation);
-                        _vessel.Autopilot.SAS.SetTargetOrientation(_vessel.ReferenceTransform.up, false);
-                    }
+                    // Регулятор отцеплен: держит SAS, если он есть.
+                    HoldSas();
                 }
                 else
                 {
@@ -2472,6 +2680,7 @@ namespace KerbNavigator.Maneuvers
             _throttle = 0f;
             _want = 0.0;
             _warping = false;
+            _levelRcs = false;
         }
 
         private void Detach()

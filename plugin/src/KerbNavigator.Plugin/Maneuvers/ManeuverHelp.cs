@@ -267,7 +267,7 @@ namespace KerbNavigator.Maneuvers
                     + "снос, пока нос смотрит против движения, и дальше плавный спуск: вертикальная скорость - четверть "
                     + "высоты в секунду сверх скорости касания, остаток сноса гасится наклоном тяги до 25°; нос дальше 30° "
                     + "от нужного - тяга убывает, к 60° ноль, иначе она ушла бы вбок. Касание - тяга ноль, SAS держит "
-                    + "положение. Ориентацию держит сам автопилот: SAS на время посадки выключен и не нужен, а клавиши "
+                    + "положение. На суше после касания ещё 5 с смотрит крен: если нос ушёл на 5° и от вертикали, и от наклона грунта, включает RCS и выравнивает по вертикали, от 3 до 8 с, потом возвращает RCS как было; ровно стоящему, на воде и без блоков RCS их не включает. Клавиши управления, тяга и «Остановить» это прерывают. Ориентацию держит сам автопилот: SAS на время посадки выключен и не нужен, а клавиши "
                     + "управления, пока нажаты, перебивают его; ступени - по тем же правилам, что у взлёта."
                     + " Склон там, где сядет, круче 10° (по высотам рельефа на размере аппарата) - место касания сдвигается вдоль хода, раньше или позже, до 2 км, но не вбок: широту автопилот не меняет. Раньше - торможение начинается раньше; позже - только в пределах запаса тяги на торможение, расчёт с 95 % тяги вместо 90 %. В окне - уклон и на сколько сдвинуто. Ровного места в 2 км нет - садится как есть. Высоты - с поверхности тела: камней и построек она не знает."),
                 new HelpSection("Посадка в точку",
@@ -686,7 +686,7 @@ namespace KerbNavigator.Maneuvers
                     + "motion, then a soft descent: the vertical speed is a quarter of the height per second above the "
                     + "touchdown speed, the rest of the drift is killed by tilting the thrust up to 25°; with the nose more "
                     + "than 30° off, the thrust falls, to zero at 60°, or it would only push sideways. At touchdown the "
-                    + "throttle goes to zero and SAS holds attitude. The autopilot holds attitude itself: SAS is off during the "
+                    + "throttle goes to zero and SAS holds attitude. On land it then watches the tilt for 5 s: if the nose is 5° or more off both the vertical and the ground slope, it turns RCS on and levels to the vertical for 3 to 8 s, then puts RCS back as it was; a vessel standing level, on water or without RCS blocks gets none. Control keys, throttle or \"Stop\" end it. The autopilot holds attitude itself: SAS is off during the "
                     + "landing and not needed, and the control keys override it while pressed; "
                     + "staging follows the same rules as the ascent."
                     + " If the slope where it would land is steeper than 10° (measured from terrain heights across the vessel's size), the touchdown moves along the track, earlier or later, up to 2 km, but never sideways: the autopilot does not change latitude. Earlier - braking starts sooner; later - only within the braking thrust margin, calculated at 95 % instead of 90 %. The window shows the slope and the shift. No flat ground within 2 km - it lands there. Heights come from the body's surface: rocks and buildings are not in it."),
@@ -1111,7 +1111,7 @@ namespace KerbNavigator.Maneuvers
                     + "ciąg dogasza znoszenie, póki dziób patrzy przeciw ruchowi, a dalej łagodne opadanie: prędkość pionowa "
                     + "to ćwierć wysokości na sekundę ponad prędkość przyziemienia, resztę znoszenia gasi pochylenie ciągu do "
                     + "25°; dziób dalej niż 30° od potrzebnego - ciąg maleje, przy 60° zero, bo inaczej pchałby w bok. "
-                    + "Przyziemienie - ciąg zero, SAS trzyma położenie. Orientację trzyma sam autopilot: SAS jest na czas "
+                    + "Przyziemienie - ciąg zero, SAS trzyma położenie. Na lądzie przez 5 s po przyziemieniu patrzy na przechył: jeśli dziób odchylił się o 5° i od pionu, i od nachylenia gruntu, włącza RCS i prostuje do pionu przez 3 do 8 s, potem przywraca RCS do poprzedniego stanu; statek stojący prosto, na wodzie lub bez bloków RCS go nie dostaje. Klawisze sterowania, ciąg i „Zatrzymaj” to przerywają. Orientację trzyma sam autopilot: SAS jest na czas "
                     + "lądowania wyłączony i niepotrzebny, a klawisze sterowania, póki wciśnięte, mają pierwszeństwo; "
                     + "stopnie - według tych samych zasad, co przy starcie."
                     + " Gdy stok w miejscu lądowania jest bardziej stromy niż 10° (mierzony wysokościami terenu na rozmiarze statku), przyziemienie przesuwa się wzdłuż toru, wcześniej lub później, do 2 km, ale nigdy w bok: autopilot nie zmienia szerokości. Wcześniej - hamowanie zaczyna się wcześniej; później - tylko w zapasie ciągu hamowania, liczonym z 95 % zamiast 90 %. Okno pokazuje nachylenie i przesunięcie. Brak płaskiego terenu w 2 km - ląduje tam. Wysokości pochodzą z powierzchni ciała: skał i budynków nie zna."),
@@ -1560,7 +1560,7 @@ namespace KerbNavigator.Maneuvers
                     + "Sinkgeschwindigkeit ist ein Viertel der Höhe pro Sekunde über der Aufsetzgeschwindigkeit, der Rest der "
                     + "Drift wird durch Neigen des Schubs bis 25° getilgt; steht die Nase mehr als 30° daneben, sinkt der Schub, "
                     + "bei 60° auf null, sonst drückte er nur zur Seite. Beim Aufsetzen Schub null, SAS hält die "
-                    + "Lage. Die Lage hält der Autopilot selbst: Das SAS ist bei der Landung aus und nicht nötig, und die "
+                    + "Lage. An Land beobachtet er nach dem Aufsetzen 5 s die Neigung: Steht die Nase 5° oder mehr sowohl von der Senkrechten als auch von der Hangneigung ab, schaltet er RCS ein und richtet 3 bis 8 s lang senkrecht aus, danach ist RCS wieder wie vorher; ein gerade stehendes Fahrzeug, auf Wasser oder ohne RCS-Blöcke bekommt kein RCS. Steuertasten, Schub oder „Anhalten“ beenden das. Die Lage hält der Autopilot selbst: Das SAS ist bei der Landung aus und nicht nötig, und die "
                     + "Steuertasten haben Vorrang, solange sie gedrückt sind; gestuft wird nach denselben Regeln wie "
                     + "beim Aufstieg."
                     + " Ist der Hang an der Landestelle steiler als 10° (gemessen an den Geländehöhen über die Größe des Schiffs), wird das Aufsetzen entlang der Bahn verschoben, früher oder später, bis 2 km, aber nie seitlich: der Autopilot ändert die Breite nicht. Früher - das Bremsen beginnt eher; später - nur innerhalb der Schubreserve des Bremsens, gerechnet mit 95 % statt 90 %. Das Fenster zeigt Neigung und Verschiebung. Kein ebener Boden innerhalb 2 km - Landung dort. Die Höhen stammen von der Oberfläche des Körpers: Felsen und Gebäude kennt sie nicht."),
@@ -2025,7 +2025,7 @@ namespace KerbNavigator.Maneuvers
                     + "que le nez reste contre le mouvement, puis une descente douce : la vitesse verticale vaut un quart de la "
                     + "hauteur par seconde au-dessus de la vitesse de contact, le reste de la dérive est annulé en inclinant la "
                     + "poussée jusqu'à 25° ; si le nez est à plus de 30° de la bonne direction, la poussée baisse, jusqu'à zéro à "
-                    + "60°, sinon elle ne ferait que pousser de côté. Au contact, poussée nulle et le SAS tient l'attitude. "
+                    + "60°, sinon elle ne ferait que pousser de côté. Au contact, poussée nulle et le SAS tient l'attitude. Sur la terre ferme, il surveille ensuite l'inclinaison pendant 5 s : si le nez s'écarte de 5° ou plus à la fois de la verticale et de la pente du sol, il allume le RCS et redresse à la verticale pendant 3 à 8 s, puis remet le RCS comme avant ; un véhicule droit, sur l'eau ou sans blocs RCS n'en reçoit pas. Les touches de commande, la poussée ou « Arrêter » interrompent cela. "
                     + "L'attitude est tenue par le pilote automatique lui-même : le SAS est coupé pendant l'atterrissage et "
                     + "inutile, et les touches de commande, tant qu'elles sont pressées, ont la priorité ; les étages suivent les "
                     + "mêmes règles qu'au décollage."
@@ -2481,7 +2481,7 @@ namespace KerbNavigator.Maneuvers
                     + "vertical es un cuarto de la altura por segundo por encima de la velocidad de contacto, y el resto de la "
                     + "deriva se anula inclinando el empuje hasta 25°; con la nariz a más de 30° de la dirección debida el "
                     + "empuje baja, a cero a 60°, o solo empujaría de lado. Al tocar suelo, empuje cero y el SAS mantiene "
-                    + "la orientación. La orientación la mantiene el propio piloto automático: el SAS está apagado durante el "
+                    + "la orientación. En tierra, después vigila la inclinación 5 s: si el morro se aparta 5° o más tanto de la vertical como de la pendiente del suelo, enciende el RCS y endereza a la vertical de 3 a 8 s, y luego deja el RCS como estaba; una nave que está derecha, en el agua o sin bloques RCS no lo recibe. Las teclas de control, el empuje o «Detener» lo interrumpen. La orientación la mantiene el propio piloto automático: el SAS está apagado durante el "
                     + "aterrizaje y no hace falta, y las teclas de control, mientras se pulsan, tienen prioridad; las etapas "
                     + "siguen las mismas reglas que en el despegue."
                     + " Si la pendiente donde aterrizaría supera 10° (medida con las alturas del relieve en el tamaño de la nave), el aterrizaje se mueve a lo largo de la trayectoria, antes o después, hasta 2 km, pero nunca de lado: el piloto automático no cambia de latitud. Antes - el frenado empieza antes; después - solo dentro del margen de empuje del frenado, calculado con el 95 % en vez del 90 %. La ventana muestra la pendiente y el desplazamiento. Sin terreno llano en 2 km - aterriza allí. Las alturas son de la superficie del cuerpo: rocas y edificios no cuentan."),
@@ -2927,7 +2927,7 @@ namespace KerbNavigator.Maneuvers
                     + "finisce di annullare la deriva finché il muso resta contro il moto, poi una discesa dolce: la velocità "
                     + "verticale è un quarto dell'altezza al secondo sopra la velocità di contatto, il resto della deriva si "
                     + "annulla inclinando la spinta fino a 25°; con il muso a più di 30° dalla direzione giusta la spinta cala, "
-                    + "a zero a 60°, altrimenti spingerebbe solo di lato. Al contatto, spinta zero e il SAS tiene l'assetto. "
+                    + "a zero a 60°, altrimenti spingerebbe solo di lato. Al contatto, spinta zero e il SAS tiene l'assetto. Sulla terraferma poi controlla l'inclinazione per 5 s: se il muso si scosta di 5° o più sia dalla verticale sia dalla pendenza del terreno, accende l'RCS e raddrizza in verticale per 3-8 s, poi rimette l'RCS com'era; un veicolo dritto, in acqua o senza blocchi RCS non lo riceve. I tasti di comando, la spinta o «Ferma» lo interrompono. "
                     + "L'assetto lo tiene il pilota automatico stesso: il SAS è spento durante l'atterraggio e non serve, e i "
                     + "tasti di controllo, finché premuti, hanno la precedenza; gli stadi seguono le stesse regole del "
                     + "decollo."
@@ -3356,7 +3356,7 @@ namespace KerbNavigator.Maneuvers
                     + "movimento, e depois uma descida suave: a velocidade vertical é um quarto da altura por segundo "
                     + "acima da velocidade de toque, e o resto da deriva é anulado inclinando o empuxo até 25°; com o nariz a "
                     + "mais de 30° da direção certa o empuxo cai, a zero em 60°, senão só empurraria de lado. No toque, "
-                    + "empuxo zero e o SAS mantém a orientação. A orientação é mantida pelo próprio piloto automático: o SAS "
+                    + "empuxo zero e o SAS mantém a orientação. Em terra, depois observa a inclinação por 5 s: se o nariz se afastar 5° ou mais tanto da vertical quanto da inclinação do solo, liga o RCS e endireita na vertical por 3 a 8 s, depois deixa o RCS como estava; uma nave em pé direito, na água ou sem blocos RCS não o recebe. As teclas de controle, o empuxo ou “Parar” interrompem isso. A orientação é mantida pelo próprio piloto automático: o SAS "
                     + "fica desligado durante o pouso e não é necessário, e as teclas de controle, enquanto pressionadas, têm "
                     + "prioridade; os estágios seguem as mesmas regras da decolagem."
                     + " Se o declive onde pousaria passa de 10° (medido pelas alturas do relevo no tamanho da nave), o pouso é movido ao longo da trajetória, mais cedo ou mais tarde, até 2 km, mas nunca para o lado: o piloto automático não muda de latitude. Mais cedo - a frenagem começa antes; mais tarde - só dentro da margem de empuxo da frenagem, calculada com 95 % em vez de 90 %. A janela mostra o declive e a distância. Sem terreno plano em 2 km - pousa ali mesmo. As alturas vêm da superfície do corpo: rochas e construções não entram."),
@@ -3740,7 +3740,7 @@ namespace KerbNavigator.Maneuvers
                     + "リアクションホイールの弱い重い機体では数百メートルになります。10 m/s を下回ると、機首が進行方向の逆を向いているうちに推力で横流れを打ち消し、"
                     + "その後ゆっくり降下します：垂直速度は接地速度に高度の 4 分の 1（毎秒）を加えた値で、残りの横流れは推力を最大 25° 傾けて打"
                     + "ち消します。機首が必要な方向から 30° 以上ずれると推力を下げ、60° で 0 にします（横へ押すだけになるため）。"
-                    + "接地したらスロットルを 0 にし、SAS が姿勢を保持します。姿勢はオートパイロット自身が保持します。着陸中 SAS はオフで不要で、"
+                    + "接地したらスロットルを 0 にし、SAS が姿勢を保持します。陸上ではその後 5 秒間、傾きを監視します。機首が鉛直からも地面の傾斜からも 5° 以上ずれていたら、RCS を入れて 3〜8 秒で鉛直に起こし、RCS を元の状態に戻します。まっすぐ立っている機体、水上、RCS ブロックのない機体では入れません。操作キー、推力、「停止」で中断します。姿勢はオートパイロット自身が保持します。着陸中 SAS はオフで不要で、"
                     + "操作キーを押している間はそちらが優先されます。ステージは上昇と同じ規則で切り替えます。"
                     + " 着陸地点の傾斜が 10° を超えると（機体の大きさの範囲の地形高度で測定）、着陸点を進行方向に前後最大 2 km 移動しますが、横には移動しません。自動操縦は緯度を変えません。手前へは減速を早めに始めます。先へは減速の推力余裕の範囲内だけで、推力 90% ではなく 95% で計算します。ウィンドウには傾斜と移動距離が表示されます。2 km 以内に平地がなければ、そのまま着陸します。地形高度は天体の表面のもので、岩や建物は含まれません。"),
                 new HelpSection("指定地点への着陸",
@@ -4048,7 +4048,7 @@ namespace KerbNavigator.Maneuvers
                     + "推力会在何处停住-计入重力、曲率、燃料消耗、阻力和沿途地形-当离地形的余量接近所需值时加大推力。"
                     + "所需余量是 50 m 加上载具转正期间下落的距离，反作用轮弱的重型载具可达数百米。低于 10 m/s 后，趁机头还逆着运动方向用推力消除侧向漂移，"
                     + "然后平缓下降：垂直速度为触地速度加上每秒四分之一高度，剩余漂移靠把推力倾斜至多 25° 消除；"
-                    + "机头偏离所需方向超过 30° 时推力减小，到 60° 为零，否则只会把载具推向侧面。触地后油门归零，SAS 保持姿态。"
+                    + "机头偏离所需方向超过 30° 时推力减小，到 60° 为零，否则只会把载具推向侧面。触地后油门归零，SAS 保持姿态。在陆地上，之后再观察倾斜 5 秒：如果机头与竖直方向和地面坡度都相差 5° 或以上，就打开 RCS，用 3 到 8 秒扶正到竖直，然后把 RCS 恢复原状；站得正的载具、在水面上或没有 RCS 喷口时不会打开。按操纵键、推油门或“停止”会中断。"
                     + "姿态由自动驾驶自己保持：着陆期间 SAS 关闭且不需要，按住操作键时以按键为准；分级规则与上升相同。"
                     + " 着陆点坡度超过 10° 时（按飞船尺寸内的地形高度测量），着陆点沿航迹提前或推后，最远 2 km，但不偏向侧面：自动驾驶不改变纬度。提前 - 更早开始减速；推后 - 只在减速推力余量之内，用 95% 而不是 90% 的推力计算。窗口里会显示坡度和移动的距离。2 km 内没有平地 - 照常着陆。地形高度来自天体表面，不包括岩石和建筑。"),
                 new HelpSection("定点着陆",

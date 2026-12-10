@@ -54,6 +54,7 @@ namespace KerbNavigator.Checks
             CheckAttitude();
             CheckLanding();
             CheckDeorbitEnd();
+            CheckLandingLevel();
             CheckRendezvous();
             CheckDocking();
             CheckLongBurn();

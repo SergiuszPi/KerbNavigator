@@ -49,6 +49,8 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>Цель игры на поверхности этого тела - её координаты можно взять; <c>null</c> - нет такой.</summary>
         private string _targetName;
+        private Vessel _target;
+        private ITargetable _targetFor;
 
         /// <summary>Как показать срок - у вкладки: календарь игры.</summary>
         private Func<double, string> _duration;
@@ -156,8 +158,18 @@ namespace KerbNavigator.Maneuvers
         public void Update(string busy, string execStatus, Func<double, string> duration)
         {
             _duration = duration;
-            Vessel target = LandedTarget();
-            _targetName = target != null ? target.GetDisplayName() : null;
+            // Аппарат сел - цель больше не перепроверяем (2026-12-10, решение автора): цель-цилиндр катилась и
+            // подпрыгивала, подпись менялась с названия на «цели на поверхности нет», и ряд кнопок прыгал. Сменили
+            // цель в игре - смотрим заново.
+            Vessel active = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
+            ITargetable chosen = FlightGlobals.fetch != null ? FlightGlobals.fetch.VesselTarget : null;
+            if (active == null || !active.LandedOrSplashed || _target == null || !ReferenceEquals(chosen, _targetFor))
+            {
+                _target = LandedTarget();
+                _targetFor = chosen;
+                _targetName = _target != null ? _target.GetDisplayName() : null;
+            }
+            Vessel target = _target;
             if (_pendingToPoint.HasValue)
             {
                 _toPoint = _pendingToPoint.Value;
@@ -462,6 +474,11 @@ namespace KerbNavigator.Maneuvers
                         break;
                     case LandingPilot.Phase.Brake:
                         line = string.Format(T("lndBrake"), Height(_pilot.Height), Speed(_pilot.Speed));
+                        break;
+                    case LandingPilot.Phase.Level:
+                        line = _pilot.Leveling
+                            ? string.Format(T("lndLevel"), ManeuversTab.Number(_pilot.Lean, "0"))
+                            : T("lndWatch");
                         break;
                     default:
                         line = _pilot.Approaching
