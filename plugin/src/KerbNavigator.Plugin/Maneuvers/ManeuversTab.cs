@@ -2464,6 +2464,12 @@ namespace KerbNavigator.Maneuvers
                         _note = T("incTargetNote");
                         ITargetable planeTarget = orbit != null ? PlaneTarget(orbit, out error) : null;
                         _targetInclination = "-";
+                        // Чью плоскость берём - названием под переключателем (2026-12-10, просьба автора): без него
+                        // видно только в самой игре, а цель могли сменить.
+                        if (planeTarget != null)
+                        {
+                            _targetLine = string.Format(T("target"), TargetName(planeTarget));
+                        }
                         if (planeTarget != null && OnSurface(planeTarget))
                         {
                             // У цели на поверхности своего наклонения нет: в поле - то, что выйдет после узла.
@@ -3573,6 +3579,10 @@ namespace KerbNavigator.Maneuvers
                     if (toTarget != _incToTarget)
                     {
                         _pendingIncToTarget = toTarget;
+                    }
+                    if (_incToTarget && _targetLine != null)
+                    {
+                        GUILayout.Label(_targetLine, _styles.Label, GUILayout.Width(width));
                     }
                     GUILayout.Space(4f);
                     GUILayout.Label(T("where"), _styles.Label, GUILayout.Width(width));

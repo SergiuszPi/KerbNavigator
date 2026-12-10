@@ -64,6 +64,7 @@ namespace KerbNavigator.Checks
             }
 
             Places();
+            GameButtons();
 
             Console.WriteLine(new string('=', 70));
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -86,15 +87,80 @@ namespace KerbNavigator.Checks
             True("место: слева по центру", x == 12.0 && y == 440.0);
             Spot(WindowPlace.LeftBottom, out x, out y);
             True("место: слева снизу", x == 12.0 && y == 868.0);
-            WindowPlaces.Spot(WindowPlace.RightBottom, 1024, 600, 640, 700, 12, 68, 54, 12, out x, out y);
+            WindowPlaces.Spot(WindowPlace.RightBottom, 1024, 600, 640, 700, Fixed(), out x, out y);
             True("место: окно выше экрана - заголовок не уходит за верх", y == 0.0);
             True("место: в файле пусто (0) - справа сверху", WindowPlaces.From(0) == WindowPlace.RightTop);
             True("место: незнакомое число - справа сверху", WindowPlaces.From(17) == WindowPlace.RightTop);
         }
 
+        private static ScreenMargins Fixed()
+        {
+            return new ScreenMargins { Left = 12, Right = 68, TopLeft = 54, TopRight = 54, BottomLeft = 12, BottomRight = 12 };
+        }
+
+        /// <summary>
+        /// Окна не ложатся на кнопки игры (2026-12-10, снимок автора: справа окно закрывало колонку кнопок). Прямоугольники
+        /// игры сняты со снимков всего экрана 1920x1080: x, y, ширина, высота. Масштаб интерфейса 1,2, кнопок - 1,09.
+        /// </summary>
+        private static void GameButtons()
+        {
+            var flight = new[]
+            {
+                new double[] { 1868, 0, 52, 890 },   // колонка кнопок справа
+                new double[] { 0, 40, 178, 850 },    // ступени с полосками топлива
+                new double[] { 0, 0, 462, 40 },      // часы и связь
+                new double[] { 0, 895, 265, 185 },   // окно орбиты слева внизу
+                new double[] { 728, 838, 57, 207 },  // кнопки SAS у навбола
+                new double[] { 795, 840, 333, 240 }, // навбол
+                new double[] { 735, 0, 377, 100 },   // высотомер
+                new double[] { 1430, 897, 490, 183 }, // портреты
+            };
+            var editor = new[]
+            {
+                new double[] { 0, 0, 318, 1080 },     // список деталей
+                new double[] { 0, 0, 1920, 35 },      // верхняя полоса
+                new double[] { 1200, 1026, 720, 54 }, // панель кнопок снизу
+                new double[] { 1858, 850, 62, 180 },  // ступени справа
+            };
+            var centre = new[]
+            {
+                new double[] { 1200, 1026, 720, 54 }, // панель кнопок снизу
+                new double[] { 0, 1026, 330, 54 },    // деньги и наука
+            };
+            Clear("полёт", GameScreen.Flight, true, flight);
+            Clear("ангар", GameScreen.Editor, false, editor);
+            Clear("центр управления", GameScreen.Other, false, centre);
+            ScreenMargins big = WindowPlaces.Margins(GameScreen.Flight, true, 2.0, 1.0, 1.0);
+            True("место: отступы растут с масштабом интерфейса", big.Right == 96.0 && big.Left == 308.0);
+        }
+
+        private static void Clear(string where, GameScreen screen, bool column, double[][] buttons)
+        {
+            ScreenMargins margins = WindowPlaces.Margins(screen, column, 1.2, 1.09, 1.0);
+            foreach (double[] size in new[] { new double[] { 622, 640 }, new double[] { 340, 200 } })
+            {
+                foreach (WindowPlace place in (WindowPlace[])Enum.GetValues(typeof(WindowPlace)))
+                {
+                    double x, y;
+                    WindowPlaces.Spot(place, 1920, 1080, size[0], size[1], margins, out x, out y);
+                    int covered = -1;
+                    for (int i = 0; i < buttons.Length; i++)
+                    {
+                        double[] b = buttons[i];
+                        if (x < b[0] + b[2] && b[0] < x + size[0] && y < b[1] + b[3] && b[1] < y + size[1])
+                        {
+                            covered = i;
+                        }
+                    }
+                    True(string.Format("место: {0}, {1}, окно {2:0}x{3:0} на ({4:0}, {5:0}) - кнопки свободны{6}", where, place,
+                        size[0], size[1], x, y, covered < 0 ? string.Empty : ", закрыт прямоугольник " + covered), covered < 0);
+                }
+            }
+        }
+
         private static void Spot(WindowPlace place, out double x, out double y)
         {
-            WindowPlaces.Spot(place, 1920, 1080, 340, 200, 12, 68, 54, 12, out x, out y);
+            WindowPlaces.Spot(place, 1920, 1080, 340, 200, Fixed(), out x, out y);
         }
 
         private static byte[] Unpacked(ZipArchive archive, string name)

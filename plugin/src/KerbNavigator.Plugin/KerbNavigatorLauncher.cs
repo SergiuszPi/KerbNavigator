@@ -95,13 +95,6 @@ namespace KerbNavigator
         /// </summary>
         public const float ScreenMargin = 12f;
 
-        /// <summary>
-        /// Ширина вертикальной панели в полёте и на карте. Точного числа игра
-        /// не даёт, а сторонние моды добавляют свои колонки - берём
-        /// с запасом, чтобы окно не залезало под кнопки.
-        /// </summary>
-        private const float ToolbarWidth = 56f;
-
         /// <summary>Окно таскается только за заголовок: иначе клик по строке мог бы сдвинуть окно.</summary>
         public const float TitleBarHeight = 44f;
 
@@ -141,6 +134,10 @@ namespace KerbNavigator
         /// <summary>Выбранное место, на котором окно сейчас стоит; <see cref="_dragged"/> - его оттуда утащили.</summary>
         private WindowPlace _place;
         private bool _dragged;
+
+        // Куда место вставало при последней перестановке и в какой сцене (<see cref="PlaceMoved"/>).
+        private Vector2 _anchor;
+        private GameScenes _anchorScene;
         private bool _inputLocked;
 
         /// <summary>
@@ -568,22 +565,40 @@ namespace KerbNavigator
             _place = Place();
             _dragged = false;
             _parkedBelow = false;
+            _anchor = Spot(_place, WindowWidth, 0f);
+            _anchorScene = HighLogic.LoadedScene;
             _windowRect.position = Spot(_place, WindowWidth, _windowRect.height);
         }
 
         /// <summary>
-        /// Угол окна по выбранному месту. В центре управления и ангаре панель кнопок горизонтальная сверху, в
-        /// полёте и на карте - вертикальная справа, и тогда окно справа отступает на её ширину.
+        /// Не пора ли переставить окно, которое не таскали: сменилась сцена, экран или отступы (окно живёт между
+        /// сценами и после ангара оставалось на тамошнем месте). Высота окна сюда не входит: от неё верх не прыгает
+        /// при смене вкладки.
+        /// </summary>
+        private bool PlaceMoved()
+        {
+            return _anchorScene != HighLogic.LoadedScene || _anchor != Spot(_place, WindowWidth, 0f);
+        }
+
+        /// <summary>
+        /// Угол окна по выбранному месту, так, чтобы не лечь на кнопки игры (<see cref="WindowPlaces.Margins"/>).
+        /// <c>IsPositionedAtTop</c> у панели кнопок - это колонка справа, как в полёте (игра при нём зовёт
+        /// <c>SpawnVertical</c>), а не полоса сверху: прежде читалось наоборот.
         /// </summary>
         private static Vector2 Spot(WindowPlace place, float width, float height)
         {
-            bool toolbarOnRight = ApplicationLauncher.Instance != null
-                                  && !ApplicationLauncher.Instance.IsPositionedAtTop;
+            bool column = ApplicationLauncher.Instance != null
+                ? ApplicationLauncher.Instance.IsPositionedAtTop
+                : HighLogic.LoadedSceneIsFlight;
+            GameScreen screen = HighLogic.LoadedSceneIsFlight ? GameScreen.Flight
+                : HighLogic.LoadedSceneIsEditor ? GameScreen.Editor
+                : HighLogic.LoadedScene == GameScenes.TRACKSTATION ? GameScreen.Tracking
+                : GameScreen.Other;
+            ScreenMargins margins = WindowPlaces.Margins(screen, column, GameSettings.UI_SCALE, GameSettings.UI_SCALE_APPS,
+                GameSettings.UI_SCALE_STAGINGSTACK);
             double x;
             double y;
-            WindowPlaces.Spot(place, Screen.width, Screen.height, width, height,
-                ScreenMargin, ScreenMargin + (toolbarOnRight ? ToolbarWidth : 0f),
-                ScreenMargin + (toolbarOnRight ? 0f : 42f), ScreenMargin, out x, out y);
+            WindowPlaces.Spot(place, Screen.width, Screen.height, width, height, margins, out x, out y);
             return new Vector2((float)x, (float)y);
         }
 
@@ -792,7 +807,7 @@ namespace KerbNavigator
             // Выбранное в настройках место (2026-12-10). Сменили - окно переезжает сразу. В нижних углах низ
             // держится у края и после смены вкладки; в остальных местах верх не двигается, чтобы ярлыки не
             // прыгали под курсором.
-            if (_place != Place() || (!_dragged && WindowPlaces.AtBottom(_place)))
+            if (_place != Place() || (!_dragged && (WindowPlaces.AtBottom(_place) || PlaceMoved())))
             {
                 MoveToPlace();
             }
