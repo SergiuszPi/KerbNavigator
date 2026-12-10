@@ -26,7 +26,7 @@ window). "Copy for AI" only puts that text into the clipboard.
 
 **The only network access in the mod** is the "Ask" button next to "Copy for AI". It sends nothing until you type
 your own service address, model and key (section "Your own key") and accept the warning. On each click the mod sends, over HTTPS and only to
-the address you typed: your question, the data you ticked (ship situation, orbit, mass, crew count, stage delta-v and
+the address you typed: your question, the attached data (ship situation, orbit, mass, crew count, stage delta-v and
 thrust, part counts and charge, body facts, route and launch window; not the ship name), the model name, and your key.
 Nothing goes to the mod author, and the mod collects no statistics. The key is kept until you quit the game, or, if you
 tick "remember the key", as plain text in `GameData/KerbNavigator/PluginData/ai-settings.txt`.
@@ -36,7 +36,7 @@ that. Install mods you trust, make a separate key with a spending limit just for
 
 ## Status
 
-Version 0.7.0, early. The calculations are checked automatically (a console run of the model without the game).
+Version 0.7.1, early. The calculations are checked automatically (a console run of the model without the game).
 Autopilots do not replace the player's attention: watch the vessel and
 save before complex maneuvers.
 
