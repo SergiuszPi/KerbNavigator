@@ -36,7 +36,7 @@ that. Install mods you trust, make a separate key with a spending limit just for
 
 ## Status
 
-Version 0.6.2, early. The calculations are checked automatically (a console run of the model without the game).
+Version 0.7.0, early. The calculations are checked automatically (a console run of the model without the game).
 Autopilots do not replace the player's attention: watch the vessel and
 save before complex maneuvers.
 

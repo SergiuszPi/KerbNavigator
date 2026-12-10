@@ -1,6 +1,6 @@
 # Заявка в CKAN (KSP-CKAN/NetKAN)
 
-Состояние на 2026-12-04: **отправлена**, pull request [KSP-CKAN/NetKAN#11968](https://github.com/KSP-CKAN/NetKAN/pull/11968). Ждём проверки CI и ответа ревьюеров NetKAN.
+Состояние на 2026-12-10: **принята**, [KSP-CKAN/NetKAN#11968](https://github.com/KSP-CKAN/NetKAN/pull/11968) слит 2026-12-09, мод есть в каталоге CKAN. Новые релизы бот берёт сам.
 
 2026-12-07: выпущен релиз [v0.2.0](https://github.com/SergiuszPi/KerbNavigator/releases/tag/v0.2.0) со всеми правками после
 0.1.0. Заявку менять не нужно: `$kref` указывает на репозиторий, и бот CKAN берёт последний релиз GitHub сам, после
