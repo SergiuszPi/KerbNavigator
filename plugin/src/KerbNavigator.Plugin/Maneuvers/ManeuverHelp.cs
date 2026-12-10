@@ -417,7 +417,7 @@ namespace KerbNavigator.Maneuvers
                     + "как летел, а взведённые парашюты и выпущенные опоры посадки остаются. Взлёт выключает RCS, если включил "
                     + "его на смене ступени; пока орбиту скругляет «Выполнить манёвр», останавливается она, а узел остаётся. "
                     + "Посадка в точку и сближение снимают свои узлы. Стыковка возвращает группу RCS такой, какой она была до "
-                    + "нажатия. У ровера своё: тормоза, SAS как был до поездки. «Остановить» у «Выполнить "
+                    + "нажатия. У ровера своё: тормоза, SAS как был до поездки, подстройка газа колёс (Alt+W, Alt+S) в нуле. «Остановить» у «Выполнить "
                     + "манёвр» снимает ускорение так же, а узел оставляет."),
             } },
             { Lang.English, new[] {
@@ -853,7 +853,7 @@ namespace KerbNavigator.Maneuvers
                     + "it was, and a landing's armed parachutes and deployed legs stay. Ascent switches RCS off if it switched it "
                     + "on for a change of stage; while “Execute maneuver” is circularizing the orbit, that is what stops, and the "
                     + "node is kept. Landing at a point and rendezvous remove their nodes. Docking puts the RCS group back as it "
-                    + "was before you pressed. The rover has its own: brakes on, SAS as it was before the drive. “Stop” of "
+                    + "was before you pressed. The rover has its own: brakes on, SAS as it was before the drive, wheel throttle trim (Alt+W, Alt+S) at zero. “Stop” of "
                     + "“Execute maneuver” turns time warp off the same way and leaves the node."),
             } },
             { Lang.Polish, new[] {
@@ -1270,7 +1270,7 @@ namespace KerbNavigator.Maneuvers
                     + "uzbrojone spadochrony i wysunięte podpory lądowania zostają. Start wyłącza RCS, jeśli włączył go przy "
                     + "zmianie stopnia; gdy orbitę zaokrągla „Wykonaj manewr”, zatrzymuje się właśnie on, a węzeł zostaje. "
                     + "Lądowanie w punkt i spotkanie usuwają swoje węzły. Dokowanie przywraca grupę RCS do stanu sprzed "
-                    + "naciśnięcia. Łazik ma swoje: hamulce, SAS jak przed jazdą. „Zatrzymaj” przy „Wykonaj "
+                    + "naciśnięcia. Łazik ma swoje: hamulce, SAS jak przed jazdą, trym gazu kół (Alt+W, Alt+S) wyzerowany. „Zatrzymaj” przy „Wykonaj "
                     + "manewr” wyłącza przyspieszenie tak samo i zostawia węzeł."),
             } },
             { Lang.German, new[] {
@@ -1736,7 +1736,7 @@ namespace KerbNavigator.Maneuvers
                     + "bleiben. Der Aufstieg schaltet RCS aus, wenn er es für einen Stufenwechsel eingeschaltet hat; "
                     + "zirkularisiert gerade „Manöver ausführen“ den Orbit, hält dieses an, und der Knoten bleibt. Die Landung "
                     + "auf einem Punkt und das Rendezvous entfernen ihre Knoten. Das Andocken stellt die RCS-Gruppe wieder her, "
-                    + "wie sie vor dem Drücken war. Der Rover hat sein Eigenes: Bremsen, SAS wie vor der Fahrt. „Anhalten“ bei "
+                    + "wie sie vor dem Drücken war. Der Rover hat sein Eigenes: Bremsen, SAS wie vor der Fahrt, Gastrimmung der Räder (Alt+W, Alt+S) auf null. „Anhalten“ bei "
                     + "„Manöver ausführen“ beendet den Zeitraffer genauso und lässt den Knoten stehen."),
             } },
             { Lang.French, new[] {
@@ -2201,7 +2201,7 @@ namespace KerbNavigator.Maneuvers
                     + "sorties de l'atterrissage restent tels quels. Le décollage éteint le RCS s'il l'a allumé pour un changement "
                     + "d'étage ; si « Exécuter la manœuvre » circularise l'orbite, c'est elle qui s'arrête, et le nœud est "
                     + "conservé. L'atterrissage sur un point et le rendez-vous suppriment leurs nœuds. L'amarrage remet le groupe "
-                    + "RCS tel qu'il était avant l'appui. Pour le rover, c'est autre chose : freins, SAS comme avant le trajet. « Arrêter » "
+                    + "RCS tel qu'il était avant l'appui. Pour le rover, c'est autre chose : freins, SAS comme avant le trajet, compensation des gaz des roues (Alt+W, Alt+S) à zéro. « Arrêter » "
                     + "d'« Exécuter la manœuvre » annule l'accélération de la même façon et laisse le nœud."),
             } },
             { Lang.Spanish, new[] {
@@ -2647,7 +2647,7 @@ namespace KerbNavigator.Maneuvers
                     + "los paracaídas armados y las patas desplegadas del aterrizaje se quedan así. El despegue apaga el RCS si lo "
                     + "encendió para un cambio de etapa; si «Ejecutar maniobra» está circularizando la órbita, se detiene ella y "
                     + "el nodo se mantiene. El aterrizaje en un punto y el encuentro eliminan sus nodos. El acoplamiento deja el "
-                    + "grupo RCS como estaba antes de pulsar. El róver tiene lo suyo: frenos, SAS como antes del trayecto. «Detener» "
+                    + "grupo RCS como estaba antes de pulsar. El róver tiene lo suyo: frenos, SAS como antes del trayecto, compensación del acelerador de las ruedas (Alt+W, Alt+S) a cero. «Detener» "
                     + "de «Ejecutar maniobra» cancela la aceleración igual y deja el nodo."),
             } },
             { Lang.Italian, new[] {
@@ -3095,7 +3095,7 @@ namespace KerbNavigator.Maneuvers
                     + "prima, e i paracadute armati e le gambe estese dell'atterraggio restano. Il decollo spegne l'RCS se l'ha "
                     + "acceso per un cambio di stadio; se «Esegui manovra» sta circolarizzando l'orbita, si ferma lei e il nodo "
                     + "resta. L'atterraggio in un punto e il rendezvous rimuovono i loro nodi. L'aggancio rimette il gruppo RCS "
-                    + "com'era prima di premere. Il rover fa a modo suo: freni, SAS com'era prima del viaggio. «Ferma» di "
+                    + "com'era prima di premere. Il rover fa a modo suo: freni, SAS com'era prima del viaggio, trim del gas delle ruote (Alt+W, Alt+S) a zero. «Ferma» di "
                     + "«Esegui manovra» annulla l'accelerazione allo stesso modo e lascia il nodo."),
             } },
             { Lang.Portuguese, new[] {
@@ -3516,7 +3516,7 @@ namespace KerbNavigator.Maneuvers
                     + "armados e as pernas estendidas do pouso ficam como estão. A decolagem desliga o RCS se o ligou para uma "
                     + "troca de estágio; se “Executar manobra” estiver circularizando a órbita, é ela que para, e o nó fica. O pouso "
                     + "em um ponto e o encontro removem seus nós. A acoplagem deixa o grupo RCS como estava antes do clique. O rover "
-                    + "tem o seu: freios, SAS como antes do trajeto. “Parar” de "
+                    + "tem o seu: freios, SAS como antes do trajeto, compensação do acelerador das rodas (Alt+W, Alt+S) em zero. “Parar” de "
                     + "“Executar manobra” cancela a aceleração do mesmo jeito e deixa o nó."),
             } },
             { Lang.Japanese, new[] {
@@ -3876,7 +3876,7 @@ namespace KerbNavigator.Maneuvers
                     + "展開済みの着陸脚もそのままです。上昇は、ステージ切り替えのために入れた RCS を切ります。「マニューバーを"
                     + "実行」が円軌道化している間は、それが止まり、ノードは残ります。指定地点への着陸とランデブーは自分のノードを"
                     + "削除します。ドッキングは RCS グループを押す前の状態に戻します。ローバーは別で、ブレーキをかけ、SAS は走行前の"
-                    + "状態に戻します。「マニューバーを実行」の「停止」も同じく時間加速を解除し、ノードは残します。"),
+                    + "状態に戻し、ホイールのスロットルトリム（Alt+W、Alt+S）はゼロにします。「マニューバーを実行」の「停止」も同じく時間加速を解除し、ノードは残します。"),
             } },
             { Lang.Chinese, new[] {
                 new HelpSection("创建机动",
@@ -4150,7 +4150,7 @@ namespace KerbNavigator.Maneuvers
                     + "紧凑窗口中的“停止”作用相同。它只负责停止，不会开始新的机动，即使机动恰好在按下时自行结束。控制权回到你手中："
                     + "油门为零，时间加速被取消，无论是自动驾驶还是你开启的，SAS 保持当前姿态。自动驾驶不再减速：载具继续按原样飞行，着陆时已预备的"
                     + "降落伞和已放下的着陆腿保持不变。上升时，如果为分级打开了 RCS，会将其关闭；“执行机动”正在圆化轨道时，停止的是它，"
-                    + "节点保留。定点着陆和交会会删除各自的节点。对接会把 RCS 组恢复到按下前的状态。漫游车不同：刹车，SAS 恢复到行驶前的状态。"
+                    + "节点保留。定点着陆和交会会删除各自的节点。对接会把 RCS 组恢复到按下前的状态。漫游车不同：刹车，SAS 恢复到行驶前的状态，车轮油门配平（Alt+W、Alt+S）归零。"
                     + "“执行机动”的「停止」同样取消时间加速，节点保留。"),
             } },
         };

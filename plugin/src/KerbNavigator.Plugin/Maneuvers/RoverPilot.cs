@@ -591,6 +591,7 @@ namespace KerbNavigator.Maneuvers
                         "[KerbNavigator] ровер «{0}» уже не активный: газ и руль колёс в ноль, тормоза",
                         _vessel.GetDisplayName()));
                 }
+                ResetThrottleTrim();
                 _vessel.ActionGroups.SetGroup(KSPActionGroup.Brakes, true);
                 _vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, _sasWas);
             }
@@ -604,6 +605,30 @@ namespace KerbNavigator.Maneuvers
             _vessel = null;
             _levelOn = false;
             _sensed = false;
+        }
+
+        /// <summary>
+        /// Подстройку газа колёс (Alt+W, Alt+S) - в ноль. 2026-12-10, вопрос автора: после поездки моторы
+        /// стоящего на тормозе ровера брали ток при загрузке около 30 %. Пока рулит автопилот, подстройка
+        /// незаметна (<see cref="Drive"/> вычитает её из команды), а после остановки игра прибавляет её к газу
+        /// дважды: в <c>FlightInputHandler.FixedUpdate</c> и ещё раз в <c>ModuleWheelMotor.FixedUpdate</c>.
+        /// Что у автора была именно подстройка, не доказано: она не сохраняется, а журнал уже перезаписан.
+        /// </summary>
+        private void ResetThrottleTrim()
+        {
+            bool active = _vessel == FlightGlobals.ActiveVessel;
+            float trim = active ? FlightInputHandler.state.wheelThrottleTrim : _vessel.ctrlState.wheelThrottleTrim;
+            if (trim == 0f)
+            {
+                return;
+            }
+            if (active)
+            {
+                FlightInputHandler.state.wheelThrottleTrim = 0f;
+            }
+            _vessel.ctrlState.wheelThrottleTrim = 0f;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] ровер: подстройка газа колёс {0:0.00} сброшена", trim));
         }
 
         private void Detach()
