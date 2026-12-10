@@ -240,6 +240,10 @@ namespace KerbNavigator.Maneuvers
         private bool? _pendingAll;
         private bool? _pendingSafeTurn;
 
+        /// <summary>Раскрыто ли пояснение «Безопасного поворота» по «?»; нажатие применяет <c>Update</c>.</summary>
+        private bool _safeTurnHelp;
+        private bool _pendingSafeTurnHelp;
+
         // --- Возврат с луны (2026-11-01): перицентр у планеты и «Наклонение 0°».
         private bool _returnFlat;
         private bool? _pendingReturnFlat;
@@ -890,6 +894,11 @@ namespace KerbNavigator.Maneuvers
                 _homeShare = _pendingHomeShare.Value;
                 _pendingHomeShare = null;
                 _dirty = true;
+            }
+            if (_pendingSafeTurnHelp)
+            {
+                _safeTurnHelp = !_safeTurnHelp;
+                _pendingSafeTurnHelp = false;
             }
             if (_pendingSafeTurn.HasValue)
             {
@@ -3928,7 +3937,9 @@ namespace KerbNavigator.Maneuvers
         /// «Безопасный поворот» (<see cref="SafeTurnChoice"/>, 2026-12-08, просьба автора): у станции 67,8 м разворот
         /// к узлу на 92° по 0,4°/с шёл около 4 минут игрового времени, автор хочет решать сам. В подписи - длина
         /// аппарата, от неё зависит, включён ли он сам. Пояснение - только в основном окне
-        /// (<paramref name="noteWidth"/> больше нуля): компактное окно узкое. Исполнитель читает его каждый кадр.
+        /// (<paramref name="noteWidth"/> больше нуля): компактное окно узкое. Там оно открывается кнопкой «?» за
+        /// подписью (2026-12-10, просьба автора; прежде висело под переключателем всегда). Исполнитель читает его
+        /// каждый кадр.
         /// </summary>
         private void DrawSafeTurn(WindowStyles styles, float noteWidth, float width)
         {
@@ -3938,14 +3949,36 @@ namespace KerbNavigator.Maneuvers
                 return;
             }
             bool on = SafeTurnChoice.On(vessel);
-            bool want = styles.Check(on, string.Format(T("safeTurn"), SafeTurnChoice.Length(vessel)), width);
+            string label = string.Format(T("safeTurn"), SafeTurnChoice.Length(vessel));
+            bool want;
+            if (noteWidth > 0f)
+            {
+                GUILayout.BeginHorizontal(GUILayout.Width(width));
+                // Переключатель ниже кнопки - по её середине.
+                GUILayout.BeginVertical(GUILayout.ExpandWidth(false), GUILayout.Height(OptionHeight));
+                GUILayout.FlexibleSpace();
+                want = styles.Check(on, label, width - 36f);
+                GUILayout.FlexibleSpace();
+                GUILayout.EndVertical();
+                GUILayout.Space(6f);
+                if (GUILayout.Button("?", styles.Button, GUILayout.Width(26f), GUILayout.Height(OptionHeight)))
+                {
+                    _pendingSafeTurnHelp = true;
+                }
+                GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
+                if (_safeTurnHelp)
+                {
+                    GUILayout.Label(T("safeTurnNote"), styles.MutedLabel, GUILayout.Width(noteWidth));
+                }
+            }
+            else
+            {
+                want = styles.Check(on, label, width);
+            }
             if (want != on)
             {
                 _pendingSafeTurn = want;
-            }
-            if (noteWidth > 0f)
-            {
-                GUILayout.Label(T("safeTurnNote"), styles.MutedLabel, GUILayout.Width(noteWidth));
             }
         }
 
