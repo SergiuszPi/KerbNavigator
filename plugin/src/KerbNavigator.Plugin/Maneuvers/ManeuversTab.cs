@@ -2869,6 +2869,10 @@ namespace KerbNavigator.Maneuvers
                 line = string.Format(T(plan.Aimed ? "buildDone" : "buildRough"),
                     Duration(b.First - now), Dv(b.FirstDv), Name(b.Target));
             }
+            if (chain != null)
+            {
+                line += MissNote(chain);
+            }
             if (plan.Avoided != null)
             {
                 line += " " + string.Format(T("buildMoved"), Name(plan.Avoided), Duration(plan.Shift));
@@ -2878,6 +2882,24 @@ namespace KerbNavigator.Maneuvers
                 line += " " + string.Format(T("buildCrossed"), Name(plan.Crossed));
             }
             return line;
+        }
+
+        /// <summary>
+        /// Промах долгого разгона после отлёта (2026-12-09): без этих слов станция улетела по узлу, чей разгон увёл
+        /// вылет на 28°. Второе - когда выбрана цепочка, хотя один узел по топливу дешевле: цены выше это не объясняют.
+        /// </summary>
+        private string MissNote(KickChain chain)
+        {
+            string note = string.Empty;
+            if (chain.OffSpeed >= Kicks.NotableMiss)
+            {
+                note += " " + string.Format(T("buildMiss"), Math.Round(chain.Off), Dv(chain.OffSpeed));
+            }
+            if (chain.IsChain && chain.SingleOffSpeed >= Kicks.NotableMiss && chain.SingleLong < chain.TotalLong)
+            {
+                note += " " + string.Format(T("chainMiss"), Math.Round(chain.SingleOff), Dv(chain.SingleOffSpeed));
+            }
+            return note;
         }
 
         /// <summary>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 using KerbNavigator.Domain.Launch;
 using KerbNavigator.Domain.Maneuvers;
 using KerbNavigator.Launch;
@@ -137,9 +138,17 @@ namespace KerbNavigator.Maneuvers
                 Satellites = Satellites(from),
             };
 
+            // Цепочка улетает позже просимого на свои витки: под этот отлёт подбирается и прилёт (2026-12-09).
+            TransferLeg flight = LaunchScan.Leg(route);
+            Func<double, double> arrivalAt = null;
+            if (flight != null)
+            {
+                arrivalAt = leaves => leaves + WindowFinder.FlightTimeAt(flight, leaves, WindowCost.Total);
+            }
+
             EjectionTrouble trouble;
             chain = Kicks.Plan(leg, departure, arrival, earliest, ManeuverExecutor.Stages(vessel), ApoapsisLimit(from),
-                out trouble);
+                arrivalAt, out trouble);
             if (chain == null)
             {
                 return trouble == EjectionTrouble.Plane ? "buildPlane" : "buildFailed";
@@ -160,7 +169,42 @@ namespace KerbNavigator.Maneuvers
                     chain.Plane ? chain.Nodes[chain.Kicks].DeltaV.Length.ToString("0.0", CultureInfo.InvariantCulture) + " м/с" : "нет",
                     chain.Apoapsis / 1000.0, chain.Total, chain.TotalLong, chain.Single, chain.SingleLong,
                     (chain.Departure - now) / 3600.0) : ""));
+            LogMiss(chain, arrival);
             return null;
+        }
+
+        /// <summary>
+        /// Промах долгого разгона, сдвиг прилёта и отброшенная цепочка: по строке выше не было видно, почему узел
+        /// один и куда уйдёт аппарат (2026-12-09, станция у Мохо).
+        /// </summary>
+        private static void LogMiss(KickChain chain, double arrival)
+        {
+            var text = new StringBuilder();
+            if (!double.IsNaN(chain.Off))
+            {
+                text.AppendFormat(CultureInfo.InvariantCulture, "долгий разгон уведёт вылет на {0:0.0}° ({1:0} м/с)",
+                    chain.Off, chain.OffSpeed);
+            }
+            if (chain.IsChain && !double.IsNaN(chain.SingleOff))
+            {
+                text.AppendFormat(CultureInfo.InvariantCulture, ", одним узлом - на {0:0.0}° ({1:0} м/с)",
+                    chain.SingleOff, chain.SingleOffSpeed);
+            }
+            if (!double.IsNaN(chain.Rejected))
+            {
+                text.AppendFormat(CultureInfo.InvariantCulture, "; цепочка отброшена: с потерями {0:0} м/с",
+                    chain.Rejected);
+            }
+            double moved = chain.Ejection.Arrival - arrival;
+            if (Math.Abs(moved) > 3600.0)
+            {
+                text.AppendFormat(CultureInfo.InvariantCulture, "; прилёт под настоящий отлёт: на {0:0} ч {1}",
+                    Math.Abs(moved) / 3600.0, moved > 0.0 ? "позже" : "раньше");
+            }
+            if (text.Length > 0)
+            {
+                Debug.Log("[KerbNavigator] отлёт: " + text.ToString().TrimStart(' ', ';', ','));
+            }
         }
 
         /// <summary>Аппарат у спутника той планеты, от которой идёт окно: узел считается от спутника (<see cref="MoonDeparture"/>).</summary>

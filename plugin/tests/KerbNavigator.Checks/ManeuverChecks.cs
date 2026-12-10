@@ -76,6 +76,7 @@ namespace KerbNavigator.Checks
             CheckLongVessel();
             CheckAoaGuard();
             CheckKicks();
+            CheckKicksOpenWindow();
             CheckMoonReturn();
             CheckMoonReturnFlat();
             CheckMoonDeparture();
@@ -6003,6 +6004,103 @@ namespace KerbNavigator.Checks
             var strong = new[] { new BurnStage(6000.0, Burn.Duration(6000.0, 100.0, 5000.0, 350.0), 100.0, 5000.0, 350.0) };
             KickChain one = Kicks.Plan(leg, departure, arrival, earliest, strong, limit, out trouble);
             True("мощный аппарат (50 м/с²): один узел", one != null && !one.IsChain);
+            Console.WriteLine();
+        }
+
+        /// <summary>
+        /// Отлёт, когда лучший момент окна уже прошёл (2026-12-09, Люди-к-Мохо-Main): станция 338,8 т с шестнадцатью
+        /// «Нервами» на 30 км у Мохо, окно к Кербину ещё открыто. Строился один узел: разгон 164° витка с 1 780 м/с по
+        /// нормали увёл вылет на 28°, апоцентр вышел 10,3 Гм вместо 14 - до орбиты Евы. Цепочка рядом считалась, но была
+        /// отброшена: она дороже по топливу на 200 м/с, а промах не считался. Орбита - из «Быстрого сохранения #53».
+        /// </summary>
+        private static void CheckKicksOpenWindow()
+        {
+            Console.WriteLine("Отлёт при открытом окне (Мохо - Кербин):");
+
+            const double sunMu = 1.1723328e18;
+            const double mohoMu = 1.6860938e11;
+            const double now = 24968425.0;
+            var moho = new KeplerOrbit
+            {
+                Mu = sunMu, SemiMajorAxis = 5263138304.0, Eccentricity = 0.2, Inclination = 7.0, Lan = 70.0,
+                ArgumentOfPeriapsis = 15.0, MeanAnomalyAtEpoch = 3.14,
+            };
+            var kerbin = new KeplerOrbit { Mu = sunMu, SemiMajorAxis = 13599840256.0, MeanAnomalyAtEpoch = 3.14 };
+            var ship = new KeplerOrbit
+            {
+                Mu = mohoMu, SemiMajorAxis = 279547.21853504051, Eccentricity = 0.0023625645743515595,
+                Inclination = 0.0068561678242484384, Lan = 113.28688710510158, ArgumentOfPeriapsis = 158.37528631135686,
+                MeanAnomalyAtEpoch = 2.4853682422487027, Epoch = 24668578.459801216,
+            };
+            var windowLeg = new TransferLeg
+            {
+                From = moho, To = kerbin, FromMu = mohoMu, FromParkingRadius = 280000.0,
+                ToMu = KerbinMu, ToParkingRadius = 670000.0,
+            };
+            double earliest = now + 600.0;
+            double departure = earliest;
+            double arrival = departure + WindowFinder.FlightTimeAt(windowLeg, departure, WindowCost.Total);
+            var leg = new EjectionLeg
+            {
+                Parking = ship.StateAt, ParkingPeriod = ship.Period, FromMu = mohoMu, FromSphere = 9646663.0,
+                From = moho.StateAt, To = kerbin.StateAt, ToMu = KerbinMu, ToPeriapsis = 670000.0, CenterMu = sunMu,
+                Satellites = new Satellite[0],
+            };
+            var station = new[] { new BurnStage(6000.0, Burn.Duration(6000.0, 338.8, 960.0, 800.0), 338.8, 960.0, 800.0) };
+
+            EjectionTrouble trouble;
+            KickChain chain = Kicks.Plan(leg, departure, arrival, earliest, station, 8682000.0, out trouble);
+            True("цепочка, а не один узел: один уходит мимо цели", chain != null && chain.IsChain);
+            if (chain == null)
+            {
+                Console.WriteLine();
+                return;
+            }
+            Console.WriteLine(string.Format(
+                "    узлов {0}, с потерями {1:0} м/с, один узел {2:0}; отлёт через {3:0.0} ч, прилёт через {4:0} д",
+                chain.Nodes.Count, chain.TotalLong, chain.SingleLong, (chain.Departure - now) / 3600.0,
+                (chain.Ejection.Arrival - now) / 21600.0));
+            Near("расход одного узла - как в игре (3 603), м/с", chain.SingleLong, 3603.0, 10.0);
+            Near("один узел увёл бы вылет от плана, °", chain.SingleOff, 28.0, 1.5);
+            True("это заметный промах: больше 1 км/с", chain.SingleOffSpeed > 1000.0 && chain.SingleOffSpeed >= Kicks.NotableMiss);
+            True("цепочка не уводит: меньше 1°", chain.Off < 1.0);
+
+            // Прилёт под настоящий отлёт цепочки (через 41 ч, а не сейчас).
+            KickChain fitted = Kicks.Plan(leg, departure, arrival, earliest, station, 8682000.0,
+                leaves => leaves + WindowFinder.FlightTimeAt(windowLeg, leaves, WindowCost.Total), out trouble);
+            True("с подбором прилёта - цепочка", fitted != null && fitted.IsChain);
+            if (fitted != null)
+            {
+                Console.WriteLine(string.Format("    с подбором: с потерями {0:0} м/с, прилёт через {1:0} д, уход {2:0.0}°",
+                    fitted.TotalLong, (fitted.Ejection.Arrival - now) / 21600.0, fitted.Off));
+                True("прилёт позже, чем при отлёте сейчас, не меньше чем на 10 д",
+                    fitted.Ejection.Arrival > arrival + 10.0 * 21600.0);
+                True("топлива меньше, чем с прежним прилётом, на 500 м/с и больше",
+                    fitted.TotalLong < chain.TotalLong - 500.0);
+                True("и меньше, чем одним узлом", fitted.TotalLong < fitted.SingleLong);
+                True("нацелена на Кербин", fitted.Ejection.Aimed && fitted.Off < 1.0);
+
+                // После первого разгона плагин строит остальные заново с поднятой орбиты (Retarget): поворот и отлёт.
+                NodePlan kick = fitted.Nodes[0];
+                Vec3 at, speed;
+                ship.StateAt(kick.Time, out at, out speed);
+                OrbitShape raised = OrbitShape.Of(at, speed + kick.DeltaV, mohoMu, kick.Time);
+                var rest = new EjectionLeg
+                {
+                    Parking = raised.StateAt, ParkingPeriod = raised.Period, FromMu = mohoMu, FromSphere = leg.FromSphere,
+                    From = leg.From, To = leg.To, ToMu = leg.ToMu, ToPeriapsis = leg.ToPeriapsis, CenterMu = sunMu,
+                    Satellites = leg.Satellites,
+                };
+                KickChain again = Kicks.Plan(rest, fitted.Departure, fitted.Ejection.Arrival, kick.Time + 600.0, station,
+                    8682000.0, leaves => leaves + WindowFinder.FlightTimeAt(windowLeg, leaves, WindowCost.Total), out trouble);
+                True("после разгона: поворот плоскости и отлёт, без увода",
+                    again != null && again.Nodes.Count == 2 && again.Plane && again.Off < 1.0);
+                if (again != null)
+                {
+                    Near("после разгона отлёт - тот же, ч", (again.Departure - fitted.Departure) / 3600.0, 0.0, 1.0);
+                    Near("и прилёт прежний, д", (again.Ejection.Arrival - fitted.Ejection.Arrival) / 21600.0, 0.0, 0.1);
+                }
+            }
             Console.WriteLine();
         }
 

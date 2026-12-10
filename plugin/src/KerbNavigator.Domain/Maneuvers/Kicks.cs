@@ -34,6 +34,22 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Апоцентр орбиты перед отлётом, м от центра.</summary>
         public double Apoapsis = double.NaN;
 
+        /// <summary>
+        /// На сколько градусов долгий разгон последнего узла уведёт вылет от плана и на сколько это меняет скорость
+        /// вылета, м/с (<see cref="Kicks.Predict"/>); <c>NaN</c> - модели нет.
+        /// </summary>
+        public double Off = double.NaN;
+        public double OffSpeed = double.NaN;
+
+        /// <summary>То же для одного узла с нынешней орбиты.</summary>
+        public double SingleOff = double.NaN;
+        public double SingleOffSpeed = double.NaN;
+
+        /// <summary>
+        /// Цепочка посчитана, но выбран один узел: топливо цепочки с потерями, м/с, - для журнала; <c>NaN</c> - не было.
+        /// </summary>
+        public double Rejected = double.NaN;
+
         /// <summary>Узлов больше одного.</summary>
         public bool IsChain
         {
@@ -70,6 +86,12 @@ namespace KerbNavigator.Domain.Maneuvers
     /// сроку окна. Цепочка строится, только если с потерями долгого разгона
     /// она дешевле одного узла. Строится от любой орбиты - и после каждого
     /// разгона заново, по фактической орбите.
+    /// <para>
+    /// Дешевле - это топливо разгонов, торможение у цели и промах долгого разгона вместе (2026-12-09). Прежде
+    /// сравнивалось одно топливо, и брался узел, чей долгий разгон уводил вылет на 28°: к Кербину не долетали.
+    /// Прилёт цепочки, что улетает позже просимого (окно уже открыто, а на разгоны нужны витки), подбирается под
+    /// её настоящий отлёт: с прежним прилётом перелёт укорачивался и дорожал.
+    /// </para>
     /// </summary>
     public static class Kicks
     {
@@ -84,6 +106,11 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Орбита уже поднята: апоцентр - не меньше этой доли предела; осталось повернуть и отлететь.</summary>
         public const double Raised = 0.95;
+
+        /// <summary>
+        /// Долгий разгон меняет скорость вылета на столько и больше, м/с, - это заметный промах: о нём говорит окно.
+        /// </summary>
+        public const double NotableMiss = 100.0;
 
         /// <summary>Поворот плоскости меньше - отдельным узлом не делать, радианы (0,5°).</summary>
         private const double MinPlane = 0.5 * Math.PI / 180.0;
@@ -100,6 +127,16 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <param name="apoapsisLimit">Предел апоцентра, м от центра: ниже спутников и внутри сферы влияния.</param>
         public static KickChain Plan(EjectionLeg leg, double departure, double arrival, double earliest,
             IList<BurnStage> stages, double apoapsisLimit, out EjectionTrouble trouble)
+        {
+            return Plan(leg, departure, arrival, earliest, stages, apoapsisLimit, null, out trouble);
+        }
+
+        /// <summary>
+        /// То же; <paramref name="arrivalAt"/> - лучший прилёт при отлёте в данный момент: для цепочки, что улетает
+        /// позже <paramref name="departure"/> больше чем на виток. <c>null</c> - прилёт только <paramref name="arrival"/>.
+        /// </summary>
+        public static KickChain Plan(EjectionLeg leg, double departure, double arrival, double earliest,
+            IList<BurnStage> stages, double apoapsisLimit, Func<double, double> arrivalAt, out EjectionTrouble trouble)
         {
             EjectionPlan single = Launch.Ejection.Aim(leg, departure, arrival, earliest, out trouble);
             if (single == null)
@@ -118,7 +155,9 @@ namespace KerbNavigator.Domain.Maneuvers
             Vec3 nowPosition, nowVelocity;
             leg.Parking(earliest, out nowPosition, out nowVelocity);
             OrbitShape orbit = OrbitShape.Of(nowPosition, nowVelocity, leg.FromMu, earliest);
-            one.SingleLong = Predict(orbit, single, stages);
+            one.SingleLong = Predict(orbit, single, stages, out one.SingleOff, out one.SingleOffSpeed);
+            one.Off = one.SingleOff;
+            one.OffSpeed = one.SingleOffSpeed;
             bool enough;
             double half = Burn.StagedDuration(0.5 * one.Single, stages, out enough);
             double full = Burn.StagedDuration(one.Single, stages, out enough);
@@ -128,23 +167,77 @@ namespace KerbNavigator.Domain.Maneuvers
             }
 
             EjectionTrouble chainTrouble;
-            KickChain chain = Build(leg, orbit, single, arrival, earliest, stages, apoapsisLimit, out chainTrouble);
+            double leaves;
+            KickChain chain = Build(leg, orbit, single, arrival, earliest, stages, apoapsisLimit, out leaves,
+                out chainTrouble);
+            if (arrivalAt != null && leaves - single.BurnTime > orbit.Period)
+            {
+                double fitted = arrivalAt(leaves);
+                double ignored;
+                EjectionTrouble fittedTrouble;
+                KickChain later = Build(leg, orbit, single, fitted, earliest, stages, apoapsisLimit, out ignored,
+                    out fittedTrouble);
+                if (later != null && (chain == null || Cost(leg, later) < Cost(leg, chain)))
+                {
+                    chain = later;
+                }
+            }
             if (chain == null)
             {
                 return one;
             }
             chain.Single = one.Single;
             chain.SingleLong = one.SingleLong;
-            double singleCost = double.IsNaN(one.SingleLong) ? one.Single : one.SingleLong;
-            double chainCost = double.IsNaN(chain.TotalLong) ? chain.Total : chain.TotalLong;
-            return chainCost < singleCost ? chain : one;
+            chain.SingleOff = one.SingleOff;
+            chain.SingleOffSpeed = one.SingleOffSpeed;
+            if (Cost(leg, chain) < Cost(leg, one))
+            {
+                return chain;
+            }
+            one.Rejected = double.IsNaN(chain.TotalLong) ? chain.Total : chain.TotalLong;
+            return one;
         }
 
-        /// <summary>Цепочка от орбиты <paramref name="orbit"/>; <c>null</c> - не построить или не нужна.</summary>
+        /// <summary>
+        /// Во что встанет отлёт, м/с: топливо разгонов с потерями (без модели - по узлам), промах долгого разгона
+        /// (его придётся исправлять) и торможение у цели - у разных прилётов оно разное.
+        /// </summary>
+        private static double Cost(EjectionLeg leg, KickChain chain)
+        {
+            double fuel = !chain.IsChain ? chain.SingleLong : chain.TotalLong;
+            if (double.IsNaN(fuel))
+            {
+                fuel = chain.Total;
+            }
+            double miss = double.IsNaN(chain.OffSpeed) ? 0.0 : chain.OffSpeed;
+            return fuel + miss + Capture(leg, chain.Departure, chain.Ejection.Arrival);
+        }
+
+        /// <summary>Торможение у цели на низкую орбиту при перелёте с такими сроками, м/с; 0 - не посчитать.</summary>
+        private static double Capture(EjectionLeg leg, double departure, double arrival)
+        {
+            if (leg.ToMu <= 0.0 || leg.ToPeriapsis <= 0.0 || !(arrival > departure))
+            {
+                return 0.0;
+            }
+            Vec3 r1, p1, r2, p2, v1, v2;
+            leg.From(departure, out r1, out p1);
+            leg.To(arrival, out r2, out p2);
+            return Lambert.Solve(r1, r2, arrival - departure, leg.CenterMu, Vec3.Cross(r1, p1), out v1, out v2)
+                ? WindowFinder.LowOrbitBurn((v2 - p2).Length, leg.ToMu, leg.ToPeriapsis)
+                : 0.0;
+        }
+
+        /// <summary>
+        /// Цепочка от орбиты <paramref name="orbit"/>; <c>null</c> - не построить или не нужна.
+        /// <paramref name="leaves"/> - когда она вернётся к точке отлёта после разгонов, <c>NaN</c> - до этого не дошло.
+        /// </summary>
         private static KickChain Build(EjectionLeg leg, OrbitShape orbit, EjectionPlan single, double arrival,
-            double earliest, IList<BurnStage> stages, double apoapsisLimit, out EjectionTrouble trouble)
+            double earliest, IList<BurnStage> stages, double apoapsisLimit, out double leaves,
+            out EjectionTrouble trouble)
         {
             trouble = EjectionTrouble.None;
+            leaves = double.NaN;
             double mu = orbit.Mu;
 
             // P - точка, где отлетал бы один узел; первый её проход не раньше earliest.
@@ -209,6 +302,7 @@ namespace KerbNavigator.Domain.Maneuvers
             }
             OrbitShape last = count > 0 ? OrbitShape.Of(point, along * current, mu, lastStart) : orbit;
             chain.Apoapsis = last.Apoapsis;
+            leaves = t;
 
             // Поворот плоскости напротив P: к плоскости гиперболы (P, v∞).
             Vec3 vInf;
@@ -273,7 +367,7 @@ namespace KerbNavigator.Domain.Maneuvers
             }
 
             double before = chain.Total - eject.DeltaV.Length;
-            double ejectLong = Predict(parking, eject, Burn.After(stages, before));
+            double ejectLong = Predict(parking, eject, Burn.After(stages, before), out chain.Off, out chain.OffSpeed);
             chain.TotalLong = double.IsNaN(ejectLong) ? double.NaN : before + ejectLong;
             return chain;
         }
@@ -306,21 +400,58 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>
         /// Сколько потратит узел <paramref name="plan"/> на орбите
         /// <paramref name="orbit"/> с потерями долгого разгона (<see cref="LongBurn.Plan"/>);
-        /// <c>NaN</c> - модель не сошлась.
+        /// <c>NaN</c> - модель не сошлась. <paramref name="off"/> и <paramref name="offSpeed"/> - куда этот разгон
+        /// уведёт вылет от плана: градусы и разность скоростей вылета, м/с. Модель подбирает начало только по
+        /// направлению в плоскости орбиты; большая нормальная часть узла на долгой дуге поворачивает плоскость
+        /// не так, как импульс.
         /// </summary>
-        private static double Predict(OrbitShape orbit, EjectionPlan plan, IList<BurnStage> stages)
+        private static double Predict(OrbitShape orbit, EjectionPlan plan, IList<BurnStage> stages, out double off,
+            out double offSpeed)
         {
+            off = double.NaN;
+            offSpeed = double.NaN;
             if (stages == null || stages.Count == 0)
             {
                 return double.NaN;
             }
             Vec3 position, velocity;
             orbit.StateAt(plan.BurnTime, out position, out velocity);
+            Vec3 planned = velocity + plan.DeltaV;
             bool enough;
             double half = Burn.StagedDuration(0.5 * plan.DeltaV.Length, stages, out enough);
             double start, duration, used;
-            return LongBurn.Plan(orbit, position, velocity + plan.DeltaV, plan.NodeDeltaV, stages,
-                plan.BurnTime - half, out start, out duration, out used) ? used : double.NaN;
+            if (!LongBurn.Plan(orbit, position, planned, plan.NodeDeltaV, stages, plan.BurnTime - half, out start,
+                out duration, out used))
+            {
+                return double.NaN;
+            }
+
+            Vec3 from, speed, endPosition, endVelocity;
+            orbit.StateAt(start, out from, out speed);
+            double flown, spent;
+            Vec3 want, got;
+            if (LongBurn.Fly(from, speed, orbit.Mu, plan.NodeDeltaV, Burn.Energy(position, planned, orbit.Mu), stages,
+                    out endPosition, out endVelocity, out flown, out spent)
+                && Outbound(position, planned, orbit.Mu, out want)
+                && Outbound(endPosition, endVelocity, orbit.Mu, out got))
+            {
+                off = OrbitShape.Angle(want, got);
+                offSpeed = (got - want).Length;
+            }
+            return used;
+        }
+
+        /// <summary>Скорость на бесконечности уходящей орбиты; <c>false</c> - орбита замкнута.</summary>
+        private static bool Outbound(Vec3 position, Vec3 velocity, double mu, out Vec3 vInf)
+        {
+            vInf = new Vec3();
+            double square = Vec3.Dot(velocity, velocity) - 2.0 * mu / position.Length;
+            if (!(square > 0.0))
+            {
+                return false;
+            }
+            vInf = OrbitShape.Of(position, velocity, mu, 0.0).Far * Math.Sqrt(square);
+            return true;
         }
 
         /// <summary>Узел отлёта с орбиты <paramref name="parking"/> - тот же перелёт, что у <paramref name="leg"/>.</summary>
