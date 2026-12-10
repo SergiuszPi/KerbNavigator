@@ -22,9 +22,6 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a href="#tabs">标签页</a>
-      <a href="#install">安装</a>
-      <a href="#help">帮助</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 支持</a>
     </nav>
     <details class="langs">
@@ -46,27 +43,54 @@
 </header>
 
 <main>
-  <div class="hero-band">
+  <div class="banner">
+    <svg class="art" viewBox="0 0 420 300" aria-hidden="true">
+      <ellipse cx="210" cy="190" rx="190" ry="62" fill="none" stroke="#ffd36b" stroke-width="1.6" stroke-dasharray="3 7" transform="rotate(-14 210 190)"/>
+      <path d="M70 232C90 130 170 70 268 62" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round"/>
+      <path d="m255 50 20 11-17 15" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(300 128) rotate(24)">
+        <path d="M0-92C22-68 26-40 24 52h-48C-26-40-22-68 0-92Z" fill="#eef2f8"/>
+        <circle cy="-38" r="10" fill="#5ec4ff" stroke="#7d8aa0" stroke-width="3"/>
+        <rect x="-24" y="6" width="48" height="11" fill="#e0662b"/>
+        <path d="M-24 20-44 66l20-8Zm48 0 20 46-20-8Z" fill="#c9501d"/>
+        <path d="M-13 52h26l7 18h-40Z" fill="#7d8aa0"/>
+        <path d="M-12 72c4 20 8 30 12 44 4-14 8-24 12-44Z" fill="#ffb23e"/>
+      </g>
+    </svg>
     <div class="wrap">
-      <div class="hero">
-        <h1>Kerb <span>Navigator</span></h1>
-        <p class="lead">一个窗口，从规划飞行到执行飞行：查找载具、用 Δv 估算航线、抓住发射窗口、创建机动节点并交给自动驾驶执行。适用于 Kerbal Space Program 1.12.5。</p>
-        <div class="buttons">
-          <a class="btn primary" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">下载</a>
-          <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator">GitHub 源代码</a>
-          <a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 请作者喝杯咖啡</a>
-        </div>
-        <p class="meta">免费开源 (GPL-3.0)。界面和帮助支持 10 种语言：英语、俄语、波兰语、德语、法语、西班牙语、意大利语、葡萄牙语、日语、中文。</p>
-      </div>
+      <ul class="strip">
+        <li><a href="#mod-spacecrafts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span><b>Spacecrafts</b><small>查找和清理载具</small></span></a></li>
+        <li><a href="#mod-path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17C15 17 9 7 16.5 6.5"/></svg><span><b>Path Finder</b><small>逐步估算 Δv</small></span></a></li>
+        <li><a href="#mod-windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span><b>Windows</b><small>发射窗口倒计时</small></span></a></li>
+        <li><a href="#mod-maneuvers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4 3 5 8 3 13H9C7 11 8 6 12 3Z"/><circle cx="12" cy="10" r="1.8"/><path d="m9 13-3 4v2l3-2m6-4 3 4v2l-3-2M12 19v2"/></svg><span><b>Maneuvers</b><small>节点与自动驾驶</small></span></a></li>
+        <li><a href="#mod-atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-20 12 12)"/></svg><span><b>Atlas</b><small>游戏中的所有天体</small></span></a></li>
+      </ul>
+      <p class="eyebrow">Kerbal Space Program &bull; 导航模组</p>
+      <p class="big" aria-hidden="true">KERB<br><span>NAVIGATOR</span></p>
     </div>
   </div>
 
   <div class="wrap">
+    <div class="titlebar">
+      <div>
+        <h1>Kerb Navigator</h1>
+        <p>一个窗口，从规划飞行到执行飞行：载具、Δv 航线、发射窗口、带自动驾驶的机动和天体图鉴。</p>
+      </div>
+      <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">下载</a>
+    </div>
+
+    <div class="pane">
+      <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">介绍</label>
+      <input type="radio" name="pane" id="pane-install"><label for="pane-install">安装</label>
+      <input type="radio" name="pane" id="pane-help"><label for="pane-help">帮助</label>
+      <input type="radio" name="pane" id="pane-details"><label for="pane-details">模组信息</label>
+
+      <div class="p p-info">
     <section id="tabs">
       <h2>五个标签页，一个窗口</h2>
       <div class="tabs">
 
-        <article class="tab">
+        <article class="tab" id="mod-spacecrafts">
           <div>
             <h3>Kerb Spacecrafts Finder</h3>
             <p>你的载具列表，支持搜索、跳转到载具，以及清理残骸和旧存档。</p>
@@ -74,7 +98,7 @@
           <figure class="shot"><img src="../img/zh/spacecrafts.png" alt="Kerb Spacecrafts Finder 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
-        <article class="tab">
+        <article class="tab" id="mod-path">
           <div>
             <h3>Kerb Path Finder</h3>
             <p>Δv 规划器：为天体之间的航线逐步估算成本，并考虑发射窗口。适用于原版星系和行星包：行星包中天体的数值根据你的游戏计算得出。</p>
@@ -82,7 +106,7 @@
           <figure class="shot"><img src="../img/zh/path.png" alt="Kerb Path Finder 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
-        <article class="tab">
+        <article class="tab" id="mod-windows">
           <div>
             <h3>Kerb Window Finder</h3>
             <p>带倒计时的发射窗口：下一次转移何时开启、需要多少代价。</p>
@@ -90,7 +114,7 @@
           <figure class="shot"><img src="../img/zh/windows.png" alt="Kerb Window Finder 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
-        <article class="tab">
+        <article class="tab" id="mod-maneuvers">
           <div>
             <h3>Kerb Maneuvers</h3>
             <p>机动节点及其执行，以及上升、着陆、漫游车驾驶、交会和对接的自动驾驶。在生涯和科学模式中，功能随科技树解锁。</p>
@@ -98,7 +122,7 @@
           <figure class="shot"><img src="../img/zh/maneuvers.png" alt="Kerb Maneuvers 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
-        <article class="tab">
+        <article class="tab" id="mod-atlas">
           <div>
             <h3>Kerb Atlas</h3>
             <p>天体参考：从你的游戏中读取的参数、每个天体的简短介绍，以及“已访问”标记。</p>
@@ -129,6 +153,9 @@
       </div>
     </section>
 
+      </div>
+
+      <div class="p p-install">
     <section id="install">
       <h2>安装</h2>
       <div class="cols">
@@ -148,6 +175,9 @@
       <div class="note"><strong>早期版本。</strong>计算会自动检查，但并非所有内容都已在游戏中验证，尤其是自动驾驶。执行复杂机动前请先存档，并留意你的载具。</div>
     </section>
 
+      </div>
+
+      <div class="p p-help">
     <section id="help">
       <h2>帮助与反馈</h2>
       <div class="cols">
@@ -169,7 +199,26 @@
       </div>
       <a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 请作者喝杯咖啡</a>
     </section>
+      </div>
+
+      <div class="p p-details">
+        <section>
+          <h2>模组信息</h2>
+          <dl>
+            <div><dt>许可证</dt><dd>GPL-3.0</dd></div>
+            <div><dt>游戏版本</dt><dd>1.12.5</dd></div>
+            <div><dt>作者</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
+            <div><dt>模组版本</dt><dd>0.6.2</dd></div>
+            <div><dt>源代码</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
+            <div><dt>语言数量</dt><dd>10</dd></div>
+            <div><dt>支持模组</dt><dd><a href="https://buymeacoffee.com/sergiuszpi">请作者喝杯咖啡</a></dd></div>
+            <div><dt>依赖</dt><dd>无 (Harmony 可选)</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
   </div>
+  <a class="up" href="#" aria-label="回到顶部" title="回到顶部">&#8593;</a>
 </main>
 
 <footer>
@@ -179,6 +228,28 @@
     <p>访问量通过 GoatCounter 匿名统计：不使用 Cookie，也不收集个人信息。</p>
   </div>
 </footer>
+<script>
+// Разделы лежат на вкладках, и в скрытый браузер не прокручивает: сначала включается его вкладка. Так работают и плашки
+// на баннере, и старые ссылки вида #install. Кнопка «вверх» видна, когда страница прокручена.
+{
+  const show = (hash) => {
+    const el = /^#[\w-]+$/.test(hash) && document.querySelector(hash);
+    const pane = el && el.closest('.p');
+    if (!pane) return;
+    document.getElementById(pane.classList[1].replace('p-', 'pane-')).checked = true;
+    el.scrollIntoView();
+  };
+  for (const a of document.querySelectorAll('.strip a')) {
+    a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
+  }
+  addEventListener('hashchange', () => show(location.hash));
+  show(location.hash);
+  const up = document.querySelector('.up');
+  const toggle = () => up.classList.toggle('on', scrollY > 400);
+  addEventListener('scroll', toggle, { passive: true });
+  toggle();
+}
+</script>
 <!-- 2026-12-09: счётчик посещений GoatCounter (без cookie и личных данных), аккаунт kerbnavigator; о нём сказано в подвале -->
 <script data-goatcounter="https://kerbnavigator.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

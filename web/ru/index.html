@@ -22,9 +22,6 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a href="#tabs">Вкладки</a>
-      <a href="#install">Установка</a>
-      <a href="#help">Помощь</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Поддержать</a>
     </nav>
     <details class="langs">
@@ -46,27 +43,54 @@
 </header>
 
 <main>
-  <div class="hero-band">
+  <div class="banner">
+    <svg class="art" viewBox="0 0 420 300" aria-hidden="true">
+      <ellipse cx="210" cy="190" rx="190" ry="62" fill="none" stroke="#ffd36b" stroke-width="1.6" stroke-dasharray="3 7" transform="rotate(-14 210 190)"/>
+      <path d="M70 232C90 130 170 70 268 62" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round"/>
+      <path d="m255 50 20 11-17 15" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(300 128) rotate(24)">
+        <path d="M0-92C22-68 26-40 24 52h-48C-26-40-22-68 0-92Z" fill="#eef2f8"/>
+        <circle cy="-38" r="10" fill="#5ec4ff" stroke="#7d8aa0" stroke-width="3"/>
+        <rect x="-24" y="6" width="48" height="11" fill="#e0662b"/>
+        <path d="M-24 20-44 66l20-8Zm48 0 20 46-20-8Z" fill="#c9501d"/>
+        <path d="M-13 52h26l7 18h-40Z" fill="#7d8aa0"/>
+        <path d="M-12 72c4 20 8 30 12 44 4-14 8-24 12-44Z" fill="#ffb23e"/>
+      </g>
+    </svg>
     <div class="wrap">
-      <div class="hero">
-        <h1>Kerb <span>Navigator</span></h1>
-        <p class="lead">Одно окно, чтобы спланировать полёт и выполнить его: найти аппарат, посчитать маршрут в Δv, поймать пусковое окно, построить узлы манёвров и доверить их автопилоту. Для Kerbal Space Program 1.12.5.</p>
-        <div class="buttons">
-          <a class="btn primary" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Скачать</a>
-          <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator">Исходный код на GitHub</a>
-          <a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Угостить автора кофе</a>
-        </div>
-        <p class="meta">Бесплатно, с открытым кодом (GPL-3.0). Интерфейс и справка на 10 языках: английский, русский, польский, немецкий, французский, испанский, итальянский, португальский, японский, китайский.</p>
-      </div>
+      <ul class="strip">
+        <li><a href="#mod-spacecrafts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span><b>Spacecrafts</b><small>Поиск и уборка аппаратов</small></span></a></li>
+        <li><a href="#mod-path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17C15 17 9 7 16.5 6.5"/></svg><span><b>Path Finder</b><small>Δv по шагам</small></span></a></li>
+        <li><a href="#mod-windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span><b>Windows</b><small>Отсчёт до пусковых окон</small></span></a></li>
+        <li><a href="#mod-maneuvers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4 3 5 8 3 13H9C7 11 8 6 12 3Z"/><circle cx="12" cy="10" r="1.8"/><path d="m9 13-3 4v2l3-2m6-4 3 4v2l-3-2M12 19v2"/></svg><span><b>Maneuvers</b><small>Узлы и автопилоты</small></span></a></li>
+        <li><a href="#mod-atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-20 12 12)"/></svg><span><b>Atlas</b><small>Все тела вашей игры</small></span></a></li>
+      </ul>
+      <p class="eyebrow">Kerbal Space Program &bull; Мод навигации</p>
+      <p class="big" aria-hidden="true">KERB<br><span>NAVIGATOR</span></p>
     </div>
   </div>
 
   <div class="wrap">
+    <div class="titlebar">
+      <div>
+        <h1>Kerb Navigator</h1>
+        <p>Одно окно, чтобы спланировать полёт и выполнить его: аппараты, маршруты в Δv, пусковые окна, манёвры с автопилотами и справочник по телам.</p>
+      </div>
+      <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Скачать</a>
+    </div>
+
+    <div class="pane">
+      <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Обзор</label>
+      <input type="radio" name="pane" id="pane-install"><label for="pane-install">Установка</label>
+      <input type="radio" name="pane" id="pane-help"><label for="pane-help">Помощь</label>
+      <input type="radio" name="pane" id="pane-details"><label for="pane-details">О моде</label>
+
+      <div class="p p-info">
     <section id="tabs">
       <h2>Пять вкладок в одном окне</h2>
       <div class="tabs">
 
-        <article class="tab">
+        <article class="tab" id="mod-spacecrafts">
           <div>
             <h3>Kerb Spacecrafts Finder</h3>
             <p>Список ваших аппаратов с поиском, переходом к аппарату и уборкой мусора и старых сохранений.</p>
@@ -74,7 +98,7 @@
           <figure class="shot"><img src="../img/ru/spacecrafts.png" alt="Вкладка Kerb Spacecrafts Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
-        <article class="tab">
+        <article class="tab" id="mod-path">
           <div>
             <h3>Kerb Path Finder</h3>
             <p>Планировщик Δv: маршрут между телами с ценой по шагам и учётом пусковых окон. Работает со стоковой системой и с планетными паками: числа для тел пака считаются по данным вашей игры.</p>
@@ -82,7 +106,7 @@
           <figure class="shot"><img src="../img/ru/path.png" alt="Вкладка Kerb Path Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
-        <article class="tab">
+        <article class="tab" id="mod-windows">
           <div>
             <h3>Kerb Window Finder</h3>
             <p>Пусковые окна с обратным отсчётом: когда откроется следующий перелёт и сколько он стоит.</p>
@@ -90,7 +114,7 @@
           <figure class="shot"><img src="../img/ru/windows.png" alt="Вкладка Kerb Window Finder" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
-        <article class="tab">
+        <article class="tab" id="mod-maneuvers">
           <div>
             <h3>Kerb Maneuvers</h3>
             <p>Узлы манёвров и их исполнение, а также автопилоты взлёта, посадки, ровера, сближения и стыковки. В карьере и научном режиме функции открываются вместе с узлами дерева технологий.</p>
@@ -98,7 +122,7 @@
           <figure class="shot"><img src="../img/ru/maneuvers.png" alt="Вкладка Kerb Maneuvers" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
 
-        <article class="tab">
+        <article class="tab" id="mod-atlas">
           <div>
             <h3>Kerb Atlas</h3>
             <p>Справочник по телам: параметры из вашей игры, короткий рассказ о каждом теле и отметка «Посещено».</p>
@@ -129,6 +153,9 @@
       </div>
     </section>
 
+      </div>
+
+      <div class="p p-install">
     <section id="install">
       <h2>Установка</h2>
       <div class="cols">
@@ -148,6 +175,9 @@
       <div class="note"><strong>Ранняя версия.</strong> Расчёты проверяются автоматически, но не всё проверено в самой игре, особенно автопилоты. Сохраняйтесь перед сложными манёврами и следите за аппаратом.</div>
     </section>
 
+      </div>
+
+      <div class="p p-help">
     <section id="help">
       <h2>Помощь и обратная связь</h2>
       <div class="cols">
@@ -169,7 +199,26 @@
       </div>
       <a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Угостить автора кофе</a>
     </section>
+      </div>
+
+      <div class="p p-details">
+        <section>
+          <h2>О моде</h2>
+          <dl>
+            <div><dt>Лицензия</dt><dd>GPL-3.0</dd></div>
+            <div><dt>Версия игры</dt><dd>1.12.5</dd></div>
+            <div><dt>Автор</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
+            <div><dt>Версия мода</dt><dd>0.6.2</dd></div>
+            <div><dt>Исходный код</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
+            <div><dt>Языков</dt><dd>10</dd></div>
+            <div><dt>Поддержать мод</dt><dd><a href="https://buymeacoffee.com/sergiuszpi">Угостить автора кофе</a></dd></div>
+            <div><dt>Зависимости</dt><dd>нет (Harmony по желанию)</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
   </div>
+  <a class="up" href="#" aria-label="Наверх" title="Наверх">&#8593;</a>
 </main>
 
 <footer>
@@ -179,6 +228,28 @@
     <p>Посещения считаются анонимно через GoatCounter: без cookie и личных данных.</p>
   </div>
 </footer>
+<script>
+// Разделы лежат на вкладках, и в скрытый браузер не прокручивает: сначала включается его вкладка. Так работают и плашки
+// на баннере, и старые ссылки вида #install. Кнопка «вверх» видна, когда страница прокручена.
+{
+  const show = (hash) => {
+    const el = /^#[\w-]+$/.test(hash) && document.querySelector(hash);
+    const pane = el && el.closest('.p');
+    if (!pane) return;
+    document.getElementById(pane.classList[1].replace('p-', 'pane-')).checked = true;
+    el.scrollIntoView();
+  };
+  for (const a of document.querySelectorAll('.strip a')) {
+    a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
+  }
+  addEventListener('hashchange', () => show(location.hash));
+  show(location.hash);
+  const up = document.querySelector('.up');
+  const toggle = () => up.classList.toggle('on', scrollY > 400);
+  addEventListener('scroll', toggle, { passive: true });
+  toggle();
+}
+</script>
 <!-- 2026-12-09: счётчик посещений GoatCounter (без cookie и личных данных), аккаунт kerbnavigator; о нём сказано в подвале -->
 <script data-goatcounter="https://kerbnavigator.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

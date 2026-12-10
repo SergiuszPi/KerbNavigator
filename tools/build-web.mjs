@@ -4,11 +4,15 @@
 // (2026-12-04): страниц стало десять, по числу языков окна; руками они расходились бы. Снимки окна берутся из
 // web/img/<код>/<файл>.png, а если такого файла нет - из web/img/en/ (английское окно). Результат кладётся в git,
 // сборка GitHub Pages скрипт не запускает.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'web');
+
+// Версия мода для вкладки сведений берётся из файла версии, чтобы не отставать от релизов.
+const V = JSON.parse(readFileSync(join(root, '..', 'KerbNavigator.version'), 'utf8')).VERSION;
+const VERSION = `${V.MAJOR}.${V.MINOR}.${V.PATCH}`;
 
 const REPO = 'https://github.com/SergiuszPi/KerbNavigator';
 const REL = REPO + '/releases/latest';
@@ -29,10 +33,8 @@ const T = {
   en: {
     title: 'Kerb Navigator - a planning and autopilot window for KSP 1.12.5',
     desc: 'Kerb Navigator is a Kerbal Space Program 1.12.5 mod: spacecraft finder, delta-v route planner, launch windows, maneuver nodes with autopilots and a body atlas in one window.',
-    navTabs: 'Tabs', navInstall: 'Install', navHelp: 'Help',
-    lead: 'One window for planning flights and flying them: find a spacecraft, price a route in delta-v, catch a launch window, build maneuver nodes and let the autopilot fly them. For Kerbal Space Program 1.12.5.',
-    download: 'Download', source: 'Source on GitHub',
-    meta: 'Free and open source (GPL-3.0). Interface and help in 10 languages: English, Russian, Polish, German, French, Spanish, Italian, Portuguese, Japanese, Chinese.',
+    navInstall: 'Install', navHelp: 'Help',
+    download: 'Download',
     h2tabs: 'Five tabs, one window',
     tab1: 'A list of your vessels with search, a jump to the vessel, and cleanup of debris and old saves.',
     tab2: 'A delta-v planner: a route between bodies priced step by step, with launch windows taken into account. Works with the stock system and with planet packs - numbers for pack bodies are computed from your game.',
@@ -64,15 +66,20 @@ const T = {
     supportP: 'Kerb Navigator is free. If it is useful to you, you can buy the author a coffee.',
     license: `Kerb Navigator is licensed under the <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program is a trademark of its owner. Kerb Navigator is an unofficial fan mod and is not affiliated with Squad, Intercept Games or Take-Two.',
+    info: 'Information',
+    tag: 'Navigation mod',
+    short: 'One window for planning flights and flying them: vessels, delta-v routes, launch windows, maneuvers with autopilots and a body atlas.',
+    tiles: ['Find and clean up vessels', 'Delta-v, step by step', 'Launch window countdown', 'Nodes and autopilots', 'Every body of your game'],
+    details: 'Mod details',
+    facts: ['License', 'Game version', 'Author', 'Mod version', 'Source code', 'Languages', 'Support this mod', 'Dependencies'],
+    noDeps: 'none (Harmony optional)', toTop: 'Back to top',
     privacy: 'Visits are counted anonymously with GoatCounter: no cookies, no personal data.',
   },
   ru: {
     title: 'Kerb Navigator - окно планирования и автопилотов для KSP 1.12.5',
     desc: 'Kerb Navigator - мод для Kerbal Space Program 1.12.5: поиск аппаратов, планировщик Δv, пусковые окна, узлы манёвров с автопилотами и справочник по телам в одном окне.',
-    navTabs: 'Вкладки', navInstall: 'Установка', navHelp: 'Помощь',
-    lead: 'Одно окно, чтобы спланировать полёт и выполнить его: найти аппарат, посчитать маршрут в Δv, поймать пусковое окно, построить узлы манёвров и доверить их автопилоту. Для Kerbal Space Program 1.12.5.',
-    download: 'Скачать', source: 'Исходный код на GitHub',
-    meta: 'Бесплатно, с открытым кодом (GPL-3.0). Интерфейс и справка на 10 языках: английский, русский, польский, немецкий, французский, испанский, итальянский, португальский, японский, китайский.',
+    navInstall: 'Установка', navHelp: 'Помощь',
+    download: 'Скачать',
     h2tabs: 'Пять вкладок в одном окне',
     tab1: 'Список ваших аппаратов с поиском, переходом к аппарату и уборкой мусора и старых сохранений.',
     tab2: 'Планировщик Δv: маршрут между телами с ценой по шагам и учётом пусковых окон. Работает со стоковой системой и с планетными паками: числа для тел пака считаются по данным вашей игры.',
@@ -104,15 +111,20 @@ const T = {
     supportP: 'Kerb Navigator бесплатный. Если мод пригодился, автору можно сказать спасибо чашкой кофе.',
     license: `Kerb Navigator распространяется под лицензией <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program - товарный знак правообладателя. Kerb Navigator - неофициальный фанатский мод и не связан с Squad, Intercept Games и Take-Two.',
+    info: 'Обзор',
+    tag: 'Мод навигации',
+    short: 'Одно окно, чтобы спланировать полёт и выполнить его: аппараты, маршруты в Δv, пусковые окна, манёвры с автопилотами и справочник по телам.',
+    tiles: ['Поиск и уборка аппаратов', 'Δv по шагам', 'Отсчёт до пусковых окон', 'Узлы и автопилоты', 'Все тела вашей игры'],
+    details: 'О моде',
+    facts: ['Лицензия', 'Версия игры', 'Автор', 'Версия мода', 'Исходный код', 'Языков', 'Поддержать мод', 'Зависимости'],
+    noDeps: 'нет (Harmony по желанию)', toTop: 'Наверх',
     privacy: 'Посещения считаются анонимно через GoatCounter: без cookie и личных данных.',
   },
   pl: {
     title: 'Kerb Navigator - okno planowania i autopilotów dla KSP 1.12.5',
     desc: 'Kerb Navigator to mod do Kerbal Space Program 1.12.5: wyszukiwarka statków, planer delta-v, okna startowe, węzły manewrów z autopilotami i atlas ciał niebieskich w jednym oknie.',
-    navTabs: 'Zakładki', navInstall: 'Instalacja', navHelp: 'Pomoc',
-    lead: 'Jedno okno, w którym zaplanujesz lot i go wykonasz: znajdziesz statek, wycenisz trasę w delta-v, złapiesz okno startowe, zbudujesz węzły manewrów i powierzysz je autopilotowi. Dla Kerbal Space Program 1.12.5.',
-    download: 'Pobierz', source: 'Kod źródłowy na GitHubie',
-    meta: 'Za darmo, na otwartej licencji (GPL-3.0). Interfejs i pomoc w 10 językach: angielski, rosyjski, polski, niemiecki, francuski, hiszpański, włoski, portugalski, japoński, chiński.',
+    navInstall: 'Instalacja', navHelp: 'Pomoc',
+    download: 'Pobierz',
     h2tabs: 'Pięć zakładek w jednym oknie',
     tab1: 'Lista twoich statków z wyszukiwarką, przejściem do wybranego statku oraz sprzątaniem śmieci kosmicznych i starych zapisów.',
     tab2: 'Planer delta-v: trasa między ciałami wyceniona krok po kroku, z uwzględnieniem okien startowych. Działa ze standardowym układem i z paczkami planet: liczby dla ciał z paczki są liczone z danych twojej gry.',
@@ -144,15 +156,20 @@ const T = {
     supportP: 'Kerb Navigator jest darmowy. Jeśli ci się przydał, możesz postawić autorowi kawę.',
     license: `Kerb Navigator jest udostępniany na licencji <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program jest znakiem towarowym właściciela praw. Kerb Navigator jest nieoficjalnym modem fanowskim i nie jest związany ze Squad, Intercept Games ani Take-Two.',
+    info: 'Informacje',
+    tag: 'Mod nawigacyjny',
+    short: 'Jedno okno, w którym zaplanujesz lot i go wykonasz: statki, trasy w delta-v, okna startowe, manewry z autopilotami i atlas ciał.',
+    tiles: ['Szukaj i sprzątaj statki', 'Delta-v krok po kroku', 'Odliczanie do okien', 'Węzły i autopiloty', 'Wszystkie ciała z twojej gry'],
+    details: 'O modzie',
+    facts: ['Licencja', 'Wersja gry', 'Autor', 'Wersja moda', 'Kod źródłowy', 'Języki', 'Wesprzyj moda', 'Zależności'],
+    noDeps: 'brak (Harmony opcjonalnie)', toTop: 'Na górę',
     privacy: 'Odwiedziny są liczone anonimowo przez GoatCounter: bez plików cookie i danych osobowych.',
   },
   de: {
     title: 'Kerb Navigator - Planungs- und Autopilot-Fenster für KSP 1.12.5',
     desc: 'Kerb Navigator ist eine Mod für Kerbal Space Program 1.12.5: Raumschiff-Suche, Delta-v-Routenplaner, Startfenster, Manöverknoten mit Autopiloten und ein Himmelskörper-Atlas in einem Fenster.',
-    navTabs: 'Reiter', navInstall: 'Installation', navHelp: 'Hilfe',
-    lead: 'Ein Fenster, um Flüge zu planen und auszuführen: ein Raumschiff finden, eine Route in Delta-v bewerten, ein Startfenster erwischen, Manöverknoten bauen und sie dem Autopiloten überlassen. Für Kerbal Space Program 1.12.5.',
-    download: 'Herunterladen', source: 'Quellcode auf GitHub',
-    meta: 'Kostenlos und Open Source (GPL-3.0). Oberfläche und Hilfe in 10 Sprachen: Englisch, Russisch, Polnisch, Deutsch, Französisch, Spanisch, Italienisch, Portugiesisch, Japanisch, Chinesisch.',
+    navInstall: 'Installation', navHelp: 'Hilfe',
+    download: 'Herunterladen',
     h2tabs: 'Fünf Reiter, ein Fenster',
     tab1: 'Eine Liste deiner Raumschiffe mit Suche, Sprung zum Schiff und Aufräumen von Trümmern und alten Spielständen.',
     tab2: 'Ein Delta-v-Planer: eine Route zwischen Himmelskörpern, Schritt für Schritt bewertet, unter Berücksichtigung der Startfenster. Funktioniert mit dem Standardsystem und mit Planetenpaketen - die Zahlen für Körper aus dem Paket werden aus deinem Spiel berechnet.',
@@ -184,15 +201,20 @@ const T = {
     supportP: 'Kerb Navigator ist kostenlos. Wenn es dir nützt, kannst du dem Autor einen Kaffee spendieren.',
     license: `Kerb Navigator steht unter der <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program ist eine Marke des Rechteinhabers. Kerb Navigator ist eine inoffizielle Fan-Mod und steht in keiner Verbindung zu Squad, Intercept Games oder Take-Two.',
+    info: 'Übersicht',
+    tag: 'Navigations-Mod',
+    short: 'Ein Fenster, um Flüge zu planen und auszuführen: Raumschiffe, Delta-v-Routen, Startfenster, Manöver mit Autopiloten und ein Himmelskörper-Atlas.',
+    tiles: ['Schiffe finden und aufräumen', 'Delta-v Schritt für Schritt', 'Countdown zum Startfenster', 'Knoten und Autopiloten', 'Alle Körper deines Spiels'],
+    details: 'Über die Mod',
+    facts: ['Lizenz', 'Spielversion', 'Autor', 'Mod-Version', 'Quellcode', 'Sprachen', 'Mod unterstützen', 'Abhängigkeiten'],
+    noDeps: 'keine (Harmony optional)', toTop: 'Nach oben',
     privacy: 'Besuche werden anonym mit GoatCounter gezählt: ohne Cookies und ohne personenbezogene Daten.',
   },
   fr: {
     title: 'Kerb Navigator - une fenêtre de planification et d\'autopilotes pour KSP 1.12.5',
     desc: 'Kerb Navigator est un mod pour Kerbal Space Program 1.12.5 : recherche de vaisseaux, planificateur de delta-v, fenêtres de lancement, nœuds de manœuvre avec autopilotes et atlas des corps célestes dans une seule fenêtre.',
-    navTabs: 'Onglets', navInstall: 'Installation', navHelp: 'Aide',
-    lead: 'Une seule fenêtre pour planifier les vols et les piloter : trouver un vaisseau, chiffrer un trajet en delta-v, saisir une fenêtre de lancement, construire des nœuds de manœuvre et les confier à l\'autopilote. Pour Kerbal Space Program 1.12.5.',
-    download: 'Télécharger', source: 'Code source sur GitHub',
-    meta: 'Gratuit et open source (GPL-3.0). Interface et aide en 10 langues : anglais, russe, polonais, allemand, français, espagnol, italien, portugais, japonais, chinois.',
+    navInstall: 'Installation', navHelp: 'Aide',
+    download: 'Télécharger',
     h2tabs: 'Cinq onglets, une seule fenêtre',
     tab1: 'La liste de vos vaisseaux avec recherche, saut vers le vaisseau et nettoyage des débris et des anciennes sauvegardes.',
     tab2: 'Un planificateur de delta-v : un trajet entre des corps chiffré étape par étape, en tenant compte des fenêtres de lancement. Fonctionne avec le système d\'origine et avec les packs de planètes - les valeurs des corps d\'un pack sont calculées à partir de votre jeu.',
@@ -224,15 +246,20 @@ const T = {
     supportP: "Kerb Navigator est gratuit. S'il vous est utile, vous pouvez offrir un café à l'auteur.",
     license: `Kerb Navigator est distribué sous licence <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program est une marque de son détenteur. Kerb Navigator est un mod de fan non officiel, sans lien avec Squad, Intercept Games ou Take-Two.',
+    info: 'Présentation',
+    tag: 'Mod de navigation',
+    short: 'Une seule fenêtre pour planifier les vols et les piloter : vaisseaux, trajets en delta-v, fenêtres de lancement, manœuvres avec autopilotes et atlas des corps célestes.',
+    tiles: ['Trouver et nettoyer les vaisseaux', 'Delta-v étape par étape', 'Compte à rebours des fenêtres', 'Nœuds et autopilotes', 'Tous les corps de votre jeu'],
+    details: 'À propos',
+    facts: ['Licence', 'Version du jeu', 'Auteur', 'Version du mod', 'Code source', 'Langues', 'Soutenir le mod', 'Dépendances'],
+    noDeps: 'aucune (Harmony facultatif)', toTop: 'Haut de page',
     privacy: 'Les visites sont comptées de façon anonyme avec GoatCounter : sans cookies ni données personnelles.',
   },
   es: {
     title: 'Kerb Navigator - una ventana de planificación y autopilotos para KSP 1.12.5',
     desc: 'Kerb Navigator es un mod para Kerbal Space Program 1.12.5: buscador de naves, planificador de delta-v, ventanas de lanzamiento, nodos de maniobra con autopilotos y un atlas de cuerpos celestes en una sola ventana.',
-    navTabs: 'Pestañas', navInstall: 'Instalación', navHelp: 'Ayuda',
-    lead: 'Una sola ventana para planificar los vuelos y realizarlos: encontrar una nave, calcular una ruta en delta-v, aprovechar una ventana de lanzamiento, crear nodos de maniobra y dejar que el autopiloto los ejecute. Para Kerbal Space Program 1.12.5.',
-    download: 'Descargar', source: 'Código fuente en GitHub',
-    meta: 'Gratis y de código abierto (GPL-3.0). Interfaz y ayuda en 10 idiomas: inglés, ruso, polaco, alemán, francés, español, italiano, portugués, japonés, chino.',
+    navInstall: 'Instalación', navHelp: 'Ayuda',
+    download: 'Descargar',
     h2tabs: 'Cinco pestañas, una ventana',
     tab1: 'Una lista de tus naves con búsqueda, salto a la nave y limpieza de escombros y partidas guardadas antiguas.',
     tab2: 'Un planificador de delta-v: una ruta entre cuerpos con el coste paso a paso, teniendo en cuenta las ventanas de lanzamiento. Funciona con el sistema original y con paquetes de planetas: los números de los cuerpos del paquete se calculan a partir de tu juego.',
@@ -264,15 +291,20 @@ const T = {
     supportP: 'Kerb Navigator es gratuito. Si te resulta útil, puedes invitar un café al autor.',
     license: `Kerb Navigator se distribuye bajo la licencia <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program es una marca de su titular. Kerb Navigator es un mod no oficial de aficionados y no está vinculado con Squad, Intercept Games ni Take-Two.',
+    info: 'Información',
+    tag: 'Mod de navegación',
+    short: 'Una sola ventana para planificar los vuelos y realizarlos: naves, rutas en delta-v, ventanas de lanzamiento, maniobras con autopilotos y un atlas de cuerpos celestes.',
+    tiles: ['Buscar y limpiar naves', 'Delta-v paso a paso', 'Cuenta atrás de ventanas', 'Nodos y autopilotos', 'Todos los cuerpos de tu juego'],
+    details: 'Sobre el mod',
+    facts: ['Licencia', 'Versión del juego', 'Autor', 'Versión del mod', 'Código fuente', 'Idiomas', 'Apoyar el mod', 'Dependencias'],
+    noDeps: 'ninguna (Harmony opcional)', toTop: 'Volver arriba',
     privacy: 'Las visitas se cuentan de forma anónima con GoatCounter: sin cookies ni datos personales.',
   },
   it: {
     title: 'Kerb Navigator - una finestra di pianificazione e autopiloti per KSP 1.12.5',
     desc: 'Kerb Navigator è una mod per Kerbal Space Program 1.12.5: ricerca dei veicoli, pianificatore di delta-v, finestre di lancio, nodi di manovra con autopiloti e un atlante dei corpi celesti in un\'unica finestra.',
-    navTabs: 'Schede', navInstall: 'Installazione', navHelp: 'Aiuto',
-    lead: 'Un\'unica finestra per pianificare i voli ed eseguirli: trovare un veicolo, calcolare una rotta in delta-v, cogliere una finestra di lancio, creare nodi di manovra e affidarli all\'autopilota. Per Kerbal Space Program 1.12.5.',
-    download: 'Scarica', source: 'Codice sorgente su GitHub',
-    meta: 'Gratuito e open source (GPL-3.0). Interfaccia e aiuto in 10 lingue: inglese, russo, polacco, tedesco, francese, spagnolo, italiano, portoghese, giapponese, cinese.',
+    navInstall: 'Installazione', navHelp: 'Aiuto',
+    download: 'Scarica',
     h2tabs: 'Cinque schede, una finestra',
     tab1: 'Un elenco dei tuoi veicoli con ricerca, salto al veicolo e pulizia di detriti e vecchi salvataggi.',
     tab2: 'Un pianificatore di delta-v: una rotta tra i corpi con il costo passo per passo, tenendo conto delle finestre di lancio. Funziona con il sistema originale e con i pacchetti di pianeti: i numeri dei corpi di un pacchetto sono calcolati dal tuo gioco.',
@@ -304,15 +336,20 @@ const T = {
     supportP: "Kerb Navigator è gratuito. Se ti è utile, puoi offrire un caffè all'autore.",
     license: `Kerb Navigator è distribuito con licenza <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program è un marchio del suo titolare. Kerb Navigator è una mod amatoriale non ufficiale e non è affiliata a Squad, Intercept Games o Take-Two.',
+    info: 'Panoramica',
+    tag: 'Mod di navigazione',
+    short: 'Un\'unica finestra per pianificare i voli ed eseguirli: veicoli, rotte in delta-v, finestre di lancio, manovre con autopiloti e un atlante dei corpi celesti.',
+    tiles: ['Trova e ripulisci i veicoli', 'Delta-v passo per passo', 'Conto alla rovescia', 'Nodi e autopiloti', 'Tutti i corpi del tuo gioco'],
+    details: 'Info sulla mod',
+    facts: ['Licenza', 'Versione del gioco', 'Autore', 'Versione della mod', 'Codice sorgente', 'Lingue', 'Sostieni la mod', 'Dipendenze'],
+    noDeps: 'nessuna (Harmony facoltativo)', toTop: 'Torna su',
     privacy: 'Le visite sono contate in forma anonima con GoatCounter: senza cookie e senza dati personali.',
   },
   pt: {
     title: 'Kerb Navigator - uma janela de planejamento e autopilotos para KSP 1.12.5',
     desc: 'Kerb Navigator é um mod para Kerbal Space Program 1.12.5: busca de naves, planejador de delta-v, janelas de lançamento, nós de manobra com autopilotos e um atlas dos corpos celestes em uma só janela.',
-    navTabs: 'Abas', navInstall: 'Instalação', navHelp: 'Ajuda',
-    lead: 'Uma só janela para planejar os voos e executá-los: encontrar uma nave, calcular uma rota em delta-v, pegar uma janela de lançamento, criar nós de manobra e entregá-los ao autopiloto. Para Kerbal Space Program 1.12.5.',
-    download: 'Baixar', source: 'Código-fonte no GitHub',
-    meta: 'Gratuito e de código aberto (GPL-3.0). Interface e ajuda em 10 idiomas: inglês, russo, polonês, alemão, francês, espanhol, italiano, português, japonês, chinês.',
+    navInstall: 'Instalação', navHelp: 'Ajuda',
+    download: 'Baixar',
     h2tabs: 'Cinco abas, uma janela',
     tab1: 'Uma lista das suas naves com busca, salto até a nave e limpeza de destroços e de jogos salvos antigos.',
     tab2: 'Um planejador de delta-v: uma rota entre corpos com o custo passo a passo, levando em conta as janelas de lançamento. Funciona com o sistema original e com pacotes de planetas: os números dos corpos de um pacote são calculados a partir do seu jogo.',
@@ -344,15 +381,20 @@ const T = {
     supportP: 'O Kerb Navigator é gratuito. Se for útil para você, pode oferecer um café ao autor.',
     license: `O Kerb Navigator é distribuído sob a licença <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program é uma marca registrada de seu titular. O Kerb Navigator é um mod não oficial de fãs e não tem vínculo com a Squad, a Intercept Games ou a Take-Two.',
+    info: 'Informações',
+    tag: 'Mod de navegação',
+    short: 'Uma só janela para planejar os voos e executá-los: naves, rotas em delta-v, janelas de lançamento, manobras com autopilotos e um atlas dos corpos celestes.',
+    tiles: ['Buscar e limpar naves', 'Delta-v passo a passo', 'Contagem das janelas', 'Nós e autopilotos', 'Todos os corpos do seu jogo'],
+    details: 'Sobre o mod',
+    facts: ['Licença', 'Versão do jogo', 'Autor', 'Versão do mod', 'Código-fonte', 'Idiomas', 'Apoiar o mod', 'Dependências'],
+    noDeps: 'nenhuma (Harmony opcional)', toTop: 'Voltar ao topo',
     privacy: 'As visitas são contadas de forma anônima com o GoatCounter: sem cookies e sem dados pessoais.',
   },
   ja: {
     title: 'Kerb Navigator - KSP 1.12.5 向けの計画・オートパイロットウィンドウ',
     desc: 'Kerb Navigator は Kerbal Space Program 1.12.5 用の MOD です。機体検索、Δv ルートプランナー、打ち上げウィンドウ、オートパイロット付きのマニューバノード、天体アトラスをひとつのウィンドウにまとめました。',
-    navTabs: 'タブ', navInstall: 'インストール', navHelp: 'ヘルプ',
-    lead: '飛行の計画から実行までをひとつのウィンドウで。機体を探し、ルートを Δv で見積もり、打ち上げウィンドウを捉え、マニューバノードを作ってオートパイロットに任せます。Kerbal Space Program 1.12.5 用。',
-    download: 'ダウンロード', source: 'GitHub のソースコード',
-    meta: '無料のオープンソース (GPL-3.0)。画面とヘルプは 10 言語に対応: 英語、ロシア語、ポーランド語、ドイツ語、フランス語、スペイン語、イタリア語、ポルトガル語、日本語、中国語。',
+    navInstall: 'インストール', navHelp: 'ヘルプ',
+    download: 'ダウンロード',
     h2tabs: '5 つのタブ、ひとつのウィンドウ',
     tab1: '検索、機体へのジャンプ、デブリや古いセーブの整理ができる機体リスト。',
     tab2: 'Δv プランナー。天体間のルートを打ち上げウィンドウも考慮して段階ごとに見積もります。標準の太陽系にも惑星パックにも対応し、パックの天体の数値はお使いのゲームから計算されます。',
@@ -384,15 +426,20 @@ const T = {
     supportP: 'Kerb Navigator は無料です。役に立ったら、作者にコーヒーをごちそうしてもらえると嬉しいです。',
     license: `Kerb Navigator は <a href="${LICENSE}">GNU GPL v3.0</a> のもとで配布されています。`,
     trademark: 'Kerbal Space Program は権利者の商標です。Kerb Navigator は非公式のファン MOD であり、Squad、Intercept Games、Take-Two とは関係ありません。',
+    info: '概要',
+    tag: 'ナビゲーション MOD',
+    short: '飛行の計画から実行までをひとつのウィンドウで。機体、Δv ルート、打ち上げウィンドウ、オートパイロット付きマニューバ、天体アトラス。',
+    tiles: ['機体の検索と整理', 'Δv を段階ごとに', 'ウィンドウまでの時間', 'ノードと自動操縦', 'ゲーム内の全天体'],
+    details: 'MOD 情報',
+    facts: ['ライセンス', 'ゲームのバージョン', '作者', 'MOD のバージョン', 'ソースコード', '対応言語数', 'MOD を応援', '依存関係'],
+    noDeps: 'なし (Harmony は任意)', toTop: 'ページ上部へ',
     privacy: '訪問数は GoatCounter で匿名に集計しています。Cookie も個人情報も使いません。',
   },
   zh: {
     title: 'Kerb Navigator - 适用于 KSP 1.12.5 的规划与自动驾驶窗口',
     desc: 'Kerb Navigator 是 Kerbal Space Program 1.12.5 的模组：载具查找、Δv 航线规划、发射窗口、带自动驾驶的机动节点和天体图鉴，全部集中在一个窗口里。',
-    navTabs: '标签页', navInstall: '安装', navHelp: '帮助',
-    lead: '一个窗口，从规划飞行到执行飞行：查找载具、用 Δv 估算航线、抓住发射窗口、创建机动节点并交给自动驾驶执行。适用于 Kerbal Space Program 1.12.5。',
-    download: '下载', source: 'GitHub 源代码',
-    meta: '免费开源 (GPL-3.0)。界面和帮助支持 10 种语言：英语、俄语、波兰语、德语、法语、西班牙语、意大利语、葡萄牙语、日语、中文。',
+    navInstall: '安装', navHelp: '帮助',
+    download: '下载',
     h2tabs: '五个标签页，一个窗口',
     tab1: '你的载具列表，支持搜索、跳转到载具，以及清理残骸和旧存档。',
     tab2: 'Δv 规划器：为天体之间的航线逐步估算成本，并考虑发射窗口。适用于原版星系和行星包：行星包中天体的数值根据你的游戏计算得出。',
@@ -424,17 +471,40 @@ const T = {
     supportP: 'Kerb Navigator 是免费的。如果它对你有帮助，可以请作者喝杯咖啡。',
     license: `Kerb Navigator 以 <a href="${LICENSE}">GNU GPL v3.0</a> 许可发布。`,
     trademark: 'Kerbal Space Program 是其权利人的商标。Kerb Navigator 是非官方的玩家模组，与 Squad、Intercept Games 和 Take-Two 无关。',
+    info: '介绍',
+    tag: '导航模组',
+    short: '一个窗口，从规划飞行到执行飞行：载具、Δv 航线、发射窗口、带自动驾驶的机动和天体图鉴。',
+    tiles: ['查找和清理载具', '逐步估算 Δv', '发射窗口倒计时', '节点与自动驾驶', '游戏中的所有天体'],
+    details: '模组信息',
+    facts: ['许可证', '游戏版本', '作者', '模组版本', '源代码', '语言数量', '支持模组', '依赖'],
+    noDeps: '无 (Harmony 可选)', toTop: '回到顶部',
     privacy: '访问量通过 GoatCounter 匿名统计：不使用 Cookie，也不收集个人信息。',
   },
 };
 
+const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const TABS = [
-  ['spacecrafts', 'Kerb Spacecrafts Finder', 'tab1'],
-  ['path', 'Kerb Path Finder', 'tab2'],
-  ['windows', 'Kerb Window Finder', 'tab3'],
-  ['maneuvers', 'Kerb Maneuvers', 'tab4'],
-  ['atlas', 'Kerb Atlas', 'tab5'],
+  ['spacecrafts', 'Kerb Spacecrafts Finder', 'tab1', 'Spacecrafts', icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>')],
+  ['path', 'Kerb Path Finder', 'tab2', 'Path Finder', icon('<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 17C15 17 9 7 16.5 6.5"/>')],
+  ['windows', 'Kerb Window Finder', 'tab3', 'Windows', icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')],
+  ['maneuvers', 'Kerb Maneuvers', 'tab4', 'Maneuvers', icon('<path d="M12 3c4 3 5 8 3 13H9C7 11 8 6 12 3Z"/><circle cx="12" cy="10" r="1.8"/><path d="m9 13-3 4v2l3-2m6-4 3 4v2l-3-2M12 19v2"/>')],
+  ['atlas', 'Kerb Atlas', 'tab5', 'Atlas', icon('<circle cx="12" cy="12" r="6"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-20 12 12)"/>')],
 ];
+
+// Ракета на баннере: свой рисунок.
+const ROCKET = `<svg class="art" viewBox="0 0 420 300" aria-hidden="true">
+      <ellipse cx="210" cy="190" rx="190" ry="62" fill="none" stroke="#ffd36b" stroke-width="1.6" stroke-dasharray="3 7" transform="rotate(-14 210 190)"/>
+      <path d="M70 232C90 130 170 70 268 62" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round"/>
+      <path d="m255 50 20 11-17 15" fill="none" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(300 128) rotate(24)">
+        <path d="M0-92C22-68 26-40 24 52h-48C-26-40-22-68 0-92Z" fill="#eef2f8"/>
+        <circle cy="-38" r="10" fill="#5ec4ff" stroke="#7d8aa0" stroke-width="3"/>
+        <rect x="-24" y="6" width="48" height="11" fill="#e0662b"/>
+        <path d="M-24 20-44 66l20-8Zm48 0 20 46-20-8Z" fill="#c9501d"/>
+        <path d="M-13 52h26l7 18h-40Z" fill="#7d8aa0"/>
+        <path d="M-12 72c4 20 8 30 12 44 4-14 8-24 12-44Z" fill="#ffb23e"/>
+      </g>
+    </svg>`;
 
 const ONERR = `onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"`;
 
@@ -453,7 +523,7 @@ function page(code) {
     return `        <li><a href="${href}" hreflang="${c}"${c === code ? ' aria-current="true"' : ''}>${name}</a></li>`;
   }).join('\n');
   const name = LANGS.find(([c]) => c === code)[1];
-  const tabs = TABS.map(([file, title, key]) => `        <article class="tab">
+  const tabs = TABS.map(([file, title, key]) => `        <article class="tab" id="mod-${file}">
           <div>
             <h3>${title}</h3>
             <p>${t[key]}</p>
@@ -461,6 +531,14 @@ function page(code) {
           <figure class="shot"><img src="${up}img/${shot(file)}/${file}.png" alt="${t.alt(title)}" loading="lazy" ${ONERR}></figure>
         </article>
 `).join('\n');
+
+  const tiles = TABS.map(([file, , , label, svg], i) => `        <li><a href="#mod-${file}">${svg}<span><b>${label}</b><small>${t.tiles[i]}</small></span></a></li>`).join('\n');
+  const values = [
+    'GPL-3.0', '1.12.5', '<a href="https://github.com/SergiuszPi">SergiuszPi</a>', VERSION,
+    `<a href="${REPO}">KerbNavigator</a>`, LANGS.length, `<a href="${COFFEE}">${t.coffeeBtn}</a>`, t.noDeps,
+  ];
+  const facts = t.facts.map((k, i) => `            <div><dt>${k}</dt><dd>${values[i]}</dd></div>`).join('\n');
+  const panes = [['info', t.info], ['install', t.navInstall], ['help', t.navHelp], ['details', t.details]];
 
   return `<!DOCTYPE html>
 <html lang="${code}">
@@ -478,9 +556,6 @@ ${alternates}
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="${up}img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a href="#tabs">${t.navTabs}</a>
-      <a href="#install">${t.navInstall}</a>
-      <a href="#help">${t.navHelp}</a>
       <a class="support-link" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.navSupport}</a>
     </nav>
     <details class="langs">
@@ -493,22 +568,30 @@ ${menu}
 </header>
 
 <main>
-  <div class="hero-band">
+  <div class="banner">
+    ${ROCKET}
     <div class="wrap">
-      <div class="hero">
-        <h1>Kerb <span>Navigator</span></h1>
-        <p class="lead">${t.lead}</p>
-        <div class="buttons">
-          <a class="btn primary" href="${REL}">${t.download}</a>
-          <a class="btn" href="${REPO}">${t.source}</a>
-          <a class="btn coffee" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.coffeeBtn}</a>
-        </div>
-        <p class="meta">${t.meta}</p>
-      </div>
+      <ul class="strip">
+${tiles}
+      </ul>
+      <p class="eyebrow">Kerbal Space Program &bull; ${t.tag}</p>
+      <p class="big" aria-hidden="true">KERB<br><span>NAVIGATOR</span></p>
     </div>
   </div>
 
   <div class="wrap">
+    <div class="titlebar">
+      <div>
+        <h1>Kerb Navigator</h1>
+        <p>${t.short}</p>
+      </div>
+      <a class="btn" href="${REL}">${t.download}</a>
+    </div>
+
+    <div class="pane">
+${panes.map(([id, label], i) => `      <input type="radio" name="pane" id="pane-${id}"${i ? '' : ' checked'}><label for="pane-${id}">${label}</label>`).join('\n')}
+
+      <div class="p p-info">
     <section id="tabs">
       <h2>${t.h2tabs}</h2>
       <div class="tabs">
@@ -537,6 +620,9 @@ ${tabs}
       </div>
     </section>
 
+      </div>
+
+      <div class="p p-install">
     <section id="install">
       <h2>${t.h2install}</h2>
       <div class="cols">
@@ -556,6 +642,9 @@ ${tabs}
       <div class="note">${t.note}</div>
     </section>
 
+      </div>
+
+      <div class="p p-help">
     <section id="help">
       <h2>${t.h2help}</h2>
       <div class="cols">
@@ -577,7 +666,19 @@ ${tabs}
       </div>
       <a class="btn coffee" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.coffeeBtn}</a>
     </section>
+      </div>
+
+      <div class="p p-details">
+        <section>
+          <h2>${t.details}</h2>
+          <dl>
+${facts}
+          </dl>
+        </section>
+      </div>
+    </div>
   </div>
+  <a class="up" href="#" aria-label="${t.toTop}" title="${t.toTop}">&#8593;</a>
 </main>
 
 <footer>
@@ -587,6 +688,28 @@ ${tabs}
     <p>${t.privacy}</p>
   </div>
 </footer>
+<script>
+// Разделы лежат на вкладках, и в скрытый браузер не прокручивает: сначала включается его вкладка. Так работают и плашки
+// на баннере, и старые ссылки вида #install. Кнопка «вверх» видна, когда страница прокручена.
+{
+  const show = (hash) => {
+    const el = /^#[\\w-]+$/.test(hash) && document.querySelector(hash);
+    const pane = el && el.closest('.p');
+    if (!pane) return;
+    document.getElementById(pane.classList[1].replace('p-', 'pane-')).checked = true;
+    el.scrollIntoView();
+  };
+  for (const a of document.querySelectorAll('.strip a')) {
+    a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
+  }
+  addEventListener('hashchange', () => show(location.hash));
+  show(location.hash);
+  const up = document.querySelector('.up');
+  const toggle = () => up.classList.toggle('on', scrollY > 400);
+  addEventListener('scroll', toggle, { passive: true });
+  toggle();
+}
+</script>
 <!-- 2026-12-09: счётчик посещений GoatCounter (без cookie и личных данных), аккаунт kerbnavigator; о нём сказано в подвале -->
 <script data-goatcounter="https://kerbnavigator.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
