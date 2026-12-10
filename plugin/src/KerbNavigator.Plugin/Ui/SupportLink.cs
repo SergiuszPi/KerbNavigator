@@ -117,68 +117,69 @@ namespace KerbNavigator.Ui
             return Table[Lang.English].TryGetValue(key, out value) ? value : "?" + key;
         }
 
-        // Название сервиса не переводится: так выглядит страница, на которую попадёт игрок.
+        // Кнопка говорит словами игрока (2026-12-10, просьба автора): раньше на всех языках стояло название
+        // сервиса, и оно читалось как «купи мне кофе».
         private static readonly Dictionary<Lang, Dictionary<string, string>> Table =
             new Dictionary<Lang, Dictionary<string, string>>
         {
             { Lang.English, new Dictionary<string, string>
             {
                 { "title", "Support the author" },
-                { "button", "Buy Me a Coffee" },
+                { "button", "Buy the author a coffee" },
                 { "thanks", "Thank you for using Kerb Navigator!" },
             } },
             { Lang.Russian, new Dictionary<string, string>
             {
                 { "title", "Поддержать автора" },
-                { "button", "Buy Me a Coffee" },
+                { "button", "Угостить автора кофе" },
                 { "thanks", "Спасибо, что пользуетесь Kerb Navigator!" },
             } },
             { Lang.Polish, new Dictionary<string, string>
             {
                 { "title", "Wesprzyj autora" },
-                { "button", "Buy Me a Coffee" },
+                { "button", "Postaw autorowi kawę" },
                 { "thanks", "Dziękujemy za korzystanie z Kerb Navigator!" },
             } },
             { Lang.German, new Dictionary<string, string>
             {
                 { "title", "Autor unterstützen" },
-                { "button", "Buy Me a Coffee" },
+                { "button", "Dem Autor einen Kaffee spendieren" },
                 { "thanks", "Danke, dass du Kerb Navigator nutzt!" },
             } },
             { Lang.French, new Dictionary<string, string>
             {
                 { "title", "Soutenir l'auteur" },
-                { "button", "Buy Me a Coffee" },
+                { "button", "Offrir un café à l'auteur" },
                 { "thanks", "Merci d'utiliser Kerb Navigator !" },
             } },
             { Lang.Spanish, new Dictionary<string, string>
             {
                 { "title", "Apoyar al autor" },
-                { "button", "Buy Me a Coffee" },
+                { "button", "Invitar al autor a un café" },
                 { "thanks", "¡Gracias por usar Kerb Navigator!" },
             } },
             { Lang.Italian, new Dictionary<string, string>
             {
                 { "title", "Sostieni l'autore" },
-                { "button", "Buy Me a Coffee" },
+                { "button", "Offri un caffè all'autore" },
                 { "thanks", "Grazie per usare Kerb Navigator!" },
             } },
             { Lang.Portuguese, new Dictionary<string, string>
             {
                 { "title", "Apoiar o autor" },
-                { "button", "Buy Me a Coffee" },
+                { "button", "Pagar um café ao autor" },
                 { "thanks", "Obrigado por usar o Kerb Navigator!" },
             } },
             { Lang.Japanese, new Dictionary<string, string>
             {
                 { "title", "作者を応援する" },
-                { "button", "Buy Me a Coffee" },
+                { "button", "作者にコーヒーをおごる" },
                 { "thanks", "Kerb Navigator をご利用いただきありがとうございます！" },
             } },
             { Lang.Chinese, new Dictionary<string, string>
             {
                 { "title", "支持作者" },
-                { "button", "Buy Me a Coffee" },
+                { "button", "请作者喝杯咖啡" },
                 { "thanks", "感谢使用 Kerb Navigator！" },
             } },
         };

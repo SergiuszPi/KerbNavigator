@@ -283,11 +283,11 @@ Finder открывает Kerb Maneuvers. Поле числа под фокус�
 |---|---|
 | Когда виден | `SupportLink.Visible`: с 5-го запуска игры (`ShowFromLaunch`); до этого блока нет ни в меню, ни в справке |
 | Счёт запусков | `SupportLink.CountLaunch` из `KerbNavigatorLauncher.Awake`: аддон стартует в главном меню один раз за запуск игры (`KSPAddon(MainMenu, true)`), поэтому считаются запуски, а не сцены. Число лежит в `settings.cfg`, ключ `launches` (`LocalSettings.GetInt/SetInt`) |
-| Кнопка | «Buy Me a Coffee» открывает страницу в браузере игрока (`Application.OpenURL`, сам мод в сеть не ходит); убрать блок нельзя |
+| Кнопка | Кнопка «Угостить автора кофе» открывает страницу в браузере игрока (`Application.OpenURL`, сам мод в сеть не ходит); убрать блок нельзя |
 | Общий файл | `Ui/LocalSettings.cs`: раньше `DebugMode` писал в `settings.cfg` один ключ `debug`, и вторая настройка стирала бы первую при сохранении. Теперь запись общая, `DebugMode.On` - обёртка над ней |
 | Намерение | клик в отрисовке только ставит флаг (`SupportLink.RequestOpen`), браузер открывает `SupportLink.Update` из кадра хозяина окна: IMGUI зовёт отрисовку несколько раз за кадр |
 | Справка | `SupportLink.DrawInHelp` в конце `TabHelp.Draw` (четыре вкладки) и в `PathFinderTab.DrawHelp`; у Kerb Path Finder свой `WindowStyles`, поэтому есть вариант со стилями по одному |
-| Строки | `Ui/SupportLink.cs`, десять языков; название «Buy Me a Coffee» не переводится |
+| Строки | `Ui/SupportLink.cs`, десять языков; кнопка с 2026-12-10 переведена («Угостить автора кофе»), по-английски «Buy the author a coffee» |
 
 ### «Спросить ИИ» (2026-12-10)
 
