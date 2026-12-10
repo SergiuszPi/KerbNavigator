@@ -34,6 +34,8 @@ namespace KerbNavigator.Checks
                 CheckReply();
                 CheckSettings();
                 CheckChunks();
+                CheckScroll();
+                CheckMentions();
             }
             finally
             {
@@ -74,10 +76,16 @@ namespace KerbNavigator.Checks
 
             var c = new AiContext
             {
-                Language = AtlasLang.Russian, Ship = ship, BodyName = "Duna", Route = route,
-                Window = new AiWindow { From = "Kerbin", To = "Duna", Wait = "47 d", FlightTime = "301 d", DepartureDv = 1062, ArrivalDv = 640 },
+                Language = AtlasLang.Russian, Ship = ship,
             };
-            c.BodyFacts.Add("Radius: 320 km");
+            var duna = new AiBody { Name = "Duna" };
+            duna.Facts.Add("Radius: 320 km");
+            var ike = new AiBody { Name = "Ike" };
+            ike.Facts.Add("Radius: 130 km");
+            c.Bodies.Add(duna);
+            c.Bodies.Add(ike);
+            c.Routes.Add(route);
+            c.Windows.Add(new AiWindow { From = "Kerbin", To = "Duna", Wait = "47 d", FlightTime = "301 d", DepartureDv = 1062, ArrivalDv = 640 });
 
             string text = AiPrompt.Build(c);
             Has(text, "- на орбите (Kerbin)", "где корабль");
@@ -86,12 +94,36 @@ namespace KerbNavigator.Checks
             Has(text, "ступень 2: Δv 2100 м/с в вакууме, 1800 м/с на уровне моря; тяга 215 / 168 кН", "ступень");
             Has(text, "всего Δv 3550 м/с в вакууме", "сумма по ступеням: 2100.4 + 1450");
             Has(text, "Тело: Duna\n- Radius: 320 km", "тело и факты");
+            Has(text, "Тело: Ike\n- Radius: 130 km", "названо два тела - в тексте оба");
             Has(text, "Отлётный манёвр (Кербин): 1060 - 1070 м/с", "шаг с вилкой");
             Has(text, "всего туда и обратно: 4000 м/с", "равные границы - одно число");
             Has(text, "отлёт через 47 d, время в пути 301 d", "окно");
 
             ship.Stages.Clear();
             Has(AiPrompt.Build(c), "- Δv: игра не посчитала", "игра ещё не посчитала Δv");
+        }
+
+        /// <summary>Тела берутся из самого вопроса (2026-12-10): на «хватит ли до луны» ИИ отвечал, что данных о Муне нет.</summary>
+        private static void CheckMentions()
+        {
+            Mentions("хватит ли топлива на полет к луне, посадку там, взлет и возврат к кербину?", "Mun,Kerbin", "вопрос автора");
+            Mentions("долечу ли до Дюны и Айка", "Duna,Ike", "падежи, порядок упоминания");
+            Mentions("что на Еве, а потом на Муне и снова на Еве", "Eve,Mun", "без повторов");
+            Mentions("сколько стоит евро, ев и полёт на полпути", "", "похожие слова - не тела");
+            Mentions("Can I reach the moon and Minmus?", "Mun,Minmus", "английский");
+            Mentions("Czy dolecę na Dunę?", "Duna", "польский падеж");
+            Mentions("能飞到月球吗", "Mun", "китайский без пробелов");
+            Mentions("а если вынесу ракету на площадку?", "", "тел не названо");
+        }
+
+        private static void Mentions(string question, string expected, string what)
+        {
+            var bodies = new List<BodyName>();
+            foreach (string id in new[] { "Kerbin", "Mun", "Minmus", "Eve", "Duna", "Ike", "Pol" })
+            {
+                bodies.Add(new BodyName { Id = id });
+            }
+            Same(string.Join(",", BodyMentions.Find(question, bodies)), expected, "тела в вопросе: " + what);
         }
 
         /// <summary>У каждой строки десять языков и те же подстановки, что в английской: иначе упадёт только в игре.</summary>
@@ -190,6 +222,15 @@ namespace KerbNavigator.Checks
             List<string> chunks = AiService.Chunks("aaaa\nbbbb cccc dddddddddddd", 6);
             Same(string.Join("|", chunks), "aaaa|bbbb|cccc|dddddd|dddddd", "по строкам, пробелам и насильно");
             Check(AiService.Chunks(null, 6).Count == 0, "нет текста - нет кусков");
+        }
+
+        private static void CheckScroll()
+        {
+            // Видно 400 точек, вопрос начинается с 300.
+            Check(AiScroll.ToAnswer(300f, 600f, 400f) == 200f, "короткий ответ - до низа");
+            Check(AiScroll.ToAnswer(300f, 700f, 400f) == 300f, "ровно по высоте - вопрос вверху и низ виден");
+            Check(AiScroll.ToAnswer(300f, 5000f, 400f) == 300f, "длинный ответ - только до вопроса");
+            Check(AiScroll.ToAnswer(100f, 250f, 400f) == 0f, "всё помещается - прокручивать нечего");
         }
 
         private static void Same(string got, string want, string what)

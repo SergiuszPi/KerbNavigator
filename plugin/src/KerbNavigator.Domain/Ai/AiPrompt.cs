@@ -83,6 +83,14 @@ namespace KerbNavigator.Domain.Ai
         public double ArrivalDv;
     }
 
+    /// <summary>Тело, названное в вопросе.</summary>
+    public sealed class AiBody
+    {
+        public string Name;
+        /// <summary>Строки «название: значение» о теле, на языке окна.</summary>
+        public readonly List<string> Facts = new List<string>();
+    }
+
     public sealed class AiContext
     {
         public string Question;
@@ -91,11 +99,9 @@ namespace KerbNavigator.Domain.Ai
         /// <summary>Ответ покажет само окно: разметка в нём видна значками.</summary>
         public bool PlainAnswer;
         public AiShip Ship;
-        public string BodyName;
-        /// <summary>Строки «название: значение» о теле, на том же языке.</summary>
-        public readonly List<string> BodyFacts = new List<string>();
-        public AiRoute Route;
-        public AiWindow Window;
+        public readonly List<AiBody> Bodies = new List<AiBody>();
+        public readonly List<AiRoute> Routes = new List<AiRoute>();
+        public readonly List<AiWindow> Windows = new List<AiWindow>();
     }
 
     /// <summary>
@@ -125,25 +131,29 @@ namespace KerbNavigator.Domain.Ai
             {
                 Ship(text, lang, c.Ship);
             }
-            if (!string.IsNullOrEmpty(c.BodyName) && c.BodyFacts.Count > 0)
+            foreach (AiBody body in c.Bodies)
             {
+                if (body.Facts.Count == 0)
+                {
+                    continue;
+                }
                 Line(text, "");
-                Line(text, T(lang, "body", c.BodyName));
-                foreach (string fact in c.BodyFacts)
+                Line(text, T(lang, "body", body.Name));
+                foreach (string fact in body.Facts)
                 {
                     Line(text, "- " + fact);
                 }
             }
-            if (c.Route != null)
+            foreach (AiRoute route in c.Routes)
             {
-                Route(text, lang, c.Route);
+                Route(text, lang, route);
             }
-            if (c.Window != null)
+            foreach (AiWindow window in c.Windows)
             {
                 Line(text, "");
-                Line(text, T(lang, "window", c.Window.From, c.Window.To));
-                Line(text, "- " + T(lang, "departs", c.Window.Wait, c.Window.FlightTime));
-                Line(text, "- " + T(lang, "burns", Number(c.Window.DepartureDv), Number(c.Window.ArrivalDv)));
+                Line(text, T(lang, "window", window.From, window.To));
+                Line(text, "- " + T(lang, "departs", window.Wait, window.FlightTime));
+                Line(text, "- " + T(lang, "burns", Number(window.DepartureDv), Number(window.ArrivalDv)));
             }
             return text.ToString();
         }

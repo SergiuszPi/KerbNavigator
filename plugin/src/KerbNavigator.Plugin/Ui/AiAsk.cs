@@ -41,6 +41,17 @@ namespace KerbNavigator.Ui
         private UnityWebRequest _request;
         private string _url;
         private string _prompt;
+        /// <summary>Отправленный вопрос: встаёт над ответом.</summary>
+        private string _asked;
+        /// <summary>Ответ пришёл, а панель ещё не забрала вопрос из поля.</summary>
+        private bool _fresh;
+
+        // Места ответа в содержимом прокрутки - из Repaint.
+        private bool _scrollWanted;
+        private bool _measured;
+        private float _questionTop;
+        private float _answerBottom;
+        private float _viewHeight;
         private bool _retried;
         private float _started;
 
@@ -68,6 +79,40 @@ namespace KerbNavigator.Ui
             get { return Path.Combine(BodyExport.Folder, FileName); }
         }
 
+        /// <summary>Вопрос, на который только что пришёл ответ, - один раз; иначе <c>null</c>.</summary>
+        public string TakeAnswered()
+        {
+            if (!_fresh)
+            {
+                return null;
+            }
+            _fresh = false;
+            return _asked;
+        }
+
+        /// <summary>Из отрисовки, сразу после конца прокрутки: её высота на экране.</summary>
+        public void MeasureView()
+        {
+            if (_scrollWanted && Event.current.type == EventType.Repaint)
+            {
+                _viewHeight = GUILayoutUtility.GetLastRect().height;
+                _measured = true;
+            }
+        }
+
+        /// <summary>Куда прокрутить к новому ответу, когда всё измерено, - один раз.</summary>
+        public bool TakeScroll(out float y)
+        {
+            y = 0f;
+            if (!_scrollWanted || !_measured)
+            {
+                return false;
+            }
+            _scrollWanted = false;
+            y = AiScroll.ToAnswer(_questionTop, _answerBottom, _viewHeight);
+            return true;
+        }
+
         public void Opened()
         {
             if (_settings == null)
@@ -82,6 +127,8 @@ namespace KerbNavigator.Ui
             Abort();
             _answer = null;
             _error = null;
+            _fresh = false;
+            _scrollWanted = false;
             _typing = false;
             _toggle = false;
             _forget = false;
@@ -106,7 +153,7 @@ namespace KerbNavigator.Ui
         }
 
         /// <param name="build">Текст вопроса с данными - собирается только в момент отправки.</param>
-        public void Update(bool hasQuestion, bool waitingWindow, Func<string> build)
+        public void Update(string question, bool waitingWindow, Func<string> build)
         {
             if (_settings == null)
             {
@@ -141,7 +188,7 @@ namespace KerbNavigator.Ui
                 Abort();
             }
 
-            _canAsk = hasQuestion && !waitingWindow;
+            _canAsk = question.Trim().Length > 0 && !waitingWindow;
             _configured = _settings.Agreed && Filled(_settings.Address) && Filled(_settings.Model)
                           && Filled(_settings.Key);
 
@@ -154,7 +201,7 @@ namespace KerbNavigator.Ui
                 }
                 if (_configured)
                 {
-                    Start(build);
+                    Start(question.Trim(), build);
                 }
                 // Ничего не вписано или запрос не ушёл - раскрыть настройки; ушёл - свернуть: ответ встаёт под ними.
                 _expanded = _request == null;
@@ -166,10 +213,12 @@ namespace KerbNavigator.Ui
             return !string.IsNullOrEmpty(value) && value.Trim().Length > 0;
         }
 
-        private void Start(Func<string> build)
+        private void Start(string question, Func<string> build)
         {
             _answer = null;
             _error = null;
+            _fresh = false;
+            _scrollWanted = false;
             _url = AiService.Endpoint(_settings.Address);
             if (_url == null)
             {
@@ -177,6 +226,7 @@ namespace KerbNavigator.Ui
                 return;
             }
             Save();
+            _asked = question;
             _prompt = build();
             _retried = false;
             Send(false);
@@ -225,6 +275,9 @@ namespace KerbNavigator.Ui
             {
                 _answer = AiService.Chunks(reply.Text, ChunkLimit);
                 _cut = reply.Cut;
+                _fresh = true;
+                _scrollWanted = true;
+                _measured = false;
                 return;
             }
 
@@ -392,6 +445,12 @@ namespace KerbNavigator.Ui
             }
             if (_answer != null)
             {
+                GUILayout.Label(AiStrings.T("asked"), styles.SectionHeader, GUILayout.Width(width));
+                if (_scrollWanted && Event.current.type == EventType.Repaint)
+                {
+                    _questionTop = GUILayoutUtility.GetLastRect().y;
+                }
+                GUILayout.Label(_asked, _text, GUILayout.Width(width));
                 GUILayout.Label(AiStrings.T("answer"), styles.SectionHeader, GUILayout.Width(width));
                 foreach (string chunk in _answer)
                 {
@@ -400,6 +459,10 @@ namespace KerbNavigator.Ui
                 if (_cut)
                 {
                     GUILayout.Label(AiStrings.T("cut"), styles.MutedLabel, GUILayout.Width(width));
+                }
+                if (_scrollWanted && Event.current.type == EventType.Repaint)
+                {
+                    _answerBottom = GUILayoutUtility.GetLastRect().yMax;
                 }
             }
         }

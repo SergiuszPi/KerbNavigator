@@ -30,29 +30,27 @@ namespace KerbNavigator.Ui
         private bool _edited;
 
         private string _question = string.Empty;
-        private bool _withShip = true;
-        private bool _withRoute = true;
-        private bool? _pendingShip;
-        private bool? _pendingRoute;
         private readonly TabHelp _help = new TabHelp(AiHelp.Texts);
         private readonly AiAsk _ask = new AiAsk();
-
-        /// <summary>Список тел раскрыт.</summary>
-        private bool _listOpen;
-        private bool _toggleList;
-        private int? _pendingBody;
 
         /// <summary>Названия тел на языке окна, по имени тела в игре.</summary>
         private Dictionary<string, string> _names;
         private Lang _namesLang;
-        private readonly List<string> _labels = new List<string>();
         private bool _copy;
         private bool _toggleText;
 
-        /// <summary>Выбранное тело в списке <see cref="_bodies"/>; -1 - без тела.</summary>
-        private int _body = -1;
-
         private List<BodyRow> _bodies = new List<BodyRow>();
+        private readonly List<BodyName> _bodyNames = new List<BodyName>();
+
+        /// <summary>Тела, названные в вопросе; не названо ни одного - то, у которого корабль.</summary>
+        private readonly List<IBodyData> _targets = new List<IBodyData>();
+
+        /// <summary>Вопрос, по которому собраны <see cref="_targets"/>; <c>null</c> - собрать заново.</summary>
+        private string _targetsFor;
+        private bool _named;
+
+        /// <summary>Что уйдёт с вопросом - строкой под ним.</summary>
+        private string _attached = string.Empty;
         private IBodySet _set;
         private bool _hasShip;
         private bool _copied;
@@ -102,7 +100,7 @@ namespace KerbNavigator.Ui
 
         /// <summary>
         /// Панель закрыта - вопрос, показанный текст и своё в буфере обмена стираются (2026-12-10, просьба автора).
-        /// Выбор тела и переключатели остаются. Смена сцены и справка панель не закрывают.
+        /// Смена сцены и справка панель не закрывают.
         /// </summary>
         private void Forget()
         {
@@ -111,9 +109,6 @@ namespace KerbNavigator.Ui
             _copied = false;
             _edited = false;
             _typing = false;
-            _listOpen = false;
-            _toggleList = false;
-            _pendingBody = null;
             _copy = false;
             _toggleText = false;
             _scroll = Vector2.zero;
@@ -132,7 +127,6 @@ namespace KerbNavigator.Ui
         {
             _set = null;
             _names = null;
-            _listOpen = false;
             _preview = null;
             _copied = false;
             _typing = false;
@@ -158,6 +152,7 @@ namespace KerbNavigator.Ui
             if (_open)
             {
                 _ask.Poll();
+                ClearAnswered();
             }
             if (!_open || !windowOpen || _help.Open)
             {
@@ -172,39 +167,22 @@ namespace KerbNavigator.Ui
             // Правка вопроса снимает «Скопировано» здесь, а не в отрисовке: строка не должна пропасть между проходами OnGUI.
             bool changed = _edited;
             _edited = false;
-            if (_toggleList)
-            {
-                _toggleList = false;
-                _listOpen = !_listOpen;
-            }
-            if (_pendingBody.HasValue)
-            {
-                _body = _pendingBody.Value;
-                _pendingBody = null;
-                _listOpen = false;
-                changed = true;
-            }
             if (_names == null || _namesLang != ModLanguage.Current)
             {
                 Names();
                 changed = true;
             }
-            if (_pendingShip.HasValue)
-            {
-                _withShip = _pendingShip.Value;
-                _pendingShip = null;
-                changed = true;
-            }
-            if (_pendingRoute.HasValue)
-            {
-                _withRoute = _pendingRoute.Value;
-                _pendingRoute = null;
-                changed = true;
-            }
             _hasShip = HasShip();
-            _waiting = _withRoute && _body >= 0 && WantWindow() == false;
+            FindTargets();
+            _waiting = !WantWindows();
+            _attached = Attached();
 
-            _ask.Update(_question.Trim().Length > 0, _waiting, () => Build(true));
+            _ask.Update(_question, _waiting, () => Build(true));
+            float y;
+            if (_ask.TakeScroll(out y))
+            {
+                _scroll.y = y;
+            }
 
             if (_copy)
             {
@@ -231,15 +209,32 @@ namespace KerbNavigator.Ui
             }
         }
 
+        /// <summary>
+        /// Пришёл ответ - вопрос уходит из поля в блок ответа (2026-12-10, просьба автора). Набранное, пока ждали, -
+        /// уже другой вопрос, и оно остаётся.
+        /// </summary>
+        private void ClearAnswered()
+        {
+            string answered = _ask.TakeAnswered();
+            if (answered != null && _question.Trim() == answered)
+            {
+                _question = string.Empty;
+                _edited = true;
+            }
+        }
+
         private void Names()
         {
             _names = VesselScan.BodyNames();
             _namesLang = ModLanguage.Current;
-            _labels.Clear();
+            _bodyNames.Clear();
             foreach (BodyRow row in _bodies)
             {
-                _labels.Add(Name(RawName(row.Body)));
+                var name = new BodyName { Id = RawName(row.Body) };
+                name.Names.Add(Name(name.Id));
+                _bodyNames.Add(name);
             }
+            _targetsFor = null;
         }
 
         private string Name(string raw)
@@ -251,15 +246,10 @@ namespace KerbNavigator.Ui
         private void Opened()
         {
             _ask.Opened();
-            _listOpen = false;
             _copied = false;
             _preview = null;
             _set = FlightGlobals.Bodies != null ? new KspBodySet() : null;
             _bodies = BodyTree.Build(_set);
-            if (_body >= _bodies.Count)
-            {
-                _body = -1;
-            }
             _hasShip = HasShip();
             Names();
         }
@@ -295,7 +285,6 @@ namespace KerbNavigator.Ui
                 _edited = true;
             }
 
-            GUILayout.Label(AiStrings.T("attach"), styles.Label);
             DrawAttach(styles, width);
 
             if (_waiting)
@@ -329,6 +318,7 @@ namespace KerbNavigator.Ui
                 GUILayout.Label(_preview, styles.Paragraph, GUILayout.Width(width));
             }
             GUILayout.EndScrollView();
+            _ask.MeasureView();
 
             styles.DrawSeparator();
             if (GUILayout.Button(AiStrings.T("back"), styles.Button))
@@ -338,62 +328,54 @@ namespace KerbNavigator.Ui
         }
 
         /// <summary>
-        /// Корабль, тело и маршрут - в одну строку (2026-12-10, просьба автора). Тело - выпадающим списком под
-        /// строкой: список поверх содержимого в IMGUI отдал бы клик тому, что под ним.
+        /// Что уйдёт с вопросом: корабль, когда он есть, и тела из самого вопроса (2026-12-10, просьба автора: тело из
+        /// выпадающего списка забывали поменять, и ИИ отвечал без данных о Муне). Игрок видит это строкой, выбирать
+        /// нечего: маршрут к названному телу прикладывается всегда.
         /// </summary>
         private void DrawAttach(WindowStyles styles, float width)
         {
-            bool was = GUI.enabled;
-            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUILayout.Label(_attached, styles.MutedLabel, GUILayout.Width(width));
+        }
 
-            // Корабля нет - переключатель бледный.
-            GUI.enabled = was && _hasShip;
-            bool ship = styles.Check(_withShip && _hasShip, AiStrings.T("ship"));
-            if (_hasShip && ship != _withShip)
-            {
-                _pendingShip = ship;
-            }
-            GUI.enabled = was;
+        /// <summary>Больше тел раздули бы запрос, а ключ платный.</summary>
+        private const int MaxBodies = 4;
 
-            styles.Caption(AiStrings.T("body"));
-            string current = _body >= 0 && _body < _labels.Count ? _labels[_body] : AiStrings.T("none");
-            if (GUILayout.Button(current + "   ▾", styles.Button, GUILayout.Width(150f)))
-            {
-                _toggleList = true;
-            }
-            GUILayout.Space(12f);
-
-            GUI.enabled = was && _body >= 0;
-            bool route = styles.Check(_withRoute, AiStrings.T("route"));
-            if (route != _withRoute)
-            {
-                _pendingRoute = route;
-            }
-            GUI.enabled = was;
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
-
-            if (!_listOpen)
+        private void FindTargets()
+        {
+            if (_targetsFor == _question || _set == null)
             {
                 return;
             }
-            GUILayout.BeginVertical(styles.Panel, GUILayout.Width(width));
-            for (int i = -1; i < _labels.Count; i++)
+            _targetsFor = _question;
+            _targets.Clear();
+            foreach (string id in BodyMentions.Find(_question, _bodyNames))
             {
-                GUILayout.BeginHorizontal();
-                if (i >= 0)
+                IBodyData body = _set.ById(id.ToLowerInvariant());
+                if (body != null && _targets.Count < MaxBodies)
                 {
-                    GUILayout.Space(_bodies[i].Depth * 18f);
+                    _targets.Add(body);
                 }
-                if (GUILayout.Button(i < 0 ? AiStrings.T("none") : _labels[i],
-                        i == _body ? styles.BodyItemActive : styles.BodyItem, GUILayout.Width(220f)))
-                {
-                    _pendingBody = i;
-                }
-                GUILayout.FlexibleSpace();
-                GUILayout.EndHorizontal();
             }
-            GUILayout.EndVertical();
+            _named = _targets.Count > 0;
+            IBodyData here = Origin();
+            if (!_named && here != null)
+            {
+                _targets.Add(here);
+            }
+        }
+
+        private string Attached()
+        {
+            var list = new List<string>();
+            if (HasShip())
+            {
+                list.Add(AiStrings.T("ship"));
+            }
+            foreach (IBodyData body in _targets)
+            {
+                list.Add(Name(RawName(body)));
+            }
+            return AiStrings.T("attach") + " " + (list.Count > 0 ? string.Join(", ", list.ToArray()) : AiStrings.T("none"));
         }
 
         // -------------------------------------------------------------------
@@ -428,28 +410,36 @@ namespace KerbNavigator.Ui
         }
 
         /// <summary>
-        /// Заказать окно запуска к выбранному телу - тем же фоновым поиском, что у Kerb Window Finder.
-        /// <c>false</c> - ещё считается.
+        /// Заказать окна запуска к названным телам - тем же фоновым поиском, что у Kerb Window Finder.
+        /// <c>false</c> - ещё считаются.
         /// </summary>
-        private bool WantWindow()
+        private bool WantWindows()
         {
-            string key;
-            TransferRoute route = Transfer(out key);
-            return route == null || WindowStore.Want(key, route, WindowCost.Total, LaunchScan.Now);
+            bool ready = true;
+            if (_named)
+            {
+                foreach (IBodyData to in _targets)
+                {
+                    string key;
+                    TransferRoute route = Transfer(to, out key);
+                    ready &= route == null || WindowStore.Want(key, route, WindowCost.Total, LaunchScan.Now);
+                }
+            }
+            return ready;
         }
 
         /// <summary><c>null</c> - окна нет: луна своей планеты, звезда или то же тело.</summary>
-        private TransferRoute Transfer(out string key)
+        private TransferRoute Transfer(IBodyData to, out string key)
         {
             key = null;
             IBodyData from = Origin();
             Dictionary<string, LaunchBody> bodies = WindowStore.Bodies();
-            if (_body < 0 || _body >= _bodies.Count || from == null || bodies == null)
+            if (from == null || bodies == null)
             {
                 return null;
             }
 
-            string a = RawName(from), b = RawName(_bodies[_body].Body);
+            string a = RawName(from), b = RawName(to);
             if (a == b || !bodies.ContainsKey(a) || !bodies.ContainsKey(b))
             {
                 return null;
@@ -469,17 +459,26 @@ namespace KerbNavigator.Ui
             var context = new AiContext { Question = _question, Language = AtlasTab.Language, PlainAnswer = plain };
             try
             {
-                if (_withShip && HasShip())
+                if (HasShip())
                 {
                     context.Ship = Ship();
                 }
-                if (_body >= 0 && _body < _bodies.Count)
+                foreach (IBodyData body in _targets)
                 {
-                    AddBody(context, _bodies[_body].Body);
-                    if (_withRoute)
+                    AddBody(context, body);
+                    if (!_named)
                     {
-                        context.Route = Route(_bodies[_body].Body);
-                        context.Window = Window();
+                        continue;
+                    }
+                    AiRoute route = Route(body);
+                    if (route != null)
+                    {
+                        context.Routes.Add(route);
+                    }
+                    AiWindow window = Window(body);
+                    if (window != null)
+                    {
+                        context.Windows.Add(window);
                     }
                 }
             }
@@ -498,11 +497,12 @@ namespace KerbNavigator.Ui
             {
                 return;
             }
-            context.BodyName = Name(RawName(body));
+            var facts = new AiBody { Name = Name(RawName(body)) };
             foreach (Fact fact in FactSheet.Build(profile, AtlasTab.Language, AtlasScan.Calendar()))
             {
-                context.BodyFacts.Add(fact.Label + ": " + fact.Value);
+                facts.Facts.Add(fact.Label + ": " + fact.Value);
             }
+            context.Bodies.Add(facts);
         }
 
         private AiRoute Route(IBodyData to)
@@ -555,10 +555,10 @@ namespace KerbNavigator.Ui
             return route;
         }
 
-        private AiWindow Window()
+        private AiWindow Window(IBodyData to)
         {
             string key;
-            TransferRoute route = Transfer(out key);
+            TransferRoute route = Transfer(to, out key);
             WindowStore.Entry entry = route != null ? WindowStore.Find(key) : null;
             if (entry == null || entry.Window == null)
             {
