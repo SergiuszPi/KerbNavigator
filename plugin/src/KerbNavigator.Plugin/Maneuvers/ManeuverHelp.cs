@@ -356,6 +356,8 @@ namespace KerbNavigator.Maneuvers
                     + "автопилот включает сам, а кончится у них топливо - остановится и скажет об этом. "
                     + "Крен держится тот, что был при нажатии, - вращение вокруг оси автопилот гасит. Q и E его меняют: "
                     + "отпустите, и держится новый."),
+                new HelpSection("Транспорт",
+                    "Подвкладка для аппаратов, что ездят и летают над поверхностью. Сверху переключатель «Ровер», «Вертолёт», «Самолёт»: что выбрано, то и показано ниже. Автопилот пока есть только у ровера."),
                 new HelpSection("Ровер",
                     "Ровер сам едет по поверхности, по точкам маршрута до последней. Точка - широта и долгота; "
                     + "«Взять у цели» берёт координаты аппарата или флага на поверхности этого тела или включённой "
@@ -382,14 +384,16 @@ namespace KerbNavigator.Maneuvers
                     + "Нет заряда - стоит и ждёт панели. Нажать руль или тягу самому можно в любой момент: на эти секунды "
                     + "управление ваше. В конце - тормоза."),
                 new HelpSection("Вертолёт",
-                    "Подвкладка автопилота вертолёта, он в разработке: пока здесь только пояснение, кнопок нет. "
+                    "Вид «Вертолёт» на подвкладке «Транспорт». Автопилот в разработке: пока здесь только пояснение, кнопок нет. "
                     + "Задумано так: аппарат с роторами и лопастями Breaking Ground взлетает, висит на заданной высоте, "
                     + "летит к точке и садится; беспилотный вертолёт, потеряв связь с центром управления, сам садится "
                     + "на месте, а с кербонавтом на борту автопилот ничего не делает."),
+                new HelpSection("Самолёт",
+                    "Вид «Самолёт» на подвкладке «Транспорт». Автопилот в разработке: пока здесь только пояснение, кнопок нет. Задумано так: самолёт взлетает с полосы, держит заданные высоту и курс, летит к точке и садится."),
                 new HelpSection("Что открывается наукой",
                     "В карьере и научном режиме функции открываются вместе с узлами дерева технологий: "
                     + "«Построить манёвр» и «Выполнить манёвр» - узел «Улучшенное управление», «Взлёт» и «Посадка» - "
-                    + "«Беспилотные технологии», «Сближение» и «Стыковка» - «Улучшенные беспилотники», «Ровер» - «Полевые "
+                    + "«Беспилотные технологии», «Сближение» и «Стыковка» - «Улучшенные беспилотники», «Транспорт» - «Ровер» - «Полевые "
                     + "исследования». Пока узел не изучен, ярлык подвкладки бледный. Её можно открыть и посмотреть: поля, "
                     + "кнопки и переключатели видны, но не работают, а подсказка у курсора говорит, какой узел нужен, что "
                     + "изучить по порядку, сколько это стоит и сколько науки есть. Кнопка «Построить манёвр» в Kerb Window "
@@ -409,7 +413,7 @@ namespace KerbNavigator.Maneuvers
                     + "останавливает его, узел остаётся. Кнопка плагина на панели игры скрывает оба окна, манёвр при "
                     + "этом идёт дальше; само окно тогда не откроется, итог виден при следующем открытии."),
                 new HelpSection("Остановить",
-                    "Пока автопилот работает, на его подвкладке - «Взлёт», «Посадка», «Сближение», «Стыковка», «Ровер» - рядом "
+                    "Пока автопилот работает, на его подвкладке - «Взлёт», «Посадка», «Сближение», «Стыковка», «Транспорт» с ровером - рядом "
                     + "с кнопкой запуска есть «Остановить», а сама кнопка запуска на это время бледная. «Остановить» в "
                     + "компактном окне - то же самое. Она только останавливает и нового манёвра не начнёт, даже если манёвр "
                     + "сам кончился в момент нажатия. Управление снова ваше: рычаг тяги в нуле, ускорение времени снято совсем - и начатое "
@@ -787,6 +791,8 @@ namespace KerbNavigator.Maneuvers
                     + "first. Enabled RCS thrusters are needed; the autopilot switches the RCS group on itself, and if they run out of fuel it stops and says so. "
                     + "The roll stays as it was when you pressed the button - the autopilot stops any spin around the axis. Q and "
                     + "E change it: let go, and the new roll is held."),
+                new HelpSection("Transport",
+                    "The sub-tab for vessels that drive over the surface or fly above it. The switch at the top picks “Rover”, “Helicopter” or “Airplane”, and the view below follows it. So far only the rover has an autopilot."),
                 new HelpSection("Rover",
                     "The rover drives over the surface by itself, through the route points to the last one. A point is "
                     + "a latitude and longitude; “Take from target” takes the coordinates of a vessel or flag on the "
@@ -816,14 +822,16 @@ namespace KerbNavigator.Maneuvers
                     + "press the steering or throttle keys at any moment: for those seconds control is yours. At the end, "
                     + "brakes."),
                 new HelpSection("Helicopter",
-                    "The helicopter autopilot sub-tab; the autopilot is in development, so for now there is only this "
+                    "The “Helicopter” view of the “Transport” sub-tab. The autopilot is in development, so for now there is only this "
                     + "note and no buttons. The plan: a vessel with Breaking Ground rotors and blades takes off, hovers at "
                     + "a set altitude, flies to a point and lands; an uncrewed helicopter that loses its connection to "
                     + "mission control lands on the spot by itself, and with a kerbal on board the autopilot does nothing."),
+                new HelpSection("Airplane",
+                    "The “Airplane” view of the “Transport” sub-tab. The autopilot is in development, so for now there is only this note and no buttons. The plan: an airplane takes off from a runway, keeps a set altitude and heading, flies to a point and lands."),
                 new HelpSection("What research unlocks",
                     "In career and science modes, features open along with tech tree nodes: “Build maneuver” "
                     + "and “Execute maneuver” - the Advanced Flight Control node; “Ascent” and “Landing” - Unmanned Tech; "
-                    + "“Rendezvous” and “Docking” - Advanced Unmanned Tech; “Rover” - Field Science. Until the node is "
+                    + "“Rendezvous” and “Docking” - Advanced Unmanned Tech; “Transport” → “Rover” - Field Science. Until the node is "
                     + "researched, the sub-tab's label is pale. You can still open it and look: fields, buttons and switches "
                     + "are visible but do not work, and a tip at the cursor says which node is needed, what to research in "
                     + "order, what it costs and how much science you have. The “Build maneuver” button in Kerb Window Finder "
@@ -845,7 +853,7 @@ namespace KerbNavigator.Maneuvers
                     + "game's toolbar hides both windows while the maneuver goes on; the window then doesn't open by "
                     + "itself, and the result is there the next time you open it."),
                 new HelpSection("Stop",
-                    "While an autopilot is working, its sub-tab - Ascent, Landing, Rendezvous, Docking, Rover - has “Stop” next "
+                    "While an autopilot is working, its sub-tab - Ascent, Landing, Rendezvous, Docking, Transport with the rover - has “Stop” next "
                     + "to the start button, and the start button itself is pale for that time. “Stop” in the compact window "
                     + "does the same. It only stops and will not start a new maneuver, even if the maneuver ended by itself just "
                     + "as you pressed. Control is yours again: the throttle is at zero, time warp is off, "
@@ -1208,6 +1216,8 @@ namespace KerbNavigator.Maneuvers
                     + "Potrzebne są włączone silniki manewrowe; grupę RCS autopilot włącza sam, a gdy skończy się w nich paliwo, zatrzyma się i o tym powie. "
                     + "Przechył pozostaje taki jak w chwili naciśnięcia - autopilot gasi obrót wokół osi. Q i E go zmieniają: "
                     + "po puszczeniu utrzymywany jest nowy."),
+                new HelpSection("Transport",
+                    "Podkarta dla statków, które jeżdżą po powierzchni lub latają nad nią. Przełącznik u góry wybiera „Łazik”, „Śmigłowiec” albo „Samolot”, a widok poniżej zależy od wyboru. Na razie autopilota ma tylko łazik."),
                 new HelpSection("Łazik",
                     "Łazik sam jedzie po powierzchni, przez punkty trasy do ostatniego. Punkt to szerokość i długość; "
                     + "„Weź z celu” bierze współrzędne statku lub flagi na powierzchni tego ciała albo włączonego punktu "
@@ -1235,14 +1245,16 @@ namespace KerbNavigator.Maneuvers
                     + "walczy ze skrętem. Bez energii stoi i czeka na panele. Możesz w każdej chwili nacisnąć skręt lub "
                     + "napęd: na te sekundy sterowanie jest twoje. Na końcu - hamulce."),
                 new HelpSection("Śmigłowiec",
-                    "Podzakładka autopilota śmigłowca, który jest w przygotowaniu: na razie jest tu tylko ten opis, bez "
+                    "Widok „Śmigłowiec” na podkarcie „Transport”. Autopilot jest w przygotowaniu: na razie jest tu tylko ten opis, bez "
                     + "przycisków. Zamysł: statek z wirnikami i łopatami Breaking Ground startuje, wisi na zadanej "
                     + "wysokości, leci do punktu i ląduje; bezzałogowy śmigłowiec po utracie łączności z centrum kontroli "
                     + "sam ląduje na miejscu, a z kerbalem na pokładzie autopilot nic nie robi."),
+                new HelpSection("Samolot",
+                    "Widok „Samolot” na podkarcie „Transport”. Autopilot jest w przygotowaniu: na razie jest tu tylko ten opis, bez przycisków. Zamysł: samolot startuje z pasa, utrzymuje zadaną wysokość i kurs, leci do punktu i ląduje."),
                 new HelpSection("Co otwierają badania",
                     "W karierze i trybie naukowym funkcje otwierają się razem z węzłami drzewa technologii: "
                     + "„Zbuduj manewr” i „Wykonaj manewr” - węzeł Advanced Flight Control, „Start” i „Lądowanie” - Unmanned "
-                    + "Tech, „Spotkanie” i „Dokowanie” - Advanced Unmanned Tech, „Łazik” - Field Science. Dopóki węzeł nie "
+                    + "Tech, „Spotkanie” i „Dokowanie” - Advanced Unmanned Tech, „Transport” → „Łazik” - Field Science. Dopóki węzeł nie "
                     + "jest zbadany, etykieta podkarty jest blada. Można ją otworzyć i obejrzeć: pola, przyciski i przełączniki "
                     + "są widoczne, ale nie działają, a podpowiedź przy kursorze mówi, jaki węzeł jest potrzebny, co zbadać "
                     + "po kolei, ile to kosztuje i ile masz nauki. Przycisk „Zbuduj manewr” w Kerb Window Finder jest zablokowany "
@@ -1262,7 +1274,7 @@ namespace KerbNavigator.Maneuvers
                     + "wtedy, a węzeł zostaje. Przycisk wtyczki na pasku gry chowa oba okna, a manewr trwa dalej; okno "
                     + "nie otworzy się wtedy samo, wynik zobaczysz przy następnym otwarciu."),
                 new HelpSection("Zatrzymaj",
-                    "Gdy autopilot pracuje, na jego podkarcie - Start, Lądowanie, Spotkanie, Dokowanie, Łazik - obok przycisku "
+                    "Gdy autopilot pracuje, na jego podkarcie - Start, Lądowanie, Spotkanie, Dokowanie, Transport z łazikiem - obok przycisku "
                     + "startu jest „Zatrzymaj”, a sam przycisk startu jest w tym czasie blady. „Zatrzymaj” w kompaktowym oknie "
                     + "działa tak samo. Tylko zatrzymuje i nie zacznie nowego manewru, nawet jeśli manewr skończył się sam w "
                     + "chwili naciśnięcia. Sterowanie znów jest twoje: ciąg zero, przyspieszenie czasu wyłączone, "
@@ -1667,6 +1679,8 @@ namespace KerbNavigator.Maneuvers
                     + "selbst ein; geht ihnen der Treibstoff aus, hält er an und meldet es. "
                     + "Die Rollage bleibt wie beim Drücken - der Autopilot stoppt jede Drehung um die Achse. Q und E ändern sie: "
                     + "Beim Loslassen wird die neue gehalten."),
+                new HelpSection("Transport",
+                    "Die Unterkarte für Fahrzeuge, die über die Oberfläche fahren oder über ihr fliegen. Der Schalter oben wählt „Rover“, „Hubschrauber“ oder „Flugzeug“, und darunter erscheint die passende Ansicht. Einen Autopiloten hat bisher nur der Rover."),
                 new HelpSection("Rover",
                     "Der Rover fährt selbst über die Oberfläche, durch die Routenpunkte bis zum letzten. Ein Punkt ist "
                     + "eine Breite und Länge; „Vom Ziel nehmen“ übernimmt die Koordinaten eines Fahrzeugs oder einer Flagge "
@@ -1696,15 +1710,17 @@ namespace KerbNavigator.Maneuvers
                     + "kämpft gegen die Lenkung. Ohne Ladung steht er und wartet auf die Paneele. Lenkung oder Antrieb kannst "
                     + "du jederzeit selbst drücken: Für diese Sekunden gehört dir die Steuerung. Am Ende Bremsen."),
                 new HelpSection("Hubschrauber",
-                    "Unterreiter des Hubschrauber-Autopiloten, der noch in Entwicklung ist: vorerst gibt es hier nur "
+                    "Die Ansicht „Hubschrauber“ der Unterkarte „Transport“. Der Autopilot ist in Entwicklung: vorerst gibt es hier nur "
                     + "diesen Hinweis, keine Knöpfe. Geplant: Ein Fahrzeug mit Rotoren und Blättern aus Breaking Ground "
                     + "startet, schwebt in einer festen Höhe, fliegt zu einem Punkt und landet; ein unbemannter "
                     + "Hubschrauber landet bei Verlust der Verbindung zur Missionskontrolle von selbst an Ort und Stelle, "
                     + "mit einem Kerbal an Bord tut der Autopilot nichts."),
+                new HelpSection("Flugzeug",
+                    "Die Ansicht „Flugzeug“ der Unterkarte „Transport“. Der Autopilot ist in Entwicklung: vorerst gibt es hier nur diesen Hinweis, keine Knöpfe. Geplant: Ein Flugzeug hebt von der Startbahn ab, hält Höhe und Kurs, fliegt zu einem Punkt und landet."),
                 new HelpSection("Was die Forschung freischaltet",
                     "In Karriere und Wissenschaftsmodus öffnen sich die Funktionen mit den Knoten des Technologiebaums: "
                     + "„Manöver erstellen“ und „Manöver ausführen“ - der Knoten Advanced Flight Control, „Aufstieg“ "
-                    + "und „Landung“ - Unmanned Tech, „Rendezvous“ und „Andocken“ - Advanced Unmanned Tech, „Rover“ - Field "
+                    + "und „Landung“ - Unmanned Tech, „Rendezvous“ und „Andocken“ - Advanced Unmanned Tech, „Transport“ → „Rover“ - Field "
                     + "Science. Solange der Knoten nicht erforscht ist, ist die Beschriftung der Unterkarte blass. Man kann sie "
                     + "öffnen und ansehen: Felder, Knöpfe und Schalter sind sichtbar, funktionieren aber nicht, und ein Hinweis "
                     + "am Mauszeiger sagt, welcher Knoten nötig ist, was der Reihe nach zu erforschen ist, was es kostet und wie "
@@ -1727,7 +1743,7 @@ namespace KerbNavigator.Maneuvers
                     + "Schaltfläche des Plugins auf der Spielleiste blendet beide Fenster aus, das Manöver läuft weiter; "
                     + "das Fenster öffnet sich dann nicht von selbst, das Ergebnis steht beim nächsten Öffnen darin."),
                 new HelpSection("Anhalten",
-                    "Solange ein Autopilot arbeitet, steht auf seiner Unterkarte - Aufstieg, Landung, Rendezvous, Andocken, Rover "
+                    "Solange ein Autopilot arbeitet, steht auf seiner Unterkarte - Aufstieg, Landung, Rendezvous, Andocken, Transport mit dem Rover "
                     + "- neben dem Startknopf „Anhalten“, und der Startknopf selbst ist so lange blass. „Anhalten“ im kompakten "
                     + "Fenster tut dasselbe. Der Knopf hält nur an und beginnt kein neues Manöver, auch wenn das Manöver genau "
                     + "beim Drücken von selbst geendet hat. Die Steuerung gehört wieder dir: Schub null, der Zeitraffer ist "
@@ -2132,6 +2148,8 @@ namespace KerbNavigator.Maneuvers
                     + "Il faut des propulseurs RCS activés ; le pilote active lui-même le groupe RCS et, s'ils n'ont plus de carburant, il s'arrête et le signale. "
                     + "Le roulis reste celui du moment de l'appui - le pilote arrête toute rotation autour de l'axe. Q et E "
                     + "le changent : au relâchement, le nouveau est tenu."),
+                new HelpSection("Transport",
+                    "Le sous-onglet des véhicules qui roulent à la surface ou volent au-dessus. Le sélecteur en haut choisit « Rover », « Hélicoptère » ou « Avion », et la vue au-dessous suit ce choix. Seul le rover a pour l'instant un pilote automatique."),
                 new HelpSection("Rover",
                     "Le rover roule seul à la surface, de point en point jusqu'au dernier. Un point est une latitude et "
                     + "une longitude ; « Prendre de la cible » reprend les coordonnées d'un véhicule ou d'un drapeau à la "
@@ -2161,16 +2179,18 @@ namespace KerbNavigator.Maneuvers
                     + "direction. Sans charge, il attend les panneaux. Vous pouvez à tout moment presser la direction ou le "
                     + "moteur : pendant ces secondes, le contrôle est à vous. À la fin, les freins."),
                 new HelpSection("Hélicoptère",
-                    "Sous-onglet du pilote automatique d'hélicoptère, encore en développement : pour l'instant il n'y a "
+                    "Vue « Hélicoptère » du sous-onglet « Transport ». Pilote automatique encore en développement : pour l'instant il n'y a "
                     + "que cette note, sans boutons. Le principe : un véhicule à rotors et pales Breaking Ground décolle, "
                     + "reste en vol stationnaire à une altitude donnée, vole vers un point et se pose ; un hélicoptère sans "
                     + "équipage qui perd la liaison avec le centre de contrôle se pose seul sur place, et avec un kerbal à "
                     + "bord le pilote automatique ne fait rien."),
+                new HelpSection("Avion",
+                    "La vue « Avion » du sous-onglet « Transport ». Le pilote automatique est en développement : pour l'instant il n'y a que cette note, sans boutons. Le principe : un avion décolle d'une piste, tient l'altitude et le cap, vole vers un point et atterrit."),
                 new HelpSection("Ce que la recherche débloque",
                     "En carrière et en mode science, les fonctions s'ouvrent avec les nœuds de l'arbre technologique : "
                     + "« Créer une manœuvre » et « Exécuter la manœuvre » - le nœud Advanced Flight Control, "
                     + "« Décollage » et « Atterrissage » - Unmanned Tech, « Rendez-vous » et « Amarrage » - Advanced Unmanned "
-                    + "Tech, « Rover » - Field Science. Tant que le nœud n'est pas recherché, l'étiquette du sous-onglet est pâle. "
+                    + "Tech, « Transport » → « Rover » - Field Science. Tant que le nœud n'est pas recherché, l'étiquette du sous-onglet est pâle. "
                     + "On peut l'ouvrir et regarder : champs, boutons et interrupteurs sont visibles mais ne fonctionnent pas, et "
                     + "une bulle au curseur dit quel nœud il faut, quoi rechercher dans l'ordre, ce que cela coûte et combien de "
                     + "science vous avez. Le bouton « Créer une manœuvre » de Kerb Window Finder est verrouillé de même. En bac à "
@@ -2193,7 +2213,7 @@ namespace KerbNavigator.Maneuvers
                     + "alors pas d'elle-même, le résultat s'y trouve à la prochaine ouverture."),
                 new HelpSection("Arrêter",
                     "Tant qu'un pilote automatique travaille, son sous-onglet - Décollage, Atterrissage, Rendez-vous, Amarrage, "
-                    + "Rover - affiche « Arrêter » à côté du bouton de démarrage, qui reste pâle pendant ce temps. « Arrêter » "
+                    + "Transport avec le rover - affiche « Arrêter » à côté du bouton de démarrage, qui reste pâle pendant ce temps. « Arrêter » "
                     + "dans la fenêtre compacte fait la même chose. Ce bouton ne fait qu'arrêter et ne lance pas de nouvelle "
                     + "manœuvre, même si la manœuvre s'est terminée d'elle-même au moment de l'appui. Le contrôle est de nouveau à "
                     + "vous : poussée nulle, accélération du temps annulée, lancée par le pilote ou par vous, le SAS tient l'attitude actuelle. "
@@ -2582,6 +2602,8 @@ namespace KerbNavigator.Maneuvers
                     + "propulsores RCS activos; el grupo RCS lo activa el propio piloto y, si se quedan sin combustible, se detiene y lo avisa. "
                     + "El alabeo se mantiene como estaba al pulsar: el piloto detiene cualquier giro alrededor del eje. Q y "
                     + "E lo cambian: al soltar, se mantiene el nuevo."),
+                new HelpSection("Transporte",
+                    "La subpestaña para las naves que ruedan por la superficie o vuelan sobre ella. El selector de arriba elige «Róver», «Helicóptero» o «Avión», y la vista de abajo cambia con él. Por ahora solo el róver tiene piloto automático."),
                 new HelpSection("Róver",
                     "El róver va solo por la superficie, por los puntos de la ruta hasta el último. Un punto es una latitud "
                     + "y una longitud; «Tomar del objetivo» toma las coordenadas de una nave o bandera en la superficie de "
@@ -2610,15 +2632,17 @@ namespace KerbNavigator.Maneuvers
                     + "apagado, porque lucha con la dirección. Sin carga, espera a los paneles. Puede pulsar dirección o motor "
                     + "en cualquier momento: durante esos segundos el control es suyo. Al final, frenos."),
                 new HelpSection("Helicóptero",
-                    "Subpestaña del piloto automático de helicóptero, que está en desarrollo: por ahora solo hay esta "
+                    "Vista «Helicóptero» de la subpestaña «Transporte». El piloto automático está en desarrollo: por ahora solo hay esta "
                     + "nota, sin botones. La idea: una nave con rotores y palas de Breaking Ground despega, se mantiene "
                     + "en vuelo estacionario a una altitud fijada, vuela a un punto y aterriza; un helicóptero sin "
                     + "tripulación que pierde la conexión con el control de misión aterriza solo en el sitio, y con un "
                     + "kerbal a bordo el piloto automático no hace nada."),
+                new HelpSection("Avión",
+                    "La vista «Avión» de la subpestaña «Transporte». El piloto automático está en desarrollo: por ahora solo hay esta nota, sin botones. La idea: un avión despega desde una pista, mantiene la altitud y el rumbo, vuela a un punto y aterriza."),
                 new HelpSection("Qué abre la investigación",
                     "En carrera y en modo ciencia, las funciones se abren con los nodos del árbol tecnológico: "
                     + "«Crear maniobra» y «Ejecutar maniobra» - el nodo Advanced Flight Control; «Despegue» y «Aterrizaje» - "
-                    + "Unmanned Tech; «Encuentro» y «Acoplamiento» - Advanced Unmanned Tech; «Róver» - Field Science. Mientras el "
+                    + "Unmanned Tech; «Encuentro» y «Acoplamiento» - Advanced Unmanned Tech; «Transporte» → «Róver» - Field Science. Mientras el "
                     + "nodo no esté investigado, la etiqueta de la subpestaña está pálida. Se puede abrir y mirar: campos, botones "
                     + "e interruptores se ven pero no funcionan, y una nota junto al cursor dice qué nodo hace falta, qué investigar "
                     + "por orden, cuánto cuesta y cuánta ciencia tiene. El botón «Crear maniobra» de Kerb Window Finder está "
@@ -2639,7 +2663,7 @@ namespace KerbNavigator.Maneuvers
                     + "mantiene. El botón del plugin en la barra del juego oculta ambas ventanas mientras la maniobra "
                     + "sigue; la ventana no se abre entonces sola, y el resultado se ve la próxima vez que se abra."),
                 new HelpSection("Detener",
-                    "Mientras un piloto automático trabaja, su subpestaña -Despegue, Aterrizaje, Encuentro, Acoplamiento, Róver- "
+                    "Mientras un piloto automático trabaja, su subpestaña -Despegue, Aterrizaje, Encuentro, Acoplamiento, Transporte con el róver- "
                     + "muestra «Detener» junto al botón de inicio, que entretanto está pálido. «Detener» en la ventana compacta "
                     + "hace lo mismo. Solo detiene y no empieza una maniobra nueva, aunque la maniobra haya terminado sola justo "
                     + "al pulsar. El control vuelve a ser suyo: empuje cero, la aceleración del tiempo se cancela, "
@@ -3030,6 +3054,8 @@ namespace KerbNavigator.Maneuvers
                     + "RCS attivi; il gruppo RCS lo accende il pilota stesso e, se restano senza carburante, si ferma e lo segnala. "
                     + "Il rollio resta quello del momento della pressione: il pilota ferma ogni rotazione attorno all'asse. "
                     + "Q ed E lo cambiano: al rilascio viene mantenuto il nuovo."),
+                new HelpSection("Trasporto",
+                    "La sottoscheda per i veicoli che si muovono sulla superficie o volano sopra di essa. Il selettore in alto sceglie «Rover», «Elicottero» o «Aereo», e la vista sotto lo segue. Per ora solo il rover ha un autopilota."),
                 new HelpSection("Rover",
                     "Il rover va da solo sulla superficie, per i punti del percorso fino all'ultimo. Un punto è una "
                     + "latitudine e una longitudine; «Prendi dal bersaglio» prende le coordinate di un veicolo o di una bandiera "
@@ -3058,15 +3084,17 @@ namespace KerbNavigator.Maneuvers
                     + "pannelli. Puoi premere sterzo o motore in qualsiasi momento: per quei secondi il controllo è tuo. Alla fine, "
                     + "freni."),
                 new HelpSection("Elicottero",
-                    "Sottoscheda dell'autopilota dell'elicottero, ancora in sviluppo: per ora c'è solo questa nota, "
+                    "Vista «Elicottero» della sottoscheda «Trasporto». Autopilota ancora in sviluppo: per ora c'è solo questa nota, "
                     + "senza pulsanti. L'idea: un veicolo con rotori e pale di Breaking Ground decolla, resta in volo "
                     + "stazionario a una quota impostata, vola verso un punto e atterra; un elicottero senza equipaggio "
                     + "che perde il collegamento con il controllo missione atterra da solo sul posto, e con un kerbal a "
                     + "bordo l'autopilota non fa nulla."),
+                new HelpSection("Aereo",
+                    "La vista «Aereo» della sottoscheda «Trasporto». L'autopilota è in sviluppo: per ora c'è solo questa nota, senza pulsanti. L'idea: un aereo decolla dalla pista, tiene quota e rotta, vola verso un punto e atterra."),
                 new HelpSection("Cosa sblocca la ricerca",
                     "In carriera e in modalità scienza le funzioni si aprono con i nodi dell'albero tecnologico: "
                     + "«Crea manovra» ed «Esegui manovra» - il nodo Advanced Flight Control; «Decollo» e «Atterraggio» - Unmanned "
-                    + "Tech; «Rendezvous» e «Aggancio» - Advanced Unmanned Tech; «Rover» - Field Science. Finché il nodo non è "
+                    + "Tech; «Rendezvous» e «Aggancio» - Advanced Unmanned Tech; «Trasporto» → «Rover» - Field Science. Finché il nodo non è "
                     + "ricercato, l'etichetta della sottoscheda è pallida. Si può aprirla e guardare: campi, pulsanti e interruttori "
                     + "sono visibili ma non funzionano, e un suggerimento al cursore dice quale nodo serve, cosa ricercare in ordine, "
                     + "quanto costa e quanta scienza hai. Il pulsante «Crea manovra» di Kerb Window Finder è bloccato allo stesso "
@@ -3087,7 +3115,7 @@ namespace KerbNavigator.Maneuvers
                     + "plugin sulla barra del gioco nasconde entrambe le finestre mentre la manovra continua; la finestra "
                     + "allora non si apre da sola, e il risultato si vede alla prossima apertura."),
                 new HelpSection("Ferma",
-                    "Mentre un pilota automatico lavora, la sua sottoscheda - Decollo, Atterraggio, Rendezvous, Aggancio, Rover - "
+                    "Mentre un pilota automatico lavora, la sua sottoscheda - Decollo, Atterraggio, Rendezvous, Aggancio, Trasporto con il rover - "
                     + "mostra «Ferma» accanto al pulsante di avvio, che intanto è pallido. «Ferma» nella finestra compatta fa lo "
                     + "stesso. Si limita a fermare e non inizia una nuova manovra, anche se la manovra è finita da sola proprio "
                     + "mentre premevi. Il controllo torna a te: spinta zero, l'accelerazione del tempo è annullata, "
@@ -3454,6 +3482,8 @@ namespace KerbNavigator.Maneuvers
                     + "liga e, se ficarem sem combustível, para e avisa. "
                     + "A rolagem fica como estava ao apertar o botão: o piloto para qualquer giro em torno do eixo. Q e E a "
                     + "mudam: ao soltar, a nova é mantida."),
+                new HelpSection("Transporte",
+                    "A subaba das naves que andam pela superfície ou voam acima dela. A chave no alto escolhe “Rover”, “Helicóptero” ou “Avião”, e a visão abaixo acompanha. Por enquanto só o rover tem piloto automático."),
                 new HelpSection("Rover",
                     "O rover anda sozinho pela superfície, pelos pontos da rota até o último. Um ponto é uma latitude e uma "
                     + "longitude; «Pegar do alvo» pega as coordenadas de uma nave ou bandeira na superfície deste corpo ou do "
@@ -3480,14 +3510,16 @@ namespace KerbNavigator.Maneuvers
                     + "nivela a nave; no chão o SAS fica desligado, porque briga com a direção. Sem carga, espera os painéis. Você "
                     + "pode apertar direção ou motor a qualquer momento: nesses segundos o controle é seu. No fim, freios."),
                 new HelpSection("Helicóptero",
-                    "Subaba do piloto automático do helicóptero, que está em desenvolvimento: por enquanto há só esta "
+                    "Visão “Helicóptero” da subaba “Transporte”. O piloto automático está em desenvolvimento: por enquanto há só esta "
                     + "nota, sem botões. A ideia: uma nave com rotores e pás do Breaking Ground decola, paira a uma "
                     + "altitude definida, voa até um ponto e pousa; um helicóptero sem tripulação que perde a conexão com "
                     + "o controle da missão pousa sozinho no lugar, e com um kerbal a bordo o piloto automático não faz nada."),
+                new HelpSection("Avião",
+                    "A visão “Avião” da subaba “Transporte”. O piloto automático está em desenvolvimento: por enquanto há só esta nota, sem botões. A ideia: um avião decola de uma pista, mantém altitude e rumo, voa até um ponto e pousa."),
                 new HelpSection("O que a pesquisa libera",
                     "Na carreira e no modo ciência, as funções abrem junto com os nós da árvore tecnológica: "
                     + "“Criar manobra” e “Executar manobra” - o nó Advanced Flight Control; “Decolagem” e “Pouso” - Unmanned Tech; "
-                    + "“Encontro” e “Acoplagem” - Advanced Unmanned Tech; “Rover” - Field Science. Enquanto o nó não for pesquisado, "
+                    + "“Encontro” e “Acoplagem” - Advanced Unmanned Tech; “Transporte” → “Rover” - Field Science. Enquanto o nó não for pesquisado, "
                     + "o rótulo da subaba fica pálido. Dá para abri-la e olhar: campos, botões e interruptores ficam visíveis, mas "
                     + "não funcionam, e uma dica no cursor diz qual nó é preciso, o que pesquisar em ordem, quanto custa e quanta "
                     + "ciência você tem. O botão “Criar manobra” do Kerb Window Finder fica bloqueado do mesmo jeito. No modo livre "
@@ -3508,7 +3540,7 @@ namespace KerbNavigator.Maneuvers
                     + "as duas janelas enquanto a manobra continua; a janela então não abre sozinha, e o resultado aparece "
                     + "na próxima abertura."),
                 new HelpSection("Parar",
-                    "Enquanto um piloto automático trabalha, sua subaba - Decolagem, Pouso, Encontro, Acoplagem, Rover - mostra "
+                    "Enquanto um piloto automático trabalha, sua subaba - Decolagem, Pouso, Encontro, Acoplagem, Transporte com o rover - mostra "
                     + "“Parar” ao lado do botão de início, que fica pálido enquanto isso. “Parar” na janela compacta faz o mesmo. "
                     + "Ele só para e não começa uma manobra nova, mesmo que a manobra tenha terminado sozinha no momento do "
                     + "clique. O controle volta a ser seu: empuxo zero, a aceleração do tempo é cancelada, iniciada pelo piloto ou por você, o "
@@ -3821,6 +3853,8 @@ namespace KerbNavigator.Maneuvers
                     + "」。有効な RCS スラスターが必要です。RCS グループはオートパイロットが自分でオンにします。燃料が尽きると停止してそれを知らせます。"
                     + "ロールはボタンを押したときのまま保たれ、軸まわりの回転はオートパイロットが止めます。Q と E で変えられ、"
                     + "離すと新しいロールを保ちます。"),
+                new HelpSection("乗り物",
+                    "地表を走る、またはその上を飛ぶ機体のサブタブです。上の切り替えで「ローバー」「ヘリコプター」「飛行機」を選ぶと、下の表示が変わります。オートパイロットがあるのは今のところローバーだけです。"),
                 new HelpSection("ローバー",
                     "ローバーはルートの地点を順に、最後の地点まで自動で走ります。地点は緯度と経度で指定し、「ターゲットから取得」"
                     + "はこの天体の地表にある機体や旗、またはゲームの有効なナビゲーション地点の座標を取得します。"
@@ -3843,13 +3877,15 @@ namespace KerbNavigator.Maneuvers
                     + "オフです。電力がなければ止まってパネルを待ちます。ステアリングや駆動のキーはいつでも押せます：その間は手動です。"
                     + "最後はブレーキです。"),
                 new HelpSection("ヘリコプター",
-                    "ヘリコプターのオートパイロットのサブタブです。オートパイロットは開発中のため、今はこの説明だけでボタンはありません。"
+                    "「乗り物」サブタブの「ヘリコプター」表示です。オートパイロットは開発中のため、今はこの説明だけでボタンはありません。"
                     + "予定：Breaking Ground のローターとブレードを持つ機体が離陸し、指定高度でホバリングし、地点へ飛んで着陸します。"
                     + "無人のヘリコプターは管制との通信を失うとその場で自動的に着陸し、カーバルが乗っている場合オートパイロットは何もしません。"),
+                new HelpSection("飛行機",
+                    "「乗り物」サブタブの「飛行機」表示です。オートパイロットは開発中のため、今はこの説明だけでボタンはありません。予定：飛行機が滑走路から離陸し、指定した高度と方位を保ち、地点まで飛んで着陸します。"),
                 new HelpSection("研究で開放される機能",
                     "キャリアとサイエンスモードでは、機能は技術ツリーのノードとともに開放されます。「マニューバーを作成」"
                     + "と「マニューバーを実行」は Advanced Flight Control、「上昇」と「着陸」は Unmanned Tech、「ランデブー」と"
-                    + "「ドッキング」は Advanced Unmanned Tech、「ローバー」は Field Science です。ノードが未研究の間、サブタブの"
+                    + "「ドッキング」は Advanced Unmanned Tech、「乗り物」の「ローバー」は Field Science です。ノードが未研究の間、サブタブの"
                     + "ラベルは淡く表示されます。開いて中を見ることはできます。欄、ボタン、スイッチは見えますが動作せず、カーソルの"
                     + "ヒントに、必要なノード、研究する順序、費用、所持している科学ポイントが表示されます。Kerb Window Finder の"
                     + "「マニューバーを作成」ボタンも同様にロックされます。サンドボックスではすべて開放されています。MOD がツリーを"
@@ -3868,7 +3904,7 @@ namespace KerbNavigator.Maneuvers
                     + "ゲームのツールバーにあるプラグインのボタンは、マニューバーを続けたまま両方のウィンドウを隠します。"
                     + "その場合ウィンドウは自動では開かず、結果は次に開いたときに表示されます。"),
                 new HelpSection("停止",
-                    "オートパイロットの動作中は、そのサブタブ（上昇、着陸、ランデブー、ドッキング、ローバー）の開始ボタンの隣に"
+                    "オートパイロットの動作中は、そのサブタブ（上昇、着陸、ランデブー、ドッキング、乗り物のローバー）の開始ボタンの隣に"
                     + "「停止」が表示され、開始ボタンはその間淡く表示されます。コンパクトウィンドウの「停止」も同じ働きです。"
                     + "止めるだけで、押した瞬間にマニューバーが自然に終わっていても、新しいマニューバーは始まりません。"
                     + "操縦はあなたに戻ります。スロットルは 0、時間加速はオートパイロットが始めたものもあなたが始めたものも解除され、SAS が現在の姿勢を"
@@ -4111,6 +4147,8 @@ namespace KerbNavigator.Maneuvers
                     + "请在 500 m 以内、相对速度不超过 5 m/s 时开始：先进行“交会"
                     + "”。需要已启用的 RCS 推进器；RCS 组由自动驾驶自行打开。燃料耗尽时会停止并告知。"
                     + "滚转保持按下按钮时的状态，自动驾驶会止住绕轴的旋转；Q 和 E 可以改变它，松开后保持新的滚转。"),
+                new HelpSection("载具",
+                    "用于在地表行驶或在其上方飞行的载具的子标签页。上方的切换开关可选“漫游车”“直升机”或“飞机”，下方内容随之变化。目前只有漫游车有自动驾驶。"),
                 new HelpSection("漫游车",
                     "漫游车自动在地表行驶，依次经过路线各点直到最后一点。点由纬度和经度给出；“取自目标”取本天体地表上的载具或"
                     + "旗帜，或游戏中已激活导航点的坐标。"
@@ -4128,12 +4166,14 @@ namespace KerbNavigator.Maneuvers
                     + "在地面 SAS 关闭，因为它会与转向冲突。没有电时停下等待太阳能板。你可以随时按转向或驱动键：这几秒由你控制。最后"
                     + "刹车。"),
                 new HelpSection("直升机",
-                    "直升机自动驾驶仪的子标签页。自动驾驶仪正在开发中，目前这里只有这段说明，没有按钮。"
+                    "“载具”子标签页的“直升机”视图。自动驾驶仪正在开发中，目前这里只有这段说明，没有按钮。"
                     + "设想：带 Breaking Ground 旋翼和桨叶的载具起飞、在设定高度悬停、飞往某点并降落；"
                     + "无人直升机与任务控制中心失去连接时会自行原地降落，有坎巴拉人在机上时自动驾驶仪不做任何事。"),
+                new HelpSection("飞机",
+                    "“载具”子标签页的“飞机”视图。自动驾驶仪正在开发中，目前这里只有这段说明，没有按钮。设想：飞机从跑道起飞、保持设定的高度和航向、飞往某点并降落。"),
                 new HelpSection("研究解锁哪些功能",
                     "在生涯和科学模式下，功能随科技树节点开放，：“创建机动”和“执行机动”-Advanced Flight Control 节点；"
-                    + "“上升”和“着陆”-Unmanned Tech；“交会”和“对接”-Advanced Unmanned Tech；“漫游车”-Field Science。节点未研究时，"
+                    + "“上升”和“着陆”-Unmanned Tech；“交会”和“对接”-Advanced Unmanned Tech；“载具”→“漫游车”-Field Science。节点未研究时，"
                     + "子选项卡的标签显示为淡色。仍可打开查看：输入栏、按钮和开关可见但不起作用，光标旁的提示会说明需要哪个节点、按什么顺序"
                     + "研究、费用多少以及现有多少科学点。Kerb Window Finder 中的“创建机动”按钮同样被锁定。沙盒模式下全部开放。如果模组替换了"
                     + "科技树且其中没有该节点，功能保持开放：否则永远无法获得。其他选项卡是参考工具，始终开放。"),
@@ -4146,7 +4186,7 @@ namespace KerbNavigator.Maneuvers
                     + "主窗口保持不变并显示原因。上升后，紧凑窗口会等到“执行机动”完成圆化：此时“停止”会停止它，节点保留。"
                     + "游戏工具栏上的插件按钮会隐藏两个窗口，机动继续进行；此后窗口不会自动打开，结果在下次打开时显示。"),
                 new HelpSection("停止",
-                    "自动驾驶工作时，其子选项卡（上升、着陆、交会、对接、漫游车）的启动按钮旁会显示“停止”，启动按钮在此期间显示为淡色。"
+                    "自动驾驶工作时，其子选项卡（上升、着陆、交会、对接、载具中的漫游车）的启动按钮旁会显示“停止”，启动按钮在此期间显示为淡色。"
                     + "紧凑窗口中的“停止”作用相同。它只负责停止，不会开始新的机动，即使机动恰好在按下时自行结束。控制权回到你手中："
                     + "油门为零，时间加速被取消，无论是自动驾驶还是你开启的，SAS 保持当前姿态。自动驾驶不再减速：载具继续按原样飞行，着陆时已预备的"
                     + "降落伞和已放下的着陆腿保持不变。上升时，如果为分级打开了 RCS，会将其关闭；“执行机动”正在圆化轨道时，停止的是它，"

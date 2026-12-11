@@ -81,10 +81,19 @@ namespace KerbNavigator.Maneuvers
             Landing,
             Rendezvous,
             Docking,
-            Rover,
 
-            /// <summary>Автопилот вертолёта (2026-12-08, просьба автора): пока только пояснение, что он в разработке (§10).</summary>
+            /// <summary>
+            /// Транспорт, что ездит и летает над поверхностью (2026-12-11, просьба автора): прежние подвкладки
+            /// «Ровер» и «Вертолёт», с самолётом - переключателем <see cref="Vehicle"/> внутри.
+            /// </summary>
+            Transport,
+        }
+
+        internal enum Vehicle
+        {
+            Rover,
             Helicopter,
+            Plane,
         }
 
         internal enum Operation
@@ -115,14 +124,19 @@ namespace KerbNavigator.Maneuvers
         }
 
         private static readonly string[] PageKeys =
-            { "pageBuild", "pageAscent", "pageLanding", "pageRendezvous", "pageDocking", "pageRover", "pageHeli" };
+            { "pageBuild", "pageAscent", "pageLanding", "pageRendezvous", "pageDocking", "pageTransport" };
 
-        /// <summary>Какая функция на какой подвкладке - в порядке <see cref="Page"/>; <c>null</c> - наукой не закрыта (вертолёт: закрывать нечего).</summary>
+        /// <summary>Какая функция на какой подвкладке - в порядке <see cref="Page"/>; <c>null</c> - наукой не закрыта (транспорт: закрыт только ровер внутри).</summary>
         private static readonly PluginFeature?[] PageFeatures =
         {
             PluginFeature.Nodes, PluginFeature.Ascent, PluginFeature.Landing, PluginFeature.Rendezvous,
-            PluginFeature.Docking, PluginFeature.Rover, null,
+            PluginFeature.Docking, null,
         };
+
+        private static readonly string[] VehicleKeys = { "pageRover", "pageHeli", "pagePlane" };
+
+        /// <summary>Пояснение вместо автопилота, которого ещё нет; в порядке <see cref="Vehicle"/>.</summary>
+        private static readonly string[] VehicleNotes = { null, "heliNote", "planeNote" };
 
         /// <summary>Подпись ярлыка подвкладки, закрытой наукой.</summary>
         private static readonly Color LockedTab = new Color(1f, 1f, 1f, 0.45f);
@@ -216,7 +230,7 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Подвкладка «Стыковка» - со своим автопилотом на двигателях ориентации.</summary>
         private readonly DockingPage _dockingPage;
 
-        /// <summary>Подвкладка «Ровер» - со своим автопилотом на колёсах.</summary>
+        /// <summary>«Транспорт» - «Ровер», со своим автопилотом на колёсах.</summary>
         private readonly RoverPage _roverPage;
 
         // --- Компактное окно (2026-11-03): пока автопилот ведёт манёвр, с 2026-11-04 - и пока исполнитель выполняет узел.
@@ -229,6 +243,8 @@ namespace KerbNavigator.Maneuvers
         // --- Выбор. Отрисовка ставит намерения, Update применяет.
         private Page _page;
         private Page? _pendingPage;
+        private Vehicle _vehicle;
+        private Vehicle? _pendingVehicle;
         private Operation _op;
         private Operation? _pendingOp;
         private bool _toTarget = true;
@@ -530,7 +546,7 @@ namespace KerbNavigator.Maneuvers
             // То же у посадки в точку (2026-12-05).
             _landingPage.Pick(Shown && _page == Page.Landing && !_help.Open && !Compact,
                 Host != null && Host.WindowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)));
-            _roverPage.Pick(Shown && _page == Page.Rover && !_help.Open && !Compact,
+            _roverPage.Pick(Shown && RoverShown && !_help.Open && !Compact,
                 Host != null && Host.WindowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)));
             RunExecutor();
             RunCompact();
@@ -856,6 +872,12 @@ namespace KerbNavigator.Maneuvers
             {
                 _page = _pendingPage.Value;
                 _pendingPage = null;
+                _dirty = true;
+            }
+            if (_pendingVehicle.HasValue)
+            {
+                _vehicle = _pendingVehicle.Value;
+                _pendingVehicle = null;
                 _dirty = true;
             }
             if (_pendingOp.HasValue)
@@ -3271,7 +3293,7 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Метки ровера на карте и подсказка у курсора, пока выбирают точку (2026-11-06).</summary>
         public override void DrawOverlay()
         {
-            if ((_page != Page.Rover && _page != Page.Landing) || _help.Open)
+            if ((!RoverShown && _page != Page.Landing) || _help.Open)
             {
                 return;
             }
@@ -3317,7 +3339,13 @@ namespace KerbNavigator.Maneuvers
             // Закрытая наукой подвкладка открывается: кнопки и переключатели видны, но не работают,
             // прокрутка и «Закрыть» - работают (2026-11-03, по просьбе автора).
             bool was = GUI.enabled;
-            string locked = Locked(_page);
+            // Переключатель - над прокруткой и до выключения: закрытый наукой ровер не запирает остальные виды.
+            if (_page == Page.Transport)
+            {
+                DrawVehicles(width);
+                GUILayout.Space(4f);
+            }
+            string locked = _page == Page.Transport ? Locked(_vehicle) : Locked(_page);
             _scroll = GUILayout.BeginScrollView(_scroll, false, false,
                 GUIStyle.none, _styles.VerticalScrollbar, GUILayout.ExpandHeight(true));
             GUI.enabled = was && locked == null;
@@ -3341,14 +3369,14 @@ namespace KerbNavigator.Maneuvers
             {
                 _dockingPage.Draw(width, _styles, Host);
             }
-            else if (_page == Page.Rover)
+            else if (_vehicle == Vehicle.Rover)
             {
                 _roverPage.Draw(width, _styles, Host);
             }
             else
             {
-                // Вертолёт: автопилот в разработке (§10 DEVELOPMENT.md), только пояснение (2026-12-08).
-                GUILayout.Label(T("heliNote"), _styles.MutedLabel, GUILayout.Width(width));
+                // Вертолёт и самолёт: автопилоты в разработке (§10 DEVELOPMENT.md), только пояснение.
+                GUILayout.Label(T(VehicleNotes[(int)_vehicle]), _styles.MutedLabel, GUILayout.Width(width));
             }
             GUI.enabled = was;
             GUILayout.EndScrollView();
@@ -3422,6 +3450,49 @@ namespace KerbNavigator.Maneuvers
         {
             PluginFeature? feature = PageFeatures[(int)page];
             return feature.HasValue ? ResearchGate.Hint(feature.Value) : null;
+        }
+
+        /// <summary>То же для вида транспорта: наукой закрыт только ровер, у остальных закрывать нечего.</summary>
+        private static string Locked(Vehicle vehicle)
+        {
+            return vehicle == Vehicle.Rover ? ResearchGate.Hint(PluginFeature.Rover) : null;
+        }
+
+        private bool RoverShown
+        {
+            get { return _page == Page.Transport && _vehicle == Vehicle.Rover; }
+        }
+
+        /// <summary>Переключатель «Ровер - Вертолёт - Самолёт»: три равные кнопки строкой, выбранная выделена.</summary>
+        private void DrawVehicles(float width)
+        {
+            float each = (width - PageGap * (VehicleKeys.Length - 1)) / VehicleKeys.Length;
+            GUILayout.BeginHorizontal(GUILayout.Width(width), GUILayout.Height(OperationHeight));
+            for (int i = 0; i < VehicleKeys.Length; i++)
+            {
+                if (i > 0)
+                {
+                    GUILayout.Space(PageGap);
+                }
+                string locked = Locked((Vehicle)i);
+                Color color = GUI.contentColor;
+                if (locked != null)
+                {
+                    GUI.contentColor = LockedTab;
+                }
+                if (GUILayout.Button(T(VehicleKeys[i]), (int)_vehicle == i ? _styles.BodyItemActive : _styles.BodyItem,
+                        GUILayout.Width(each), GUILayout.Height(OperationHeight)) && (int)_vehicle != i)
+                {
+                    _pendingVehicle = (Vehicle)i;
+                }
+                GUI.contentColor = color;
+                if (locked != null && Event.current.type == EventType.Repaint
+                    && GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition))
+                {
+                    _tabTip = locked;
+                }
+            }
+            GUILayout.EndHorizontal();
         }
 
         /// <summary>
