@@ -217,7 +217,8 @@ namespace KerbNavigator.Domain.Maneuvers
         private double _time;
         private double _wanted;
         private double _integral, _integralX, _integralZ, _cruiseX, _cruiseZ;
-        private bool _halted, _stopping;
+        private bool _halted, _stopping, _keeping;
+        private double _keepAt;
         private double _holdX, _holdZ;
         private double _grounded;
         private double _settleLift;
@@ -262,13 +263,26 @@ namespace KerbNavigator.Domain.Maneuvers
         }
 
         /// <summary>
-        /// «Стоп» (2026-12-11, просьба автора): погасить ход и висеть там, где встал, на заданной высоте. Посадку
-        /// тоже прерывает.
+        /// «Стоп» (2026-12-11, просьба автора): погасить ход и висеть там, где встал, на заданной высоте.
+        /// Посадку тоже прерывает; если та уже снижалась на месте, висим на той высоте, где погасили спуск: до этого
+        /// (2026-12-11, замечание автора) вертолёт сначала поднимался на заданную.
         /// </summary>
         public void Stop()
         {
             if (Stage == HeliStage.Fly || Stage == HeliStage.Land)
             {
+                if (Stage == HeliStage.Land && _halted)
+                {
+                    // Место уже есть: ход заново не гасим, иначе в сносе пошли бы набирать высоту.
+                    _keeping = _stopping = true;
+                    _keepAt = double.NaN;
+                    Enter(HeliStage.Fly);
+                    return;
+                }
+                if (_keeping && _stopping)
+                {
+                    return;
+                }
                 _stopping = true;
                 _halted = false;
                 if (Stage == HeliStage.Land)
@@ -283,7 +297,7 @@ namespace KerbNavigator.Domain.Maneuvers
         {
             if (Stage == HeliStage.Fly)
             {
-                _halted = _stopping = false;
+                _halted = _stopping = _keeping = false;
                 Enter(_airborne ? HeliStage.Land : HeliStage.Settle);
             }
             else if (Stage == HeliStage.SpinUp || Stage == HeliStage.CalibrateZero || Stage == HeliStage.CalibrateStep)
@@ -295,7 +309,7 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Назначили точки: из посадки и после «Стоп» - лететь дальше.</summary>
         public void Resume()
         {
-            _stopping = false;
+            _stopping = _keeping = false;
             if (Stage == HeliStage.Land)
             {
                 Enter(HeliStage.Fly);
@@ -342,7 +356,7 @@ namespace KerbNavigator.Domain.Maneuvers
                     {
                         Halt(ref state);
                     }
-                    return Drive(dt, state, rotors, Climb(Floor(state) + TargetHeight - state.Height));
+                    return Drive(dt, state, rotors, _keeping ? Keep(state) : Climb(Floor(state) + TargetHeight - state.Height));
 
                 case HeliStage.Land:
                     // Сначала погасить скорость: сесть на ходу - опрокинуться.
@@ -397,6 +411,20 @@ namespace KerbNavigator.Domain.Maneuvers
                 state.Cruise = state.Rest = 0.0;
                 state.Ahead = null;
             }
+        }
+
+        /// <summary>«Стоп» на спуске: сперва погасить его, потом держать высоту, на которой это вышло.</summary>
+        private double Keep(HeliState state)
+        {
+            if (double.IsNaN(_keepAt))
+            {
+                if (state.VerticalSpeed < -0.15)
+                {
+                    return 0.0;
+                }
+                _keepAt = state.Height;
+            }
+            return Climb(_keepAt - state.Height);
         }
 
         private void Enter(HeliStage stage)

@@ -164,13 +164,34 @@ namespace KerbNavigator.Checks
             pause.Stop();
             held.Stopped = true;
             held.Run(pause, 40.0, double.MaxValue);
-            True("«Стоп» из посадки прерывает её: висит на 10 м", pause.Stage == HeliStage.Fly && pause.Standing
-                && Math.Abs(held.Height - 10.0) < 0.5);
+            double stoppedAt = held.Height;
+            held.Run(pause, 10.0, double.MaxValue);
+            True("«Стоп» из посадки: висит там, где нажали, вверх не идёт", pause.Stage == HeliStage.Fly && pause.Standing
+                && stoppedAt < 8.0 && Math.Abs(held.Height - stoppedAt) < 0.5);
             double stood = held.X;
             pause.Land();
             HeliStage down = held.Run(pause, 60.0, double.MaxValue);
             True("«Сесть» после «Стоп» садит на месте", down == HeliStage.Done && held.TouchSpeed < 1.0
                 && Math.Abs(held.X - stood) < 1.5);
+
+            // 2026-12-11: «Сесть», спустился на несколько метров, «Стоп» - вертолёт сначала поднимался на заданную.
+            var low = new HeliFlightModel();
+            var lowFlight = new HeliFlight(2, 10.0);
+            low.Run(lowFlight, 40.0, double.MaxValue);
+            low.Run(lowFlight, 4.0, 0.0);
+            double pressed = low.Height;
+            low.MaxHeight = 0.0;
+            lowFlight.Stop();
+            low.Run(lowFlight, 20.0, double.MaxValue);
+            double kept = low.Height;
+            True("«Стоп» на спуске: не поднимается и висит чуть ниже нажатия", pressed > 3.0 && pressed < 8.0
+                && low.MaxHeight <= pressed && kept > pressed - 2.0 && Math.Abs(low.Speed) < 0.1);
+            lowFlight.Stop();
+            low.Run(lowFlight, 10.0, double.MaxValue);
+            True("второй «Стоп» высоту не меняет", Math.Abs(low.Height - kept) < 0.3);
+            lowFlight.Resume();
+            low.Run(lowFlight, 30.0, double.MaxValue);
+            True("«Лететь» после этого - снова на заданную высоту", Math.Abs(low.Height - 10.0) < 0.5);
 
             Console.WriteLine("  «Сесть» на ходу");
             Brake("10 м/с", To(600.0, 0.0, 10.0), 25.0);
