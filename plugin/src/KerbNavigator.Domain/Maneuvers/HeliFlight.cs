@@ -109,6 +109,9 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Встали - медленнее этого, об/мин; без тормоза винт крутится минутами, дольше не ждём.</summary>
         private const double StoppedRpm = 10.0, StopTimeout = 60.0;
 
+        /// <summary>Сколько после этого ещё держать тормоз, с: отпущенный на 10 об/мин винт так и крутился бы.</summary>
+        private const double HoldTime = 3.0;
+
         /// <summary>Пробный угол калибровки, градусы: при нём тяга меньше веса и при полных оборотах.</summary>
         public const double StepAngle = 0.3;
 
@@ -153,7 +156,7 @@ namespace KerbNavigator.Domain.Maneuvers
         private double _grounded;
         private double _settleLift;
         private bool _airborne, _calibrated, _failed;
-        private double _checkTime, _checkRpm;
+        private double _checkTime, _checkRpm, _still;
 
         public HeliFlight(int rotors, double targetHeight)
         {
@@ -254,7 +257,8 @@ namespace KerbNavigator.Domain.Maneuvers
 
                 case HeliStage.SpinDown:
                     Level(dt);
-                    if (_time >= StopTimeout || Array.TrueForAll(rotors, r => r.Rpm < StoppedRpm))
+                    _still = Array.TrueForAll(rotors, r => r.Rpm < StoppedRpm) ? _still + dt : 0.0;
+                    if (_time >= StopTimeout || _still >= HoldTime)
                     {
                         Enter(_failed ? HeliStage.Failed : HeliStage.Done);
                     }

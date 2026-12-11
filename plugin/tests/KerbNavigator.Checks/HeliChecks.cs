@@ -104,7 +104,7 @@ namespace KerbNavigator.Checks
             Flight("тяга косит на 2°", new HeliFlightModel { Bias = 0.035 });
 
             var dead = new HeliFlightModel { Slope = 0.0 };
-            dead.Run(new HeliFlight(2, 10.0), 20.0, double.MaxValue);
+            dead.Run(new HeliFlight(2, 10.0), 40.0, double.MaxValue);
             True("винты не отвечают - отказ без взлёта", dead.Failed && dead.MaxHeight == 0.0);
 
             Flight("винты уже раскручены", new HeliFlightModel { Spinning = true });

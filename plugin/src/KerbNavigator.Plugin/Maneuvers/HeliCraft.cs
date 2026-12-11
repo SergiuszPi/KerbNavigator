@@ -197,7 +197,7 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Винт встал: мотор, тормоз и замок - как были, но так, чтобы он не закрутил снова. Включённый до нас мотор остаётся
+        /// Винт встал: тормоз отпущен, мотор и замок - как были, но так, чтобы он не закрутил снова. Включённый до нас мотор остаётся
         /// включённым с нулевым пределом момента: иначе игрок не раскрутил бы винт своими ползунками или KAL.
         /// </summary>
         public void Park()
@@ -218,7 +218,7 @@ namespace KerbNavigator.Maneuvers
                 Module.servoMotorLimit = _limit;
             }
             Apply();
-            SetBrake(_braked);
+            SetBrake(false);
             if (_locked)
             {
                 Module.EngageServoLock();

@@ -12,7 +12,7 @@ namespace KerbNavigator.Maneuvers
     /// Мост автопилота вертолёта (<see cref="HeliFlight"/>) к игре (2026-12-11): с лопастей - силы и обороты, на них -
     /// угол раскрытия; ось винтов держат гироскопы через <see cref="AttitudeHold"/>. Пока только соосная схема: у
     /// хвостового винта углом никто не управляет. Моторы роторов включает перед взлётом и выключает после посадки,
-    /// тормоз - наоборот.
+    /// тормоз - наоборот. Группу тормозов аппарата выключает и обратно не включает.
     /// Всё ведётся из <c>Vessel.OnFlyByWire</c>.
     /// </summary>
     internal sealed class HeliPilot
@@ -104,6 +104,7 @@ namespace KerbNavigator.Maneuvers
             Height = Drift = Lift = Rpm = RpmLimit = 0.0;
             _sas = vessel.ActionGroups[KSPActionGroup.SAS];
             vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, false);
+            ReleaseBrakes(vessel);
             _hold.Reset();
             _holding = false;
             _logAt = double.NegativeInfinity;
@@ -282,6 +283,10 @@ namespace KerbNavigator.Maneuvers
                 return;
             }
 
+            if (Stage != HeliStage.SpinDown)
+            {
+                ReleaseBrakes(_vessel);
+            }
             for (int i = 0; i < _lifts.Count; i++)
             {
                 if (Stage == HeliStage.SpinUp)
@@ -294,7 +299,7 @@ namespace KerbNavigator.Maneuvers
                 }
                 else
                 {
-                    // Клавиша тормозов, нажатая в воздухе, остановила бы винты.
+                    // Тормоз ротора бывает включён и без клавиши, из меню детали.
                     _lifts[i].SetBrake(false);
                 }
                 _lifts[i].Turn(_flight.Angle(i));
@@ -315,6 +320,18 @@ namespace KerbNavigator.Maneuvers
             Quaternion lean = Quaternion.FromToRotation(up, wanted);
             _hold.Drive(_vessel, V(lean * body.bodyTransform.TransformDirection(_nose)),
                 V(lean * body.bodyTransform.TransformDirection(_belly)), state);
+        }
+
+        /// <summary>
+        /// Выключить группу тормозов аппарата. Снять тормоз только на роторах мало: значок на высотомере горел бы, пока
+        /// винты крутятся (замечание автора 2026-12-11), а клавиша тормозов в воздухе остановила бы их.
+        /// </summary>
+        private static void ReleaseBrakes(Vessel vessel)
+        {
+            if (vessel.ActionGroups[KSPActionGroup.Brakes])
+            {
+                vessel.ActionGroups.SetGroup(KSPActionGroup.Brakes, false);
+            }
         }
 
         private void Report(HeliState now, HeliOutput output, Vector3 x, Vector3 z, Vector3 up)
