@@ -245,6 +245,9 @@ namespace KerbNavigator.Maneuvers
         private Page? _pendingPage;
         private Vehicle _vehicle;
         private Vehicle? _pendingVehicle;
+        private readonly HeliProbe _heliProbe = new HeliProbe();
+        private bool _pendingProbe;
+        private string _probeBlocker;
         private Operation _op;
         private Operation? _pendingOp;
         private bool _toTarget = true;
@@ -499,6 +502,7 @@ namespace KerbNavigator.Maneuvers
             _rendezvousPage.OnSceneChange();
             _dockingPage.OnSceneChange();
             _roverPage.OnSceneChange();
+            _heliProbe.Stop("heliProbeAborted");
             _compact.Update(false);
             _compactPage = null;
             _pendingExpand = false;
@@ -542,6 +546,8 @@ namespace KerbNavigator.Maneuvers
             _rendezvousPage.Run();
             _dockingPage.Run();
             _roverPage.Run();
+            _heliProbe.Run();
+            RunHeliProbe();
             // Выбор точки ровера на карте ждёт щелчка каждый кадр и сам отменяется, когда подвкладку не видно (2026-11-06).
             // То же у посадки в точку (2026-12-05).
             _landingPage.Pick(Shown && _page == Page.Landing && !_help.Open && !Compact,
@@ -2143,6 +2149,10 @@ namespace KerbNavigator.Maneuvers
             {
                 return "dckBusy";
             }
+            if (_heliProbe.Running && except != _heliProbe)
+            {
+                return "heliBusy";
+            }
             if (_roverPage.Running && except != _roverPage)
             {
                 return "rvrBusy";
@@ -3377,6 +3387,10 @@ namespace KerbNavigator.Maneuvers
             {
                 // Вертолёт и самолёт: автопилоты в разработке (§10 DEVELOPMENT.md), только пояснение.
                 GUILayout.Label(T(VehicleNotes[(int)_vehicle]), _styles.MutedLabel, GUILayout.Width(width));
+                if (_vehicle == Vehicle.Helicopter && DebugMode.On)
+                {
+                    DrawHeliProbe(width);
+                }
             }
             GUI.enabled = was;
             GUILayout.EndScrollView();
@@ -3450,6 +3464,39 @@ namespace KerbNavigator.Maneuvers
         {
             PluginFeature? feature = PageFeatures[(int)page];
             return feature.HasValue ? ResearchGate.Hint(feature.Value) : null;
+        }
+
+        /// <summary>«Проба» под пояснением вертолёта, только при отладке (<see cref="HeliProbe"/>): намерение и применение.</summary>
+        private void RunHeliProbe()
+        {
+            _probeBlocker = Busy(_heliProbe);
+            if (!_pendingProbe)
+            {
+                return;
+            }
+            _pendingProbe = false;
+            if (_heliProbe.Running)
+            {
+                _heliProbe.Stop("heliProbeAborted");
+            }
+            else if (_probeBlocker == null)
+            {
+                _heliProbe.Start();
+            }
+        }
+
+        private void DrawHeliProbe(float width)
+        {
+            GUILayout.Space(8f);
+            if (GUILayout.Button(T(_heliProbe.Running ? "stop" : "heliProbe"), _styles.Button, GUILayout.Width(width)))
+            {
+                _pendingProbe = true;
+            }
+            string status = _heliProbe.Running ? "heliProbeRunning" : _probeBlocker ?? _heliProbe.Outcome;
+            if (status != null)
+            {
+                GUILayout.Label(T(status), _styles.MutedLabel, GUILayout.Width(width));
+            }
         }
 
         /// <summary>То же для вида транспорта: наукой закрыт только ровер, у остальных закрывать нечего.</summary>

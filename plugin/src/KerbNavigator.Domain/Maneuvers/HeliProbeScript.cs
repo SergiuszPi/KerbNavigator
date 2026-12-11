@@ -1,0 +1,178 @@
+using System;
+
+namespace KerbNavigator.Domain.Maneuvers
+{
+    public enum HeliProbeStage
+    {
+        /// <summary>Угол лопастей несущих вверх от нуля.</summary>
+        LiftUp,
+
+        /// <summary>Угол несущих вниз от нуля: заранее не известно, какой знак поднимает.</summary>
+        LiftDown,
+
+        /// <summary>Угол боковых винтов: вверх и вниз.</summary>
+        Side,
+
+        /// <summary>Команды тангажа, крена и курса при лопастях, как их настроил игрок.</summary>
+        Sticks,
+
+        /// <summary>Те же команды с включёнными каналами лопастей.</summary>
+        StickBlades,
+
+        Done,
+    }
+
+    /// <summary>Что сейчас выставить на аппарате.</summary>
+    public struct HeliProbeCommand
+    {
+        public HeliProbeStage Stage;
+        public double LiftAngle;
+        public double SideAngle;
+        public double Pitch;
+        public double Roll;
+        public double Yaw;
+    }
+
+    /// <summary>
+    /// Сценарий пробы вертолёта (2026-12-11): всё на земле, аппарат не взлетает. Угол лопастей ходит ступенями,
+    /// и ряд в эту сторону обрывается, едва подъёмная сила доходит до <see cref="LiftLimit"/> веса. Команды
+    /// рулей даются при угле примерно на половину веса: без тяги лопасти не отвечают.
+    /// </summary>
+    public sealed class HeliProbeScript
+    {
+        public const double Step = 1.0;
+        public const double MaxAngle = 15.0;
+        public const double Hold = 1.5;
+        public const double StickHold = 1.0;
+
+        /// <summary>Доля веса, на которой ряд обрывается.</summary>
+        public const double LiftLimit = 0.8;
+
+        /// <summary>Доля веса, при угле на которую дают команды рулей.</summary>
+        public const double StickLift = 0.5;
+
+        /// <summary>Тангаж, крен, курс, в обе стороны, с паузой после каждой.</summary>
+        private const int Sticks = 6;
+
+        private readonly bool _side;
+        private HeliProbeStage _stage = HeliProbeStage.LiftUp;
+        private double _since = double.NaN;
+        private int _step;
+
+        /// <summary>Угол, давший ближнюю к половине веса подъёмную силу.</summary>
+        private double _stickAngle;
+        private double _stickError = double.MaxValue;
+
+        public HeliProbeScript(bool side)
+        {
+            _side = side;
+        }
+
+        /// <summary>Следующий шаг: <paramref name="liftRatio"/> - подъёмная сила несущих в долях веса сейчас.</summary>
+        public HeliProbeCommand Next(double time, double liftRatio)
+        {
+            if (double.IsNaN(_since))
+            {
+                _since = time;
+            }
+            double elapsed = time - _since;
+            bool sweep = _stage == HeliProbeStage.LiftUp || _stage == HeliProbeStage.LiftDown;
+            // Обрыв не ждёт конца ступени: за полторы секунды лишняя тяга успеет поднять.
+            if (sweep && liftRatio >= LiftLimit)
+            {
+                Enter(_stage == HeliProbeStage.LiftUp ? HeliProbeStage.LiftDown : AfterLift(), time);
+            }
+            else if (_stage != HeliProbeStage.Done && elapsed >= Length())
+            {
+                if (sweep && _step > 0 && Math.Abs(liftRatio - StickLift) < _stickError)
+                {
+                    _stickError = Math.Abs(liftRatio - StickLift);
+                    _stickAngle = Angle(_step);
+                }
+                _step++;
+                _since = time;
+                if (_step >= Count())
+                {
+                    Enter(_stage == HeliProbeStage.LiftUp ? HeliProbeStage.LiftDown
+                        : _stage == HeliProbeStage.LiftDown ? AfterLift()
+                        : (HeliProbeStage)((int)_stage + 1), time);
+                }
+            }
+            return Command();
+        }
+
+        private HeliProbeStage AfterLift()
+        {
+            return _side ? HeliProbeStage.Side : HeliProbeStage.Sticks;
+        }
+
+        private void Enter(HeliProbeStage stage, double time)
+        {
+            _stage = stage;
+            _step = 0;
+            _since = time;
+        }
+
+        private double Length()
+        {
+            return _stage == HeliProbeStage.Sticks || _stage == HeliProbeStage.StickBlades ? StickHold : Hold;
+        }
+
+        private int Count()
+        {
+            int sweep = (int)Math.Round(MaxAngle / Step) + 1;
+            switch (_stage)
+            {
+                case HeliProbeStage.LiftUp:
+                case HeliProbeStage.LiftDown:
+                    return sweep;
+                case HeliProbeStage.Side:
+                    return 2 * sweep;
+                default:
+                    return 2 * Sticks;
+            }
+        }
+
+        private double Angle(int step)
+        {
+            return (_stage == HeliProbeStage.LiftDown ? -step : step) * Step;
+        }
+
+        private HeliProbeCommand Command()
+        {
+            var command = new HeliProbeCommand { Stage = _stage };
+            if (_stage == HeliProbeStage.LiftUp || _stage == HeliProbeStage.LiftDown)
+            {
+                command.LiftAngle = Angle(_step);
+            }
+            else if (_stage == HeliProbeStage.Side)
+            {
+                int sweep = (int)Math.Round(MaxAngle / Step) + 1;
+                command.SideAngle = _step < sweep ? _step * Step : -(_step - sweep) * Step;
+            }
+            else if (_stage != HeliProbeStage.Done)
+            {
+                command.LiftAngle = _stickAngle;
+                // Чётный шаг - команда, нечётный - пауза: видно, что отклик затух.
+                if (_step % 2 == 0)
+                {
+                    int stick = _step / 2;
+                    double value = stick % 2 == 0 ? 1.0 : -1.0;
+                    if (stick / 2 == 0)
+                    {
+                        command.Pitch = value;
+                    }
+                    else if (stick / 2 == 1)
+                    {
+                        command.Roll = value;
+                    }
+                    else
+                    {
+                        command.Yaw = value;
+                    }
+                }
+            }
+            return command;
+        }
+    }
+}
