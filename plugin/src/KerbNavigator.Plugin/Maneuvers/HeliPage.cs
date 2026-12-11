@@ -93,14 +93,16 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
-        public void DrawCompactExtras(float width, WindowStyles styles)
+        /// <summary>Кнопки полёта в ряду с «Развернуть» компактного окна.</summary>
+        public void DrawCompactButtons(WindowStyles styles)
         {
             bool was = GUI.enabled;
-            GUILayout.BeginHorizontal(GUILayout.Width(width));
             DrawFlightButtons(styles, was);
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
             GUI.enabled = was;
+        }
+
+        public void DrawCompactExtras(float width, WindowStyles styles)
+        {
             // «Взлететь» здесь нет: компактное окно открыто только в полёте, и она всегда была бы бледной (слово автора).
             if (_message != null)
             {
@@ -448,10 +450,13 @@ namespace KerbNavigator.Maneuvers
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal(GUILayout.Width(width));
+            // Пустые поля - добавлять нечего (замечание автора, 2026-12-11); точка с карты их заполняет.
+            GUI.enabled = was && (!string.IsNullOrEmpty(_latitude) || !string.IsNullOrEmpty(_longitude));
             if (GUILayout.Button(T("rvrAddPoint"), styles.Button))
             {
                 _pendingAdd = true;
             }
+            GUI.enabled = was;
             if (_routeLines.Count > 0 && GUILayout.Button(T("rvrClear"), styles.Button))
             {
                 _pendingClear = true;

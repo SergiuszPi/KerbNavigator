@@ -13,7 +13,7 @@ namespace KerbNavigator.Maneuvers
     /// Мост автопилота вертолёта (<see cref="HeliFlight"/>) к игре (2026-12-11): с лопастей - силы и обороты, на них -
     /// угол раскрытия; ось винтов держат гироскопы через <see cref="AttitudeHold"/>. Пока только соосная схема: у
     /// хвостового винта углом никто не управляет. Моторы роторов включает перед взлётом и выключает после посадки,
-    /// тормоз - наоборот. Группу тормозов аппарата выключает и обратно не включает. С точкой перелёта (шаг 6) ещё меряет
+    /// тормоз - наоборот. Группу тормозов аппарата выключает, а когда после посадки винты встали - включает. С точкой перелёта (шаг 6) ещё меряет
     /// землю под собой и по пути (<see cref="HeliGround"/>).
     /// Всё ведётся из <c>Vessel.OnFlyByWire</c>.
     /// </summary>
@@ -430,6 +430,7 @@ namespace KerbNavigator.Maneuvers
             }
             bool flying = _vessel != null && !_vessel.LandedOrSplashed;
             bool landed = Stage == HeliStage.Settle || Stage == HeliStage.SpinDown;
+            Vessel vessel = _vessel;
             Detach(flying || _sas);
             if (!flying)
             {
@@ -445,6 +446,10 @@ namespace KerbNavigator.Maneuvers
                         rotor.RestoreMotor();
                     }
                 }
+            }
+            if (!flying && vessel != null)
+            {
+                SetBrakes(vessel);
             }
             Outcome = "heliAborted";
             Log("брошен" + (flying ? " в воздухе" : string.Empty));
@@ -585,12 +590,14 @@ namespace KerbNavigator.Maneuvers
                     ? (_flight.Airborne ? "heliLanded" : "heliCancelled")
                     : (_flight.NoSpin ? "heliNoSpin" : "heliNoResponse");
                 Log("конец: " + Outcome);
+                Vessel parked = _vessel;
                 Detach(_sas);
                 foreach (HeliRotor rotor in _lifts)
                 {
                     rotor.Restore();
                     rotor.Park();
                 }
+                SetBrakes(parked);
                 return;
             }
 
@@ -645,6 +652,15 @@ namespace KerbNavigator.Maneuvers
             {
                 vessel.ActionGroups.SetGroup(KSPActionGroup.Brakes, false);
             }
+        }
+
+        /// <summary>
+        /// Включить тормоза аппарата на стоянке: до этого (2026-12-11, замечание автора) значок на высотомере так и
+        /// оставался погашенным после посадки. Не «как было до взлёта»: после прежних полётов было выключено.
+        /// </summary>
+        private static void SetBrakes(Vessel vessel)
+        {
+            vessel.ActionGroups.SetGroup(KSPActionGroup.Brakes, true);
         }
 
         private void Report(HeliState now, HeliOutput output, Vector3 x, Vector3 z, Vector3 up)
