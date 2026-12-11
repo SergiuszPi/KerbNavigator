@@ -11,7 +11,8 @@ namespace KerbNavigator.Maneuvers
     /// <summary>
     /// Мост автопилота вертолёта (<see cref="HeliFlight"/>) к игре (2026-12-11): с лопастей - силы и обороты, на них -
     /// угол раскрытия; ось винтов держат гироскопы через <see cref="AttitudeHold"/>. Пока только соосная схема: у
-    /// хвостового винта углом никто не управляет. Моторы роторов включает перед взлётом и выключает после посадки.
+    /// хвостового винта углом никто не управляет. Моторы роторов включает перед взлётом и выключает после посадки,
+    /// тормоз - наоборот.
     /// Всё ведётся из <c>Vessel.OnFlyByWire</c>.
     /// </summary>
     internal sealed class HeliPilot
@@ -289,7 +290,12 @@ namespace KerbNavigator.Maneuvers
                 }
                 else if (Stage == HeliStage.SpinDown)
                 {
-                    _lifts[i].Brake();
+                    _lifts[i].Stop();
+                }
+                else
+                {
+                    // Клавиша тормозов, нажатая в воздухе, остановила бы винты.
+                    _lifts[i].SetBrake(false);
                 }
                 _lifts[i].Turn(_flight.Angle(i));
             }

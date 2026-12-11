@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Expansions.Serenity;
 using KerbNavigator.Domain.Launch;
 using KerbNavigator.Domain.Maneuvers;
@@ -21,8 +22,12 @@ namespace KerbNavigator.Maneuvers
     /// </summary>
     internal sealed class HeliRotor
     {
+        /// <summary>Включён ли тормоз ротора: открытого свойства у игры нет, только это поле.</summary>
+        private static readonly FieldInfo BrakingMode =
+            typeof(ModuleRoboticServoRotor).GetField("brakingMode", BindingFlags.Instance | BindingFlags.NonPublic);
+
         // Что было у мотора до нас.
-        private bool _engaged, _locked;
+        private bool _engaged, _locked, _braked;
         private float _limit, _rpmLimit;
 
         public ModuleRoboticServoRotor Module { get; private set; }
@@ -44,6 +49,7 @@ namespace KerbNavigator.Maneuvers
                     Module = module,
                     _engaged = module.servoMotorIsEngaged,
                     _locked = module.servoIsLocked,
+                    _braked = Braking(module),
                     _limit = module.servoMotorLimit,
                     _rpmLimit = module.rpmLimit,
                 };
@@ -114,11 +120,27 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Раскручивать: снять замок, включить мотор и поднять предел момента не ниже доли <paramref name="power"/>.
+        /// Включить или снять тормоз ротора: то же действие, что вешают на клавишу тормозов. Выключенного мотора мало:
+        /// винт крутится по инерции минутами, а с тормозом мотор не раскрутит его вовсе (2026-12-11, оба случая в первом
+        /// полёте с автозапуском: «винты не раскручиваются» и остановка «естественным путём»).
+        /// </summary>
+        public void SetBrake(bool on)
+        {
+            if (Module == null || (BrakingMode != null && Braking(Module) == on))
+            {
+                return;
+            }
+            Module.BrakeAction(new KSPActionParam(KSPActionGroup.None,
+                on ? KSPActionType.Activate : KSPActionType.Deactivate));
+        }
+
+        /// <summary>
+        /// Раскручивать: снять тормоз и замок, включить мотор и поднять предел момента не ниже доли <paramref name="power"/>.
         /// Нулевой предел оборотов - полный: иначе мотору некуда крутить.
         /// </summary>
         public void Spool(double power, double floor)
         {
+            SetBrake(false);
             if (Module.servoIsLocked)
             {
                 Module.DisengageServoLock();
@@ -137,8 +159,14 @@ namespace KerbNavigator.Maneuvers
             Module.servoMotorLimit = Mathf.Max(Module.servoMotorLimit, (float)(100.0 * power));
         }
 
-        /// <summary>Выключить мотор: ротор тормозит так, как настроен игроком.</summary>
-        public void Brake()
+        /// <summary>Остановить винт: выключить мотор и включить тормоз, с силой, настроенной игроком.</summary>
+        public void Stop()
+        {
+            Disengage();
+            SetBrake(true);
+        }
+
+        private void Disengage()
         {
             if (Module != null && Module.servoMotorIsEngaged)
             {
@@ -147,7 +175,7 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Винт встал: мотор и замок - как были, но так, чтобы он не закрутил снова. Включённый до нас мотор остаётся
+        /// Винт встал: мотор, тормоз и замок - как были, но так, чтобы он не закрутил снова. Включённый до нас мотор остаётся
         /// включённым с нулевым пределом момента: иначе игрок не раскрутил бы винт своими ползунками или KAL.
         /// </summary>
         public void Park()
@@ -164,9 +192,10 @@ namespace KerbNavigator.Maneuvers
             }
             else
             {
-                Brake();
+                Disengage();
                 Module.servoMotorLimit = _limit;
             }
+            SetBrake(_braked);
             if (_locked)
             {
                 Module.EngageServoLock();
@@ -188,8 +217,14 @@ namespace KerbNavigator.Maneuvers
             }
             else
             {
-                Brake();
+                Disengage();
             }
+            SetBrake(_braked);
+        }
+
+        private static bool Braking(ModuleRoboticServoRotor module)
+        {
+            return BrakingMode != null && (bool)BrakingMode.GetValue(module);
         }
 
         /// <summary>Раскрыть все лопасти винта на угол, в их пределах.</summary>

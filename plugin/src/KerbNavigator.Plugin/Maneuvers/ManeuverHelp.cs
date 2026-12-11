@@ -386,9 +386,9 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Вертолёт",
                     "Вид «Вертолёт» на подвкладке «Транспорт». Пока только для соосного вертолёта Breaking Ground: два винта на одной "
                     + "оси и гироскопы. Поставьте его на землю, задайте «Высота, м» и нажмите «Взлететь»: автопилот сам включает "
-                    + "моторы, снимает замки роторов, раскручивает винты и раскрывает лопасти, несколько секунд на земле пробует их "
+                    + "моторы, снимает замки и тормоз роторов, раскручивает винты и раскрывает лопасти, несколько секунд на земле пробует их "
                     + "углы, поднимается и висит над местом старта. «Сесть» снижает на то же место, после касания снимает тягу, "
-                    + "останавливает винты и возвращает лопасти, как были. «Остановить» "
+                    + "тормозит винты до остановки и возвращает лопасти, как были. «Остановить» "
                     + "в компактном окне - тоже посадка. Углом лопастей правит автопилот: свои KAL и группы действий, меняющие угол, "
                     + "на это время не трогайте. Наклон и курс держат гироскопы, им нужен заряд. Перелёта к точке и других схем пока нет."),
                 new HelpSection("Самолёт",
@@ -827,9 +827,9 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Helicopter",
                     "The “Helicopter” view of the “Transport” sub-tab. So far only for a coaxial Breaking Ground helicopter: two rotors on "
                     + "one axis and reaction wheels. Set it on the ground, enter “Height, m” and press “Take off”: the autopilot switches "
-                    + "the motors on, unlocks the rotors, spins them up and deploys the blades, tries blade angles on the ground for a "
+                    + "the motors on, releases the rotor locks and brakes, spins the rotors up and deploys the blades, tries blade angles on the ground for a "
                     + "few seconds, then climbs and hovers over the starting spot. “Land” brings it down to the same spot, removes the "
-                    + "thrust after touchdown, stops the rotors and puts the blades back. “Stop” in the compact window lands too. The autopilot sets the blade angle itself: leave your KAL "
+                    + "thrust after touchdown, brakes the rotors to a stop and puts the blades back. “Stop” in the compact window lands too. The autopilot sets the blade angle itself: leave your KAL "
                     + "and action groups that change it alone meanwhile. Reaction wheels hold tilt and heading and need charge. "
                     + "Flying to a point and other rotor layouts are not there yet."),
                 new HelpSection("Airplane",
@@ -1253,9 +1253,9 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Śmigłowiec",
                     "Widok „Śmigłowiec” na karcie „Transport”. Na razie tylko dla śmigłowca współosiowego z Breaking Ground: dwa "
                     + "wirniki na jednej osi i koła reakcyjne. Postaw go na ziemi, wpisz „Wysokość, m” i naciśnij „Startuj”: autopilot "
-                    + "włącza silniki, zdejmuje blokady wirników, rozkręca je i rozkłada łopaty, przez kilka sekund sprawdza na ziemi "
+                    + "włącza silniki, zdejmuje blokady i hamulce wirników, rozkręca je i rozkłada łopaty, przez kilka sekund sprawdza na ziemi "
                     + "ich kąty, potem wznosi się i wisi nad miejscem startu. „Ląduj” sprowadza go w to samo miejsce, po przyziemieniu "
-                    + "zdejmuje ciąg, zatrzymuje wirniki i przywraca łopaty. „Zatrzymaj” w małym oknie to też lądowanie. Kąt łopat ustawia autopilot: nie ruszaj w tym "
+                    + "zdejmuje ciąg, hamuje wirniki do zatrzymania i przywraca łopaty. „Zatrzymaj” w małym oknie to też lądowanie. Kąt łopat ustawia autopilot: nie ruszaj w tym "
                     + "czasie KAL ani grup akcji, które go zmieniają. Pochylenie i kurs trzymają koła reakcyjne, potrzebują prądu. "
                     + "Lotu do punktu i innych układów jeszcze nie ma."),
                 new HelpSection("Samolot",
@@ -1721,9 +1721,9 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Hubschrauber",
                     "Die Ansicht „Hubschrauber“ im Reiter „Transport“. Bisher nur für einen koaxialen Breaking-Ground-Hubschrauber: "
                     + "zwei Rotoren auf einer Achse und Reaktionsräder. Auf den Boden stellen, „Höhe, m“ eingeben und „Abheben“ drücken: "
-                    + "Der Autopilot schaltet die Motoren ein, löst die Rotorsperren, dreht die Rotoren hoch und klappt die Blätter aus, "
+                    + "Der Autopilot schaltet die Motoren ein, löst Rotorsperren und -bremsen, dreht die Rotoren hoch und klappt die Blätter aus, "
                     + "prüft einige Sekunden am Boden die Blattwinkel, steigt dann und schwebt über dem Startplatz. „Landen“ bringt ihn "
-                    + "an dieselbe Stelle, nimmt nach dem Aufsetzen den Schub weg, stoppt die Rotoren und stellt die Blätter zurück. „Anhalten“ im kleinen Fenster landet ebenfalls. Den Blattwinkel stellt der "
+                    + "an dieselbe Stelle, nimmt nach dem Aufsetzen den Schub weg, bremst die Rotoren bis zum Stillstand und stellt die Blätter zurück. „Anhalten“ im kleinen Fenster landet ebenfalls. Den Blattwinkel stellt der "
                     + "Autopilot selbst: KAL und Aktionsgruppen, die ihn ändern, solange nicht benutzen. Neigung und Kurs halten die "
                     + "Reaktionsräder, sie brauchen Strom. Flug zu einem Punkt und andere Bauarten gibt es noch nicht."),
                 new HelpSection("Flugzeug",
@@ -2192,9 +2192,9 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Hélicoptère",
                     "La vue « Hélicoptère » de l'onglet « Transport ». Pour l'instant seulement pour un hélicoptère coaxial Breaking "
                     + "Ground : deux rotors sur le même axe et des roues de réaction. Posez-le, saisissez « Hauteur, m » et appuyez sur "
-                    + "« Décoller » : le pilote allume les moteurs, débloque les rotors, les lance et déploie les pales, essaie quelques "
+                    + "« Décoller » : le pilote allume les moteurs, débloque les rotors et desserre leurs freins, les lance et déploie les pales, essaie quelques "
                     + "secondes au sol leurs angles, puis monte et reste en vol stationnaire au-dessus du départ. « Atterrir » le ramène "
-                    + "au même endroit, coupe la poussée après le contact, arrête les rotors et remet les pales. « Arrêter » dans la petite fenêtre fait aussi atterrir. L'angle "
+                    + "au même endroit, coupe la poussée après le contact, freine les rotors jusqu'à l'arrêt et remet les pales. « Arrêter » dans la petite fenêtre fait aussi atterrir. L'angle "
                     + "des pales est réglé par le pilote : ne touchez pas entre-temps aux KAL et aux groupes d'actions qui le changent. "
                     + "Les roues de réaction tiennent l'inclinaison et le cap et consomment de l'électricité. Le vol vers un point et "
                     + "les autres configurations n'existent pas encore."),
@@ -2648,9 +2648,9 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Helicóptero",
                     "La vista «Helicóptero» de la pestaña «Transporte». Por ahora solo para un helicóptero coaxial de Breaking Ground: "
                     + "dos rotores en un mismo eje y ruedas de reacción. Póngalo en el suelo, escriba «Altura, m» y pulse «Despegar»: el "
-                    + "piloto enciende los motores, desbloquea los rotores, los hace girar y despliega las palas, prueba unos segundos "
+                    + "piloto enciende los motores, desbloquea los rotores y suelta sus frenos, los hace girar y despliega las palas, prueba unos segundos "
                     + "en tierra sus ángulos, sube y se queda en vuelo estacionario sobre el punto de salida. «Aterrizar» lo baja al "
-                    + "mismo sitio, quita el empuje tras tocar tierra, detiene los rotores y devuelve las palas. «Detener» en la ventana pequeña también aterriza. El ángulo de "
+                    + "mismo sitio, quita el empuje tras tocar tierra, frena los rotores hasta detenerlos y devuelve las palas. «Detener» en la ventana pequeña también aterriza. El ángulo de "
                     + "las palas lo pone el piloto: no use entretanto KAL ni grupos de acción que lo cambien. Las ruedas de reacción "
                     + "mantienen la inclinación y el rumbo y gastan carga. El vuelo a un punto y otras configuraciones aún no están."),
                 new HelpSection("Avión",
@@ -3102,9 +3102,9 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Elicottero",
                     "La vista «Elicottero» della scheda «Trasporto». Per ora solo per un elicottero coassiale di Breaking Ground: due "
                     + "rotori sullo stesso asse e ruote di reazione. Posatelo a terra, inserite «Altezza, m» e premete «Decolla»: "
-                    + "l'autopilota accende i motori, sblocca i rotori, li avvia e apre le pale, prova per qualche secondo a terra i "
+                    + "l'autopilota accende i motori, sblocca i rotori e ne toglie i freni, li avvia e apre le pale, prova per qualche secondo a terra i "
                     + "loro angoli, poi sale e resta in volo stazionario sopra la partenza. «Atterra» lo riporta nello stesso posto, "
-                    + "toglie la spinta dopo il contatto, ferma i rotori e rimette le pale. «Ferma» nella finestra piccola fa pure atterrare. L'angolo delle pale lo imposta "
+                    + "toglie la spinta dopo il contatto, frena i rotori fino a fermarli e rimette le pale. «Ferma» nella finestra piccola fa pure atterrare. L'angolo delle pale lo imposta "
                     + "l'autopilota: nel frattempo non usate KAL o gruppi d'azione che lo cambiano. Inclinazione e rotta le tengono le "
                     + "ruote di reazione, che consumano carica. Il volo verso un punto e altre configurazioni non ci sono ancora."),
                 new HelpSection("Aereo",
@@ -3530,9 +3530,9 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Helicóptero",
                     "A visão “Helicóptero” da aba “Transporte”. Por enquanto só para um helicóptero coaxial do Breaking Ground: dois "
                     + "rotores no mesmo eixo e rodas de reação. Coloque-o no solo, digite “Altura, m” e aperte “Decolar”: o piloto liga "
-                    + "os motores, destrava os rotores, gira-os e abre as pás, testa por alguns segundos no solo os ângulos delas, "
-                    + "depois sobe e paira sobre o ponto de partida. “Pousar” o desce no mesmo lugar, tira o empuxo após o toque, para "
-                    + "os rotores e devolve as pás. "
+                    + "os motores, destrava os rotores e solta os freios, gira-os e abre as pás, testa por alguns segundos no solo os ângulos delas, "
+                    + "depois sobe e paira sobre o ponto de partida. “Pousar” o desce no mesmo lugar, tira o empuxo após o toque, freia "
+                    + "os rotores até parar e devolve as pás. "
                     + "“Parar” na janela pequena também pousa. O ângulo das pás é do piloto: enquanto isso não use KAL nem grupos de "
                     + "ação que o mudem. As rodas de reação mantêm inclinação e rumo e gastam carga. Voar até um ponto e outras "
                     + "configurações ainda não existem."),
@@ -3901,8 +3901,8 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("ヘリコプター",
                     "「乗り物」タブの「ヘリコプター」表示。今のところ Breaking Ground の同軸反転式ヘリコプター（同じ軸の2つのローターと"
                     + "リアクションホイール）だけに対応します。地面に置き、「高さ (m)」を入力して「離陸」を押します。オートパイロットがモーターを入れ、"
-                    + "ローターのロックを外して回し、ブレードを展開し、地上で数秒間ブレードの角度を試してから上昇し、出発点の上でホバリングします。"
-                    + "「着陸」は同じ場所に降ろし、接地後に推力を抜き、ローターを止めてブレードを元に戻します。小さいウィンドウの「停止」も着陸です。ブレードの角度はオートパイロットが決めるので、"
+                    + "ローターのロックとブレーキを解除して回し、ブレードを展開し、地上で数秒間ブレードの角度を試してから上昇し、出発点の上でホバリングします。"
+                    + "「着陸」は同じ場所に降ろし、接地後に推力を抜き、ブレーキでローターを止めてブレードを元に戻します。小さいウィンドウの「停止」も着陸です。ブレードの角度はオートパイロットが決めるので、"
                     + "その間はそれを変える KAL やアクショングループを使わないでください。傾きと方位はリアクションホイールが保ち、電力を使います。"
                     + "地点への飛行と他の方式はまだありません。"),
                 new HelpSection("飛行機",
@@ -4192,8 +4192,8 @@ namespace KerbNavigator.Maneuvers
                     + "刹车。"),
                 new HelpSection("直升机",
                     "“载具”标签中的“直升机”视图。目前只支持 Breaking Ground 的共轴直升机：同一轴上的两个旋翼加反作用轮。"
-                    + "停在地面上，填写“高度（米）”后按“起飞”：自动驾驶会打开电机、解开旋翼锁、让旋翼转起来并展开桨叶，在地面用几秒试桨叶角度，"
-                    + "然后上升并在出发点上方悬停。“降落”让它回到原处，接地后撤掉推力、停下旋翼并复原桨叶。小窗口里的“停止”同样是降落。桨叶角度由自动驾驶控制，期间不要用会改变它的 KAL 或动作组。"
+                    + "停在地面上，填写“高度（米）”后按“起飞”：自动驾驶会打开电机、解开旋翼锁和刹车、让旋翼转起来并展开桨叶，在地面用几秒试桨叶角度，"
+                    + "然后上升并在出发点上方悬停。“降落”让它回到原处，接地后撤掉推力、刹停旋翼并复原桨叶。小窗口里的“停止”同样是降落。桨叶角度由自动驾驶控制，期间不要用会改变它的 KAL 或动作组。"
                     + "俯仰和航向由反作用轮保持，需要电力。飞往某点和其他旋翼布局还没有。"),
                 new HelpSection("飞机",
                     "“载具”子标签页的“飞机”视图。自动驾驶仪正在开发中，目前这里只有这段说明，没有按钮。设想：飞机从跑道起飞、保持设定的高度和航向、飞往某点并降落。"),
