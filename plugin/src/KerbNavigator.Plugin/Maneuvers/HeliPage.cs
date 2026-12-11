@@ -10,10 +10,12 @@ namespace KerbNavigator.Maneuvers
 {
     /// <summary>
     /// Вид «Вертолёт» подвкладки «Транспорт» (2026-12-11): «Взлететь» только поднимает и вешает над местом взлёта,
-    /// «Лететь» ведёт по точкам, «Сесть» садит. До этого «Взлететь» при заполненной точке сразу улетала, и это
-    /// оказалось неожиданным (замечание автора в тот же день). Точки - как у ровера: поля и список, пройденные из
-    /// списка уходят. Отрисовка ставит намерения, применяет их <see cref="Update"/>, как и вся вкладка. «Остановить»
-    /// компактного окна - та же «Сесть»: выключить автопилот в воздухе - уронить.
+    /// «Лететь» ведёт по точкам, «Стоп» тормозит и вешает на месте, «Сесть» садит. Кнопки видны всегда, активны те,
+    /// что сейчас что-то сделают: на земле - только «Взлететь» (замечание автора). До этого «Взлететь» при заполненной
+    /// точке сразу улетала, и это оказалось неожиданным (замечание автора в тот же день). Точки - как у ровера: поля и
+    /// список, пройденные из списка уходят. «Остановить» компактного окна - та же «Стоп», как у ровера, а рядом там
+    /// «Сесть»: прежде она сажала, потому что «Стоп» ещё не было, а выключить автопилот в воздухе - уронить (вопрос
+    /// автора). Отрисовка ставит намерения, применяет их <see cref="Update"/>, как и вся вкладка.
     /// </summary>
     internal sealed class HeliPage : ICompactPage
     {
@@ -42,7 +44,7 @@ namespace KerbNavigator.Maneuvers
         private string _latitude = string.Empty;
         private string _longitude = string.Empty;
         private string _targetName;
-        private bool _canPick, _pendingPick, _pendingFromTarget, _pendingFly, _pendingAdd, _pendingClear;
+        private bool _canPick, _pendingPick, _pendingFromTarget, _pendingFly, _pendingStop, _pendingAdd, _pendingClear;
         private int _pendingRemove = -1;
         private string _height = "10";
         private string _seen = string.Empty;
@@ -81,13 +83,38 @@ namespace KerbNavigator.Maneuvers
             get { return _status; }
         }
 
+        /// <summary>«Остановить» компактного окна: в воздухе - «Стоп», на раскрутке - отмена взлёта.</summary>
         public void StopUnderway()
         {
-            _pilot.Land();
+            if (_pilot.CanFly)
+            {
+                _pilot.Stop();
+            }
+            else
+            {
+                _pilot.Land();
+            }
         }
 
         public void DrawCompactExtras(float width, WindowStyles styles)
         {
+            bool was = GUI.enabled;
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            DrawLand(styles, was);
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+            GUI.enabled = was;
+        }
+
+        /// <summary>«Сесть» активна и на раскрутке: ею отменяют взлёт.</summary>
+        private void DrawLand(WindowStyles styles, bool was)
+        {
+            GUI.enabled = was && Underway && _pilot.Stage != HeliStage.Land && _pilot.Stage != HeliStage.Settle
+                && _pilot.Stage != HeliStage.SpinDown;
+            if (GUILayout.Button(T("heliLand"), styles.Button))
+            {
+                _buttons.PressStop();
+            }
         }
 
         /// <summary>Автопилот и надписи - каждый кадр, при любом состоянии окна.</summary>
@@ -95,7 +122,7 @@ namespace KerbNavigator.Maneuvers
         {
             if (_buttons.TakeStop(Underway))
             {
-                StopUnderway();
+                _pilot.Land();
             }
             _pilot.Run();
             _status = _pilot.Running ? Status() : null;
@@ -107,7 +134,7 @@ namespace KerbNavigator.Maneuvers
             _buttons.Forget();
             _message = null;
             _picker.Reset();
-            _pendingPick = _pendingFromTarget = _pendingFly = _pendingAdd = _pendingClear = false;
+            _pendingPick = _pendingFromTarget = _pendingFly = _pendingStop = _pendingAdd = _pendingClear = false;
             _pendingRemove = -1;
         }
 
@@ -207,6 +234,11 @@ namespace KerbNavigator.Maneuvers
                 _pendingFly = false;
                 Fly();
             }
+            if (_pendingStop)
+            {
+                _pendingStop = false;
+                _pilot.Stop();
+            }
             if (_buttons.TakeStart(Underway))
             {
                 TakeOff(busy);
@@ -236,6 +268,7 @@ namespace KerbNavigator.Maneuvers
                 if (ParsePoint(out point))
                 {
                     _route.Add(point);
+                    _pilot.Add(point);
                     _latitude = string.Empty;
                     _longitude = string.Empty;
                     _message = null;
@@ -249,6 +282,7 @@ namespace KerbNavigator.Maneuvers
             {
                 if (_pendingRemove < _route.Count)
                 {
+                    _pilot.Remove(_route[_pendingRemove]);
                     _route.RemoveAt(_pendingRemove);
                 }
                 _pendingRemove = -1;
@@ -257,6 +291,10 @@ namespace KerbNavigator.Maneuvers
             {
                 _pendingClear = false;
                 _route.Clear();
+                if (_pilot.Moving)
+                {
+                    _pilot.Stop();
+                }
             }
         }
 
@@ -428,23 +466,21 @@ namespace KerbNavigator.Maneuvers
             {
                 _buttons.PressStart();
             }
-            // «Лететь» видна всегда и бледна на земле: так порядок «взлететь, потом лететь» читается с кнопок.
-            GUI.enabled = was && _pilot.CanFly;
+            GUI.enabled = was && _pilot.CanFly && !_pilot.Moving;
             if (GUILayout.Button(T("heliFlyTo"), styles.Button))
             {
                 _pendingFly = true;
             }
-            GUI.enabled = was;
-            if (Underway)
+            GUI.enabled = was && _pilot.CanFly && (_pilot.Moving || _pilot.Stage == HeliStage.Land);
+            if (GUILayout.Button(T("heliStop"), styles.Button))
             {
-                if (GUILayout.Button(T("heliLand"), styles.Button))
-                {
-                    _buttons.PressStop();
-                }
-                if (GUILayout.Button(T("collapse"), styles.Button))
-                {
-                    _collapse();
-                }
+                _pendingStop = true;
+            }
+            DrawLand(styles, was);
+            GUI.enabled = was;
+            if (Underway && GUILayout.Button(T("collapse"), styles.Button))
+            {
+                _collapse();
             }
             GUILayout.FlexibleSpace();
             ManeuversTab.DrawClose(styles, host);
@@ -475,11 +511,22 @@ namespace KerbNavigator.Maneuvers
                 case HeliStage.CalibrateStep:
                     return T("heliCalibrating");
                 case HeliStage.Land:
+                    // Садимся там, где встали: сколько до точки в десятках километров, тут ни к чему.
+                    if (_pilot.ToPoint && _pilot.Away > 20.0)
+                    {
+                        return string.Format(CultureInfo.InvariantCulture, T("heliLandingHere"), _pilot.Height);
+                    }
                     key = _pilot.ToPoint ? "heliLandingPoint" : "heliLanding";
                     break;
                 case HeliStage.Settle:
                     return T("heliSettling");
                 default:
+                    if (_pilot.Stopped)
+                    {
+                        return _pilot.Standing
+                            ? string.Format(CultureInfo.InvariantCulture, T("heliStopped"), _pilot.Height)
+                            : string.Format(CultureInfo.InvariantCulture, T("heliBraking"), _pilot.Speed, _pilot.Height);
+                    }
                     if (_pilot.ToPoint)
                     {
                         return _pilot.Away > 5.0

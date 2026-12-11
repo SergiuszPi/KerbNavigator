@@ -217,7 +217,7 @@ namespace KerbNavigator.Domain.Maneuvers
         private double _time;
         private double _wanted;
         private double _integral, _integralX, _integralZ, _cruiseX, _cruiseZ;
-        private bool _halted;
+        private bool _halted, _stopping;
         private double _holdX, _holdZ;
         private double _grounded;
         private double _settleLift;
@@ -255,12 +255,35 @@ namespace KerbNavigator.Domain.Maneuvers
             return _angles[rotor];
         }
 
+        /// <summary>«Стоп»: после него ход уже погашен и аппарат висит на месте.</summary>
+        public bool Standing
+        {
+            get { return _stopping && _halted; }
+        }
+
+        /// <summary>
+        /// «Стоп» (2026-12-11, просьба автора): погасить ход и висеть там, где встал, на заданной высоте. Посадку
+        /// тоже прерывает.
+        /// </summary>
+        public void Stop()
+        {
+            if (Stage == HeliStage.Fly || Stage == HeliStage.Land)
+            {
+                _stopping = true;
+                _halted = false;
+                if (Stage == HeliStage.Land)
+                {
+                    Enter(HeliStage.Fly);
+                }
+            }
+        }
+
         /// <summary>«Сесть»: в воздухе - снижаться, ещё на земле - остановить винты и закончить.</summary>
         public void Land()
         {
             if (Stage == HeliStage.Fly)
             {
-                _halted = false;
+                _halted = _stopping = false;
                 Enter(_airborne ? HeliStage.Land : HeliStage.Settle);
             }
             else if (Stage == HeliStage.SpinUp || Stage == HeliStage.CalibrateZero || Stage == HeliStage.CalibrateStep)
@@ -269,9 +292,10 @@ namespace KerbNavigator.Domain.Maneuvers
             }
         }
 
-        /// <summary>Назначили новую точку, пока садились: лететь дальше.</summary>
+        /// <summary>Назначили точки: из посадки и после «Стоп» - лететь дальше.</summary>
         public void Resume()
         {
+            _stopping = false;
             if (Stage == HeliStage.Land)
             {
                 Enter(HeliStage.Fly);
@@ -314,23 +338,15 @@ namespace KerbNavigator.Domain.Maneuvers
                     return new HeliOutput();
 
                 case HeliStage.Fly:
+                    if (_stopping)
+                    {
+                        Halt(ref state);
+                    }
                     return Drive(dt, state, rotors, Climb(Floor(state) + TargetHeight - state.Height));
 
                 case HeliStage.Land:
-                    // Сначала погасить скорость: сесть на ходу - опрокинуться. Без точки садимся над стартом.
-                    if (!_halted && (state.Cruise <= 0.0 || Drift(state) < Halted))
-                    {
-                        _halted = true;
-                        _holdX = state.Cruise > 0.0 ? state.X : 0.0;
-                        _holdZ = state.Cruise > 0.0 ? state.Z : 0.0;
-                    }
-                    if (_halted)
-                    {
-                        // Встали - дальше это обычное висение над этим местом.
-                        state.X -= _holdX;
-                        state.Z -= _holdZ;
-                        state.Cruise = 0.0;
-                    }
+                    // Сначала погасить скорость: сесть на ходу - опрокинуться.
+                    Halt(ref state);
                     double above = state.Height - state.Ground;
                     _grounded = state.Landed || (Math.Abs(above) < 0.15 && Math.Abs(state.VerticalSpeed) < 0.2)
                         ? _grounded + dt : 0.0;
@@ -359,6 +375,27 @@ namespace KerbNavigator.Domain.Maneuvers
 
                 default:
                     return new HeliOutput();
+            }
+        }
+
+        /// <summary>
+        /// «Сесть» и «Стоп»: пока ход не погашен, ничего не меняет; встали - дальше это обычное висение над этим
+        /// местом, и путь впереди больше не в счёт. Без точки висим над стартом.
+        /// </summary>
+        private void Halt(ref HeliState state)
+        {
+            if (!_halted && (state.Cruise <= 0.0 || Drift(state) < Halted))
+            {
+                _halted = true;
+                _holdX = state.Cruise > 0.0 ? state.X : 0.0;
+                _holdZ = state.Cruise > 0.0 ? state.Z : 0.0;
+            }
+            if (_halted)
+            {
+                state.X -= _holdX;
+                state.Z -= _holdZ;
+                state.Cruise = state.Rest = 0.0;
+                state.Ahead = null;
             }
         }
 
@@ -542,7 +579,7 @@ namespace KerbNavigator.Domain.Maneuvers
         private void Lean(double dt, HeliState state, ref HeliOutput output)
         {
             double away = Away(state);
-            if (Stage == HeliStage.Land && !_halted)
+            if ((Stage == HeliStage.Land || _stopping) && !_halted)
             {
                 // Гасим скорость: накопленное на разгоне и в пути тут только мешает.
                 _integralX = _integralZ = _cruiseX = _cruiseZ = 0.0;

@@ -149,6 +149,29 @@ namespace KerbNavigator.Checks
             Chain("здание 40 м за поворотом, 20 м/с", With(Route(20.0, 300, 0, 300, 300),
                 m => m.Ground2 = (x, z) => z > 50.0 && z < 80.0 ? 40.0 : 0.0), 0.0);
 
+            Console.WriteLine("  «Стоп»");
+            Stop("10 м/с", To(600.0, 0.0, 10.0), 25.0);
+            Stop("20 м/с", To(1500.0, 0.0, 20.0), 70.0);
+            Stop("30 м/с", To(2500.0, 0.0, 30.0), 140.0);
+            // Гора далеко впереди: вставшему она не помеха, набирать под неё высоту незачем.
+            Stop("гора 40 м в полукилометре", With(To(1000.0, 0.0, 10.0),
+                m => m.Terrain = x => 40.0 * Math.Max(0.0, Math.Min(1.0, Math.Min((x - 450.0) / 60.0, (700.0 - x) / 60.0)))), 25.0);
+            var held = To(1500.0, 0.0, 20.0);
+            var pause = new HeliFlight(2, 10.0);
+            held.Run(pause, 40.0, double.MaxValue);
+            pause.Land();
+            held.Run(pause, 8.0, double.MaxValue);
+            pause.Stop();
+            held.Stopped = true;
+            held.Run(pause, 40.0, double.MaxValue);
+            True("«Стоп» из посадки прерывает её: висит на 10 м", pause.Stage == HeliStage.Fly && pause.Standing
+                && Math.Abs(held.Height - 10.0) < 0.5);
+            double stood = held.X;
+            pause.Land();
+            HeliStage down = held.Run(pause, 60.0, double.MaxValue);
+            True("«Сесть» после «Стоп» садит на месте", down == HeliStage.Done && held.TouchSpeed < 1.0
+                && Math.Abs(held.X - stood) < 1.5);
+
             Console.WriteLine("  «Сесть» на ходу");
             Brake("10 м/с", To(600.0, 0.0, 10.0), 25.0);
             Brake("20 м/с", To(1500.0, 0.0, 20.0), 70.0);
@@ -252,6 +275,31 @@ namespace KerbNavigator.Checks
             True(name + ": висит на 10 м у последней и садится", left < 1.0 && Math.Abs(above - 10.0) < 0.5
                 && stage == HeliStage.Done && model.TouchSpeed < 1.0
                 && Math.Abs(model.X - lastX) < 1.5 && Math.Abs(model.Z - lastZ) < 1.5);
+        }
+
+        /// <summary>«Стоп» посреди пути: встать, висеть, потом «Лететь» дальше или «Сесть».</summary>
+        private static void Stop(string name, HeliFlightModel model, double furthest)
+        {
+            var flight = new HeliFlight(2, 10.0);
+            model.Run(flight, 40.0, double.MaxValue);
+            double from = model.X, speed = model.VelocityX;
+            flight.Stop();
+            model.Stopped = true;
+            model.Run(flight, 40.0, double.MaxValue);
+            double at = model.X;
+            model.Run(flight, 20.0, double.MaxValue);
+            double above = model.Height - model.Ground, moved = Math.Abs(model.X - at);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "    {0}: нажали на {1:0.0} м/с, встал в {2:0.0} м дальше, за следующие 20 с сместился на {3:0.00} м, высота {4:0.0} м",
+                name, speed, at - from, moved, above));
+            True(name + ": встаёт не дальше " + furthest + " м", at - from < furthest);
+            True(name + ": висит на месте на 10 м", flight.Standing && flight.Stage == HeliStage.Fly && moved < 1.5
+                && Math.Abs(model.VelocityX) < 0.3 && Math.Abs(above - 10.0) < 0.5);
+            flight.Resume();
+            model.Stopped = false;
+            True(name + ": «Лететь» - больше не стоит", !flight.Standing);
+            model.Run(flight, 150.0, double.MaxValue);
+            True(name + ": долетает до точки", model.Away < 1.0 && !model.Crashed);
         }
 
         /// <summary>«Сесть» посреди пути: погасить скорость и сесть там, где встал.</summary>

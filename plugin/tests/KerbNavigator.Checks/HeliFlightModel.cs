@@ -69,6 +69,9 @@ namespace KerbNavigator.Checks
         /// <summary>Рельеф по X и Z вместо <see cref="Terrain"/>.</summary>
         public Func<double, double, double> Ground2;
 
+        /// <summary>Нажали «Стоп»: как пилот, к следующей точке не переходим.</summary>
+        public bool Stopped;
+
         /// <summary>Въехал в склон или стену.</summary>
         public bool Crashed;
 
@@ -194,7 +197,7 @@ namespace KerbNavigator.Checks
                         Radius = Radius * Seen,
                     };
                 }
-                if (flight.Stage == HeliStage.Fly && Cruise > 0.0)
+                if (flight.Stage == HeliStage.Fly && Cruise > 0.0 && !Stopped)
                 {
                     Advance();
                 }

@@ -38,7 +38,7 @@ namespace KerbNavigator.Maneuvers
         // Цепочка точек, к какой по счёту летим и скорость; без точек _cruise 0.
         private readonly List<RoverPoint> _route = new List<RoverPoint>();
         private int _index;
-        private bool _arrived;
+        private bool _arrived, _stopped;
         private double _cruise, _rest;
 
         // Земля на старте над уровнем моря и последний замер пути.
@@ -110,7 +110,7 @@ namespace KerbNavigator.Maneuvers
             _vessel = vessel;
             _cruise = _rest = 0.0;
             _index = 0;
-            _arrived = false;
+            _arrived = _stopped = false;
             _route.Clear();
             _under = 0.0;
             _ahead = null;
@@ -149,7 +149,7 @@ namespace KerbNavigator.Maneuvers
             _route.Clear();
             _route.AddRange(route);
             _index = 0;
-            _arrived = false;
+            _arrived = _stopped = false;
             _cruise = speed;
             _scanAt = double.NegativeInfinity;
             _flight.Resume();
@@ -163,6 +163,74 @@ namespace KerbNavigator.Maneuvers
         public bool CanFly
         {
             get { return _flight != null && (Stage == HeliStage.Fly || Stage == HeliStage.Land); }
+        }
+
+        /// <summary>Идём по точкам: «Лететь» уже нажата, и ещё не прилетели, не встали и не садимся.</summary>
+        public bool Moving
+        {
+            get { return _flight != null && ToPoint && Stage == HeliStage.Fly && !_stopped && !_arrived; }
+        }
+
+        /// <summary>Нажали «Стоп»; <see cref="Standing"/> - ход уже погашен.</summary>
+        public bool Stopped
+        {
+            get { return _flight != null && _stopped && Stage == HeliStage.Fly; }
+        }
+
+        public bool Standing
+        {
+            get { return _flight != null && _flight.Standing; }
+        }
+
+        /// <summary>«Стоп»: погасить ход и висеть; посадку тоже прерывает.</summary>
+        public void Stop()
+        {
+            if (CanFly)
+            {
+                _flight.Stop();
+                _stopped = true;
+                Log("стоп");
+            }
+        }
+
+        // Список точек в полёте - это маршрут: «Лететь» на это время бледная, поэтому правка действует сразу.
+
+        public void Add(RoverPoint point)
+        {
+            if (Moving)
+            {
+                _route.Add(point);
+                _scanAt = double.NegativeInfinity;
+                Log(string.Format(CultureInfo.InvariantCulture, "точка добавлена в полёте, всего {0}", _route.Count));
+            }
+        }
+
+        /// <summary>Убрали точку из списка: её не летим, а если лететь больше не к чему - встаём.</summary>
+        public void Remove(RoverPoint point)
+        {
+            if (!Moving)
+            {
+                return;
+            }
+            for (int i = _index; i < _route.Count; i++)
+            {
+                if (_route[i].Latitude != point.Latitude || _route[i].Longitude != point.Longitude)
+                {
+                    continue;
+                }
+                if (_route.Count - _index == 1)
+                {
+                    // Цель оставляем на месте: от неё домен отсчитывает точку, где встал.
+                    Stop();
+                }
+                else
+                {
+                    _route.RemoveAt(i);
+                    _scanAt = double.NegativeInfinity;
+                    Log(string.Format(CultureInfo.InvariantCulture, "точка убрана в полёте, осталось {0}", _route.Count - _index));
+                }
+                return;
+            }
         }
 
         /// <summary>Летим по точкам: надписи и расстояния - от них, а не от старта.</summary>
@@ -351,7 +419,7 @@ namespace KerbNavigator.Maneuvers
             double pass = 0.0;
             if (ToPoint)
             {
-                if (Stage == HeliStage.Fly && _index < _route.Count - 1 && HeliRoute.Reached(Distance(_route[_index]), Speed))
+                if (Stage == HeliStage.Fly && !_stopped && _index < _route.Count - 1 && HeliRoute.Reached(Distance(_route[_index]), Speed))
                 {
                     _index++;
                     _scanAt = double.NegativeInfinity;
@@ -366,7 +434,7 @@ namespace KerbNavigator.Maneuvers
                 offset = -chord.normalized * (float)leg;
                 _rest = HeliRoute.Rest(_route, _index, body.Radius);
                 Away = leg + _rest;
-                if (Stage == HeliStage.Fly && _index == _route.Count - 1 && Away < 3.0 && Speed < 1.0)
+                if (Stage == HeliStage.Fly && !_stopped && _index == _route.Count - 1 && Away < 3.0 && Speed < 1.0)
                 {
                     _arrived = true;
                 }
