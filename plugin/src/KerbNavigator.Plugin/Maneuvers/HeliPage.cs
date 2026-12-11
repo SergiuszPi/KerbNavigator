@@ -13,9 +13,8 @@ namespace KerbNavigator.Maneuvers
     /// «Лететь» ведёт по точкам, «Стоп» тормозит и вешает на месте, «Сесть» садит. Кнопки видны всегда, активны те,
     /// что сейчас что-то сделают: на земле - только «Взлететь» (замечание автора). До этого «Взлететь» при заполненной
     /// точке сразу улетала, и это оказалось неожиданным (замечание автора в тот же день). Точки - как у ровера: поля и
-    /// список, пройденные из списка уходят. «Остановить» компактного окна - та же «Стоп», как у ровера, а рядом там
-    /// «Сесть»: прежде она сажала, потому что «Стоп» ещё не было, а выключить автопилот в воздухе - уронить (вопрос
-    /// автора). Отрисовка ставит намерения, применяет их <see cref="Update"/>, как и вся вкладка.
+    /// список, пройденные из списка уходят. «Лететь», «Стоп» и «Сесть» есть и в
+    /// компактном окне (просьба автора). Отрисовка ставит намерения, применяет их <see cref="Update"/>, как и вся вкладка.
     /// </summary>
     internal sealed class HeliPage : ICompactPage
     {
@@ -83,16 +82,14 @@ namespace KerbNavigator.Maneuvers
             get { return _status; }
         }
 
-        /// <summary>«Остановить» компактного окна: в воздухе - «Стоп», на раскрутке - отмена взлёта.</summary>
+        /// <summary>
+        /// Своей «Остановить» компактное окно вертолёту не рисует: там есть «Стоп», и она повторяла бы её. Метод - от интерфейса.
+        /// </summary>
         public void StopUnderway()
         {
-            if (_pilot.CanFly)
+            if (_pilot.CanFly && !_pilot.NoSignal)
             {
                 _pilot.Stop();
-            }
-            else
-            {
-                _pilot.Land();
             }
         }
 
@@ -100,17 +97,36 @@ namespace KerbNavigator.Maneuvers
         {
             bool was = GUI.enabled;
             GUILayout.BeginHorizontal(GUILayout.Width(width));
-            DrawLand(styles, was);
+            DrawFlightButtons(styles, was);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             GUI.enabled = was;
+            // «Взлететь» здесь нет: компактное окно открыто только в полёте, и она всегда была бы бледной (слово автора).
+            if (_message != null)
+            {
+                GUILayout.Label(T(_message), styles.MutedLabel, GUILayout.Width(width));
+            }
         }
 
-        /// <summary>«Сесть» активна и на раскрутке: ею отменяют взлёт.</summary>
-        private void DrawLand(WindowStyles styles, bool was)
+        /// <summary>
+        /// «Лететь», «Стоп», «Сесть» - в основном и компактном окне. Видны всегда, активны те, что сейчас что-то
+        /// сделают.
+        /// </summary>
+        private void DrawFlightButtons(WindowStyles styles, bool was)
         {
-            GUI.enabled = was && Underway && _pilot.Stage != HeliStage.Land && _pilot.Stage != HeliStage.Settle
-                && _pilot.Stage != HeliStage.SpinDown;
+            GUI.enabled = was && _pilot.CanFly && !_pilot.Moving && !_pilot.NoSignal;
+            if (GUILayout.Button(T("heliFlyTo"), styles.Button))
+            {
+                _pendingFly = true;
+            }
+            GUI.enabled = was && _pilot.CanFly && !_pilot.NoSignal && (_pilot.Moving || _pilot.Stage == HeliStage.Land);
+            if (GUILayout.Button(T("heliStop"), styles.Button))
+            {
+                _pendingStop = true;
+            }
+            // «Сесть» активна и на раскрутке: ею отменяют взлёт. Над водой и склоном - тоже: второе нажатие сажает.
+            GUI.enabled = was && Underway && (_pilot.Stage != HeliStage.Land || _pilot.Refused && !_pilot.NoSignal)
+                && _pilot.Stage != HeliStage.Settle && _pilot.Stage != HeliStage.SpinDown;
             if (GUILayout.Button(T("heliLand"), styles.Button))
             {
                 _buttons.PressStop();
@@ -466,17 +482,7 @@ namespace KerbNavigator.Maneuvers
             {
                 _buttons.PressStart();
             }
-            GUI.enabled = was && _pilot.CanFly && !_pilot.Moving;
-            if (GUILayout.Button(T("heliFlyTo"), styles.Button))
-            {
-                _pendingFly = true;
-            }
-            GUI.enabled = was && _pilot.CanFly && (_pilot.Moving || _pilot.Stage == HeliStage.Land);
-            if (GUILayout.Button(T("heliStop"), styles.Button))
-            {
-                _pendingStop = true;
-            }
-            DrawLand(styles, was);
+            DrawFlightButtons(styles, was);
             GUI.enabled = was;
             if (Underway && GUILayout.Button(T("collapse"), styles.Button))
             {
@@ -501,6 +507,15 @@ namespace KerbNavigator.Maneuvers
         private string Status()
         {
             string key;
+            if (_pilot.Refused)
+            {
+                string water = _pilot.Surface == HeliSurface.Water ? "heliOverWater" : "heliOverSlope";
+                return (_pilot.NoSignal ? T("heliSignalLost") + " " : string.Empty) + T(water);
+            }
+            if (_pilot.NoSignal && _pilot.CanFly)
+            {
+                return T("heliSignalLost");
+            }
             switch (_pilot.Stage)
             {
                 case HeliStage.SpinUp:

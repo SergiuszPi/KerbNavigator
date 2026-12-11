@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using CommNet;
 using KerbNavigator.Domain.Launch;
 using KerbNavigator.Domain.Maneuvers;
 using KerbNavigator.Ui;
@@ -39,6 +40,11 @@ namespace KerbNavigator.Maneuvers
         private readonly List<RoverPoint> _route = new List<RoverPoint>();
         private int _index;
         private bool _arrived, _stopped;
+
+        // Посадить, даже если негде; с какого времени нет связи и садились ли уже из-за этого.
+        private bool _forced, _lostLanded;
+        private double _lostAt;
+        private HeliSurface _surface;
         private double _cruise, _rest;
 
         // Земля на старте над уровнем моря и последний замер пути.
@@ -78,6 +84,10 @@ namespace KerbNavigator.Maneuvers
             {
                 return "heliNotLanded";
             }
+            if (SignalLost(vessel))
+            {
+                return "heliNoSignal";
+            }
             Vector3 up = Up(vessel);
             Vector3 x = Vector3.ProjectOnPlane(vessel.ReferenceTransform.right, up).normalized;
             Vector3 z = Vector3.Cross(x, up);
@@ -111,6 +121,10 @@ namespace KerbNavigator.Maneuvers
             _cruise = _rest = 0.0;
             _index = 0;
             _arrived = _stopped = false;
+            _forced = _lostLanded = false;
+            _lostAt = -1.0;
+            _surface = HeliSurface.Land;
+            NoSignal = false;
             _route.Clear();
             _under = 0.0;
             _ahead = null;
@@ -149,7 +163,7 @@ namespace KerbNavigator.Maneuvers
             _route.Clear();
             _route.AddRange(route);
             _index = 0;
-            _arrived = _stopped = false;
+            _arrived = _stopped = _forced = false;
             _cruise = speed;
             _scanAt = double.NegativeInfinity;
             _flight.Resume();
@@ -189,6 +203,7 @@ namespace KerbNavigator.Maneuvers
             {
                 _flight.Stop();
                 _stopped = true;
+                _forced = false;
                 Log("стоп");
             }
         }
@@ -299,6 +314,15 @@ namespace KerbNavigator.Maneuvers
                 return;
             }
             _scanAt = time;
+            if (Stage == HeliStage.Land)
+            {
+                HeliSurface surface = HeliGround.Surface(_vessel);
+                if (surface != _surface)
+                {
+                    Log("под нами: " + (surface == HeliSurface.Water ? "вода" : surface == HeliSurface.Slope ? "склон" : "ровно"));
+                }
+                _surface = surface;
+            }
             // Без точки - висение над стартом: земля нужна только посадке, чтобы заметить касание на склоне.
             _under = HeliGround.Altitude(_vessel, _vessel.latitude, _vessel.longitude, _vessel.altitude) - _startGround;
             _ahead = ToPoint
@@ -313,9 +337,76 @@ namespace KerbNavigator.Maneuvers
         {
             if (_flight != null)
             {
+                // «Сесть» второй раз, пока висим над водой или склоном: садиться всё равно.
+                _forced = Refused;
                 _flight.Land();
-                Log("садимся");
+                Log(_forced ? "садимся всё равно" : "садимся");
             }
+        }
+
+        private const double LostDelay = 5.0, LowCharge = 0.15;
+
+        /// <summary>Беспилотный аппарат без связи с центром управления: игрок им не правит.</summary>
+        public bool NoSignal { get; private set; }
+
+        /// <summary>Садимся, но под нами негде - висим; что именно под нами.</summary>
+        public bool Refused
+        {
+            get { return _flight != null && _flight.Refused; }
+        }
+
+        public HeliSurface Surface
+        {
+            get { return _surface; }
+        }
+
+        /// <summary>Как у ровера: с экипажем и без CommNet в сохранении связь не считается.</summary>
+        private static bool SignalLost(Vessel vessel)
+        {
+            if (!CommNetScenario.CommNetEnabled || vessel.GetCrewCount() > 0)
+            {
+                return false;
+            }
+            return vessel.Connection != null && !vessel.Connection.IsConnected;
+        }
+
+        /// <summary>
+        /// Шаг 7 (2026-12-11): нет связи <see cref="LostDelay"/> с - садимся там, где есть. Один раз за пропажу; связь
+        /// вернулась - посадка идёт, но «Стоп» и «Лететь» снова слушаются.
+        /// </summary>
+        private void WatchSignal()
+        {
+            NoSignal = SignalLost(_vessel);
+            if (!NoSignal)
+            {
+                _lostAt = -1.0;
+                _lostLanded = false;
+                return;
+            }
+            double time = Planetarium.GetUniversalTime();
+            if (_lostAt < 0.0)
+            {
+                _lostAt = time;
+            }
+            if (!_lostLanded && time - _lostAt >= LostDelay)
+            {
+                _lostLanded = true;
+                _flight.Land();
+                Log("нет связи: садимся на месте");
+            }
+            // Негде сесть, а заряд кончается: мягкая посадка в воду лучше падения.
+            if (!_forced && Refused && Charge() < LowCharge)
+            {
+                _forced = true;
+                Log("нет связи и мало заряда: садимся всё равно");
+            }
+        }
+
+        private double Charge()
+        {
+            double amount, max;
+            _vessel.GetConnectedResourceTotals(PartResourceLibrary.ElectricityHashcode, out amount, out max, true);
+            return max > 0.0 ? amount / max : 1.0;
         }
 
         /// <summary>Каждый кадр: активным стал другой аппарат или этот пропал - бросить.</summary>
@@ -446,6 +537,7 @@ namespace KerbNavigator.Maneuvers
                         - RoverMath.Bearing(_vessel.latitude, _vessel.longitude, to.Latitude, to.Longitude));
                 }
             }
+            WatchSignal();
             Scan();
             double raised = _vessel.altitude - _altitude;
             // Высота в окне и журнале с точкой - над землёй, без точки - от места старта.
@@ -458,6 +550,8 @@ namespace KerbNavigator.Maneuvers
                 AheadStart = HeliGround.Behind,
                 AheadStep = HeliGround.Step,
                 Cruise = _cruise,
+                // Над местом взлёта садимся, каким бы оно ни было: оттуда и взлетели.
+                Unfit = !_forced && _surface != HeliSurface.Land && Drift > 3.0,
                 Rest = _rest,
                 Pass = pass,
                 // Поток вдоль оси от горизонтального хода: наклонены по ходу - плюс, против (тормозим) - минус.

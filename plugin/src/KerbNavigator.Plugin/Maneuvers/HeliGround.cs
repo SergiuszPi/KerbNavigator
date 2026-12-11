@@ -5,6 +5,13 @@ using UnityEngine;
 
 namespace KerbNavigator.Maneuvers
 {
+    internal enum HeliSurface
+    {
+        Land,
+        Water,
+        Slope
+    }
+
     /// <summary>
     /// Что под вертолётом и впереди него (2026-12-11, перелёт к точке): рельеф тела и всё, во что можно врезаться.
     /// <c>CelestialBody.TerrainAltitude</c> не знает зданий и камней, а у них есть коллайдер, поэтому ещё луч сверху
@@ -53,6 +60,34 @@ namespace KerbNavigator.Maneuvers
                 }
             }
             return ground;
+        }
+
+        private const double Footprint = 3.0, SteepSlope = 12.0;
+
+        /// <summary>
+        /// Можно ли сесть под аппаратом: вода без палубы под лучом - нельзя, как и склон круче
+        /// <see cref="SteepSlope"/>° (по восьми замерам в <see cref="Footprint"/> м вокруг; край крыши тоже склон).
+        /// </summary>
+        public static HeliSurface Surface(Vessel vessel)
+        {
+            CelestialBody body = vessel.mainBody;
+            double latitude = vessel.latitude, longitude = vessel.longitude;
+            double middle = Altitude(vessel, latitude, longitude, vessel.altitude);
+            if (body.ocean && body.TerrainAltitude(latitude, longitude, true) < 0.0 && middle < 0.5)
+            {
+                return HeliSurface.Water;
+            }
+            double most = Footprint * Math.Tan(SteepSlope * Math.PI / 180.0);
+            for (int i = 0; i < 8; i++)
+            {
+                double atLatitude, atLongitude;
+                RoverMath.Ahead(latitude, longitude, 45.0 * i, Footprint, body.Radius, out atLatitude, out atLongitude);
+                if (Math.Abs(Altitude(vessel, atLatitude, atLongitude, vessel.altitude) - middle) > most)
+                {
+                    return HeliSurface.Slope;
+                }
+            }
+            return HeliSurface.Land;
         }
 
         /// <summary>

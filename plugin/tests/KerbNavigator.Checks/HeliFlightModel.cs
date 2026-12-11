@@ -72,6 +72,9 @@ namespace KerbNavigator.Checks
         /// <summary>Нажали «Стоп»: как пилот, к следующей точке не переходим.</summary>
         public bool Stopped;
 
+        /// <summary>Под аппаратом негде сесть.</summary>
+        public bool Unfit;
+
         /// <summary>Въехал в склон или стену.</summary>
         public bool Crashed;
 
@@ -214,6 +217,7 @@ namespace KerbNavigator.Checks
                     VelocityZ = VelocityZ,
                     Cruise = Cruise,
                     Ground = Ground,
+                    Unfit = Unfit,
                     Through = (VelocityX * TiltX + VelocityZ * TiltZ) / Math.Sqrt(1.0 + TiltX * TiltX + TiltZ * TiltZ),
                 };
                 if (Cruise > 0.0 && Away > 1e-3)

@@ -87,6 +87,9 @@ namespace KerbNavigator.Domain.Maneuvers
         /// </summary>
         public double Rest, Pass;
 
+        /// <summary>Под аппаратом вода или крутой склон: «Сесть» туда не садится, а висит.</summary>
+        public bool Unfit;
+
         /// <summary>Земля или постройка под аппаратом, м относительно земли на старте.</summary>
         public double Ground;
 
@@ -256,6 +259,9 @@ namespace KerbNavigator.Domain.Maneuvers
             return _angles[rotor];
         }
 
+        /// <summary>Садимся, но под нами негде: висим на заданной высоте (2026-12-11, шаг 7).</summary>
+        public bool Refused { get; private set; }
+
         /// <summary>«Стоп»: после него ход уже погашен и аппарат висит на месте.</summary>
         public bool Standing
         {
@@ -319,6 +325,7 @@ namespace KerbNavigator.Domain.Maneuvers
         public HeliOutput Step(double dt, HeliState state, HeliRotorState[] rotors)
         {
             _time += dt;
+            Refused = false;
             _airborne |= !state.Landed && state.Height - state.Ground > 0.3;
             switch (Stage)
             {
@@ -369,6 +376,12 @@ namespace KerbNavigator.Domain.Maneuvers
                         _settleLift = Math.Min(1.0, Lift(state, rotors));
                         Enter(HeliStage.Settle);
                         return Settle(dt, state, rotors);
+                    }
+                    // У самой земли поздно передумывать: уход вверх с касания опаснее самой посадки.
+                    if (_halted && state.Unfit && above > CommitHeight)
+                    {
+                        Refused = true;
+                        return Drive(dt, state, rotors, Climb(state.Ground + TargetHeight - state.Height));
                     }
                     return Drive(dt, state, rotors, _halted
                         ? -Math.Max(TouchSpeed, Math.Min(DescentSpeed, 0.3 * above))
@@ -426,6 +439,8 @@ namespace KerbNavigator.Domain.Maneuvers
             }
             return Climb(_keepAt - state.Height);
         }
+
+        private const double CommitHeight = 1.0;
 
         private void Enter(HeliStage stage)
         {

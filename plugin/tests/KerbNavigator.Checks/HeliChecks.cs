@@ -149,6 +149,29 @@ namespace KerbNavigator.Checks
             Chain("здание 40 м за поворотом, 20 м/с", With(Route(20.0, 300, 0, 300, 300),
                 m => m.Ground2 = (x, z) => z > 50.0 && z < 80.0 ? 40.0 : 0.0), 0.0);
 
+            Console.WriteLine("  Негде сесть");
+            var wet = To(600.0, 0.0, 10.0);
+            var over = new HeliFlight(2, 10.0);
+            wet.Run(over, 120.0, double.MaxValue);
+            wet.Unfit = true;
+            over.Land();
+            HeliStage held2 = wet.Run(over, 40.0, double.MaxValue);
+            True("над водой и склоном «Сесть» висит на 10 м", held2 == HeliStage.Land && over.Refused
+                && Math.Abs(wet.Height - wet.Ground - 10.0) < 0.5);
+            wet.Unfit = false;
+            wet.Run(over, 3.0, double.MaxValue);
+            wet.Unfit = true;
+            wet.Run(over, 30.0, double.MaxValue);
+            True("место испортилось на спуске: снова набирает 10 м", over.Refused && Math.Abs(wet.Height - wet.Ground - 10.0) < 0.5);
+            wet.Unfit = false;
+            for (int i = 0; i < 400 && wet.Height - wet.Ground > 0.8; i++)
+            {
+                wet.Run(over, 0.1, double.MaxValue);
+            }
+            wet.Unfit = true;
+            HeliStage near = wet.Run(over, 60.0, double.MaxValue);
+            True("ниже метра уже садится", near == HeliStage.Done && !over.Refused);
+
             Console.WriteLine("  «Стоп»");
             Stop("10 м/с", To(600.0, 0.0, 10.0), 25.0);
             Stop("20 м/с", To(1500.0, 0.0, 20.0), 70.0);

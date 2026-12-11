@@ -3466,7 +3466,8 @@ namespace KerbNavigator.Maneuvers
             GUILayout.Space(4f);
 
             GUILayout.BeginHorizontal(GUILayout.Width(width));
-            if (GUILayout.Button(T("stop"), styles.Button))
+            // У вертолёта свои кнопки полёта ниже, и «Остановить» повторяла бы «Стоп» (2026-12-11).
+            if (!(page is HeliPage) && GUILayout.Button(T("stop"), styles.Button))
             {
                 _pendingStop = true;
             }
