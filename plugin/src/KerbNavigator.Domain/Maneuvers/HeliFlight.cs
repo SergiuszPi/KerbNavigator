@@ -43,6 +43,11 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Предел момента мотора, доля; у выключенного мотора 0.</summary>
         public double Torque;
+
+        /// <summary>
+        /// Расстояние от оси до точки лопасти, по скорости которой игра считает подъёмную силу, м; 0 - не знаем.
+        /// </summary>
+        public double Radius;
     }
 
     /// <summary>Аппарат на этом шаге. X и Z - любые взаимно перпендикулярные горизонтальные оси, одни и те же весь полёт.</summary>
@@ -67,8 +72,20 @@ namespace KerbNavigator.Domain.Maneuvers
         /// </summary>
         public double X, Z, VelocityX, VelocityZ;
 
+        /// <summary>
+        /// Поток вдоль оси винтов от горизонтального полёта с наклоном, м/с: плюс - наклонён по ходу и тяга падает,
+        /// минус - против хода (торможение) и растёт.
+        /// </summary>
+        public double Through;
+
         /// <summary>С какой скоростью лететь к точке, м/с; 0 - точки нет, висеть над стартом.</summary>
         public double Cruise;
+
+        /// <summary>
+        /// Цепочка точек: сколько лететь после той, к которой летим, м, и с какой скоростью её проходить, м/с; у
+        /// последней <c>Rest</c> 0.
+        /// </summary>
+        public double Rest, Pass;
 
         /// <summary>Земля или постройка под аппаратом, м относительно земли на старте.</summary>
         public double Ground;
@@ -108,6 +125,11 @@ namespace KerbNavigator.Domain.Maneuvers
     /// Перелёт к точке (2026-12-11, шаг 6): тот же регулятор сноса, только нужная скорость - к точке, а не от неё
     /// пропорционально сносу, и наклон позволен больше. Высота в пути - над самой высокой землёй впереди, а чего ещё
     /// не набрали, перед тем тормозим.
+    ///
+    /// «Сесть» на ходу (2026-12-11, замечание автора: «продолжил полет плавно приземляясь») гасит скорость наклоном
+    /// против движения и садится там, где встал: назад к месту нажатия не летит, небольшой проскок не в счёт. Поток сквозь наклонённый винт меняет тягу на
+    /// веса, быстрее, чем это выберет накопитель скорости, поэтому на угол лопастей он добавляется заранее: в первом
+    /// перелёте на 20 м/с висение держалось при 0,65°, а полёт - при 1,8°.
     ///
     /// Моторы автопилот включает и выключает сам (2026-12-11, по просьбе автора): у него винты раскручивал KAL,
     /// поднимая предел момента, и без этого «Взлететь» отвечала отказом, а после посадки винты крутились дальше.
@@ -182,8 +204,11 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Насколько выше земли быть, чтобы лететь над ней, м, и за сколько до препятствия встать.</summary>
         private const double Margin = 5.0, StopShort = 8.0;
 
-        /// <summary>Садиться - когда над местом и почти стоим, м и м/с.</summary>
-        private const double LandRadius = 5.0, LandDrift = 1.5;
+        /// <summary>
+        /// Торможение после «Сесть»: наклон против движения, ускорение на м/с скорости, и с какой скорости, м/с,
+        /// считать, что встали.
+        /// </summary>
+        private const double BrakeTilt = 25.0 * Math.PI / 180.0, BrakeGain = 1.5, Halted = 1.0;
 
         private readonly int _count;
         private readonly double[] _zeroLift, _stepLift, _slope, _angles;
@@ -192,7 +217,8 @@ namespace KerbNavigator.Domain.Maneuvers
         private double _time;
         private double _wanted;
         private double _integral, _integralX, _integralZ, _cruiseX, _cruiseZ;
-        private bool _stopped;
+        private bool _halted;
+        private double _holdX, _holdZ;
         private double _grounded;
         private double _settleLift;
         private bool _airborne, _calibrated, _failed;
@@ -234,7 +260,7 @@ namespace KerbNavigator.Domain.Maneuvers
         {
             if (Stage == HeliStage.Fly)
             {
-                _stopped = false;
+                _halted = false;
                 Enter(_airborne ? HeliStage.Land : HeliStage.Settle);
             }
             else if (Stage == HeliStage.SpinUp || Stage == HeliStage.CalibrateZero || Stage == HeliStage.CalibrateStep)
@@ -250,16 +276,6 @@ namespace KerbNavigator.Domain.Maneuvers
             {
                 Enter(HeliStage.Fly);
             }
-        }
-
-        /// <summary>
-        /// Где встанет аппарат, идущий со скоростью <paramref name="speed"/>, если назначить точку сейчас: дальше, м.
-        /// Обратно к закону подхода (<see cref="Approach"/>), чтобы тормозить, а не разворачиваться назад.
-        /// </summary>
-        public static double StopDistance(double speed)
-        {
-            double near = Braking * VelocityGain / PositionGain;
-            return (speed * speed + 2.0 * speed * near) / (2.0 * Braking);
         }
 
         public HeliOutput Step(double dt, HeliState state, HeliRotorState[] rotors)
@@ -301,8 +317,20 @@ namespace KerbNavigator.Domain.Maneuvers
                     return Drive(dt, state, rotors, Climb(Floor(state) + TargetHeight - state.Height));
 
                 case HeliStage.Land:
-                    // Сначала остановиться над местом: сесть на ходу - опрокинуться.
-                    _stopped |= state.Cruise <= 0.0 || (Away(state) < LandRadius && Drift(state) < LandDrift);
+                    // Сначала погасить скорость: сесть на ходу - опрокинуться. Без точки садимся над стартом.
+                    if (!_halted && (state.Cruise <= 0.0 || Drift(state) < Halted))
+                    {
+                        _halted = true;
+                        _holdX = state.Cruise > 0.0 ? state.X : 0.0;
+                        _holdZ = state.Cruise > 0.0 ? state.Z : 0.0;
+                    }
+                    if (_halted)
+                    {
+                        // Встали - дальше это обычное висение над этим местом.
+                        state.X -= _holdX;
+                        state.Z -= _holdZ;
+                        state.Cruise = 0.0;
+                    }
                     double above = state.Height - state.Ground;
                     _grounded = state.Landed || (Math.Abs(above) < 0.15 && Math.Abs(state.VerticalSpeed) < 0.2)
                         ? _grounded + dt : 0.0;
@@ -312,9 +340,10 @@ namespace KerbNavigator.Domain.Maneuvers
                         Enter(HeliStage.Settle);
                         return Settle(dt, state, rotors);
                     }
-                    return Drive(dt, state, rotors, _stopped
+                    return Drive(dt, state, rotors, _halted
                         ? -Math.Max(TouchSpeed, Math.Min(DescentSpeed, 0.3 * above))
-                        : Climb(Floor(state) + TargetHeight - state.Height));
+                        // Пока гасим скорость, не снижаемся, а перед горой впереди ещё и набираем.
+                        : Math.Max(0.0, Climb(Floor(state) + TargetHeight - state.Height)));
 
                 case HeliStage.Settle:
                     return Settle(dt, state, rotors);
@@ -446,7 +475,7 @@ namespace KerbNavigator.Domain.Maneuvers
             double floor = state.Ground;
             if (state.Ahead != null)
             {
-                double away = Away(state) + StopShort;
+                double away = Away(state) + state.Rest + StopShort;
                 for (int i = 0; i < state.Ahead.Length && state.AheadStart + i * state.AheadStep <= away; i++)
                 {
                     floor = Math.Max(floor, state.Ahead[i]);
@@ -472,7 +501,7 @@ namespace KerbNavigator.Domain.Maneuvers
             }
             if (state.Ahead != null)
             {
-                double away = Away(state) + StopShort;
+                double away = Away(state) + state.Rest + StopShort;
                 for (int i = 0; i < state.Ahead.Length; i++)
                 {
                     double at = state.AheadStart + i * state.AheadStep;
@@ -513,7 +542,15 @@ namespace KerbNavigator.Domain.Maneuvers
         private void Lean(double dt, HeliState state, ref HeliOutput output)
         {
             double away = Away(state);
-            bool near = state.Cruise <= 0.0 || away < NearRadius;
+            if (Stage == HeliStage.Land && !_halted)
+            {
+                // Гасим скорость: накопленное на разгоне и в пути тут только мешает.
+                _integralX = _integralZ = _cruiseX = _cruiseZ = 0.0;
+                Tilted(-BrakeGain * state.VelocityX / Gravity, -BrakeGain * state.VelocityZ / Gravity, BrakeTilt,
+                    ref output);
+                return;
+            }
+            bool near = state.Cruise <= 0.0 || away + state.Rest < NearRadius;
             if (near)
             {
                 _integralX = Clamp(_integralX - DriftIntegral * state.X * dt, -DriftLimit, DriftLimit);
@@ -525,7 +562,12 @@ namespace KerbNavigator.Domain.Maneuvers
             double z = -PositionGain * state.Z;
             if (state.Cruise > 0.0)
             {
-                double speed = Math.Min(Math.Min(state.Cruise, Approach(away)), Clear(state));
+                // Тормозим под остаток всей цепочки, а на повороте - ещё и до скорости угла.
+                double speed = Math.Min(Math.Min(state.Cruise, Approach(away + state.Rest)), Clear(state));
+                if (state.Rest > 0.0)
+                {
+                    speed = Math.Min(speed, Math.Sqrt(state.Pass * state.Pass + 2.0 * Braking * away));
+                }
                 double wantedX = away > 1e-6 ? -state.X / away * speed : 0.0;
                 double wantedZ = away > 1e-6 ? -state.Z / away * speed : 0.0;
                 double errorX = wantedX - state.VelocityX, errorZ = wantedZ - state.VelocityZ;
@@ -540,8 +582,14 @@ namespace KerbNavigator.Domain.Maneuvers
             }
             x = (x - VelocityGain * state.VelocityX + _integralX + _cruiseX) / Gravity;
             z = (z - VelocityGain * state.VelocityZ + _integralZ + _cruiseZ) / Gravity;
+            Tilted(x, z, state.Cruise > 0.0 ? CruiseTilt : MaxTilt, ref output);
+        }
+
+        /// <summary>Наклон по X и Z (касательные), не круче <paramref name="limit"/> радиан.</summary>
+        private static void Tilted(double x, double z, double limit, ref HeliOutput output)
+        {
             double tilt = Math.Sqrt(x * x + z * z);
-            double most = Math.Tan(state.Cruise > 0.0 ? CruiseTilt : MaxTilt);
+            double most = Math.Tan(limit);
             double scale = tilt > most ? most / tilt : 1.0;
             output.TiltX = x * scale;
             output.TiltZ = z * scale;
@@ -569,12 +617,14 @@ namespace KerbNavigator.Domain.Maneuvers
             for (int i = 0; i < _count; i++)
             {
                 double slope = _slope[i] * rotors[i].Rpm * rotors[i].Rpm;
-                double angle = _zeroLift[i];
+                double flow = Math.Sign(slope) * Flow(state, rotors[i]);
+                double angle = _zeroLift[i] + flow;
                 if (Math.Abs(slope) > 1e-6)
                 {
                     angle += lift * state.Weight / _count / slope;
                 }
-                double allowed = Clamp(angle, _lowest[i], _highest[i]);
+                // Пределы - вокруг угла без тяги, а он с потоком сдвинут.
+                double allowed = Clamp(angle, _lowest[i] + flow, _highest[i] + flow);
                 if (allowed != angle)
                 {
                     pinned = Math.Sign((angle - allowed) * slope);
@@ -582,6 +632,13 @@ namespace KerbNavigator.Domain.Maneuvers
                 Turn(i, allowed, dt);
             }
             return pinned;
+        }
+
+        /// <summary>На сколько градусов повернуть лопасть, чтобы поток от горизонтального полёта не менял тягу.</summary>
+        private static double Flow(HeliState state, HeliRotorState rotor)
+        {
+            double speed = rotor.Rpm * 2.0 * Math.PI / 60.0 * rotor.Radius;
+            return speed > 1.0 ? Math.Atan(state.Through / speed) * 180.0 / Math.PI : 0.0;
         }
 
         private void Turn(int rotor, double angle, double dt)

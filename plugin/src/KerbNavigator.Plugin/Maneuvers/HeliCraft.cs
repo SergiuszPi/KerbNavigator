@@ -34,6 +34,9 @@ namespace KerbNavigator.Maneuvers
         private static readonly MethodInfo ModifyServo =
             typeof(BaseServo).GetMethod("ModifyServo", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        private static readonly FieldInfo BladeBase =
+            typeof(ModuleLiftingSurface).GetField("baseTransform", BindingFlags.Instance | BindingFlags.NonPublic);
+
         // Что было у мотора до нас.
         private bool _engaged, _locked, _braked;
         private float _limit, _rpmLimit;
@@ -90,6 +93,34 @@ namespace KerbNavigator.Maneuvers
         {
             Transform servo = Module.part.FindModelTransform(Module.servoTransformName) ?? Module.part.transform;
             return servo.TransformDirection(Module.GetMainAxis()).normalized;
+        }
+
+        /// <summary>
+        /// Расстояние от оси до точки лопасти, по скорости которой игра считает подъёмную силу, м: нужно, чтобы
+        /// заранее поправить угол на поток в горизонтальном полёте. Точка - та же, что в
+        /// <c>ModuleLiftingSurface.FixedUpdate</c>. 0 - лопастей нет.
+        /// </summary>
+        public double Radius()
+        {
+            Transform servo = Module.part.FindModelTransform(Module.servoTransformName) ?? Module.part.transform;
+            Vector3 axis = Axis();
+            double sum = 0.0;
+            int count = 0;
+            foreach (HeliBlade blade in Blades)
+            {
+                if (blade.Surface == null || blade.Surface.part == null)
+                {
+                    continue;
+                }
+                Transform from = (BladeBase != null ? BladeBase.GetValue(blade.Surface) as Transform : null)
+                    ?? blade.Surface.part.transform;
+                Vector3 at = blade.Surface.displaceVelocity
+                    ? from.TransformPoint(blade.Surface.velocityOffset)
+                    : from.position;
+                sum += Vector3.ProjectOnPlane(at - servo.position, axis).magnitude;
+                count++;
+            }
+            return count > 0 ? sum / count : 0.0;
         }
 
         /// <summary>

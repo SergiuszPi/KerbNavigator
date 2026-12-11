@@ -55,6 +55,20 @@ namespace KerbNavigator.Checks
         /// <summary>Сопротивление воздуха: ускорение на м/с и на (м/с)².</summary>
         public double Drag = 0.05, Drag2;
 
+        /// <summary>Радиус лопасти, который знает автопилот, к настоящему <see cref="Radius"/>.</summary>
+        public double Seen = 1.0;
+
+        /// <summary>Точки цепочки после <c>TargetX</c>, <c>TargetZ</c>: пара X, Z.</summary>
+        public System.Collections.Generic.List<double[]> Next = new System.Collections.Generic.List<double[]>();
+
+        /// <summary>Наименьшая скорость в промежуточных точках и наибольший промах мимо них.</summary>
+        public double SlowestPass = double.MaxValue, WidestPass;
+
+        private double _closest = double.MaxValue;
+
+        /// <summary>Рельеф по X и Z вместо <see cref="Terrain"/>.</summary>
+        public Func<double, double, double> Ground2;
+
         /// <summary>Въехал в склон или стену.</summary>
         public bool Crashed;
 
@@ -68,12 +82,69 @@ namespace KerbNavigator.Checks
 
         public double Ground
         {
-            get { return Ground0(X); }
+            get { return Ground0(X, Z); }
         }
 
-        private double Ground0(double x)
+        private double Ground0(double x, double z)
         {
-            return Terrain == null ? 0.0 : Terrain(x);
+            return Ground2 != null ? Ground2(x, z) : Terrain == null ? 0.0 : Terrain(x);
+        }
+
+        /// <summary>Как пилот: прошли точку - следующая.</summary>
+        private void Advance()
+        {
+            _closest = Math.Min(_closest, Away);
+            double going = Math.Sqrt(VelocityX * VelocityX + VelocityZ * VelocityZ);
+            if (Next.Count == 0 || !HeliRoute.Reached(Away, going))
+            {
+                return;
+            }
+            SlowestPass = Math.Min(SlowestPass, going);
+            WidestPass = Math.Max(WidestPass, Away);
+            TargetX = Next[0][0];
+            TargetZ = Next[0][1];
+            Next.RemoveAt(0);
+            _closest = double.MaxValue;
+        }
+
+        private void Way(ref HeliState state)
+        {
+            double x = TargetX, z = TargetZ, rest = 0.0;
+            foreach (double[] point in Next)
+            {
+                rest += Math.Sqrt((point[0] - x) * (point[0] - x) + (point[1] - z) * (point[1] - z));
+                x = point[0];
+                z = point[1];
+            }
+            state.Rest = rest;
+            if (Next.Count > 0)
+            {
+                double now = Math.Atan2(TargetZ - Z, TargetX - X);
+                double then = Math.Atan2(Next[0][1] - TargetZ, Next[0][0] - TargetX);
+                state.Pass = HeliRoute.CornerSpeed(Cruise, (then - now) * 180.0 / Math.PI);
+            }
+            state.AheadStart = -8.0;
+            state.AheadStep = 8.0;
+            state.Ahead = new double[(int)(Math.Max(80.0, 20.0 * Cruise) / 8.0) + 2];
+            for (int i = 0; i < state.Ahead.Length; i++)
+            {
+                double left = -8.0 + 8.0 * i, fromX = X, fromZ = Z, toX = TargetX, toZ = TargetZ;
+                for (int k = 0; ; k++)
+                {
+                    double leg = Math.Sqrt((toX - fromX) * (toX - fromX) + (toZ - fromZ) * (toZ - fromZ));
+                    if (left <= leg || k >= Next.Count)
+                    {
+                        double share = leg > 1e-6 ? Math.Min(left, leg) / leg : 0.0;
+                        state.Ahead[i] = Ground0(fromX + (toX - fromX) * share, fromZ + (toZ - fromZ) * share);
+                        break;
+                    }
+                    left -= leg;
+                    fromX = toX;
+                    fromZ = toZ;
+                    toX = Next[k][0];
+                    toZ = Next[k][1];
+                }
+            }
         }
         public double MaxHeight, MaxDrift, CalibrationHeight, TouchSpeed;
         public bool Failed;
@@ -110,14 +181,6 @@ namespace KerbNavigator.Checks
                 if (time >= landAt && !_landed)
                 {
                     _landed = true;
-                    // Как пилот: на ходу точка посадки - там, где аппарат успеет встать.
-                    double going = Math.Sqrt(VelocityX * VelocityX + VelocityZ * VelocityZ);
-                    if (Cruise > 0.0 && Away > 10.0)
-                    {
-                        double stop = going > 0.5 ? HeliFlight.StopDistance(going) / going : 0.0;
-                        TargetX = X + VelocityX * stop;
-                        TargetZ = Z + VelocityZ * stop;
-                    }
                     flight.Land();
                 }
                 for (int i = 0; i < 2; i++)
@@ -128,7 +191,12 @@ namespace KerbNavigator.Checks
                         Rpm = RpmNow,
                         RpmLimit = Rpm,
                         Torque = _torque,
+                        Radius = Radius * Seen,
                     };
+                }
+                if (flight.Stage == HeliStage.Fly && Cruise > 0.0)
+                {
+                    Advance();
                 }
                 var state = new HeliState
                 {
@@ -143,16 +211,11 @@ namespace KerbNavigator.Checks
                     VelocityZ = VelocityZ,
                     Cruise = Cruise,
                     Ground = Ground,
+                    Through = (VelocityX * TiltX + VelocityZ * TiltZ) / Math.Sqrt(1.0 + TiltX * TiltX + TiltZ * TiltZ),
                 };
                 if (Cruise > 0.0 && Away > 1e-3)
                 {
-                    state.AheadStart = -8.0;
-                    state.AheadStep = 8.0;
-                    state.Ahead = new double[(int)(Math.Max(80.0, 20.0 * Cruise) / 8.0) + 2];
-                    for (int i = 0; i < state.Ahead.Length; i++)
-                    {
-                        state.Ahead[i] = Ground0(X + (TargetX - X) / Away * (-8.0 + 8.0 * i));
-                    }
+                    Way(ref state);
                 }
                 HeliOutput output = flight.Step(Dt, state, rotors);
 

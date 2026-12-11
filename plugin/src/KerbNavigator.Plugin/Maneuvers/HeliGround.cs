@@ -1,15 +1,10 @@
 using System;
+using System.Collections.Generic;
 using KerbNavigator.Domain.Maneuvers;
 using UnityEngine;
 
 namespace KerbNavigator.Maneuvers
 {
-    /// <summary>Куда лететь вертолёту и с какой скоростью, м/с.</summary>
-    internal struct HeliGoal
-    {
-        public double Latitude, Longitude, Speed;
-    }
-
     /// <summary>
     /// Что под вертолётом и впереди него (2026-12-11, перелёт к точке): рельеф тела и всё, во что можно врезаться.
     /// <c>CelestialBody.TerrainAltitude</c> не знает зданий и камней, а у них есть коллайдер, поэтому ещё луч сверху
@@ -61,21 +56,18 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Самое высокое поперёк пути к точке через каждые <see cref="Step"/> м, относительно
-        /// <paramref name="zero"/>; дальше точки замеры повторяют её.
+        /// Самое высокое поперёк пути по цепочке точек, начиная с <paramref name="from"/>, через каждые
+        /// <see cref="Step"/> м, относительно <paramref name="zero"/>; дальше последней точки замеры повторяют её.
         /// </summary>
-        public static double[] Path(Vessel vessel, double latitude, double longitude, double speed, double zero)
+        public static double[] Path(Vessel vessel, IList<RoverPoint> route, int from, double speed, double zero)
         {
             double radius = vessel.mainBody.Radius;
-            double bearing = RoverMath.Bearing(vessel.latitude, vessel.longitude, latitude, longitude);
-            double away = RoverMath.Distance(vessel.latitude, vessel.longitude, latitude, longitude, radius);
             var path = new double[(int)(Math.Max(LeastAhead, SecondsAhead * speed) / Step) + 2];
             for (int i = 0; i < path.Length; i++)
             {
-                double along = Math.Min(away, Behind + i * Step);
-                double middleLatitude, middleLongitude;
-                RoverMath.Ahead(vessel.latitude, vessel.longitude, bearing, along, radius,
-                    out middleLatitude, out middleLongitude);
+                double middleLatitude, middleLongitude, bearing;
+                HeliRoute.At(vessel.latitude, vessel.longitude, route, from, Behind + i * Step, radius,
+                    out middleLatitude, out middleLongitude, out bearing);
                 double highest = double.MinValue;
                 for (int side = -1; side <= 1; side++)
                 {

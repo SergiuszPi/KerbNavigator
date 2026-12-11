@@ -384,14 +384,11 @@ namespace KerbNavigator.Maneuvers
                     + "Нет заряда - стоит и ждёт панели. Нажать руль или тягу самому можно в любой момент: на эти секунды "
                     + "управление ваше. В конце - тормоза."),
                 new HelpSection("Вертолёт",
-                    "Вид «Вертолёт» на подвкладке «Транспорт». Пока только для соосного вертолёта Breaking Ground: два винта на одной "
-                    + "оси и гироскопы. Поставьте его на землю, задайте «Высота, м» и нажмите «Взлететь»: автопилот сам включает "
-                    + "моторы, снимает замки и тормоз роторов, раскручивает винты и раскрывает лопасти, несколько секунд на земле пробует их "
-                    + "углы, поднимается и висит над местом старта. «Сесть» снижает на то же место, после касания снимает тягу, "
-                    + "тормозит винты до остановки и возвращает лопасти, как были. Тормоза аппарата (клавиша B) при взлёте выключаются и "
-                    + "после посадки остаются выключенными. «Остановить» "
-                    + "в компактном окне - тоже посадка. Углом лопастей правит автопилот: свои KAL и группы действий, меняющие угол, "
-                    + "на это время не трогайте. Наклон и курс держат гироскопы, им нужен заряд. Перелёт к точке: задайте «Широта» и «Долгота» (или «На карте», «Взять у цели» - до цели-аппарата не долетает 20 м) и «Скорость» до 30 м/с. После набора высоты вертолёт наклоняется и летит, заранее тормозит, над точкой висит и ждёт «Сесть». В пути «Высота» - над самой высокой землёй, зданием или аппаратом впереди; перед тем, чего ещё не перелететь, он встаёт и набирает высоту. «Лететь» отправляет в новую точку прямо из полёта. «Сесть» вдали от точки сажает там, где успеет остановиться. Других схем пока нет."),
+                    "Вид «Вертолёт» на подвкладке «Транспорт». Пока только для соосного вертолёта Breaking Ground: два винта на одной оси и гироскопы. "
+                    + "Поставьте его на землю, задайте «Высота, м» и нажмите «Взлететь»: автопилот включает моторы, снимает замки и тормоза роторов, раскручивает винты и раскрывает лопасти, несколько секунд на земле пробует углы лопастей, затем поднимается и висит над местом старта. Дальше «Взлететь» никуда не летит. "
+                    + "Перелёт: уже в воздухе задайте «Широта» и «Долгота» (или «На карте», «Взять у цели» - до цели-аппарата не долетает 20 м) и «Скорость» до 30 м/с и нажмите «Лететь». Для маршрута после каждой точки нажимайте «Добавить точку»: точки идут списком и получают номера на карте, а та, что ещё в полях, будет последней. Промежуточные проходятся без остановки, на поворотах он сбавляет ход, пройденные уходят из списка; изменили список в полёте - нажмите «Лететь» ещё раз. Над последней точкой висит и ждёт «Сесть». В пути «Высота» - над самой высокой землёй, зданием или аппаратом впереди; перед тем, чего ещё не перелететь, он встаёт и набирает высоту. "
+                    + "«Сесть» сначала гасит ход: вертолёт наклоняется против движения, а потом снижается там, где встал (к месту нажатия не возвращается). После касания убирает тягу, тормозит винты до остановки и возвращает лопасти. Тормоза аппарата (B) выключаются при взлёте и после посадки остаются выключенными. «Остановить» в компактном окне - тоже посадка. "
+                    + "Угол лопастей ставит сам автопилот: ваши KAL и группы действий, что его меняют, на это время не трогайте. Наклон и курс держат гироскопы, им нужен заряд. Других схем пока нет."),
                 new HelpSection("Самолёт",
                     "Вид «Самолёт» на подвкладке «Транспорт». Автопилот в разработке: пока здесь только пояснение, кнопок нет. Задумано так: самолёт взлетает с полосы, держит заданные высоту и курс, летит к точке и садится."),
                 new HelpSection("Что открывается наукой",
@@ -826,14 +823,11 @@ namespace KerbNavigator.Maneuvers
                     + "press the steering or throttle keys at any moment: for those seconds control is yours. At the end, "
                     + "brakes."),
                 new HelpSection("Helicopter",
-                    "The “Helicopter” view of the “Transport” sub-tab. So far only for a coaxial Breaking Ground helicopter: two rotors on "
-                    + "one axis and reaction wheels. Set it on the ground, enter “Height, m” and press “Take off”: the autopilot switches "
-                    + "the motors on, releases the rotor locks and brakes, spins the rotors up and deploys the blades, tries blade angles on the ground for a "
-                    + "few seconds, then climbs and hovers over the starting spot. “Land” brings it down to the same spot, removes the "
-                    + "thrust after touchdown, brakes the rotors to a stop and puts the blades back. The vessel's brakes (B) go off at takeoff and stay off after "
-                    + "landing. “Stop” in the compact window lands too. The autopilot sets the blade angle itself: leave your KAL "
-                    + "and action groups that change it alone meanwhile. Reaction wheels hold tilt and heading and need charge. "
-                    + "Flying to a point: set “Latitude” and “Longitude” (or “On the map”, “Take from target”, which stops 20 m short of a target vessel) and “Speed”, up to 30 m/s. Having climbed, the helicopter leans and flies, brakes in time, hovers over the point and waits for “Land”. On the way “Height” is counted above the highest ground, building or vessel ahead; before something it cannot clear yet it stops and climbs. “Fly” sends it to a new point right from flight. “Land” far from the point puts it down where it can stop. Other rotor layouts are not there yet."),
+                    "The “Helicopter” view of the “Transport” sub-tab. So far only for a coaxial Breaking Ground helicopter: two rotors on one axis and reaction wheels. "
+                    + "Set it on the ground, enter “Height, m” and press “Take off”: the autopilot switches the motors on, releases the rotor locks and brakes, spins the rotors up and deploys the blades, tries blade angles on the ground for a few seconds, then climbs and hovers over the starting spot. “Take off” goes nowhere further. "
+                    + "Flying: once in the air set “Latitude” and “Longitude” (or “On the map”, “Take from target”, which stops 20 m short of a target vessel) and “Speed”, up to 30 m/s, and press “Fly”. For a route press “Add point” after each point: they go into a list and are numbered on the map, and the point still in the fields is flown last. Intermediate points are passed without stopping, slowing down for turns, and leave the list; after changing the list in flight press “Fly” again. Over the last point it hovers and waits for “Land”. On the way “Height” is counted above the highest ground, building or vessel ahead; before something it cannot clear yet it stops and climbs. "
+                    + "“Land” first stops it: the helicopter leans against the motion, then descends where it stopped (it does not go back to where you pressed). After touchdown it removes the thrust, brakes the rotors to a stop and puts the blades back. The vessel's brakes (B) go off at takeoff and stay off after landing. “Stop” in the compact window lands too. "
+                    + "The autopilot sets the blade angle itself: leave your KAL and action groups that change it alone meanwhile. Reaction wheels hold tilt and heading and need charge. Other rotor layouts are not there yet."),
                 new HelpSection("Airplane",
                     "The “Airplane” view of the “Transport” sub-tab. The autopilot is in development, so for now there is only this note and no buttons. The plan: an airplane takes off from a runway, keeps a set altitude and heading, flies to a point and lands."),
                 new HelpSection("What research unlocks",
@@ -1253,14 +1247,11 @@ namespace KerbNavigator.Maneuvers
                     + "walczy ze skrętem. Bez energii stoi i czeka na panele. Możesz w każdej chwili nacisnąć skręt lub "
                     + "napęd: na te sekundy sterowanie jest twoje. Na końcu - hamulce."),
                 new HelpSection("Śmigłowiec",
-                    "Widok „Śmigłowiec” na karcie „Transport”. Na razie tylko dla śmigłowca współosiowego z Breaking Ground: dwa "
-                    + "wirniki na jednej osi i koła reakcyjne. Postaw go na ziemi, wpisz „Wysokość, m” i naciśnij „Startuj”: autopilot "
-                    + "włącza silniki, zdejmuje blokady i hamulce wirników, rozkręca je i rozkłada łopaty, przez kilka sekund sprawdza na ziemi "
-                    + "ich kąty, potem wznosi się i wisi nad miejscem startu. „Ląduj” sprowadza go w to samo miejsce, po przyziemieniu "
-                    + "zdejmuje ciąg, hamuje wirniki do zatrzymania i przywraca łopaty. Hamulce pojazdu (B) wyłączają się przy starcie i po lądowaniu "
-                    + "pozostają wyłączone. „Zatrzymaj” w małym oknie to też lądowanie. Kąt łopat ustawia autopilot: nie ruszaj w tym "
-                    + "czasie KAL ani grup akcji, które go zmieniają. Pochylenie i kurs trzymają koła reakcyjne, potrzebują prądu. "
-                    + "Lot do punktu: podaj „Szerokość” i „Długość” (albo „Na mapie”, „Weź z celu” - przed statkiem-celem zatrzymuje się 20 m) oraz „Prędkość” do 30 m/s. Po wzniesieniu śmigłowiec pochyla się i leci, hamuje zawczasu, zawisa nad punktem i czeka na „Ląduj”. W drodze „Wysokość” liczy się nad najwyższym terenem, budynkiem lub statkiem przed nim; przed tym, czego jeszcze nie przeskoczy, staje i nabiera wysokości. „Leć” wysyła do nowego punktu prosto z lotu. „Ląduj” z dala od punktu sadza tam, gdzie zdąży się zatrzymać. Innych układów jeszcze nie ma."),
+                    "Widok „Śmigłowiec” na karcie „Transport”. Na razie tylko dla współosiowego śmigłowca z Breaking Ground: dwa wirniki na jednej osi i koła reakcyjne. "
+                    + "Postaw go na ziemi, wpisz „Wysokość, m” i naciśnij „Startuj”: autopilot włącza silniki, zwalnia blokady i hamulce wirników, rozkręca je i rozkłada łopaty, przez kilka sekund na ziemi próbuje kątów łopat, potem wznosi się i zawisa nad miejscem startu. Sam „Startuj” nigdzie dalej nie leci. "
+                    + "Przelot: będąc już w powietrzu, wpisz „Szerokość” i „Długość” (albo „Na mapie”, „Weź z celu” - przed statkiem-celem staje 20 m wcześniej) oraz „Prędkość” do 30 m/s i naciśnij „Leć”. Dla trasy po każdym punkcie naciskaj „Dodaj punkt”: punkty trafiają na listę i dostają numery na mapie, a ten w polach będzie ostatni. Punkty pośrednie mija bez zatrzymywania, na zakrętach zwalnia, a minięte znikają z listy; po zmianie listy w locie naciśnij „Leć” ponownie. Nad ostatnim punktem zawisa i czeka na „Ląduj”. W drodze „Wysokość” liczy się nad najwyższym terenem, budynkiem lub statkiem przed nim; przed tym, czego jeszcze nie przeleci, staje i nabiera wysokości. "
+                    + "„Ląduj” najpierw wyhamowuje: śmigłowiec pochyla się przeciw ruchowi, a potem zniża się tam, gdzie stanął (nie wraca do miejsca naciśnięcia). Po przyziemieniu zdejmuje ciąg, hamuje wirniki do zatrzymania i składa łopaty. Hamulce statku (B) wyłączają się przy starcie i po lądowaniu zostają wyłączone. „Zatrzymaj” w małym oknie też ląduje. "
+                    + "Kąt łopat ustawia sam autopilot: nie używaj w tym czasie KAL ani grup akcji, które go zmieniają. Przechył i kurs trzymają koła reakcyjne, potrzebują prądu. Innych układów jeszcze nie ma."),
                 new HelpSection("Samolot",
                     "Widok „Samolot” na podkarcie „Transport”. Autopilot jest w przygotowaniu: na razie jest tu tylko ten opis, bez przycisków. Zamysł: samolot startuje z pasa, utrzymuje zadaną wysokość i kurs, leci do punktu i ląduje."),
                 new HelpSection("Co otwierają badania",
@@ -1722,14 +1713,11 @@ namespace KerbNavigator.Maneuvers
                     + "kämpft gegen die Lenkung. Ohne Ladung steht er und wartet auf die Paneele. Lenkung oder Antrieb kannst "
                     + "du jederzeit selbst drücken: Für diese Sekunden gehört dir die Steuerung. Am Ende Bremsen."),
                 new HelpSection("Hubschrauber",
-                    "Die Ansicht „Hubschrauber“ im Reiter „Transport“. Bisher nur für einen koaxialen Breaking-Ground-Hubschrauber: "
-                    + "zwei Rotoren auf einer Achse und Reaktionsräder. Auf den Boden stellen, „Höhe, m“ eingeben und „Abheben“ drücken: "
-                    + "Der Autopilot schaltet die Motoren ein, löst Rotorsperren und -bremsen, dreht die Rotoren hoch und klappt die Blätter aus, "
-                    + "prüft einige Sekunden am Boden die Blattwinkel, steigt dann und schwebt über dem Startplatz. „Landen“ bringt ihn "
-                    + "an dieselbe Stelle, nimmt nach dem Aufsetzen den Schub weg, bremst die Rotoren bis zum Stillstand und stellt die Blätter zurück. Die Bremsen des Fahrzeugs (B) werden beim "
-                    + "Abheben gelöst und bleiben nach der Landung gelöst. „Anhalten“ im kleinen Fenster landet ebenfalls. Den Blattwinkel stellt der "
-                    + "Autopilot selbst: KAL und Aktionsgruppen, die ihn ändern, solange nicht benutzen. Neigung und Kurs halten die "
-                    + "Reaktionsräder, sie brauchen Strom. Flug zu einem Punkt: „Breite“ und „Länge“ eingeben (oder „Auf der Karte“, „Vom Ziel nehmen“ - vor einem Zielfahrzeug bleibt er 20 m stehen) und „Geschwindigkeit“ bis 30 m/s. Nach dem Steigen neigt sich der Hubschrauber und fliegt, bremst rechtzeitig, schwebt über dem Punkt und wartet auf „Landen“. Unterwegs zählt „Höhe“ über dem höchsten Gelände, Gebäude oder Fahrzeug voraus; vor dem, was er noch nicht überfliegen kann, hält er und steigt. „Fliegen“ schickt ihn direkt aus dem Flug zu einem neuen Punkt. „Landen“ fern vom Punkt setzt ihn dort ab, wo er anhalten kann. Andere Bauarten gibt es noch nicht."),
+                    "Die Ansicht „Hubschrauber“ im Reiter „Transport“. Bisher nur für einen koaxialen Breaking-Ground-Hubschrauber: zwei Rotoren auf einer Achse und Reaktionsräder. "
+                    + "Auf den Boden stellen, „Höhe, m“ eingeben und „Abheben“ drücken: Der Autopilot schaltet die Motoren ein, löst Rotorsperren und -bremsen, dreht die Rotoren hoch und klappt die Blätter aus, prüft einige Sekunden am Boden die Blattwinkel, steigt dann und schwebt über dem Startplatz. Weiter fliegt „Abheben“ nicht. "
+                    + "Flug: in der Luft „Breite“ und „Länge“ eingeben (oder „Auf der Karte“, „Vom Ziel nehmen“ - vor einem Zielfahrzeug bleibt er 20 m stehen) und „Geschwindigkeit“ bis 30 m/s, dann „Fliegen“ drücken. Für eine Route nach jedem Punkt „Punkt hinzufügen“ drücken: Die Punkte kommen in eine Liste und werden auf der Karte nummeriert, der Punkt in den Feldern ist der letzte. Zwischenpunkte werden ohne Halt passiert, vor Kurven bremst er, passierte verschwinden aus der Liste; nach einer Änderung im Flug erneut „Fliegen“ drücken. Über dem letzten Punkt schwebt er und wartet auf „Landen“. Unterwegs zählt „Höhe“ über dem höchsten Gelände, Gebäude oder Fahrzeug voraus; vor dem, was er noch nicht überfliegen kann, hält er und steigt. "
+                    + "„Landen“ bremst zuerst ab: Der Hubschrauber neigt sich gegen die Bewegung und sinkt dann dort, wo er steht (er kehrt nicht zum Ort des Drückens zurück). Nach dem Aufsetzen nimmt er den Schub weg, bremst die Rotoren bis zum Stillstand und stellt die Blätter zurück. Die Bremsen des Fahrzeugs (B) werden beim Abheben gelöst und bleiben nach der Landung gelöst. „Anhalten“ im kleinen Fenster landet ebenfalls. "
+                    + "Den Blattwinkel stellt der Autopilot selbst: KAL und Aktionsgruppen, die ihn ändern, solange nicht benutzen. Neigung und Kurs halten die Reaktionsräder, sie brauchen Strom. Andere Bauarten gibt es noch nicht."),
                 new HelpSection("Flugzeug",
                     "Die Ansicht „Flugzeug“ der Unterkarte „Transport“. Der Autopilot ist in Entwicklung: vorerst gibt es hier nur diesen Hinweis, keine Knöpfe. Geplant: Ein Flugzeug hebt von der Startbahn ab, hält Höhe und Kurs, fliegt zu einem Punkt und landet."),
                 new HelpSection("Was die Forschung freischaltet",
@@ -2194,15 +2182,11 @@ namespace KerbNavigator.Maneuvers
                     + "direction. Sans charge, il attend les panneaux. Vous pouvez à tout moment presser la direction ou le "
                     + "moteur : pendant ces secondes, le contrôle est à vous. À la fin, les freins."),
                 new HelpSection("Hélicoptère",
-                    "La vue « Hélicoptère » de l'onglet « Transport ». Pour l'instant seulement pour un hélicoptère coaxial Breaking "
-                    + "Ground : deux rotors sur le même axe et des roues de réaction. Posez-le, saisissez « Hauteur, m » et appuyez sur "
-                    + "« Décoller » : le pilote allume les moteurs, débloque les rotors et desserre leurs freins, les lance et déploie les pales, essaie quelques "
-                    + "secondes au sol leurs angles, puis monte et reste en vol stationnaire au-dessus du départ. « Atterrir » le ramène "
-                    + "au même endroit, coupe la poussée après le contact, freine les rotors jusqu'à l'arrêt et remet les pales. Les freins de l'engin (B) sont desserrés au décollage et le "
-                    + "restent après l'atterrissage. « Arrêter » dans la petite fenêtre fait aussi atterrir. L'angle "
-                    + "des pales est réglé par le pilote : ne touchez pas entre-temps aux KAL et aux groupes d'actions qui le changent. "
-                    + "Les roues de réaction tiennent l'inclinaison et le cap et consomment de l'électricité. Le vol vers un point et "
-                    + "les autres configurations n'existent pas encore. Vol vers un point : saisissez « Latitude » et « Longitude » (ou « Sur la carte », « Prendre de la cible », qui s'arrête à 20 m d'un vaisseau cible) et « Vitesse » jusqu'à 30 m/s. Une fois monté, l'hélicoptère s'incline et vole, freine à temps, reste au-dessus du point et attend « Atterrir ». En route, « Hauteur » se compte au-dessus du plus haut relief, bâtiment ou engin devant lui ; avant ce qu'il ne peut pas encore franchir, il s'arrête et monte. « Voler » l'envoie vers un nouveau point en plein vol. « Atterrir » loin du point le pose là où il peut s'arrêter."),
+                    "La vue « Hélicoptère » de l'onglet « Transport ». Pour l'instant seulement pour un hélicoptère coaxial Breaking Ground : deux rotors sur le même axe et des roues de réaction. "
+                    + "Posez-le, saisissez « Hauteur, m » et appuyez sur « Décoller » : le pilote allume les moteurs, débloque les rotors et desserre leurs freins, les lance et déploie les pales, essaie quelques secondes au sol leurs angles, puis monte et reste en vol stationnaire au-dessus du départ. « Décoller » ne va pas plus loin. "
+                    + "Vol : une fois en l'air, saisissez « Latitude » et « Longitude » (ou « Sur la carte », « Prendre de la cible », qui s'arrête à 20 m d'un vaisseau cible) et « Vitesse » jusqu'à 30 m/s, puis « Voler ». Pour un itinéraire, appuyez sur « Ajouter un point » après chaque point : ils vont dans une liste et sont numérotés sur la carte, et celui resté dans les champs est survolé en dernier. Les points intermédiaires sont passés sans arrêt, en ralentissant dans les virages, et quittent la liste ; après un changement en vol, appuyez de nouveau sur « Voler ». Au-dessus du dernier point il reste en vol stationnaire et attend « Atterrir ». En route, « Hauteur » se compte au-dessus du plus haut relief, bâtiment ou engin devant lui ; avant ce qu'il ne peut pas encore franchir, il s'arrête et monte. "
+                    + "« Atterrir » l'arrête d'abord : l'hélicoptère s'incline contre le mouvement, puis descend là où il s'est arrêté (il ne revient pas à l'endroit de l'appui). Après le contact, il coupe la poussée, freine les rotors jusqu'à l'arrêt et remet les pales. Les freins de l'engin (B) sont desserrés au décollage et le restent après l'atterrissage. « Arrêter » dans la petite fenêtre fait aussi atterrir. "
+                    + "L'angle des pales est réglé par le pilote : ne touchez pas entre-temps aux KAL et aux groupes d'actions qui le changent. Les roues de réaction tiennent l'inclinaison et le cap et consomment de l'électricité. Les autres configurations n'existent pas encore."),
                 new HelpSection("Avion",
                     "La vue « Avion » du sous-onglet « Transport ». Le pilote automatique est en développement : pour l'instant il n'y a que cette note, sans boutons. Le principe : un avion décolle d'une piste, tient l'altitude et le cap, vole vers un point et atterrit."),
                 new HelpSection("Ce que la recherche débloque",
@@ -2651,14 +2635,11 @@ namespace KerbNavigator.Maneuvers
                     + "apagado, porque lucha con la dirección. Sin carga, espera a los paneles. Puede pulsar dirección o motor "
                     + "en cualquier momento: durante esos segundos el control es suyo. Al final, frenos."),
                 new HelpSection("Helicóptero",
-                    "La vista «Helicóptero» de la pestaña «Transporte». Por ahora solo para un helicóptero coaxial de Breaking Ground: "
-                    + "dos rotores en un mismo eje y ruedas de reacción. Póngalo en el suelo, escriba «Altura, m» y pulse «Despegar»: el "
-                    + "piloto enciende los motores, desbloquea los rotores y suelta sus frenos, los hace girar y despliega las palas, prueba unos segundos "
-                    + "en tierra sus ángulos, sube y se queda en vuelo estacionario sobre el punto de salida. «Aterrizar» lo baja al "
-                    + "mismo sitio, quita el empuje tras tocar tierra, frena los rotores hasta detenerlos y devuelve las palas. Los frenos de la nave (B) se sueltan al despegar y quedan "
-                    + "sueltos tras aterrizar. «Detener» en la ventana pequeña también aterriza. El ángulo de "
-                    + "las palas lo pone el piloto: no use entretanto KAL ni grupos de acción que lo cambien. Las ruedas de reacción "
-                    + "mantienen la inclinación y el rumbo y gastan carga. Vuelo a un punto: indica «Latitud» y «Longitud» (o «En el mapa», «Tomar del objetivo», que se queda a 20 m de una nave objetivo) y «Velocidad» hasta 30 m/s. Tras subir, el helicóptero se inclina y vuela, frena con tiempo, queda sobre el punto y espera «Aterrizar». En camino, «Altura» se cuenta sobre el terreno, edificio o nave más alto por delante; ante lo que aún no puede salvar, se detiene y sube. «Volar» lo envía a un punto nuevo en pleno vuelo. «Aterrizar» lejos del punto lo posa donde pueda detenerse. Otras configuraciones aún no están."),
+                    "La vista «Helicóptero» de la pestaña «Transporte». Por ahora solo para un helicóptero coaxial de Breaking Ground: dos rotores en un mismo eje y ruedas de reacción. "
+                    + "Póngalo en el suelo, escriba «Altura, m» y pulse «Despegar»: el piloto enciende los motores, desbloquea los rotores y suelta sus frenos, los hace girar y despliega las palas, prueba unos segundos en tierra sus ángulos, sube y se queda en vuelo estacionario sobre el punto de salida. «Despegar» no va más allá. "
+                    + "Vuelo: ya en el aire, indica «Latitud» y «Longitud» (o «En el mapa», «Tomar del objetivo», que se queda a 20 m de una nave objetivo) y «Velocidad» hasta 30 m/s y pulsa «Volar». Para una ruta pulsa «Añadir punto» tras cada punto: van a una lista y se numeran en el mapa, y el que quede en los campos será el último. Los puntos intermedios se pasan sin detenerse, frenando en los giros, y salen de la lista; si cambias la lista en vuelo, pulsa «Volar» otra vez. Sobre el último punto queda en estacionario y espera «Aterrizar». En camino, «Altura» se cuenta sobre el terreno, edificio o nave más alto por delante; ante lo que aún no puede salvar, se detiene y sube. "
+                    + "«Aterrizar» primero lo frena: el helicóptero se inclina contra el movimiento y luego baja donde se detuvo (no vuelve al lugar donde pulsaste). Tras tocar tierra quita el empuje, frena los rotores hasta detenerlos y devuelve las palas. Los frenos de la nave (B) se sueltan al despegar y quedan sueltos tras aterrizar. «Detener» en la ventana pequeña también aterriza. "
+                    + "El ángulo de las palas lo pone el piloto: no use entretanto KAL ni grupos de acción que lo cambien. Las ruedas de reacción mantienen la inclinación y el rumbo y gastan carga. Otras configuraciones aún no están."),
                 new HelpSection("Avión",
                     "La vista «Avión» de la subpestaña «Transporte». El piloto automático está en desarrollo: por ahora solo hay esta nota, sin botones. La idea: un avión despega desde una pista, mantiene la altitud y el rumbo, vuela a un punto y aterriza."),
                 new HelpSection("Qué abre la investigación",
@@ -3106,14 +3087,11 @@ namespace KerbNavigator.Maneuvers
                     + "pannelli. Puoi premere sterzo o motore in qualsiasi momento: per quei secondi il controllo è tuo. Alla fine, "
                     + "freni."),
                 new HelpSection("Elicottero",
-                    "La vista «Elicottero» della scheda «Trasporto». Per ora solo per un elicottero coassiale di Breaking Ground: due "
-                    + "rotori sullo stesso asse e ruote di reazione. Posatelo a terra, inserite «Altezza, m» e premete «Decolla»: "
-                    + "l'autopilota accende i motori, sblocca i rotori e ne toglie i freni, li avvia e apre le pale, prova per qualche secondo a terra i "
-                    + "loro angoli, poi sale e resta in volo stazionario sopra la partenza. «Atterra» lo riporta nello stesso posto, "
-                    + "toglie la spinta dopo il contatto, frena i rotori fino a fermarli e rimette le pale. I freni del mezzo (B) si tolgono al decollo e restano tolti dopo "
-                    + "l'atterraggio. «Ferma» nella finestra piccola fa pure atterrare. L'angolo delle pale lo imposta "
-                    + "l'autopilota: nel frattempo non usate KAL o gruppi d'azione che lo cambiano. Inclinazione e rotta le tengono le "
-                    + "ruote di reazione, che consumano carica. Volo verso un punto: indicate «Latitudine» e «Longitudine» (o «Sulla mappa», «Prendi dal bersaglio», che si ferma a 20 m da un veicolo bersaglio) e «Velocità» fino a 30 m/s. Salito, l'elicottero si inclina e vola, frena per tempo, resta sopra il punto e attende «Atterra». In viaggio «Altezza» si conta sopra il terreno, l'edificio o il veicolo più alto davanti; prima di ciò che non può ancora superare si ferma e sale. «Vola» lo manda a un nuovo punto direttamente in volo. «Atterra» lontano dal punto lo posa dove riesce a fermarsi. Altre configurazioni non ci sono ancora."),
+                    "La vista «Elicottero» della scheda «Trasporto». Per ora solo per un elicottero coassiale di Breaking Ground: due rotori sullo stesso asse e ruote di reazione. "
+                    + "Posatelo a terra, inserite «Altezza, m» e premete «Decolla»: l'autopilota accende i motori, sblocca i rotori e ne toglie i freni, li avvia e apre le pale, prova per qualche secondo a terra i loro angoli, poi sale e resta in volo stazionario sopra la partenza. «Decolla» non va oltre. "
+                    + "Volo: già in aria, indicate «Latitudine» e «Longitudine» (o «Sulla mappa», «Prendi dal bersaglio», che si ferma a 20 m da un veicolo bersaglio) e «Velocità» fino a 30 m/s e premete «Vola». Per un percorso premete «Aggiungi punto» dopo ogni punto: finiscono in un elenco numerato sulla mappa, e quello rimasto nei campi è l'ultimo. I punti intermedi si superano senza fermarsi, rallentando in curva, ed escono dall'elenco; se cambiate l'elenco in volo, premete di nuovo «Vola». Sull'ultimo punto resta in volo stazionario e attende «Atterra». In viaggio «Altezza» si conta sopra il terreno, l'edificio o il veicolo più alto davanti; prima di ciò che non può ancora superare si ferma e sale. "
+                    + "«Atterra» prima lo ferma: l'elicottero si inclina contro il moto e poi scende dove si è fermato (non torna al punto in cui avete premuto). Dopo il contatto toglie la spinta, frena i rotori fino a fermarli e rimette le pale. I freni del mezzo (B) si tolgono al decollo e restano tolti dopo l'atterraggio. «Ferma» nella finestra piccola fa pure atterrare. "
+                    + "L'angolo delle pale lo imposta l'autopilota: nel frattempo non usate KAL o gruppi d'azione che lo cambiano. Inclinazione e rotta le tengono le ruote di reazione, che consumano carica. Altre configurazioni non ci sono ancora."),
                 new HelpSection("Aereo",
                     "La vista «Aereo» della sottoscheda «Trasporto». L'autopilota è in sviluppo: per ora c'è solo questa nota, senza pulsanti. L'idea: un aereo decolla dalla pista, tiene quota e rotta, vola verso un punto e atterra."),
                 new HelpSection("Cosa sblocca la ricerca",
@@ -3535,14 +3513,11 @@ namespace KerbNavigator.Maneuvers
                     + "nivela a nave; no chão o SAS fica desligado, porque briga com a direção. Sem carga, espera os painéis. Você "
                     + "pode apertar direção ou motor a qualquer momento: nesses segundos o controle é seu. No fim, freios."),
                 new HelpSection("Helicóptero",
-                    "A visão “Helicóptero” da aba “Transporte”. Por enquanto só para um helicóptero coaxial do Breaking Ground: dois "
-                    + "rotores no mesmo eixo e rodas de reação. Coloque-o no solo, digite “Altura, m” e aperte “Decolar”: o piloto liga "
-                    + "os motores, destrava os rotores e solta os freios, gira-os e abre as pás, testa por alguns segundos no solo os ângulos delas, "
-                    + "depois sobe e paira sobre o ponto de partida. “Pousar” o desce no mesmo lugar, tira o empuxo após o toque, freia "
-                    + "os rotores até parar e devolve as pás. Os freios da nave (B) são soltos na decolagem e continuam soltos após o pouso. "
-                    + "“Parar” na janela pequena também pousa. O ângulo das pás é do piloto: enquanto isso não use KAL nem grupos de "
-                    + "ação que o mudem. As rodas de reação mantêm inclinação e rumo e gastam carga. Voar até um ponto e outras "
-                    + "configurações ainda não existem. Voo até um ponto: informe “Latitude” e “Longitude” (ou “No mapa”, “Pegar do alvo”, que para a 20 m de uma nave alvo) e “Velocidade” até 30 m/s. Depois de subir, o helicóptero se inclina e voa, freia a tempo, paira sobre o ponto e espera “Pousar”. No caminho, “Altura” é contada acima do terreno, prédio ou nave mais alto à frente; antes do que ainda não consegue transpor, ele para e sobe. “Voar” o manda para um novo ponto em pleno voo. “Pousar” longe do ponto o desce onde conseguir parar."),
+                    "A visão “Helicóptero” da aba “Transporte”. Por enquanto só para um helicóptero coaxial do Breaking Ground: dois rotores no mesmo eixo e rodas de reação. "
+                    + "Coloque-o no solo, digite “Altura, m” e aperte “Decolar”: o piloto liga os motores, destrava os rotores e solta os freios, gira-os e abre as pás, testa por alguns segundos no solo os ângulos delas, depois sobe e paira sobre o ponto de partida. “Decolar” não vai além disso. "
+                    + "Voo: já no ar, informe “Latitude” e “Longitude” (ou “No mapa”, “Pegar do alvo”, que para a 20 m de uma nave alvo) e “Velocidade” até 30 m/s e aperte “Voar”. Para uma rota, aperte “Adicionar ponto” depois de cada ponto: eles vão para uma lista e são numerados no mapa, e o que ficar nos campos será o último. Os pontos intermediários são passados sem parar, reduzindo nas curvas, e saem da lista; se mudar a lista em voo, aperte “Voar” de novo. Sobre o último ponto ele paira e espera “Pousar”. No caminho, “Altura” é contada acima do terreno, prédio ou nave mais alto à frente; antes do que ainda não consegue transpor, ele para e sobe. "
+                    + "“Pousar” primeiro o freia: o helicóptero se inclina contra o movimento e depois desce onde parou (não volta ao lugar onde você apertou). Após o toque tira o empuxo, freia os rotores até parar e devolve as pás. Os freios da nave (B) são soltos na decolagem e continuam soltos após o pouso. “Parar” na janela pequena também pousa. "
+                    + "O ângulo das pás é do piloto: enquanto isso não use KAL nem grupos de ação que o mudem. As rodas de reação mantêm inclinação e rumo e gastam carga. Outras configurações ainda não existem."),
                 new HelpSection("Avião",
                     "A visão “Avião” da subaba “Transporte”. O piloto automático está em desenvolvimento: por enquanto há só esta nota, sem botões. A ideia: um avião decola de uma pista, mantém altitude e rumo, voa até um ponto e pousa."),
                 new HelpSection("O que a pesquisa libera",
@@ -3906,12 +3881,11 @@ namespace KerbNavigator.Maneuvers
                     + "オフです。電力がなければ止まってパネルを待ちます。ステアリングや駆動のキーはいつでも押せます：その間は手動です。"
                     + "最後はブレーキです。"),
                 new HelpSection("ヘリコプター",
-                    "「乗り物」タブの「ヘリコプター」表示。今のところ Breaking Ground の同軸反転式ヘリコプター（同じ軸の2つのローターと"
-                    + "リアクションホイール）だけに対応します。地面に置き、「高さ (m)」を入力して「離陸」を押します。オートパイロットがモーターを入れ、"
-                    + "ローターのロックとブレーキを解除して回し、ブレードを展開し、地上で数秒間ブレードの角度を試してから上昇し、出発点の上でホバリングします。"
-                    + "「着陸」は同じ場所に降ろし、接地後に推力を抜き、ブレーキでローターを止めてブレードを元に戻します。機体のブレーキ (B) は離陸時に解除し、着陸後もそのままです。小さいウィンドウの「停止」も着陸です。ブレードの角度はオートパイロットが決めるので、"
-                    + "その間はそれを変える KAL やアクショングループを使わないでください。傾きと方位はリアクションホイールが保ち、電力を使います。"
-                    + "地点への飛行：「緯度」と「経度」（または「マップで選択」「ターゲットから取得」、ターゲットの機体は 20 m 手前で止まります）と「速度」（30 m/s まで）を指定します。上昇すると機体を傾けて飛び、早めに減速し、地点の上でホバリングして「着陸」を待ちます。飛行中の「高さ」は前方のいちばん高い地形・建物・機体の上で数え、まだ越えられないものの手前では止まって上昇します。「飛ぶ」で飛行中に新しい地点へ向かいます。地点から遠くで「着陸」を押すと、止まれる場所に降ります。他の方式はまだありません。"),
+                    "「乗り物」タブの「ヘリコプター」表示。今のところ Breaking Ground の同軸反転式ヘリコプター（同じ軸の2つのローターとリアクションホイール）だけに対応します。"
+                    + "地面に置き、「高さ (m)」を入力して「離陸」を押します。オートパイロットがモーターを入れ、ローターのロックとブレーキを解除して回し、ブレードを展開し、地上で数秒間ブレードの角度を試してから上昇し、出発点の上でホバリングします。「離陸」はそれより先へは飛びません。"
+                    + "飛行：空中で「緯度」と「経度」（または「マップで選択」「ターゲットから取得」、ターゲットの機体は 20 m 手前で止まります）と「速度」（30 m/s まで）を指定して「飛ぶ」を押します。順路にするには地点ごとに「地点を追加」を押します。地点は一覧に入ってマップに番号が付き、入力欄に残った地点が最後になります。途中の地点は止まらずに通過し、曲がり角では減速し、通過した地点は一覧から消えます。飛行中に一覧を変えたら、もう一度「飛ぶ」を押してください。最後の地点の上でホバリングして「着陸」を待ちます。飛行中の「高さ」は前方のいちばん高い地形・建物・機体の上で数え、まだ越えられないものの手前では止まって上昇します。"
+                    + "「着陸」はまず速度を落とします。機体を進行方向と逆に傾け、止まった場所で降下します（押した場所には戻りません）。接地後に推力を抜き、ブレーキでローターを止めてブレードを元に戻します。機体のブレーキ (B) は離陸時に解除し、着陸後もそのままです。小さいウィンドウの「停止」も着陸です。"
+                    + "ブレードの角度はオートパイロットが決めるので、その間はそれを変える KAL やアクショングループを使わないでください。傾きと方位はリアクションホイールが保ち、電力を使います。他の方式はまだありません。"),
                 new HelpSection("飛行機",
                     "「乗り物」サブタブの「飛行機」表示です。オートパイロットは開発中のため、今はこの説明だけでボタンはありません。予定：飛行機が滑走路から離陸し、指定した高度と方位を保ち、地点まで飛んで着陸します。"),
                 new HelpSection("研究で開放される機能",
@@ -4199,9 +4173,10 @@ namespace KerbNavigator.Maneuvers
                     + "刹车。"),
                 new HelpSection("直升机",
                     "“载具”标签中的“直升机”视图。目前只支持 Breaking Ground 的共轴直升机：同一轴上的两个旋翼加反作用轮。"
-                    + "停在地面上，填写“高度（米）”后按“起飞”：自动驾驶会打开电机、解开旋翼锁和刹车、让旋翼转起来并展开桨叶，在地面用几秒试桨叶角度，"
-                    + "然后上升并在出发点上方悬停。“降落”让它回到原处，接地后撤掉推力、刹停旋翼并复原桨叶。载具的刹车（B）在起飞时解除，降落后保持解除。小窗口里的“停止”同样是降落。桨叶角度由自动驾驶控制，期间不要用会改变它的 KAL 或动作组。"
-                    + "俯仰和航向由反作用轮保持，需要电力。飞往某点：填写“纬度”和“经度”（或“在地图上选”“取自目标”，对目标载具会停在 20 米外）以及“速度”（最高 30 米每秒）。爬升后直升机倾斜机身飞过去，提前减速，在目标点上方悬停，等“降落”。途中“高度”按前方最高的地形、建筑或载具之上计算；遇到还越不过的东西会先停下爬升。“飞往”可在飞行中改去新的点。离目标点较远时按“降落”，就在能停住的地方降下。其他旋翼布局还没有。"),
+                    + "停在地面上，填写“高度（米）”后按“起飞”：自动驾驶会打开电机、解开旋翼锁和刹车、让旋翼转起来并展开桨叶，在地面用几秒试桨叶角度，然后上升并在出发点上方悬停。“起飞”不会再往别处飞。"
+                    + "飞行：升空后填写“纬度”和“经度”（或“在地图上选”“取自目标”，对目标载具会停在 20 米外）以及“速度”（最高 30 米每秒），按“飞往”。要飞航线，每填一个点按一次“添加点”：这些点进入列表并在地图上编号，输入框里剩下的点最后飞。中间点不停直接通过，转弯处减速，飞过的点从列表中去掉；飞行中改了列表，再按一次“飞往”。在最后一个点上方悬停，等“降落”。途中“高度”按前方最高的地形、建筑或载具之上计算；遇到还越不过的东西会先停下爬升。"
+                    + "“降落”先刹停：直升机向运动反方向倾斜，然后在停住的地方下降（不会飞回按下按钮的位置）。接地后撤掉推力、刹停旋翼并复原桨叶。载具的刹车（B）在起飞时解除，降落后保持解除。小窗口里的“停止”同样是降落。"
+                    + "桨叶角度由自动驾驶控制，期间不要用会改变它的 KAL 或动作组。俯仰和航向由反作用轮保持，需要电力。其他旋翼布局还没有。"),
                 new HelpSection("飞机",
                     "“载具”子标签页的“飞机”视图。自动驾驶仪正在开发中，目前这里只有这段说明，没有按钮。设想：飞机从跑道起飞、保持设定的高度和航向、飞往某点并降落。"),
                 new HelpSection("研究解锁哪些功能",

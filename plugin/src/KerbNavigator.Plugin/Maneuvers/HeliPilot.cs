@@ -35,8 +35,11 @@ namespace KerbNavigator.Maneuvers
         private bool _sas, _holding;
         private double _logAt;
 
-        // Точка перелёта и скорость; без точки Cruise 0.
-        private double _goalLatitude, _goalLongitude, _cruise;
+        // Цепочка точек, к какой по счёту летим и скорость; без точек _cruise 0.
+        private readonly List<RoverPoint> _route = new List<RoverPoint>();
+        private int _index;
+        private bool _arrived;
+        private double _cruise, _rest;
 
         // Земля на старте над уровнем моря и последний замер пути.
         private double _startGround, _under, _scanAt;
@@ -67,14 +70,8 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Ключ строки о том, чем кончилось; <c>null</c> - нечего сказать.</summary>
         public string Outcome { get; private set; }
 
-        /// <summary>Где точка перелёта, для метки на карте.</summary>
-        public HeliGoal Goal
-        {
-            get { return new HeliGoal { Latitude = _goalLatitude, Longitude = _goalLongitude, Speed = _cruise }; }
-        }
-
         /// <summary>Взлететь на <paramref name="height"/> м и висеть; ключ строки, почему нельзя, или <c>null</c>.</summary>
-        public string Start(double height, HeliGoal? goal)
+        public string Start(double height)
         {
             Vessel vessel = FlightGlobals.ActiveVessel;
             if (vessel == null || !vessel.LandedOrSplashed)
@@ -111,7 +108,10 @@ namespace KerbNavigator.Maneuvers
 
             Aim(vessel);
             _vessel = vessel;
-            _cruise = 0.0;
+            _cruise = _rest = 0.0;
+            _index = 0;
+            _arrived = false;
+            _route.Clear();
             _under = 0.0;
             _ahead = null;
             _scanAt = double.NegativeInfinity;
@@ -131,44 +131,69 @@ namespace KerbNavigator.Maneuvers
             vessel.OnFlyByWire += Drive;
             Log(string.Format(CultureInfo.InvariantCulture, "взлёт на {0:0} м, на {1}, винтов {2}, вес {3:0.00} кН",
                 height, vessel.mainBody.bodyName, _lifts.Count, vessel.totalMass * vessel.graviticAcceleration.magnitude));
-            if (goal.HasValue)
+            foreach (HeliRotor rotor in _lifts)
             {
-                FlyTo(goal.Value);
+                Log(string.Format(CultureInfo.InvariantCulture, "лопастей {0}, до оси {1:0.00} м", rotor.Blades.Count,
+                    rotor.Radius()));
             }
             return null;
         }
 
-        /// <summary>Лететь к точке: при взлёте или с полдороги, из висения и из посадки.</summary>
-        public void FlyTo(HeliGoal goal)
+        /// <summary>Лететь по цепочке точек: из висения, с полдороги или из посадки.</summary>
+        public void FlyTo(List<RoverPoint> route, double speed)
         {
-            if (_flight == null)
+            if (!CanFly || route.Count == 0)
             {
                 return;
             }
-            _goalLatitude = goal.Latitude;
-            _goalLongitude = goal.Longitude;
-            _cruise = goal.Speed;
+            _route.Clear();
+            _route.AddRange(route);
+            _index = 0;
+            _arrived = false;
+            _cruise = speed;
             _scanAt = double.NegativeInfinity;
             _flight.Resume();
-            Away = Distance(goal.Latitude, goal.Longitude);
-            Log(string.Format(CultureInfo.InvariantCulture, "точка {0:0.0000}, {1:0.0000}: до неё {2:0} м, скорость {3:0} м/с",
-                goal.Latitude, goal.Longitude, Away, goal.Speed));
+            _rest = HeliRoute.Rest(_route, 0, _vessel.mainBody.Radius);
+            Away = Distance(_route[0]) + _rest;
+            Log(string.Format(CultureInfo.InvariantCulture, "точек {0}, первая {1:0.0000}, {2:0.0000}: всего {3:0} м, скорость {4:0} м/с",
+                _route.Count, _route[0].Latitude, _route[0].Longitude, Away, speed));
         }
 
-        /// <summary>Есть точка перелёта: надписи и расстояния - от неё, а не от старта.</summary>
+        /// <summary>В воздухе под управлением: можно назначить точки.</summary>
+        public bool CanFly
+        {
+            get { return _flight != null && (Stage == HeliStage.Fly || Stage == HeliStage.Land); }
+        }
+
+        /// <summary>Летим по точкам: надписи и расстояния - от них, а не от старта.</summary>
         public bool ToPoint
         {
             get { return _cruise > 0.0; }
         }
 
-        /// <summary>До точки перелёта по поверхности, м, и скорость над землёй, м/с.</summary>
+        /// <summary>
+        /// Сколько точек этого полёта уже пройдено и какая была под номером. Последняя пройдена, когда над ней повисли:
+        /// как у ровера, на месте из списка уходят все.
+        /// </summary>
+        public int Passed
+        {
+            get { return _arrived ? _route.Count : _index; }
+        }
+
+        public RoverPoint Point(int index)
+        {
+            return _route[index];
+        }
+
+        /// <summary>До конца цепочки по ломаной, м, и скорость над землёй, м/с.</summary>
         public double Away { get; private set; }
 
         public double Speed { get; private set; }
 
-        private double Distance(double latitude, double longitude)
+        private double Distance(RoverPoint point)
         {
-            return RoverMath.Distance(_vessel.latitude, _vessel.longitude, latitude, longitude, _vessel.mainBody.Radius);
+            return RoverMath.Distance(_vessel.latitude, _vessel.longitude, point.Latitude, point.Longitude,
+                _vessel.mainBody.Radius);
         }
 
         /// <summary>
@@ -209,29 +234,17 @@ namespace KerbNavigator.Maneuvers
             // Без точки - висение над стартом: земля нужна только посадке, чтобы заметить касание на склоне.
             _under = HeliGround.Altitude(_vessel, _vessel.latitude, _vessel.longitude, _vessel.altitude) - _startGround;
             _ahead = ToPoint
-                ? HeliGround.Path(_vessel, _goalLatitude, _goalLongitude, _cruise, _startGround)
+                ? HeliGround.Path(_vessel, _route, _index, _cruise, _startGround)
                 : null;
         }
 
         /// <summary>
-        /// «Сесть»: из воздуха - снижаться на место старта или в точку, с земли - остановить винты и закончить. До точки
-        /// ещё далеко - садиться там, где аппарат успеет встать.
+        /// «Сесть»: из воздуха - погасить ход и садиться там, где встал, с земли - остановить винты и закончить.
         /// </summary>
         public void Land()
         {
             if (_flight != null)
             {
-                if (_cruise > 0.0 && Stage != HeliStage.Land && Away > 10.0)
-                {
-                    Vector3d velocity = _vessel.srf_velocity;
-                    Vector3 up = Up(_vessel);
-                    Vector3 going = Vector3.ProjectOnPlane(velocity, up);
-                    double stop = going.magnitude > 0.5f ? HeliFlight.StopDistance(going.magnitude) : 0.0;
-                    Vector3d point = _vessel.CoMD + (Vector3d)(going.normalized * (float)stop);
-                    _goalLatitude = _vessel.mainBody.GetLatitude(point);
-                    _goalLongitude = _vessel.mainBody.GetLongitude(point);
-                    _scanAt = double.NegativeInfinity;
-                }
                 _flight.Land();
                 Log("садимся");
             }
@@ -323,6 +336,7 @@ namespace KerbNavigator.Maneuvers
                     Rpm = Math.Abs(rotor.Spin()),
                     RpmLimit = rotor.Module.rpmLimit,
                     Torque = rotor.Torque,
+                    Radius = rotor.Radius(),
                 };
                 slowest = Math.Min(slowest, _states[i].Rpm);
                 limit = Math.Max(limit, _states[i].RpmLimit);
@@ -334,13 +348,35 @@ namespace KerbNavigator.Maneuvers
             Drift = Vector3.ProjectOnPlane(away, up).magnitude;
             Lift = weight > 0.0 ? force / weight : 0.0;
             Vector3 offset = away;
+            double pass = 0.0;
             if (ToPoint)
             {
+                if (Stage == HeliStage.Fly && _index < _route.Count - 1 && HeliRoute.Reached(Distance(_route[_index]), Speed))
+                {
+                    _index++;
+                    _scanAt = double.NegativeInfinity;
+                    Log(string.Format(CultureInfo.InvariantCulture, "точка {0} из {1} пройдена, скорость {2:0.0} м/с",
+                        _index, _route.Count, Speed));
+                }
+                RoverPoint to = _route[_index];
                 // Направление - по хорде, длина - по дуге: в десятке километров они уже расходятся.
                 Vector3 chord = Vector3.ProjectOnPlane(
-                    (Vector3)(body.GetWorldSurfacePosition(_goalLatitude, _goalLongitude, _vessel.altitude) - _vessel.CoMD), up);
-                Away = Distance(_goalLatitude, _goalLongitude);
-                offset = -chord.normalized * (float)Away;
+                    (Vector3)(body.GetWorldSurfacePosition(to.Latitude, to.Longitude, _vessel.altitude) - _vessel.CoMD), up);
+                double leg = Distance(to);
+                offset = -chord.normalized * (float)leg;
+                _rest = HeliRoute.Rest(_route, _index, body.Radius);
+                Away = leg + _rest;
+                if (Stage == HeliStage.Fly && _index == _route.Count - 1 && Away < 3.0 && Speed < 1.0)
+                {
+                    _arrived = true;
+                }
+                if (_index < _route.Count - 1)
+                {
+                    RoverPoint then = _route[_index + 1];
+                    pass = HeliRoute.CornerSpeed(_cruise,
+                        RoverMath.Bearing(to.Latitude, to.Longitude, then.Latitude, then.Longitude)
+                        - RoverMath.Bearing(_vessel.latitude, _vessel.longitude, to.Latitude, to.Longitude));
+                }
             }
             Scan();
             double raised = _vessel.altitude - _altitude;
@@ -354,6 +390,10 @@ namespace KerbNavigator.Maneuvers
                 AheadStart = HeliGround.Behind,
                 AheadStep = HeliGround.Step,
                 Cruise = _cruise,
+                Rest = _rest,
+                Pass = pass,
+                // Поток вдоль оси от горизонтального хода: наклонены по ходу - плюс, против (тормозим) - минус.
+                Through = Vector3.Dot(Vector3.ProjectOnPlane(velocity, up), AxisOf(_lifts, up)),
                 VerticalSpeed = _vessel.verticalSpeed,
                 Weight = weight,
                 TiltCos = Vector3.Dot(AxisOf(_lifts, up), up),
@@ -456,8 +496,8 @@ namespace KerbNavigator.Maneuvers
                     highest = Math.Max(highest, ground);
                 }
                 way = string.Format(CultureInfo.InvariantCulture,
-                    "; до точки {0:0} м, скорость {1:0.0} из {2:0} м/с, земля под {3:0.0} м, выше всего впереди {4:0.0} м",
-                    Away, Speed, _cruise, _under, highest);
+                    "; точка {0} из {1}, до конца {2:0} м, скорость {3:0.0} из {4:0} м/с, земля под {5:0.0} м, выше всего впереди {6:0.0} м",
+                    _index + 1, _route.Count, Away, Speed, _cruise, _under, highest);
             }
             string rotors = string.Empty;
             for (int i = 0; i < _lifts.Count; i++)

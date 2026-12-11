@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using KerbNavigator.Domain.Launch;
 using KerbNavigator.Domain.Maneuvers;
@@ -8,10 +9,11 @@ using UnityEngine;
 namespace KerbNavigator.Maneuvers
 {
     /// <summary>
-    /// Вид «Вертолёт» подвкладки «Транспорт» (2026-12-11): высота, «Взлететь», на ходу «Сесть», точка перелёта и
-    /// «Лететь». Отрисовка ставит
-    /// намерения, применяет их <see cref="Update"/>, как и вся вкладка. «Остановить» компактного окна - та же «Сесть»:
-    /// выключить автопилот в воздухе - уронить.
+    /// Вид «Вертолёт» подвкладки «Транспорт» (2026-12-11): «Взлететь» только поднимает и вешает над местом взлёта,
+    /// «Лететь» ведёт по точкам, «Сесть» садит. До этого «Взлететь» при заполненной точке сразу улетала, и это
+    /// оказалось неожиданным (замечание автора в тот же день). Точки - как у ровера: поля и список, пройденные из
+    /// списка уходят. Отрисовка ставит намерения, применяет их <see cref="Update"/>, как и вся вкладка. «Остановить»
+    /// компактного окна - та же «Сесть»: выключить автопилот в воздухе - уронить.
     /// </summary>
     internal sealed class HeliPage : ICompactPage
     {
@@ -27,11 +29,21 @@ namespace KerbNavigator.Maneuvers
         private readonly PilotButtons _buttons = new PilotButtons();
         private readonly Action _collapse;
         private readonly SurfacePicker _picker = new SurfacePicker("вертолёт");
+        private readonly List<RoverPoint> _route = new List<RoverPoint>();
+        private readonly List<string> _routeLines = new List<string>();
+
+        /// <summary>Точки и поля принадлежат телу, как у ровера (<see cref="RouteShelf"/>).</summary>
+        private readonly RouteShelf _shelf = new RouteShelf();
+
+        /// <summary>Сколько пройденных точек этого полёта уже разобрано.</summary>
+        private int _dropped;
+
         private string _speed = "10";
         private string _latitude = string.Empty;
         private string _longitude = string.Empty;
         private string _targetName;
-        private bool _canPick, _pendingPick, _pendingFromTarget, _pendingFly;
+        private bool _canPick, _pendingPick, _pendingFromTarget, _pendingFly, _pendingAdd, _pendingClear;
+        private int _pendingRemove = -1;
         private string _height = "10";
         private string _seen = string.Empty;
         private string _message;
@@ -95,7 +107,8 @@ namespace KerbNavigator.Maneuvers
             _buttons.Forget();
             _message = null;
             _picker.Reset();
-            _pendingPick = _pendingFromTarget = _pendingFly = false;
+            _pendingPick = _pendingFromTarget = _pendingFly = _pendingAdd = _pendingClear = false;
+            _pendingRemove = -1;
         }
 
         /// <summary>Выбор точки на карте - каждый кадр; в полёте тоже можно: туда и полетит по «Лететь».</summary>
@@ -104,11 +117,14 @@ namespace KerbNavigator.Maneuvers
             _picker.Step(shown, overWindow);
         }
 
-        /// <summary>На карте: метка точки перелёта, а пока её выбирают - подсказка у курсора. Только читает.</summary>
+        /// <summary>
+        /// На карте: крестики с номерами у точек списка и полей, а пока точку выбирают - подсказка у курсора. Только
+        /// читает.
+        /// </summary>
         public void DrawOverlay(WindowStyles styles, float tipWidth)
         {
             _picker.DrawTip(styles, tipWidth);
-            if (Event.current.type != EventType.Repaint || !MapView.MapIsEnabled || !_pilot.Running || !_pilot.ToPoint)
+            if (Event.current.type != EventType.Repaint || !MapView.MapIsEnabled)
             {
                 return;
             }
@@ -118,21 +134,42 @@ namespace KerbNavigator.Maneuvers
             {
                 return;
             }
-            HeliGoal goal = _pilot.Goal;
-            Vector3d world = body.GetWorldSurfacePosition(goal.Latitude, goal.Longitude,
-                body.TerrainAltitude(goal.Latitude, goal.Longitude, !body.ocean));
             Vector3d eye = ScaledSpace.ScaledToLocalSpace(camera.transform.position) - body.position;
+            for (int i = 0; i < _route.Count; i++)
+            {
+                Mark(styles, camera, body, eye, _route[i], i + 1);
+            }
+            RoverPoint point;
+            if (ParsePoint(out point))
+            {
+                Mark(styles, camera, body, eye, point, _route.Count + 1);
+            }
+        }
+
+        private static void Mark(WindowStyles styles, Camera camera, CelestialBody body, Vector3d eye, RoverPoint point,
+            int number)
+        {
+            Vector3d world = body.GetWorldSurfacePosition(point.Latitude, point.Longitude,
+                body.TerrainAltitude(point.Latitude, point.Longitude, !body.ocean));
             Vector3d at = world - body.position;
             Vector3 screen = camera.WorldToScreenPoint(ScaledSpace.LocalToScaledSpace(world));
             if (screen.z > 0f && SurfacePick.Visible(new Vec3(at.x, at.y, at.z), new Vec3(eye.x, eye.y, eye.z)))
             {
-                RoverPage.DrawMark(new Vector2(screen.x, Screen.height - screen.y), 1, styles);
+                RoverPage.DrawMark(new Vector2(screen.x, Screen.height - screen.y), number, styles);
             }
         }
 
         /// <summary>Окно на экране: намерения и надписи; <paramref name="busy"/> - ключ «сначала остановите».</summary>
         public void Update(string busy)
         {
+            Vessel active = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
+            if (active != null && active.mainBody != null && !_pilot.Running
+                && _shelf.Switch(active.mainBody.bodyName, _route, ref _latitude, ref _longitude))
+            {
+                _message = null;
+            }
+            DropPassed();
+
             Vessel target = LandingPage.LandedTarget();
             _targetName = target != null ? target.GetDisplayName() : null;
             _canPick = SurfacePicker.CanPick;
@@ -163,18 +200,69 @@ namespace KerbNavigator.Maneuvers
             {
                 _message = pickMessage;
             }
+            EditRoute();
 
             if (_pendingFly)
             {
                 _pendingFly = false;
                 Fly();
             }
-            if (!_buttons.TakeStart(Underway))
+            if (_buttons.TakeStart(Underway))
             {
-                return;
+                TakeOff(busy);
             }
+            Lines(active);
+        }
+
+        /// <summary>Пройденные точки уходят из начала списка, если они там ещё есть: список в полёте правят.</summary>
+        private void DropPassed()
+        {
+            for (; _dropped < _pilot.Passed; _dropped++)
+            {
+                RoverPoint passed = _pilot.Point(_dropped);
+                if (_route.Count > 0 && _route[0].Latitude == passed.Latitude && _route[0].Longitude == passed.Longitude)
+                {
+                    _route.RemoveAt(0);
+                }
+            }
+        }
+
+        private void EditRoute()
+        {
+            if (_pendingAdd)
+            {
+                _pendingAdd = false;
+                RoverPoint point;
+                if (ParsePoint(out point))
+                {
+                    _route.Add(point);
+                    _latitude = string.Empty;
+                    _longitude = string.Empty;
+                    _message = null;
+                }
+                else
+                {
+                    _message = "rvrBadPoint";
+                }
+            }
+            if (_pendingRemove >= 0)
+            {
+                if (_pendingRemove < _route.Count)
+                {
+                    _route.RemoveAt(_pendingRemove);
+                }
+                _pendingRemove = -1;
+            }
+            if (_pendingClear)
+            {
+                _pendingClear = false;
+                _route.Clear();
+            }
+        }
+
+        private void TakeOff(string busy)
+        {
             double height = 0.0;
-            HeliGoal? goal = null;
             string blocker = busy;
             if (blocker == null && (!ManeuversTab.Parse(_height, out height) || height < LowestHeight || height > HighestHeight))
             {
@@ -182,62 +270,82 @@ namespace KerbNavigator.Maneuvers
             }
             if (blocker == null)
             {
-                blocker = ReadGoal(out goal);
-            }
-            if (blocker == null)
-            {
-                blocker = _pilot.Start(height, goal);
+                blocker = _pilot.Start(height);
                 _heightSettings = string.Format(CultureInfo.InvariantCulture, "{0}: {1:0}", T("heliHeight"), height);
-                Settings(goal);
+                _settings = _heightSettings;
+                _dropped = 0;
             }
             _message = blocker;
         }
 
-        /// <summary>«Лететь»: новая точка тому, кто уже в воздухе.</summary>
+        /// <summary>«Лететь»: по точкам списка, а точка из полей - последней, как у ровера.</summary>
         private void Fly()
         {
-            HeliGoal? goal;
-            string blocker = ReadGoal(out goal);
-            if (blocker == null && !goal.HasValue)
+            if (!_pilot.CanFly)
             {
-                blocker = "heliBadPoint";
+                return;
             }
-            if (blocker == null)
+            var route = new List<RoverPoint>(_route);
+            if (!string.IsNullOrEmpty(_latitude) || !string.IsNullOrEmpty(_longitude))
             {
-                _pilot.FlyTo(goal.Value);
-                Settings(goal);
+                RoverPoint point;
+                if (!ParsePoint(out point))
+                {
+                    _message = "rvrBadPoint";
+                    return;
+                }
+                route.Add(point);
             }
-            _message = blocker;
-        }
-
-        private void Settings(HeliGoal? goal)
-        {
-            _settings = goal.HasValue
-                ? string.Format(CultureInfo.InvariantCulture, "{0}; {1:0.0000}, {2:0.0000}", _heightSettings,
-                    goal.Value.Latitude, goal.Value.Longitude)
-                : _heightSettings;
-        }
-
-        /// <summary>Точка из полей: обе координаты пусты - точки нет; иначе ключ строки, что не так, или <c>null</c>.</summary>
-        private string ReadGoal(out HeliGoal? goal)
-        {
-            goal = null;
-            if (string.IsNullOrEmpty(_latitude) && string.IsNullOrEmpty(_longitude))
+            double speed;
+            if (route.Count == 0)
             {
-                return null;
-            }
-            double latitude, longitude, speed;
-            if (!ManeuversTab.Parse(_latitude, out latitude) || Math.Abs(latitude) > 90.0
-                || !ManeuversTab.Parse(_longitude, out longitude) || longitude < -180.0 || longitude > 360.0)
-            {
-                return "heliBadPoint";
+                _message = "rvrNoPoint";
+                return;
             }
             if (!ManeuversTab.Parse(_speed, out speed) || speed < LowestSpeed || speed > HighestSpeed)
             {
-                return "heliBadSpeed";
+                _message = "heliBadSpeed";
+                return;
             }
-            goal = new HeliGoal { Latitude = latitude, Longitude = longitude, Speed = speed };
-            return null;
+            _message = null;
+            _pilot.FlyTo(route, speed);
+            _dropped = 0;
+            RoverPoint last = route[route.Count - 1];
+            _settings = string.Format(CultureInfo.InvariantCulture, "{0}; {1:0.0000}, {2:0.0000}", _heightSettings,
+                last.Latitude, last.Longitude);
+        }
+
+        private bool ParsePoint(out RoverPoint point)
+        {
+            point = new RoverPoint();
+            double latitude, longitude;
+            if (!ManeuversTab.Parse(_latitude, out latitude) || Math.Abs(latitude) > 90.0
+                || !ManeuversTab.Parse(_longitude, out longitude) || longitude < -180.0 || longitude > 360.0)
+            {
+                return false;
+            }
+            point = new RoverPoint(latitude, longitude);
+            return true;
+        }
+
+        /// <summary>Строки списка: номер, координаты и сколько до точки от предыдущей, первой - от аппарата.</summary>
+        private void Lines(Vessel vessel)
+        {
+            _routeLines.Clear();
+            if (vessel == null || vessel.mainBody == null)
+            {
+                return;
+            }
+            double latitude = vessel.latitude, longitude = vessel.longitude;
+            for (int i = 0; i < _route.Count; i++)
+            {
+                RoverPoint point = _route[i];
+                double leg = RoverMath.Distance(latitude, longitude, point.Latitude, point.Longitude, vessel.mainBody.Radius);
+                _routeLines.Add(string.Format(T("rvrRouteLine"), i + 1, ManeuversTab.Number(point.Latitude, "0.000"),
+                    ManeuversTab.Number(point.Longitude, "0.000"), RoverPage.Distance(leg)));
+                latitude = point.Latitude;
+                longitude = point.Longitude;
+            }
         }
 
         /// <summary>Координаты цели игры, не долетая до неё <see cref="ShortOfTarget"/> м со своей стороны.</summary>
@@ -284,6 +392,34 @@ namespace KerbNavigator.Maneuvers
             GUI.enabled = was;
             GUILayout.Label(_targetName ?? T("lndNoLandedTarget"), styles.MutedLabel);
             GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            if (GUILayout.Button(T("rvrAddPoint"), styles.Button))
+            {
+                _pendingAdd = true;
+            }
+            if (_routeLines.Count > 0 && GUILayout.Button(T("rvrClear"), styles.Button))
+            {
+                _pendingClear = true;
+            }
+            GUILayout.EndHorizontal();
+
+            if (_routeLines.Count > 0)
+            {
+                GUILayout.Space(4f);
+                GUILayout.Label(T("rvrRoute"), styles.MutedLabel, GUILayout.Width(width));
+                for (int i = 0; i < _routeLines.Count; i++)
+                {
+                    GUILayout.BeginHorizontal(GUILayout.Width(width));
+                    GUILayout.Label(_routeLines[i], styles.MutedLabel);
+                    GUILayout.FlexibleSpace();
+                    if (GUILayout.Button("×", styles.Button))
+                    {
+                        _pendingRemove = i;
+                    }
+                    GUILayout.EndHorizontal();
+                }
+            }
             styles.DrawSeparator();
 
             GUILayout.BeginHorizontal(GUILayout.Width(width));
@@ -292,13 +428,15 @@ namespace KerbNavigator.Maneuvers
             {
                 _buttons.PressStart();
             }
+            // «Лететь» видна всегда и бледна на земле: так порядок «взлететь, потом лететь» читается с кнопок.
+            GUI.enabled = was && _pilot.CanFly;
+            if (GUILayout.Button(T("heliFlyTo"), styles.Button))
+            {
+                _pendingFly = true;
+            }
             GUI.enabled = was;
             if (Underway)
             {
-                if (GUILayout.Button(T("heliFlyTo"), styles.Button))
-                {
-                    _pendingFly = true;
-                }
                 if (GUILayout.Button(T("heliLand"), styles.Button))
                 {
                     _buttons.PressStop();
