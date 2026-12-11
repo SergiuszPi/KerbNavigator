@@ -138,8 +138,6 @@ namespace KerbNavigator.Maneuvers
 
         private static readonly string[] VehicleKeys = { "pageRover", "pageHeli", "pagePlane" };
 
-        /// <summary>Пояснение вместо автопилота, которого ещё нет; в порядке <see cref="Vehicle"/>.</summary>
-        private static readonly string[] VehicleNotes = { null, null, "planeNote" };
 
         /// <summary>Подпись ярлыка подвкладки, закрытой наукой.</summary>
         private static readonly Color LockedTab = new Color(1f, 1f, 1f, 0.45f);
@@ -249,6 +247,7 @@ namespace KerbNavigator.Maneuvers
         private Vehicle _vehicle;
         private Vehicle? _pendingVehicle;
         private readonly HeliPage _heliPage;
+        private readonly PlanePage _planePage;
         private readonly HeliProbe _heliProbe = new HeliProbe();
         private bool _pendingProbe;
         private string _probeBlocker;
@@ -425,6 +424,7 @@ namespace KerbNavigator.Maneuvers
             _dockingPage = new DockingPage(RequestCollapse);
             _roverPage = new RoverPage(RequestCollapse);
             _heliPage = new HeliPage(RequestCollapse);
+            _planePage = new PlanePage(RequestCollapse);
         }
 
         public override string Title
@@ -508,6 +508,7 @@ namespace KerbNavigator.Maneuvers
             _dockingPage.OnSceneChange();
             _roverPage.OnSceneChange();
             _heliPage.OnSceneChange();
+            _planePage.OnSceneChange();
             _heliProbe.Stop("heliProbeAborted");
             _compact.Update(false);
             _compactPage = null;
@@ -553,6 +554,7 @@ namespace KerbNavigator.Maneuvers
             _dockingPage.Run();
             _roverPage.Run();
             _heliPage.Run();
+            _planePage.Run();
             _heliProbe.Run();
             RunHeliProbe();
             // Выбор точки ровера на карте ждёт щелчка каждый кадр и сам отменяется, когда подвкладку не видно (2026-11-06).
@@ -597,6 +599,7 @@ namespace KerbNavigator.Maneuvers
             _dockingPage.Update(Busy(_dockingPage));
             _roverPage.Update(Busy(_roverPage));
             _heliPage.Update(Busy(_heliPage));
+            _planePage.Update(Busy(_planePage));
 
             double now = LaunchScan.Now;
             WindowStore.Pump();
@@ -782,6 +785,10 @@ namespace KerbNavigator.Maneuvers
             if (_landingPage.Underway)
             {
                 return _landingPage;
+            }
+            if (_planePage.Underway)
+            {
+                return _planePage;
             }
             if (_heliPage.Underway)
             {
@@ -2167,6 +2174,10 @@ namespace KerbNavigator.Maneuvers
             {
                 return "heliBusy";
             }
+            if (_planePage.Running && except != _planePage)
+            {
+                return "planeFlying";
+            }
             if (_heliPage.Running && except != _heliPage)
             {
                 return "heliFlying";
@@ -3421,8 +3432,7 @@ namespace KerbNavigator.Maneuvers
             }
             else
             {
-                // Самолёт: автопилот в разработке, только пояснение.
-                GUILayout.Label(T(VehicleNotes[(int)_vehicle]), _styles.MutedLabel, GUILayout.Width(width));
+                _planePage.Draw(width, _styles, Host);
             }
             GUI.enabled = was;
             GUILayout.EndScrollView();

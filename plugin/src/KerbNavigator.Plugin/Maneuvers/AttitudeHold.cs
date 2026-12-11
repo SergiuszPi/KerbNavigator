@@ -90,7 +90,7 @@ namespace KerbNavigator.Maneuvers
         /// вклады складываются. RCS - только за работающие сопла (<see cref="ActiveShare"/>).
         /// Список - заново, когда изменилось число деталей.
         /// </summary>
-        private Vec3 Torque(Vessel vessel)
+        public Vec3 Torque(Vessel vessel)
         {
             return Sum(vessel, false);
         }

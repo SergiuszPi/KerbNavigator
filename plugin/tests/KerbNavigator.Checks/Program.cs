@@ -28,6 +28,8 @@ namespace KerbNavigator.Checks
             Console.WriteLine();
             failed += HeliChecks.Run() == 0 ? 0 : 1;
             Console.WriteLine();
+            failed += PlaneChecks.Run() == 0 ? 0 : 1;
+            Console.WriteLine();
             failed += ToursChecks.Run() == 0 ? 0 : 1;
             Console.WriteLine();
             failed += ContractChecks.Run() == 0 ? 0 : 1;

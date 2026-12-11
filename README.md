@@ -11,7 +11,7 @@ German, French, Spanish, Italian, Portuguese, Japanese and Chinese.
 | Tab | What it does |
 |---|---|
 | Spacecrafts Finder | A list of your vessels: search, jump to a vessel, cleanup of debris and old saves |
-| Maneuvers | Maneuver nodes and their execution; autopilots for ascent, landing, rover, rendezvous and docking; a helicopter autopilot is in development |
+| Maneuvers | Maneuver nodes and their execution; autopilots for ascent, landing, rover, rendezvous and docking; helicopter and airplane autopilots are in development |
 | Window Finder | Launch windows with a countdown |
 | Path Finder | A delta-v planner: a route between bodies with launch windows taken into account |
 | Contracts | Your accepted contracts in one list: reward, full text on click, search and archive |

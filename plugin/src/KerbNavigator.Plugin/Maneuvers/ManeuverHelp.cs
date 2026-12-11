@@ -357,7 +357,7 @@ namespace KerbNavigator.Maneuvers
                     + "Крен держится тот, что был при нажатии, - вращение вокруг оси автопилот гасит. Q и E его меняют: "
                     + "отпустите, и держится новый."),
                 new HelpSection("Транспорт",
-                    "Подвкладка для аппаратов, что ездят и летают над поверхностью. Сверху переключатель «Ровер», «Вертолёт», «Самолёт»: что выбрано, то и показано ниже. Автопилоты пока есть у ровера и вертолёта."),
+                    "Подвкладка для аппаратов, что ездят и летают над поверхностью. Сверху переключатель «Ровер», «Вертолёт», «Самолёт»: что выбрано, то и показано ниже."),
                 new HelpSection("Ровер",
                     "Ровер сам едет по поверхности, по точкам маршрута до последней. Точка - широта и долгота; "
                     + "«Взять у цели» берёт координаты аппарата или флага на поверхности этого тела или включённой "
@@ -390,7 +390,7 @@ namespace KerbNavigator.Maneuvers
                     + "«Сесть» сначала гасит ход: вертолёт наклоняется против движения, а потом снижается там, где встал (к месту нажатия не возвращается). После касания убирает тягу, тормозит винты до остановки и возвращает лопасти. Тормоза аппарата (B) выключаются при взлёте а после посадки, когда винты встали, включаются. В компактном окне те же кнопки полёта. Над водой или склоном круче 12° вдали от места взлёта «Сесть» не сажает: вертолёт висит и пишет об этом; улетите в другое место или нажмите «Сесть» ещё раз. Без экипажа и без связи 5 с он садится там, где есть; над водой или склоном висит, пока связь не вернётся, а при заряде ниже 15% садится всё равно. "
                     + "Угол лопастей ставит сам автопилот: ваши KAL и группы действий, что его меняют, на это время не трогайте. Наклон и курс держат гироскопы, им нужен заряд. Других схем пока нет."),
                 new HelpSection("Самолёт",
-                    "Вид «Самолёт» на подвкладке «Транспорт». Автопилот в разработке: пока здесь только пояснение, кнопок нет. Задумано так: самолёт взлетает с полосы, держит заданные высоту и курс, летит к точке и садится."),
+                    "Вид «Самолёт» на подвкладке «Транспорт», для реактивных самолётов. Поставьте самолёт на полосу, задайте «Высота, м» (над уровнем моря), «Скорость» и, если нужен, «Курс» и нажмите «Взлететь»: автопилот включит двигатели, отпустит тормоза, поднимет нос после 55 м/с, уберёт шасси и выведет на заданную высоту. Курс до 100 м над землёй - полосы, потом заданный. «Держать» берёт управление в воздухе или назначает новые значения на ходу; пустое поле - «как сейчас». «Остановить» в воздухе отдаёт управление с тем же газом и включает SAS, на разбеге - убирает газ и тормозит. Клавишами тангажа, крена и рысканья можно вмешаться в любой момент. Гор впереди автопилот не видит: высоту берите с запасом. Посадки, полёта по точкам, винтовых самолётов и космопланов пока нет."),
                 new HelpSection("Что открывается наукой",
                     "В карьере и научном режиме функции открываются вместе с узлами дерева технологий: "
                     + "«Построить манёвр» и «Выполнить манёвр» - узел «Улучшенное управление», «Взлёт» и «Посадка» - "
@@ -793,7 +793,7 @@ namespace KerbNavigator.Maneuvers
                     + "The roll stays as it was when you pressed the button - the autopilot stops any spin around the axis. Q and "
                     + "E change it: let go, and the new roll is held."),
                 new HelpSection("Transport",
-                    "The sub-tab for vessels that drive over the surface or fly above it. The switch at the top picks “Rover”, “Helicopter” or “Airplane”, and the view below follows it. So far the rover and the helicopter have autopilots."),
+                    "The sub-tab for vessels that drive over the surface or fly above it. The switch at the top picks “Rover”, “Helicopter” or “Airplane”, and the view below follows it."),
                 new HelpSection("Rover",
                     "The rover drives over the surface by itself, through the route points to the last one. A point is "
                     + "a latitude and longitude; “Take from target” takes the coordinates of a vessel or flag on the "
@@ -829,7 +829,7 @@ namespace KerbNavigator.Maneuvers
                     + "“Land” first stops it: the helicopter leans against the motion, then descends where it stopped (it does not go back to where you pressed). After touchdown it removes the thrust, brakes the rotors to a stop and puts the blades back. The vessel's brakes (B) go off at takeoff and come back on after landing, once the rotors have stopped. The compact window has the same flight buttons. Over water or a slope steeper than 12° away from the takeoff spot “Land” does not put it down: it hovers and says so; fly elsewhere or press “Land” again. Without crew and without a signal for 5 s it lands where it is; over water or a slope it hovers until the signal returns, and lands anyway below 15% charge. "
                     + "The autopilot sets the blade angle itself: leave your KAL and action groups that change it alone meanwhile. Reaction wheels hold tilt and heading and need charge. Other rotor layouts are not there yet."),
                 new HelpSection("Airplane",
-                    "The “Airplane” view of the “Transport” sub-tab. The autopilot is in development, so for now there is only this note and no buttons. The plan: an airplane takes off from a runway, keeps a set altitude and heading, flies to a point and lands."),
+                    "The “Airplane” view of the “Transport” sub-tab, for jet aircraft. Put the airplane on the runway, set “Altitude, m” (above sea level), “Speed” and, if you like, “Heading”, and press “Take off”: the autopilot starts the engines, releases the brakes, raises the nose after 55 m/s, retracts the gear and climbs to the altitude. Up to 100 m above ground it keeps the runway heading, then yours. “Hold” takes control in the air or applies new values on the way; an empty field means “as now”. “Stop” in the air hands control back with the same throttle and switches SAS on; on the takeoff roll it cuts the throttle and brakes. You can step in with the pitch, roll and yaw keys at any moment. The autopilot does not see mountains ahead: leave a margin in altitude. Landing, flying to points, propeller aircraft and spaceplanes are not there yet."),
                 new HelpSection("What research unlocks",
                     "In career and science modes, features open along with tech tree nodes: “Build maneuver” "
                     + "and “Execute maneuver” - the Advanced Flight Control node; “Ascent” and “Landing” - Unmanned Tech; "
@@ -1219,7 +1219,7 @@ namespace KerbNavigator.Maneuvers
                     + "Przechył pozostaje taki jak w chwili naciśnięcia - autopilot gasi obrót wokół osi. Q i E go zmieniają: "
                     + "po puszczeniu utrzymywany jest nowy."),
                 new HelpSection("Transport",
-                    "Podkarta dla statków, które jeżdżą po powierzchni lub latają nad nią. Przełącznik u góry wybiera „Łazik”, „Śmigłowiec” albo „Samolot”, a widok poniżej zależy od wyboru. Na razie autopilota mają łazik i śmigłowiec."),
+                    "Podkarta dla statków, które jeżdżą po powierzchni lub latają nad nią. Przełącznik u góry wybiera „Łazik”, „Śmigłowiec” albo „Samolot”, a widok poniżej zależy od wyboru."),
                 new HelpSection("Łazik",
                     "Łazik sam jedzie po powierzchni, przez punkty trasy do ostatniego. Punkt to szerokość i długość; "
                     + "„Weź z celu” bierze współrzędne statku lub flagi na powierzchni tego ciała albo włączonego punktu "
@@ -1253,7 +1253,7 @@ namespace KerbNavigator.Maneuvers
                     + "„Ląduj” najpierw wyhamowuje: śmigłowiec pochyla się przeciw ruchowi, a potem zniża się tam, gdzie stanął (nie wraca do miejsca naciśnięcia). Po przyziemieniu zdejmuje ciąg, hamuje wirniki do zatrzymania i składa łopaty. Hamulce statku (B) wyłączają się przy starcie a po lądowaniu, gdy wirniki staną, włączają się z powrotem. W małym oknie są te same przyciski lotu. Nad wodą lub stokiem stromszym niż 12°, z dala od miejsca startu, „Ląduj” go nie sadza: zawisa i o tym pisze; odleć gdzie indziej albo naciśnij „Ląduj” jeszcze raz. Bez załogi i bez łączności przez 5 s ląduje tam, gdzie jest; nad wodą lub stokiem wisi, aż łączność wróci, a poniżej 15% ładunku i tak ląduje. "
                     + "Kąt łopat ustawia sam autopilot: nie używaj w tym czasie KAL ani grup akcji, które go zmieniają. Przechył i kurs trzymają koła reakcyjne, potrzebują prądu. Innych układów jeszcze nie ma."),
                 new HelpSection("Samolot",
-                    "Widok „Samolot” na podkarcie „Transport”. Autopilot jest w przygotowaniu: na razie jest tu tylko ten opis, bez przycisków. Zamysł: samolot startuje z pasa, utrzymuje zadaną wysokość i kurs, leci do punktu i ląduje."),
+                    "Widok „Samolot” na podkarcie „Transport”, dla samolotów odrzutowych. Ustaw samolot na pasie, podaj „Wysokość, m” (nad poziomem morza), „Prędkość” i w razie potrzeby „Kurs”, po czym naciśnij „Startuj”: autopilot uruchomi silniki, zwolni hamulce, uniesie nos po 55 m/s, schowa podwozie i wzniesie się na wysokość. Do 100 m nad ziemią trzyma kurs pasa, potem zadany. „Utrzymuj” przejmuje stery w powietrzu lub ustawia nowe wartości w locie; puste pole znaczy „jak teraz”. „Zatrzymaj” w powietrzu oddaje stery z tym samym ciągiem i włącza SAS, na rozbiegu zdejmuje ciąg i hamuje. Klawiszami pochylenia, przechylenia i odchylenia można wtrącić się w każdej chwili. Gór przed sobą autopilot nie widzi: bierz zapas wysokości. Lądowania, lotu po punktach, samolotów śmigłowych i kosmoplanów jeszcze nie ma."),
                 new HelpSection("Co otwierają badania",
                     "W karierze i trybie naukowym funkcje otwierają się razem z węzłami drzewa technologii: "
                     + "„Zbuduj manewr” i „Wykonaj manewr” - węzeł Advanced Flight Control, „Start” i „Lądowanie” - Unmanned "
@@ -1683,7 +1683,7 @@ namespace KerbNavigator.Maneuvers
                     + "Die Rollage bleibt wie beim Drücken - der Autopilot stoppt jede Drehung um die Achse. Q und E ändern sie: "
                     + "Beim Loslassen wird die neue gehalten."),
                 new HelpSection("Transport",
-                    "Die Unterkarte für Fahrzeuge, die über die Oberfläche fahren oder über ihr fliegen. Der Schalter oben wählt „Rover“, „Hubschrauber“ oder „Flugzeug“, und darunter erscheint die passende Ansicht. Autopiloten haben bisher der Rover und der Hubschrauber."),
+                    "Die Unterkarte für Fahrzeuge, die über die Oberfläche fahren oder über ihr fliegen. Der Schalter oben wählt „Rover“, „Hubschrauber“ oder „Flugzeug“, und darunter erscheint die passende Ansicht."),
                 new HelpSection("Rover",
                     "Der Rover fährt selbst über die Oberfläche, durch die Routenpunkte bis zum letzten. Ein Punkt ist "
                     + "eine Breite und Länge; „Vom Ziel nehmen“ übernimmt die Koordinaten eines Fahrzeugs oder einer Flagge "
@@ -1719,7 +1719,7 @@ namespace KerbNavigator.Maneuvers
                     + "„Landen“ bremst zuerst ab: Der Hubschrauber neigt sich gegen die Bewegung und sinkt dann dort, wo er steht (er kehrt nicht zum Ort des Drückens zurück). Nach dem Aufsetzen nimmt er den Schub weg, bremst die Rotoren bis zum Stillstand und stellt die Blätter zurück. Die Bremsen des Fahrzeugs (B) werden beim Abheben gelöst und nach der Landung, wenn die Rotoren stehen, wieder angezogen. Das kleine Fenster hat dieselben Flugtasten. Über Wasser oder einem Hang steiler als 12° abseits des Startplatzes setzt „Landen“ ihn nicht auf: Er schwebt und meldet es; fliegen Sie woandershin oder drücken Sie „Landen“ erneut. Ohne Besatzung und 5 s ohne Verbindung landet er dort, wo er ist; über Wasser oder Hang schwebt er, bis die Verbindung zurück ist, und landet unter 15 % Ladung trotzdem. "
                     + "Den Blattwinkel stellt der Autopilot selbst: KAL und Aktionsgruppen, die ihn ändern, solange nicht benutzen. Neigung und Kurs halten die Reaktionsräder, sie brauchen Strom. Andere Bauarten gibt es noch nicht."),
                 new HelpSection("Flugzeug",
-                    "Die Ansicht „Flugzeug“ der Unterkarte „Transport“. Der Autopilot ist in Entwicklung: vorerst gibt es hier nur diesen Hinweis, keine Knöpfe. Geplant: Ein Flugzeug hebt von der Startbahn ab, hält Höhe und Kurs, fliegt zu einem Punkt und landet."),
+                    "Die Ansicht „Flugzeug“ der Unterkarte „Transport“, für Strahlflugzeuge. Stellen Sie das Flugzeug auf die Bahn, geben Sie „Höhe, m“ (über dem Meeresspiegel), „Geschwindigkeit“ und bei Bedarf „Kurs“ ein und drücken Sie „Abheben“: Der Autopilot startet die Triebwerke, löst die Bremsen, hebt ab 55 m/s die Nase, fährt das Fahrwerk ein und steigt auf die Höhe. Bis 100 m über Grund hält er den Bahnkurs, danach Ihren. „Halten“ übernimmt in der Luft oder setzt unterwegs neue Werte; ein leeres Feld heißt „wie jetzt“. „Anhalten“ gibt in der Luft die Steuerung mit demselben Schub zurück und schaltet SAS ein, beim Startlauf nimmt es den Schub weg und bremst. Mit den Tasten für Nicken, Rollen und Gieren können Sie jederzeit eingreifen. Berge voraus sieht der Autopilot nicht: Wählen Sie die Höhe mit Reserve. Landen, Flug zu Punkten, Propellerflugzeuge und Raumgleiter gibt es noch nicht."),
                 new HelpSection("Was die Forschung freischaltet",
                     "In Karriere und Wissenschaftsmodus öffnen sich die Funktionen mit den Knoten des Technologiebaums: "
                     + "„Manöver erstellen“ und „Manöver ausführen“ - der Knoten Advanced Flight Control, „Aufstieg“ "
@@ -2152,7 +2152,7 @@ namespace KerbNavigator.Maneuvers
                     + "Le roulis reste celui du moment de l'appui - le pilote arrête toute rotation autour de l'axe. Q et E "
                     + "le changent : au relâchement, le nouveau est tenu."),
                 new HelpSection("Transport",
-                    "Le sous-onglet des véhicules qui roulent à la surface ou volent au-dessus. Le sélecteur en haut choisit « Rover », « Hélicoptère » ou « Avion », et la vue au-dessous suit ce choix. Le rover et l'hélicoptère ont pour l'instant un pilote automatique."),
+                    "Le sous-onglet des véhicules qui roulent à la surface ou volent au-dessus. Le sélecteur en haut choisit « Rover », « Hélicoptère » ou « Avion », et la vue au-dessous suit ce choix."),
                 new HelpSection("Rover",
                     "Le rover roule seul à la surface, de point en point jusqu'au dernier. Un point est une latitude et "
                     + "une longitude ; « Prendre de la cible » reprend les coordonnées d'un véhicule ou d'un drapeau à la "
@@ -2188,7 +2188,7 @@ namespace KerbNavigator.Maneuvers
                     + "« Atterrir » l'arrête d'abord : l'hélicoptère s'incline contre le mouvement, puis descend là où il s'est arrêté (il ne revient pas à l'endroit de l'appui). Après le contact, il coupe la poussée, freine les rotors jusqu'à l'arrêt et remet les pales. Les freins de l'engin (B) sont desserrés au décollage puis resserrés après l'atterrissage, une fois les rotors arrêtés. La petite fenêtre a les mêmes boutons de vol. Au-dessus de l'eau ou d'une pente de plus de 12°, loin du point de décollage, « Atterrir » ne le pose pas : il reste en vol stationnaire et le signale ; volez ailleurs ou appuyez encore sur « Atterrir ». Sans équipage et sans liaison pendant 5 s, il se pose là où il est ; au-dessus de l'eau ou d'une pente il attend le retour de la liaison, et se pose quand même sous 15 % de charge. "
                     + "L'angle des pales est réglé par le pilote : ne touchez pas entre-temps aux KAL et aux groupes d'actions qui le changent. Les roues de réaction tiennent l'inclinaison et le cap et consomment de l'électricité. Les autres configurations n'existent pas encore."),
                 new HelpSection("Avion",
-                    "La vue « Avion » du sous-onglet « Transport ». Le pilote automatique est en développement : pour l'instant il n'y a que cette note, sans boutons. Le principe : un avion décolle d'une piste, tient l'altitude et le cap, vole vers un point et atterrit."),
+                    "La vue « Avion » du sous-onglet « Transport », pour les avions à réaction. Placez l'avion sur la piste, réglez « Altitude, m » (au-dessus du niveau de la mer), « Vitesse » et au besoin « Cap », puis appuyez sur « Décoller » : le pilote démarre les réacteurs, lâche les freins, lève le nez après 55 m/s, rentre le train et monte à l'altitude. Jusqu'à 100 m au-dessus du sol il garde le cap de la piste, ensuite le vôtre. « Maintenir » prend les commandes en vol ou applique de nouvelles valeurs en route ; un champ vide veut dire « comme maintenant ». « Arrêter » rend en vol les commandes avec la même poussée et active le SAS ; au roulage il coupe les gaz et freine. Vous pouvez intervenir à tout moment avec les touches de tangage, roulis et lacet. Le pilote ne voit pas les montagnes devant : prenez de la marge en altitude. L'atterrissage, le vol vers des points, les avions à hélices et les avions spatiaux n'existent pas encore."),
                 new HelpSection("Ce que la recherche débloque",
                     "En carrière et en mode science, les fonctions s'ouvrent avec les nœuds de l'arbre technologique : "
                     + "« Créer une manœuvre » et « Exécuter la manœuvre » - le nœud Advanced Flight Control, "
@@ -2606,7 +2606,7 @@ namespace KerbNavigator.Maneuvers
                     + "El alabeo se mantiene como estaba al pulsar: el piloto detiene cualquier giro alrededor del eje. Q y "
                     + "E lo cambian: al soltar, se mantiene el nuevo."),
                 new HelpSection("Transporte",
-                    "La subpestaña para las naves que ruedan por la superficie o vuelan sobre ella. El selector de arriba elige «Róver», «Helicóptero» o «Avión», y la vista de abajo cambia con él. Por ahora tienen piloto automático el róver y el helicóptero."),
+                    "La subpestaña para las naves que ruedan por la superficie o vuelan sobre ella. El selector de arriba elige «Róver», «Helicóptero» o «Avión», y la vista de abajo cambia con él."),
                 new HelpSection("Róver",
                     "El róver va solo por la superficie, por los puntos de la ruta hasta el último. Un punto es una latitud "
                     + "y una longitud; «Tomar del objetivo» toma las coordenadas de una nave o bandera en la superficie de "
@@ -2641,7 +2641,7 @@ namespace KerbNavigator.Maneuvers
                     + "«Aterrizar» primero lo frena: el helicóptero se inclina contra el movimiento y luego baja donde se detuvo (no vuelve al lugar donde pulsaste). Tras tocar tierra quita el empuje, frena los rotores hasta detenerlos y devuelve las palas. Los frenos de la nave (B) se sueltan al despegar y vuelven a ponerse tras aterrizar, cuando los rotores se han parado. La ventana pequeña tiene los mismos botones de vuelo. Sobre agua o una pendiente de más de 12°, lejos del punto de despegue, «Aterrizar» no lo posa: queda en estacionario y lo avisa; vuela a otro sitio o pulsa «Aterrizar» otra vez. Sin tripulación y sin señal durante 5 s aterriza donde está; sobre agua o pendiente espera a que vuelva la señal, y con menos del 15 % de carga aterriza igualmente. "
                     + "El ángulo de las palas lo pone el piloto: no use entretanto KAL ni grupos de acción que lo cambien. Las ruedas de reacción mantienen la inclinación y el rumbo y gastan carga. Otras configuraciones aún no están."),
                 new HelpSection("Avión",
-                    "La vista «Avión» de la subpestaña «Transporte». El piloto automático está en desarrollo: por ahora solo hay esta nota, sin botones. La idea: un avión despega desde una pista, mantiene la altitud y el rumbo, vuela a un punto y aterriza."),
+                    "La vista «Avión» de la subpestaña «Transporte», para aviones a reacción. Pon el avión en la pista, fija «Altitud, m» (sobre el nivel del mar), «Velocidad» y, si quieres, «Rumbo», y pulsa «Despegar»: el piloto arranca los motores, suelta los frenos, levanta el morro a partir de 55 m/s, recoge el tren y sube a la altitud. Hasta 100 m sobre el suelo mantiene el rumbo de la pista, luego el tuyo. «Mantener» toma el control en el aire o aplica valores nuevos en marcha; un campo vacío significa «como ahora». «Detener» en el aire devuelve el control con el mismo empuje y activa el SAS; en la carrera quita el empuje y frena. Puedes intervenir en cualquier momento con las teclas de cabeceo, alabeo y guiñada. El piloto no ve montañas por delante: deja margen de altitud. Todavía no hay aterrizaje, vuelo a puntos, aviones de hélice ni aviones espaciales."),
                 new HelpSection("Qué abre la investigación",
                     "En carrera y en modo ciencia, las funciones se abren con los nodos del árbol tecnológico: "
                     + "«Crear maniobra» y «Ejecutar maniobra» - el nodo Advanced Flight Control; «Despegue» y «Aterrizaje» - "
@@ -3058,7 +3058,7 @@ namespace KerbNavigator.Maneuvers
                     + "Il rollio resta quello del momento della pressione: il pilota ferma ogni rotazione attorno all'asse. "
                     + "Q ed E lo cambiano: al rilascio viene mantenuto il nuovo."),
                 new HelpSection("Trasporto",
-                    "La sottoscheda per i veicoli che si muovono sulla superficie o volano sopra di essa. Il selettore in alto sceglie «Rover», «Elicottero» o «Aereo», e la vista sotto lo segue. Per ora hanno un autopilota il rover e l'elicottero."),
+                    "La sottoscheda per i veicoli che si muovono sulla superficie o volano sopra di essa. Il selettore in alto sceglie «Rover», «Elicottero» o «Aereo», e la vista sotto lo segue."),
                 new HelpSection("Rover",
                     "Il rover va da solo sulla superficie, per i punti del percorso fino all'ultimo. Un punto è una "
                     + "latitudine e una longitudine; «Prendi dal bersaglio» prende le coordinate di un veicolo o di una bandiera "
@@ -3093,7 +3093,7 @@ namespace KerbNavigator.Maneuvers
                     + "«Atterra» prima lo ferma: l'elicottero si inclina contro il moto e poi scende dove si è fermato (non torna al punto in cui avete premuto). Dopo il contatto toglie la spinta, frena i rotori fino a fermarli e rimette le pale. I freni del mezzo (B) si tolgono al decollo e si rimettono dopo l'atterraggio, quando i rotori si sono fermati. La finestra piccola ha gli stessi pulsanti di volo. Sopra l'acqua o un pendio oltre i 12°, lontano dal punto di decollo, «Atterra» non lo posa: resta fermo in volo e lo segnala; volate altrove o premete di nuovo «Atterra». Senza equipaggio e senza segnale per 5 s atterra dov'è; sopra acqua o pendio aspetta il ritorno del segnale, e sotto il 15% di carica atterra comunque. "
                     + "L'angolo delle pale lo imposta l'autopilota: nel frattempo non usate KAL o gruppi d'azione che lo cambiano. Inclinazione e rotta le tengono le ruote di reazione, che consumano carica. Altre configurazioni non ci sono ancora."),
                 new HelpSection("Aereo",
-                    "La vista «Aereo» della sottoscheda «Trasporto». L'autopilota è in sviluppo: per ora c'è solo questa nota, senza pulsanti. L'idea: un aereo decolla dalla pista, tiene quota e rotta, vola verso un punto e atterra."),
+                    "La vista «Aereo» della sottoscheda «Trasporto», per aerei a reazione. Metti l'aereo in pista, imposta «Quota, m» (sul livello del mare), «Velocità» e, se serve, «Rotta», e premi «Decolla»: l'autopilota accende i motori, rilascia i freni, alza il muso dopo 55 m/s, ritira il carrello e sale in quota. Fino a 100 m dal suolo tiene la rotta della pista, poi la tua. «Mantieni» prende i comandi in volo o applica nuovi valori; un campo vuoto significa «come ora». «Ferma» in volo restituisce i comandi con la stessa spinta e attiva il SAS; in corsa toglie la spinta e frena. Puoi intervenire in ogni momento con i tasti di beccheggio, rollio e imbardata. L'autopilota non vede le montagne davanti: lascia margine di quota. Atterraggio, volo verso punti, aerei a elica e spazioplani non ci sono ancora."),
                 new HelpSection("Cosa sblocca la ricerca",
                     "In carriera e in modalità scienza le funzioni si aprono con i nodi dell'albero tecnologico: "
                     + "«Crea manovra» ed «Esegui manovra» - il nodo Advanced Flight Control; «Decollo» e «Atterraggio» - Unmanned "
@@ -3486,7 +3486,7 @@ namespace KerbNavigator.Maneuvers
                     + "A rolagem fica como estava ao apertar o botão: o piloto para qualquer giro em torno do eixo. Q e E a "
                     + "mudam: ao soltar, a nova é mantida."),
                 new HelpSection("Transporte",
-                    "A subaba das naves que andam pela superfície ou voam acima dela. A chave no alto escolhe “Rover”, “Helicóptero” ou “Avião”, e a visão abaixo acompanha. Por enquanto o rover e o helicóptero têm piloto automático."),
+                    "A subaba das naves que andam pela superfície ou voam acima dela. A chave no alto escolhe “Rover”, “Helicóptero” ou “Avião”, e a visão abaixo acompanha."),
                 new HelpSection("Rover",
                     "O rover anda sozinho pela superfície, pelos pontos da rota até o último. Um ponto é uma latitude e uma "
                     + "longitude; «Pegar do alvo» pega as coordenadas de uma nave ou bandeira na superfície deste corpo ou do "
@@ -3519,7 +3519,7 @@ namespace KerbNavigator.Maneuvers
                     + "“Pousar” primeiro o freia: o helicóptero se inclina contra o movimento e depois desce onde parou (não volta ao lugar onde você apertou). Após o toque tira o empuxo, freia os rotores até parar e devolve as pás. Os freios da nave (B) são soltos na decolagem e voltam a ser acionados após o pouso, quando os rotores param. A janela pequena tem os mesmos botões de voo. Sobre água ou encosta acima de 12°, longe do ponto de decolagem, “Pousar” não o desce: ele paira e avisa; voe para outro lugar ou aperte “Pousar” de novo. Sem tripulação e sem sinal por 5 s ele pousa onde está; sobre água ou encosta paira até o sinal voltar, e abaixo de 15% de carga pousa assim mesmo. "
                     + "O ângulo das pás é do piloto: enquanto isso não use KAL nem grupos de ação que o mudem. As rodas de reação mantêm inclinação e rumo e gastam carga. Outras configurações ainda não existem."),
                 new HelpSection("Avião",
-                    "A visão “Avião” da subaba “Transporte”. O piloto automático está em desenvolvimento: por enquanto há só esta nota, sem botões. A ideia: um avião decola de uma pista, mantém altitude e rumo, voa até um ponto e pousa."),
+                    "A visão “Avião” da subaba “Transporte”, para aviões a jato. Coloque o avião na pista, defina “Altitude, m” (acima do nível do mar), “Velocidade” e, se quiser, “Rumo”, e aperte “Decolar”: o piloto liga os motores, solta os freios, levanta o nariz a partir de 55 m/s, recolhe o trem e sobe até a altitude. Até 100 m do solo mantém o rumo da pista, depois o seu. “Manter” assume o controle no ar ou aplica novos valores em voo; campo vazio significa “como está”. “Parar” no ar devolve o controle com o mesmo empuxo e liga o SAS; na corrida corta o empuxo e freia. Você pode intervir a qualquer momento com as teclas de arfagem, rolagem e guinada. O piloto não vê montanhas à frente: deixe margem de altitude. Pouso, voo até pontos, aviões a hélice e aviões espaciais ainda não existem."),
                 new HelpSection("O que a pesquisa libera",
                     "Na carreira e no modo ciência, as funções abrem junto com os nós da árvore tecnológica: "
                     + "“Criar manobra” e “Executar manobra” - o nó Advanced Flight Control; “Decolagem” e “Pouso” - Unmanned Tech; "
@@ -3858,7 +3858,7 @@ namespace KerbNavigator.Maneuvers
                     + "ロールはボタンを押したときのまま保たれ、軸まわりの回転はオートパイロットが止めます。Q と E で変えられ、"
                     + "離すと新しいロールを保ちます。"),
                 new HelpSection("乗り物",
-                    "地表を走る、またはその上を飛ぶ機体のサブタブです。上の切り替えで「ローバー」「ヘリコプター」「飛行機」を選ぶと、下の表示が変わります。今のところオートパイロットがあるのはローバーとヘリコプターです。"),
+                    "地表を走る、またはその上を飛ぶ機体のサブタブです。上の切り替えで「ローバー」「ヘリコプター」「飛行機」を選ぶと、下の表示が変わります。"),
                 new HelpSection("ローバー",
                     "ローバーはルートの地点を順に、最後の地点まで自動で走ります。地点は緯度と経度で指定し、「ターゲットから取得」"
                     + "はこの天体の地表にある機体や旗、またはゲームの有効なナビゲーション地点の座標を取得します。"
@@ -3887,7 +3887,7 @@ namespace KerbNavigator.Maneuvers
                     + "「着陸」はまず速度を落とします。機体を進行方向と逆に傾け、止まった場所で降下します（押した場所には戻りません）。接地後に推力を抜き、ブレーキでローターを止めてブレードを元に戻します。機体のブレーキ (B) は離陸時に解除し、着陸後、ローターが止まると再びかかります。小さいウィンドウにも同じ飛行ボタンがあります。離陸地点から離れた水面や 12° を超える斜面の上では「着陸」しても降りず、ホバリングしてそれを表示します。別の場所へ飛ぶか、もう一度「着陸」を押してください。乗員がおらず通信が 5 秒途絶えると、その場に着陸します。水面や斜面の上では通信が戻るまでホバリングし、電力が 15% を切るとそのまま降ります。"
                     + "ブレードの角度はオートパイロットが決めるので、その間はそれを変える KAL やアクショングループを使わないでください。傾きと方位はリアクションホイールが保ち、電力を使います。他の方式はまだありません。"),
                 new HelpSection("飛行機",
-                    "「乗り物」サブタブの「飛行機」表示です。オートパイロットは開発中のため、今はこの説明だけでボタンはありません。予定：飛行機が滑走路から離陸し、指定した高度と方位を保ち、地点まで飛んで着陸します。"),
+                    "「乗り物」サブタブの「飛行機」表示で、ジェット機用です。機体を滑走路に置き、「高度、m」（海抜）、「速度」、必要なら「方位」を入力して「離陸」を押します。エンジンを始動し、ブレーキを解除し、55 m/s を超えると機首を上げ、脚を格納して指定の高度まで上昇します。対地 100 m までは滑走路の方位、その後は指定の方位です。「維持」は空中で操縦を引き継ぐか、飛行中に新しい値を適用します。空欄は「現在のまま」です。「停止」は空中では同じ推力のまま操縦を返して SAS を入れ、滑走中は推力を切ってブレーキをかけます。ピッチ、ロール、ヨーのキーでいつでも介入できます。前方の山は見ていないので、高度には余裕を持たせてください。着陸、地点への飛行、プロペラ機、スペースプレーンはまだありません。"),
                 new HelpSection("研究で開放される機能",
                     "キャリアとサイエンスモードでは、機能は技術ツリーのノードとともに開放されます。「マニューバーを作成」"
                     + "と「マニューバーを実行」は Advanced Flight Control、「上昇」と「着陸」は Unmanned Tech、「ランデブー」と"
@@ -4154,7 +4154,7 @@ namespace KerbNavigator.Maneuvers
                     + "”。需要已启用的 RCS 推进器；RCS 组由自动驾驶自行打开。燃料耗尽时会停止并告知。"
                     + "滚转保持按下按钮时的状态，自动驾驶会止住绕轴的旋转；Q 和 E 可以改变它，松开后保持新的滚转。"),
                 new HelpSection("载具",
-                    "用于在地表行驶或在其上方飞行的载具的子标签页。上方的切换开关可选“漫游车”“直升机”或“飞机”，下方内容随之变化。目前漫游车和直升机有自动驾驶。"),
+                    "用于在地表行驶或在其上方飞行的载具的子标签页。上方的切换开关可选“漫游车”“直升机”或“飞机”，下方内容随之变化。"),
                 new HelpSection("漫游车",
                     "漫游车自动在地表行驶，依次经过路线各点直到最后一点。点由纬度和经度给出；“取自目标”取本天体地表上的载具或"
                     + "旗帜，或游戏中已激活导航点的坐标。"
@@ -4178,7 +4178,7 @@ namespace KerbNavigator.Maneuvers
                     + "“降落”先刹停：直升机向运动反方向倾斜，然后在停住的地方下降（不会飞回按下按钮的位置）。接地后撤掉推力、刹停旋翼并复原桨叶。载具的刹车（B）在起飞时解除，降落后旋翼停下时重新刹上。小窗口里有同样的飞行按钮。在远离起飞点的水面或超过 12° 的斜坡上方，“降落”不会落下：直升机悬停并给出提示；飞到别处，或再按一次“降落”。无乘员且失去通信 5 秒时就地降落；若下方是水面或斜坡，则悬停到通信恢复，电量低于 15% 时仍会降落。"
                     + "桨叶角度由自动驾驶控制，期间不要用会改变它的 KAL 或动作组。俯仰和航向由反作用轮保持，需要电力。其他旋翼布局还没有。"),
                 new HelpSection("飞机",
-                    "“载具”子标签页的“飞机”视图。自动驾驶仪正在开发中，目前这里只有这段说明，没有按钮。设想：飞机从跑道起飞、保持设定的高度和航向、飞往某点并降落。"),
+                    "“载具”子标签页的“飞机”视图，用于喷气式飞机。把飞机放在跑道上，填写“高度，m”（海拔）、“速度”，需要时填写“航向”，然后按“起飞”：自动驾驶仪启动发动机，松开刹车，超过 55 m/s 后抬起机头，收起起落架并爬升到该高度。离地 100 m 以下保持跑道航向，之后用你设定的航向。“保持”在空中接管操纵，或在飞行中应用新数值；空白表示“保持当前值”。“停止”在空中以相同油门交还操纵并打开 SAS，滑跑时收油门并刹车。随时可以用俯仰、滚转和偏航键干预。它看不到前方的山：高度请留余量。暂不支持降落、飞往航点、螺旋桨飞机和空天飞机。"),
                 new HelpSection("研究解锁哪些功能",
                     "在生涯和科学模式下，功能随科技树节点开放，：“创建机动”和“执行机动”-Advanced Flight Control 节点；"
                     + "“上升”和“着陆”-Unmanned Tech；“交会”和“对接”-Advanced Unmanned Tech；“载具”→“漫游车”-Field Science。节点未研究时，"

@@ -1,0 +1,224 @@
+using System;
+using KerbNavigator.Domain.Maneuvers;
+
+namespace KerbNavigator.Checks
+{
+    /// <summary>
+    /// Самолёт (2026-12-11): взлёт, высота, курс и скорость на модели. Числа самолётов - не замеры, а разброс: вертлявый
+    /// лёгкий, тяжёлый вялый и слабый по тяге. Автопилот их не знает и должен справиться со всеми.
+    /// </summary>
+    internal static class PlaneChecks
+    {
+        private const double Deg = Math.PI / 180.0;
+        private const double Step = 0.02;
+        private const double G = 9.81;
+
+        private static int _passed;
+        private static int _failed;
+
+        public static int Run()
+        {
+            _passed = 0;
+            _failed = 0;
+            Console.WriteLine("Самолёт:");
+            CheckFlight("лёгкий", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 });
+            CheckFlight("тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 });
+            CheckFlight("вертлявый", new Plane { Control = 8.0, Stiff = 10.0, Damp = 4.0, Thrust = 12.0, Top = 400.0 });
+            CheckFlight("слабая тяга", new Plane { Control = 2.0, Stiff = 3.0, Damp = 2.0, Thrust = 3.0, Top = 200.0 });
+            CheckAbort();
+            CheckTurn();
+            Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
+            return _failed;
+        }
+
+        /// <summary>
+        /// Модель: подъёмная сила по углу атаки и квадрату скорости, рули - по напору, воздух возвращает нос к скорости,
+        /// тяга с задержкой. Балансировка по тангажу не нулевая: воздух держит нос при <see cref="Trim"/>°.
+        /// </summary>
+        private sealed class Plane
+        {
+            public double Control, Stiff, Damp, Thrust, Top;
+            public double Trim = 1.0;
+
+            public double Speed, Altitude, Heading = 90.0, Bank, Climb, Attack, Slip;
+            public double P, Q, R, Spool, Ground = 70.0;
+            public bool Landed = true;
+            private double _roll, _pitch, _yaw;
+
+            private double Pressure
+            {
+                get { return Speed * Speed / (100.0 * 100.0); }
+            }
+
+            public PlaneState State()
+            {
+                double authority = Control * Math.Max(Pressure, 0.02);
+                return new PlaneState
+                {
+                    Speed = Speed,
+                    Altitude = Altitude,
+                    Radar = Altitude - Ground,
+                    Heading = Heading,
+                    Pitch = Climb + Attack * Math.Cos(Bank * Deg),
+                    Bank = Bank,
+                    Climb = Climb,
+                    Attack = Attack,
+                    Slip = Slip,
+                    RollRate = P,
+                    PitchRate = Q,
+                    YawRate = R,
+                    RollAccel = authority * 2.0,
+                    PitchAccel = authority,
+                    YawAccel = authority * 0.5,
+                    Landed = Landed,
+                    Gravity = G,
+                };
+            }
+
+            public void Move(PlaneCommand command, double dt)
+            {
+                // Приводы рулей и разгон турбины не мгновенные.
+                _roll += (command.Roll - _roll) * dt / 0.15;
+                _pitch += (command.Pitch - _pitch) * dt / 0.15;
+                _yaw += (command.Yaw - _yaw) * dt / 0.15;
+                Spool += (command.Throttle - Spool) * dt / 2.0;
+
+                double authority = Control * Pressure;
+                // 4° угла атаки несут самолёт на 100 м/с.
+                double load = Pressure * Attack / 4.0;
+                double drag = Thrust * Speed * Speed / (Top * Top) * (1.0 + 0.01 * Attack * Attack);
+                double speed = Math.Max(Speed, 20.0);
+
+                P += (authority * 2.0 * _roll - Damp * 2.0 * Math.Sqrt(Pressure) * P) * dt;
+                Q += (authority * _pitch - Stiff * Pressure * (Attack - Trim) * Deg - Damp * Math.Sqrt(Pressure) * Q) * dt;
+                R += (authority * 0.5 * _yaw + Stiff * Pressure * Slip * Deg - Damp * Math.Sqrt(Pressure) * R) * dt;
+
+                if (Landed)
+                {
+                    // На колёсах: крена нет, нос не ниже стоянки (она 0°), курс ведёт носовое колесо.
+                    Bank = 0.0;
+                    P = 0.0;
+                    R = command.Steer * Math.Min(Speed, 40.0) / 40.0;
+                    Slip = 0.0;
+                    Attack += Q / Deg * dt;
+                    if (Attack < 0.0)
+                    {
+                        Attack = 0.0;
+                        Q = Math.Max(Q, 0.0);
+                    }
+                    Climb = 0.0;
+                    Speed = Math.Max(0.0, Speed + (Thrust * Spool - drag - (command.Throttle > 0.0 ? 0.2 : 3.0)) * dt);
+                    Heading = (Heading + R / Deg * dt + 360.0) % 360.0;
+                    Landed = !(load > 1.02);
+                    return;
+                }
+
+                double bank = Bank * Deg, climb = Climb * Deg;
+                double pathRate = G / speed * (load * Math.Cos(bank) - Math.Cos(climb));
+                double turnRate = G / speed * load * Math.Sin(bank) / Math.Max(Math.Cos(climb), 0.5);
+                Attack += (Q - G / speed * (load - Math.Cos(bank) * Math.Cos(climb))) / Deg * dt;
+                Slip += (G / speed * Math.Sin(bank) * Math.Cos(climb) - R) / Deg * dt;
+                Bank += P / Deg * dt;
+                Climb += pathRate / Deg * dt;
+                Heading = (Heading + turnRate / Deg * dt + 360.0) % 360.0;
+                Speed += (Thrust * Spool - drag - G * Math.Sin(climb)) * dt;
+                Altitude += Speed * Math.Sin(climb) * dt;
+            }
+        }
+
+        private sealed class Outcome
+        {
+            public double Attack, Bank, Lowest = double.MaxValue;
+        }
+
+        private static Outcome Fly(Plane plane, PlaneFlight flight, double seconds)
+        {
+            var seen = new Outcome();
+            for (double t = 0.0; t < seconds; t += Step)
+            {
+                PlaneState state = plane.State();
+                plane.Move(flight.Step(state, Step), Step);
+                seen.Attack = Math.Max(seen.Attack, Math.Abs(plane.Attack));
+                seen.Bank = Math.Max(seen.Bank, Math.Abs(plane.Bank));
+                if (flight.Stage == PlaneStage.Fly && t > 20.0)
+                {
+                    seen.Lowest = Math.Min(seen.Lowest, plane.Altitude - plane.Ground);
+                }
+            }
+            return seen;
+        }
+
+        private static void CheckFlight(string name, Plane plane)
+        {
+            plane.Altitude = plane.Ground + 2.0;
+            PlaneFlight flight = PlaneFlight.TakeOff(1000.0, 90.0, 150.0);
+            Outcome seen = Fly(plane, flight, 180.0);
+            True(name + ": взлетел", flight.Stage == PlaneStage.Fly && !plane.Landed);
+            Near(name + ": высота после взлёта", plane.Altitude, 1000.0, 20.0);
+            Near(name + ": скорость", plane.Speed, 150.0, 5.0);
+            Near(name + ": курс полосы", PlaneFlight.Turn(90.0, plane.Heading), 0.0, 2.0);
+            True(name + ": угол атаки при взлёте до 20° (был " + seen.Attack.ToString("0") + ")", seen.Attack < 20.0);
+
+            flight.Set(2500.0, 250.0, 180.0);
+            seen = Fly(plane, flight, 240.0);
+            Near(name + ": набор до 2500", plane.Altitude, 2500.0, 25.0);
+            Near(name + ": разворот на 160°", PlaneFlight.Turn(250.0, plane.Heading), 0.0, 2.0);
+            Near(name + ": скорость 180", plane.Speed, 180.0, 6.0);
+            True(name + ": крен не больше 35° (был " + seen.Bank.ToString("0") + ")", seen.Bank < 35.0);
+            True(name + ": угол атаки до 20°", seen.Attack < 20.0);
+
+            flight.Set(800.0, 250.0, 120.0);
+            seen = Fly(plane, flight, 240.0);
+            Near(name + ": снижение до 800", plane.Altitude, 800.0, 25.0);
+            Near(name + ": скорость 120", plane.Speed, 120.0, 6.0);
+            True(name + ": не провалился ниже цели на 100 м", seen.Lowest > 800.0 - plane.Ground - 100.0);
+
+            // Раскачки в конце нет: за 20 с высота и крен почти не меняются.
+            double low = double.MaxValue, high = double.MinValue, wobble = 0.0;
+            for (int i = 0; i < 20; i++)
+            {
+                Fly(plane, flight, 1.0);
+                low = Math.Min(low, plane.Altitude);
+                high = Math.Max(high, plane.Altitude);
+                wobble = Math.Max(wobble, Math.Abs(plane.Q));
+            }
+            True(name + ": без раскачки по высоте (" + (high - low).ToString("0.0") + " м)", high - low < 5.0);
+            True(name + ": без раскачки по тангажу", wobble < 0.02);
+        }
+
+        /// <summary>Нос увело с полосы - разбег прекращён, а не продолжен по траве.</summary>
+        private static void CheckAbort()
+        {
+            PlaneFlight flight = PlaneFlight.TakeOff(1000.0, 90.0, 150.0);
+            var state = new PlaneState { Heading = 90.0, Landed = true, Speed = 20.0, Radar = 2.0, Gravity = G };
+            flight.Step(state, Step);
+            state.Heading = 120.0;
+            PlaneCommand command = flight.Step(state, Step);
+            True("увело с полосы - отказ и без газа", flight.Stage == PlaneStage.Aborted && command.Throttle == 0.0);
+        }
+
+        private static void CheckTurn()
+        {
+            Near("поворот через север вправо", PlaneFlight.Turn(350.0, 10.0), 20.0, 1e-9);
+            Near("поворот через север влево", PlaneFlight.Turn(10.0, 350.0), -20.0, 1e-9);
+        }
+
+        private static void Near(string name, double got, double want, double within)
+        {
+            True(name + ": " + got.ToString("0.0") + " при " + want.ToString("0"), Math.Abs(got - want) <= within);
+        }
+
+        private static void True(string name, bool ok)
+        {
+            if (ok)
+            {
+                _passed++;
+            }
+            else
+            {
+                _failed++;
+                Console.WriteLine("  ✗ " + name);
+            }
+        }
+    }
+}
