@@ -26,6 +26,14 @@ namespace KerbNavigator.Maneuvers
         private static readonly FieldInfo BrakingMode =
             typeof(ModuleRoboticServoRotor).GetField("brakingMode", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// Силу мотора и обороты, к которым он тянет, игра считает из пределов только в этом методе; его зовут
+        /// ползунки, KAL и действия детали. Запись в <c>servoMotorLimit</c> без него ничего не меняет: 2026-12-11 так
+        /// винты не крутились при «моменте 100%», пока автор не щёлкнул тормозом - его действие метод вызывает.
+        /// </summary>
+        private static readonly MethodInfo ModifyServo =
+            typeof(BaseServo).GetMethod("ModifyServo", BindingFlags.Instance | BindingFlags.NonPublic);
+
         // Что было у мотора до нас.
         private bool _engaged, _locked, _braked;
         private float _limit, _rpmLimit;
@@ -121,8 +129,8 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>
         /// Включить или снять тормоз ротора: то же действие, что вешают на клавишу тормозов. Выключенного мотора мало:
-        /// винт крутится по инерции минутами, а с тормозом мотор не раскрутит его вовсе (2026-12-11, оба случая в первом
-        /// полёте с автозапуском: «винты не раскручиваются» и остановка «естественным путём»).
+        /// винт крутится по инерции минутами (2026-12-11, первый полёт с автозапуском: за минуту с 459 до 451), а на
+        /// тормозе мотор его не раскрутит.
         /// </summary>
         public void SetBrake(bool on)
         {
@@ -157,6 +165,20 @@ namespace KerbNavigator.Maneuvers
                 Module.rpmLimit = range.maxValue;
             }
             Module.servoMotorLimit = Mathf.Max(Module.servoMotorLimit, (float)(100.0 * power));
+            Apply();
+        }
+
+        /// <summary>Пересчитать мотор по записанным пределам, см. <see cref="ModifyServo"/>.</summary>
+        private void Apply()
+        {
+            if (ModifyServo != null)
+            {
+                ModifyServo.Invoke(Module, new object[] { null });
+            }
+            else
+            {
+                Module.OnModifyServo();
+            }
         }
 
         /// <summary>Остановить винт: выключить мотор и включить тормоз, с силой, настроенной игроком.</summary>
@@ -195,6 +217,7 @@ namespace KerbNavigator.Maneuvers
                 Disengage();
                 Module.servoMotorLimit = _limit;
             }
+            Apply();
             SetBrake(_braked);
             if (_locked)
             {
@@ -219,6 +242,7 @@ namespace KerbNavigator.Maneuvers
             {
                 Disengage();
             }
+            Apply();
             SetBrake(_braked);
         }
 
