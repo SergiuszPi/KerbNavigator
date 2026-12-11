@@ -90,7 +90,7 @@ namespace KerbNavigator.Maneuvers
                 if (rotor.Role == RotorRole.Lift)
                 {
                     lift = true;
-                    spinning &= Math.Abs(rotor.Module.currentRPM) >= SpinFloor;
+                    spinning &= Math.Abs(Spin(rotor)) >= SpinFloor;
                 }
             }
             Log(string.Format(CultureInfo.InvariantCulture, "на {0}, схема {1}, масса {2:0.000} т, вес {3:0.00} кН, гироскопы {4}",
@@ -276,7 +276,7 @@ namespace KerbNavigator.Maneuvers
                 }
                 line.AppendFormat(CultureInfo.InvariantCulture,
                     " | {0} {1:0} об/мин, лопасть {2:0.0}: вверх {3:0.00}, по оси {4:0.00}, моменты {5:0.00} {6:0.00} {7:0.00}",
-                    i + 1, rotor.Module.currentRPM, actual, rotor.Up / _samples, rotor.Side / _samples,
+                    i + 1, Spin(rotor), actual, rotor.Up / _samples, rotor.Side / _samples,
                     rotor.MomentX / _samples, rotor.MomentY / _samples, rotor.MomentZ / _samples);
                 if (rotor.Role == RotorRole.Lift)
                 {
@@ -332,20 +332,39 @@ namespace KerbNavigator.Maneuvers
             {
                 Blade blade = rotor.Blades[0];
                 Part part = blade.Surface.part;
-                // Угловая скорость лопасти относительно ротора, на ось: совпала по величине с оборотами - ось взята верно.
-                double along = part.rb != null && module.part.rb != null
-                    ? Vector3.Dot(part.rb.angularVelocity - module.part.rb.angularVelocity, AxisOf(module)) * 60.0 / (2.0 * Math.PI)
-                    : 0.0;
                 blades = string.Format(CultureInfo.InvariantCulture,
-                    "{0} × {1}, угол {2:0.0} (пределы {3:0}..{4:0}), раскрыты {5}, каналы т{6} к{7} р{8}, по оси {9:0} об/мин",
+                    "{0} × {1}, угол {2:0.0} (пределы {3:0}..{4:0}), раскрыты {5}, каналы т{6} к{7} р{8}",
                     rotor.Blades.Count, part.partInfo.name, blade.Angle, blade.Surface.deployAngleLimits.x, blade.Surface.deployAngleLimits.y,
-                    blade.Deploy, !blade.IgnorePitch, !blade.IgnoreRoll, !blade.IgnoreYaw, along);
+                    blade.Deploy, !blade.IgnorePitch, !blade.IgnoreRoll, !blade.IgnoreYaw);
             }
             Log(string.Format(CultureInfo.InvariantCulture,
                 "ротор {0}: {1}, ось {2:0.00} {3:0.00} {4:0.00}, место {5:0.00} {6:0.00} {7:0.00} м, {8:0} об/мин (предел {9:0}), момент {10:0}%, лопасти {11}",
                 module.part.partInfo.name, rotor.Role, rotor.Geometry.Axis.X, rotor.Geometry.Axis.Y, rotor.Geometry.Axis.Z,
                 rotor.Geometry.Offset.X, rotor.Geometry.Offset.Y, rotor.Geometry.Offset.Z,
-                module.currentRPM, module.rpmLimit, module.servoMotorLimit, blades));
+                Spin(rotor), module.rpmLimit, module.servoMotorLimit, blades));
+        }
+
+        /// <summary>
+        /// Обороты винта, об/мин, по лопастям: угловая скорость первой относительно ротора, на его ось.
+        /// Поле <c>currentRPM</c> брать нельзя: это надпись меню детали, его пишет только <c>UpdatePAWUI</c>, и у ротора с
+        /// неоткрытым меню там ноль. 2026-12-11 из-за этого проба отвечала «Сначала раскрутите винты» соосному
+        /// вертолёту, у которого оба крутились на 460.
+        /// </summary>
+        private static double Spin(Rotor rotor)
+        {
+            foreach (Blade blade in rotor.Blades)
+            {
+                if (blade.Surface == null || blade.Surface.part == null)
+                {
+                    continue;
+                }
+                Part part = blade.Surface.part;
+                if (part.rb != null && rotor.Module.part.rb != null)
+                {
+                    return Vector3.Dot(part.rb.angularVelocity - rotor.Module.part.rb.angularVelocity, AxisOf(rotor.Module)) * 60.0 / (2.0 * Math.PI);
+                }
+            }
+            return 0.0;
         }
 
         private static Vector3 AxisOf(ModuleRoboticServoRotor module)
