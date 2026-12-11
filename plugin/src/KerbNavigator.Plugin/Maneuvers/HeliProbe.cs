@@ -146,6 +146,9 @@ namespace KerbNavigator.Maneuvers
             double now = Planetarium.GetUniversalTime();
             if (_vessel.altitude - _startHeight > LiftOffHeight || _vessel.verticalSpeed > LiftOffSpeed)
             {
+                // Числа - потому что без них 2026-12-11 обрывы пробы пришлось угадывать.
+                Log(string.Format(CultureInfo.InvariantCulture, "оторвался: высота {0:0.00} м, скорость вверх {1:0.00} м/с",
+                    _vessel.altitude - _startHeight, _vessel.verticalSpeed));
                 Stop("heliProbeAborted");
                 return;
             }

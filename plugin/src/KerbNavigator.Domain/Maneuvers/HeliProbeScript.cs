@@ -80,8 +80,10 @@ namespace KerbNavigator.Domain.Maneuvers
             }
             double elapsed = time - _since;
             bool sweep = _stage == HeliProbeStage.LiftUp || _stage == HeliProbeStage.LiftDown;
-            // Обрыв не ждёт конца ступени: за полторы секунды лишняя тяга успеет поднять.
-            if (sweep && liftRatio >= LiftLimit)
+            // Обрыв не ждёт конца ступени: за полторы секунды лишняя тяга успеет поднять. Прижим обрывает так же
+            // (2026-12-11: на вертолёте с хвостовым вниз дошло до 4 весов, и отпущенные стойки подбросили его);
+            // на нулевой ступени не смотрим: лопасти ещё идут от сохранённого у игрока угла.
+            if (sweep && (liftRatio >= LiftLimit || _step > 0 && liftRatio <= -LiftLimit))
             {
                 Enter(_stage == HeliProbeStage.LiftUp ? HeliProbeStage.LiftDown : AfterLift(), time);
             }

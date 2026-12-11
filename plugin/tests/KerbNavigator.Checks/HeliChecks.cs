@@ -59,12 +59,14 @@ namespace KerbNavigator.Checks
             double lift = 0.0, most = 0.0, sideLow = 0.0, sideHigh = 0.0, stickAngle = 0.0, time = 0.0;
             int commands = 0;
             HeliProbeCommand command = new HeliProbeCommand();
+            double least = 0.0;
             bool pushed = false;
             while (command.Stage != HeliProbeStage.Done && time < 600.0)
             {
                 command = script.Next(time, lift);
                 lift = command.LiftAngle * perDegree;
                 most = Math.Max(most, lift);
+                least = Math.Min(least, lift);
                 sideLow = Math.Min(sideLow, command.SideAngle);
                 sideHigh = Math.Max(sideHigh, command.SideAngle);
                 seen.Add(command.Stage);
@@ -79,6 +81,8 @@ namespace KerbNavigator.Checks
             }
             True(name + "сценарий закончен за три минуты", command.Stage == HeliProbeStage.Done && time < 180.0);
             True(name + "вес не взят ни разу", most < 1.0);
+            // 2026-12-11: без предела вниз прижало в 4 веса, стойки подбросили, и проба решила, что взлетел.
+            True(name + "прижимает не сильнее веса", least > -1.0);
             True(name + "ряд оборван у 0,8 веса", most >= HeliProbeScript.LiftLimit - 1e-9);
             True(name + "угол для рулей - половина веса", Math.Abs(stickAngle * perDegree - 0.5) < 0.15);
             True(name + "12 команд рулей: три оси, две стороны, два захода", commands == 12);
