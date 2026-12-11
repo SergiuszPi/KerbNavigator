@@ -357,7 +357,7 @@ namespace KerbNavigator.Maneuvers
                     + "Крен держится тот, что был при нажатии, - вращение вокруг оси автопилот гасит. Q и E его меняют: "
                     + "отпустите, и держится новый."),
                 new HelpSection("Транспорт",
-                    "Подвкладка для аппаратов, что ездят и летают над поверхностью. Сверху переключатель «Ровер», «Вертолёт», «Самолёт»: что выбрано, то и показано ниже. Автопилот пока есть только у ровера."),
+                    "Подвкладка для аппаратов, что ездят и летают над поверхностью. Сверху переключатель «Ровер», «Вертолёт», «Самолёт»: что выбрано, то и показано ниже. Автопилоты пока есть у ровера и вертолёта."),
                 new HelpSection("Ровер",
                     "Ровер сам едет по поверхности, по точкам маршрута до последней. Точка - широта и долгота; "
                     + "«Взять у цели» берёт координаты аппарата или флага на поверхности этого тела или включённой "
@@ -384,10 +384,12 @@ namespace KerbNavigator.Maneuvers
                     + "Нет заряда - стоит и ждёт панели. Нажать руль или тягу самому можно в любой момент: на эти секунды "
                     + "управление ваше. В конце - тормоза."),
                 new HelpSection("Вертолёт",
-                    "Вид «Вертолёт» на подвкладке «Транспорт». Автопилот в разработке: пока здесь только пояснение, кнопок нет. "
-                    + "Задумано так: аппарат с роторами и лопастями Breaking Ground взлетает, висит на заданной высоте, "
-                    + "летит к точке и садится; беспилотный вертолёт, потеряв связь с центром управления, сам садится "
-                    + "на месте, а с кербонавтом на борту автопилот ничего не делает."),
+                    "Вид «Вертолёт» на подвкладке «Транспорт». Пока только для соосного вертолёта Breaking Ground: два винта на одной "
+                    + "оси и гироскопы. Поставьте его на землю, включите моторы, раскрутите винты, задайте «Высота, м» и нажмите "
+                    + "«Взлететь». Автопилот несколько секунд на земле пробует углы лопастей, поднимается и висит над местом "
+                    + "старта. «Сесть» снижает на то же место, после касания снимает тягу и возвращает лопасти, как были. «Остановить» "
+                    + "в компактном окне - тоже посадка. Углом лопастей правит автопилот: свои KAL и группы действий, меняющие угол, "
+                    + "на это время не трогайте. Наклон и курс держат гироскопы, им нужен заряд. Перелёта к точке и других схем пока нет."),
                 new HelpSection("Самолёт",
                     "Вид «Самолёт» на подвкладке «Транспорт». Автопилот в разработке: пока здесь только пояснение, кнопок нет. Задумано так: самолёт взлетает с полосы, держит заданные высоту и курс, летит к точке и садится."),
                 new HelpSection("Что открывается наукой",
@@ -792,7 +794,7 @@ namespace KerbNavigator.Maneuvers
                     + "The roll stays as it was when you pressed the button - the autopilot stops any spin around the axis. Q and "
                     + "E change it: let go, and the new roll is held."),
                 new HelpSection("Transport",
-                    "The sub-tab for vessels that drive over the surface or fly above it. The switch at the top picks “Rover”, “Helicopter” or “Airplane”, and the view below follows it. So far only the rover has an autopilot."),
+                    "The sub-tab for vessels that drive over the surface or fly above it. The switch at the top picks “Rover”, “Helicopter” or “Airplane”, and the view below follows it. So far the rover and the helicopter have autopilots."),
                 new HelpSection("Rover",
                     "The rover drives over the surface by itself, through the route points to the last one. A point is "
                     + "a latitude and longitude; “Take from target” takes the coordinates of a vessel or flag on the "
@@ -822,10 +824,13 @@ namespace KerbNavigator.Maneuvers
                     + "press the steering or throttle keys at any moment: for those seconds control is yours. At the end, "
                     + "brakes."),
                 new HelpSection("Helicopter",
-                    "The “Helicopter” view of the “Transport” sub-tab. The autopilot is in development, so for now there is only this "
-                    + "note and no buttons. The plan: a vessel with Breaking Ground rotors and blades takes off, hovers at "
-                    + "a set altitude, flies to a point and lands; an uncrewed helicopter that loses its connection to "
-                    + "mission control lands on the spot by itself, and with a kerbal on board the autopilot does nothing."),
+                    "The “Helicopter” view of the “Transport” sub-tab. So far only for a coaxial Breaking Ground helicopter: two rotors on "
+                    + "one axis and reaction wheels. Set it on the ground, switch the motors on, spin the rotors up, enter “Height, m” "
+                    + "and press “Take off”. The autopilot tries blade angles on the ground for a few seconds, then climbs and hovers "
+                    + "over the starting spot. “Land” brings it down to the same spot, removes the thrust after touchdown and puts the "
+                    + "blades back. “Stop” in the compact window lands too. The autopilot sets the blade angle itself: leave your KAL "
+                    + "and action groups that change it alone meanwhile. Reaction wheels hold tilt and heading and need charge. "
+                    + "Flying to a point and other rotor layouts are not there yet."),
                 new HelpSection("Airplane",
                     "The “Airplane” view of the “Transport” sub-tab. The autopilot is in development, so for now there is only this note and no buttons. The plan: an airplane takes off from a runway, keeps a set altitude and heading, flies to a point and lands."),
                 new HelpSection("What research unlocks",
@@ -1217,7 +1222,7 @@ namespace KerbNavigator.Maneuvers
                     + "Przechył pozostaje taki jak w chwili naciśnięcia - autopilot gasi obrót wokół osi. Q i E go zmieniają: "
                     + "po puszczeniu utrzymywany jest nowy."),
                 new HelpSection("Transport",
-                    "Podkarta dla statków, które jeżdżą po powierzchni lub latają nad nią. Przełącznik u góry wybiera „Łazik”, „Śmigłowiec” albo „Samolot”, a widok poniżej zależy od wyboru. Na razie autopilota ma tylko łazik."),
+                    "Podkarta dla statków, które jeżdżą po powierzchni lub latają nad nią. Przełącznik u góry wybiera „Łazik”, „Śmigłowiec” albo „Samolot”, a widok poniżej zależy od wyboru. Na razie autopilota mają łazik i śmigłowiec."),
                 new HelpSection("Łazik",
                     "Łazik sam jedzie po powierzchni, przez punkty trasy do ostatniego. Punkt to szerokość i długość; "
                     + "„Weź z celu” bierze współrzędne statku lub flagi na powierzchni tego ciała albo włączonego punktu "
@@ -1245,10 +1250,13 @@ namespace KerbNavigator.Maneuvers
                     + "walczy ze skrętem. Bez energii stoi i czeka na panele. Możesz w każdej chwili nacisnąć skręt lub "
                     + "napęd: na te sekundy sterowanie jest twoje. Na końcu - hamulce."),
                 new HelpSection("Śmigłowiec",
-                    "Widok „Śmigłowiec” na podkarcie „Transport”. Autopilot jest w przygotowaniu: na razie jest tu tylko ten opis, bez "
-                    + "przycisków. Zamysł: statek z wirnikami i łopatami Breaking Ground startuje, wisi na zadanej "
-                    + "wysokości, leci do punktu i ląduje; bezzałogowy śmigłowiec po utracie łączności z centrum kontroli "
-                    + "sam ląduje na miejscu, a z kerbalem na pokładzie autopilot nic nie robi."),
+                    "Widok „Śmigłowiec” na karcie „Transport”. Na razie tylko dla śmigłowca współosiowego z Breaking Ground: dwa "
+                    + "wirniki na jednej osi i koła reakcyjne. Postaw go na ziemi, włącz silniki, rozkręć wirniki, wpisz "
+                    + "„Wysokość, m” i naciśnij „Startuj”. Autopilot przez kilka sekund sprawdza na ziemi kąty łopat, potem wznosi "
+                    + "się i wisi nad miejscem startu. „Ląduj” sprowadza go w to samo miejsce, po przyziemieniu zdejmuje ciąg i "
+                    + "przywraca łopaty. „Zatrzymaj” w małym oknie to też lądowanie. Kąt łopat ustawia autopilot: nie ruszaj w tym "
+                    + "czasie KAL ani grup akcji, które go zmieniają. Pochylenie i kurs trzymają koła reakcyjne, potrzebują prądu. "
+                    + "Lotu do punktu i innych układów jeszcze nie ma."),
                 new HelpSection("Samolot",
                     "Widok „Samolot” na podkarcie „Transport”. Autopilot jest w przygotowaniu: na razie jest tu tylko ten opis, bez przycisków. Zamysł: samolot startuje z pasa, utrzymuje zadaną wysokość i kurs, leci do punktu i ląduje."),
                 new HelpSection("Co otwierają badania",
@@ -1680,7 +1688,7 @@ namespace KerbNavigator.Maneuvers
                     + "Die Rollage bleibt wie beim Drücken - der Autopilot stoppt jede Drehung um die Achse. Q und E ändern sie: "
                     + "Beim Loslassen wird die neue gehalten."),
                 new HelpSection("Transport",
-                    "Die Unterkarte für Fahrzeuge, die über die Oberfläche fahren oder über ihr fliegen. Der Schalter oben wählt „Rover“, „Hubschrauber“ oder „Flugzeug“, und darunter erscheint die passende Ansicht. Einen Autopiloten hat bisher nur der Rover."),
+                    "Die Unterkarte für Fahrzeuge, die über die Oberfläche fahren oder über ihr fliegen. Der Schalter oben wählt „Rover“, „Hubschrauber“ oder „Flugzeug“, und darunter erscheint die passende Ansicht. Autopiloten haben bisher der Rover und der Hubschrauber."),
                 new HelpSection("Rover",
                     "Der Rover fährt selbst über die Oberfläche, durch die Routenpunkte bis zum letzten. Ein Punkt ist "
                     + "eine Breite und Länge; „Vom Ziel nehmen“ übernimmt die Koordinaten eines Fahrzeugs oder einer Flagge "
@@ -1710,11 +1718,13 @@ namespace KerbNavigator.Maneuvers
                     + "kämpft gegen die Lenkung. Ohne Ladung steht er und wartet auf die Paneele. Lenkung oder Antrieb kannst "
                     + "du jederzeit selbst drücken: Für diese Sekunden gehört dir die Steuerung. Am Ende Bremsen."),
                 new HelpSection("Hubschrauber",
-                    "Die Ansicht „Hubschrauber“ der Unterkarte „Transport“. Der Autopilot ist in Entwicklung: vorerst gibt es hier nur "
-                    + "diesen Hinweis, keine Knöpfe. Geplant: Ein Fahrzeug mit Rotoren und Blättern aus Breaking Ground "
-                    + "startet, schwebt in einer festen Höhe, fliegt zu einem Punkt und landet; ein unbemannter "
-                    + "Hubschrauber landet bei Verlust der Verbindung zur Missionskontrolle von selbst an Ort und Stelle, "
-                    + "mit einem Kerbal an Bord tut der Autopilot nichts."),
+                    "Die Ansicht „Hubschrauber“ im Reiter „Transport“. Bisher nur für einen koaxialen Breaking-Ground-Hubschrauber: "
+                    + "zwei Rotoren auf einer Achse und Reaktionsräder. Auf den Boden stellen, Motoren einschalten, Rotoren hochdrehen, "
+                    + "„Höhe, m“ eingeben und „Abheben“ drücken. Der Autopilot prüft einige Sekunden am Boden die Blattwinkel, steigt "
+                    + "dann und schwebt über dem Startplatz. „Landen“ bringt ihn an dieselbe Stelle, nimmt nach dem Aufsetzen den Schub "
+                    + "weg und stellt die Blätter zurück. „Anhalten“ im kleinen Fenster landet ebenfalls. Den Blattwinkel stellt der "
+                    + "Autopilot selbst: KAL und Aktionsgruppen, die ihn ändern, solange nicht benutzen. Neigung und Kurs halten die "
+                    + "Reaktionsräder, sie brauchen Strom. Flug zu einem Punkt und andere Bauarten gibt es noch nicht."),
                 new HelpSection("Flugzeug",
                     "Die Ansicht „Flugzeug“ der Unterkarte „Transport“. Der Autopilot ist in Entwicklung: vorerst gibt es hier nur diesen Hinweis, keine Knöpfe. Geplant: Ein Flugzeug hebt von der Startbahn ab, hält Höhe und Kurs, fliegt zu einem Punkt und landet."),
                 new HelpSection("Was die Forschung freischaltet",
@@ -2149,7 +2159,7 @@ namespace KerbNavigator.Maneuvers
                     + "Le roulis reste celui du moment de l'appui - le pilote arrête toute rotation autour de l'axe. Q et E "
                     + "le changent : au relâchement, le nouveau est tenu."),
                 new HelpSection("Transport",
-                    "Le sous-onglet des véhicules qui roulent à la surface ou volent au-dessus. Le sélecteur en haut choisit « Rover », « Hélicoptère » ou « Avion », et la vue au-dessous suit ce choix. Seul le rover a pour l'instant un pilote automatique."),
+                    "Le sous-onglet des véhicules qui roulent à la surface ou volent au-dessus. Le sélecteur en haut choisit « Rover », « Hélicoptère » ou « Avion », et la vue au-dessous suit ce choix. Le rover et l'hélicoptère ont pour l'instant un pilote automatique."),
                 new HelpSection("Rover",
                     "Le rover roule seul à la surface, de point en point jusqu'au dernier. Un point est une latitude et "
                     + "une longitude ; « Prendre de la cible » reprend les coordonnées d'un véhicule ou d'un drapeau à la "
@@ -2179,11 +2189,14 @@ namespace KerbNavigator.Maneuvers
                     + "direction. Sans charge, il attend les panneaux. Vous pouvez à tout moment presser la direction ou le "
                     + "moteur : pendant ces secondes, le contrôle est à vous. À la fin, les freins."),
                 new HelpSection("Hélicoptère",
-                    "Vue « Hélicoptère » du sous-onglet « Transport ». Pilote automatique encore en développement : pour l'instant il n'y a "
-                    + "que cette note, sans boutons. Le principe : un véhicule à rotors et pales Breaking Ground décolle, "
-                    + "reste en vol stationnaire à une altitude donnée, vole vers un point et se pose ; un hélicoptère sans "
-                    + "équipage qui perd la liaison avec le centre de contrôle se pose seul sur place, et avec un kerbal à "
-                    + "bord le pilote automatique ne fait rien."),
+                    "La vue « Hélicoptère » de l'onglet « Transport ». Pour l'instant seulement pour un hélicoptère coaxial Breaking "
+                    + "Ground : deux rotors sur le même axe et des roues de réaction. Posez-le, allumez les moteurs, lancez les rotors, "
+                    + "saisissez « Hauteur, m » et appuyez sur « Décoller ». Le pilote essaie quelques secondes au sol les angles des "
+                    + "pales, puis monte et reste en vol stationnaire au-dessus du départ. « Atterrir » le ramène au même endroit, coupe "
+                    + "la poussée après le contact et remet les pales. « Arrêter » dans la petite fenêtre fait aussi atterrir. L'angle "
+                    + "des pales est réglé par le pilote : ne touchez pas entre-temps aux KAL et aux groupes d'actions qui le changent. "
+                    + "Les roues de réaction tiennent l'inclinaison et le cap et consomment de l'électricité. Le vol vers un point et "
+                    + "les autres configurations n'existent pas encore."),
                 new HelpSection("Avion",
                     "La vue « Avion » du sous-onglet « Transport ». Le pilote automatique est en développement : pour l'instant il n'y a que cette note, sans boutons. Le principe : un avion décolle d'une piste, tient l'altitude et le cap, vole vers un point et atterrit."),
                 new HelpSection("Ce que la recherche débloque",
@@ -2603,7 +2616,7 @@ namespace KerbNavigator.Maneuvers
                     + "El alabeo se mantiene como estaba al pulsar: el piloto detiene cualquier giro alrededor del eje. Q y "
                     + "E lo cambian: al soltar, se mantiene el nuevo."),
                 new HelpSection("Transporte",
-                    "La subpestaña para las naves que ruedan por la superficie o vuelan sobre ella. El selector de arriba elige «Róver», «Helicóptero» o «Avión», y la vista de abajo cambia con él. Por ahora solo el róver tiene piloto automático."),
+                    "La subpestaña para las naves que ruedan por la superficie o vuelan sobre ella. El selector de arriba elige «Róver», «Helicóptero» o «Avión», y la vista de abajo cambia con él. Por ahora tienen piloto automático el róver y el helicóptero."),
                 new HelpSection("Róver",
                     "El róver va solo por la superficie, por los puntos de la ruta hasta el último. Un punto es una latitud "
                     + "y una longitud; «Tomar del objetivo» toma las coordenadas de una nave o bandera en la superficie de "
@@ -2632,11 +2645,13 @@ namespace KerbNavigator.Maneuvers
                     + "apagado, porque lucha con la dirección. Sin carga, espera a los paneles. Puede pulsar dirección o motor "
                     + "en cualquier momento: durante esos segundos el control es suyo. Al final, frenos."),
                 new HelpSection("Helicóptero",
-                    "Vista «Helicóptero» de la subpestaña «Transporte». El piloto automático está en desarrollo: por ahora solo hay esta "
-                    + "nota, sin botones. La idea: una nave con rotores y palas de Breaking Ground despega, se mantiene "
-                    + "en vuelo estacionario a una altitud fijada, vuela a un punto y aterriza; un helicóptero sin "
-                    + "tripulación que pierde la conexión con el control de misión aterriza solo en el sitio, y con un "
-                    + "kerbal a bordo el piloto automático no hace nada."),
+                    "La vista «Helicóptero» de la pestaña «Transporte». Por ahora solo para un helicóptero coaxial de Breaking Ground: "
+                    + "dos rotores en un mismo eje y ruedas de reacción. Póngalo en el suelo, encienda los motores, haga girar los "
+                    + "rotores, escriba «Altura, m» y pulse «Despegar». El piloto prueba unos segundos en tierra los ángulos de las "
+                    + "palas, sube y se queda en vuelo estacionario sobre el punto de salida. «Aterrizar» lo baja al mismo sitio, quita "
+                    + "el empuje tras tocar tierra y devuelve las palas. «Detener» en la ventana pequeña también aterriza. El ángulo de "
+                    + "las palas lo pone el piloto: no use entretanto KAL ni grupos de acción que lo cambien. Las ruedas de reacción "
+                    + "mantienen la inclinación y el rumbo y gastan carga. El vuelo a un punto y otras configuraciones aún no están."),
                 new HelpSection("Avión",
                     "La vista «Avión» de la subpestaña «Transporte». El piloto automático está en desarrollo: por ahora solo hay esta nota, sin botones. La idea: un avión despega desde una pista, mantiene la altitud y el rumbo, vuela a un punto y aterriza."),
                 new HelpSection("Qué abre la investigación",
@@ -3055,7 +3070,7 @@ namespace KerbNavigator.Maneuvers
                     + "Il rollio resta quello del momento della pressione: il pilota ferma ogni rotazione attorno all'asse. "
                     + "Q ed E lo cambiano: al rilascio viene mantenuto il nuovo."),
                 new HelpSection("Trasporto",
-                    "La sottoscheda per i veicoli che si muovono sulla superficie o volano sopra di essa. Il selettore in alto sceglie «Rover», «Elicottero» o «Aereo», e la vista sotto lo segue. Per ora solo il rover ha un autopilota."),
+                    "La sottoscheda per i veicoli che si muovono sulla superficie o volano sopra di essa. Il selettore in alto sceglie «Rover», «Elicottero» o «Aereo», e la vista sotto lo segue. Per ora hanno un autopilota il rover e l'elicottero."),
                 new HelpSection("Rover",
                     "Il rover va da solo sulla superficie, per i punti del percorso fino all'ultimo. Un punto è una "
                     + "latitudine e una longitudine; «Prendi dal bersaglio» prende le coordinate di un veicolo o di una bandiera "
@@ -3084,11 +3099,13 @@ namespace KerbNavigator.Maneuvers
                     + "pannelli. Puoi premere sterzo o motore in qualsiasi momento: per quei secondi il controllo è tuo. Alla fine, "
                     + "freni."),
                 new HelpSection("Elicottero",
-                    "Vista «Elicottero» della sottoscheda «Trasporto». Autopilota ancora in sviluppo: per ora c'è solo questa nota, "
-                    + "senza pulsanti. L'idea: un veicolo con rotori e pale di Breaking Ground decolla, resta in volo "
-                    + "stazionario a una quota impostata, vola verso un punto e atterra; un elicottero senza equipaggio "
-                    + "che perde il collegamento con il controllo missione atterra da solo sul posto, e con un kerbal a "
-                    + "bordo l'autopilota non fa nulla."),
+                    "La vista «Elicottero» della scheda «Trasporto». Per ora solo per un elicottero coassiale di Breaking Ground: due "
+                    + "rotori sullo stesso asse e ruote di reazione. Posatelo a terra, accendete i motori, avviate i rotori, inserite "
+                    + "«Altezza, m» e premete «Decolla». L'autopilota prova per qualche secondo a terra gli angoli delle pale, poi sale "
+                    + "e resta in volo stazionario sopra la partenza. «Atterra» lo riporta nello stesso posto, toglie la spinta dopo il "
+                    + "contatto e rimette le pale. «Ferma» nella finestra piccola fa pure atterrare. L'angolo delle pale lo imposta "
+                    + "l'autopilota: nel frattempo non usate KAL o gruppi d'azione che lo cambiano. Inclinazione e rotta le tengono le "
+                    + "ruote di reazione, che consumano carica. Il volo verso un punto e altre configurazioni non ci sono ancora."),
                 new HelpSection("Aereo",
                     "La vista «Aereo» della sottoscheda «Trasporto». L'autopilota è in sviluppo: per ora c'è solo questa nota, senza pulsanti. L'idea: un aereo decolla dalla pista, tiene quota e rotta, vola verso un punto e atterra."),
                 new HelpSection("Cosa sblocca la ricerca",
@@ -3483,7 +3500,7 @@ namespace KerbNavigator.Maneuvers
                     + "A rolagem fica como estava ao apertar o botão: o piloto para qualquer giro em torno do eixo. Q e E a "
                     + "mudam: ao soltar, a nova é mantida."),
                 new HelpSection("Transporte",
-                    "A subaba das naves que andam pela superfície ou voam acima dela. A chave no alto escolhe “Rover”, “Helicóptero” ou “Avião”, e a visão abaixo acompanha. Por enquanto só o rover tem piloto automático."),
+                    "A subaba das naves que andam pela superfície ou voam acima dela. A chave no alto escolhe “Rover”, “Helicóptero” ou “Avião”, e a visão abaixo acompanha. Por enquanto o rover e o helicóptero têm piloto automático."),
                 new HelpSection("Rover",
                     "O rover anda sozinho pela superfície, pelos pontos da rota até o último. Um ponto é uma latitude e uma "
                     + "longitude; «Pegar do alvo» pega as coordenadas de uma nave ou bandeira na superfície deste corpo ou do "
@@ -3510,10 +3527,13 @@ namespace KerbNavigator.Maneuvers
                     + "nivela a nave; no chão o SAS fica desligado, porque briga com a direção. Sem carga, espera os painéis. Você "
                     + "pode apertar direção ou motor a qualquer momento: nesses segundos o controle é seu. No fim, freios."),
                 new HelpSection("Helicóptero",
-                    "Visão “Helicóptero” da subaba “Transporte”. O piloto automático está em desenvolvimento: por enquanto há só esta "
-                    + "nota, sem botões. A ideia: uma nave com rotores e pás do Breaking Ground decola, paira a uma "
-                    + "altitude definida, voa até um ponto e pousa; um helicóptero sem tripulação que perde a conexão com "
-                    + "o controle da missão pousa sozinho no lugar, e com um kerbal a bordo o piloto automático não faz nada."),
+                    "A visão “Helicóptero” da aba “Transporte”. Por enquanto só para um helicóptero coaxial do Breaking Ground: dois "
+                    + "rotores no mesmo eixo e rodas de reação. Coloque-o no solo, ligue os motores, gire os rotores, digite "
+                    + "“Altura, m” e aperte “Decolar”. O piloto testa por alguns segundos no solo os ângulos das pás, depois sobe e "
+                    + "paira sobre o ponto de partida. “Pousar” o desce no mesmo lugar, tira o empuxo após o toque e devolve as pás. "
+                    + "“Parar” na janela pequena também pousa. O ângulo das pás é do piloto: enquanto isso não use KAL nem grupos de "
+                    + "ação que o mudem. As rodas de reação mantêm inclinação e rumo e gastam carga. Voar até um ponto e outras "
+                    + "configurações ainda não existem."),
                 new HelpSection("Avião",
                     "A visão “Avião” da subaba “Transporte”. O piloto automático está em desenvolvimento: por enquanto há só esta nota, sem botões. A ideia: um avião decola de uma pista, mantém altitude e rumo, voa até um ponto e pousa."),
                 new HelpSection("O que a pesquisa libera",
@@ -3854,7 +3874,7 @@ namespace KerbNavigator.Maneuvers
                     + "ロールはボタンを押したときのまま保たれ、軸まわりの回転はオートパイロットが止めます。Q と E で変えられ、"
                     + "離すと新しいロールを保ちます。"),
                 new HelpSection("乗り物",
-                    "地表を走る、またはその上を飛ぶ機体のサブタブです。上の切り替えで「ローバー」「ヘリコプター」「飛行機」を選ぶと、下の表示が変わります。オートパイロットがあるのは今のところローバーだけです。"),
+                    "地表を走る、またはその上を飛ぶ機体のサブタブです。上の切り替えで「ローバー」「ヘリコプター」「飛行機」を選ぶと、下の表示が変わります。今のところオートパイロットがあるのはローバーとヘリコプターです。"),
                 new HelpSection("ローバー",
                     "ローバーはルートの地点を順に、最後の地点まで自動で走ります。地点は緯度と経度で指定し、「ターゲットから取得」"
                     + "はこの天体の地表にある機体や旗、またはゲームの有効なナビゲーション地点の座標を取得します。"
@@ -3877,9 +3897,12 @@ namespace KerbNavigator.Maneuvers
                     + "オフです。電力がなければ止まってパネルを待ちます。ステアリングや駆動のキーはいつでも押せます：その間は手動です。"
                     + "最後はブレーキです。"),
                 new HelpSection("ヘリコプター",
-                    "「乗り物」サブタブの「ヘリコプター」表示です。オートパイロットは開発中のため、今はこの説明だけでボタンはありません。"
-                    + "予定：Breaking Ground のローターとブレードを持つ機体が離陸し、指定高度でホバリングし、地点へ飛んで着陸します。"
-                    + "無人のヘリコプターは管制との通信を失うとその場で自動的に着陸し、カーバルが乗っている場合オートパイロットは何もしません。"),
+                    "「乗り物」タブの「ヘリコプター」表示。今のところ Breaking Ground の同軸反転式ヘリコプター（同じ軸の2つのローターと"
+                    + "リアクションホイール）だけに対応します。地面に置き、モーターを入れてローターを回し、「高さ (m)」を入力して「離陸」を押します。"
+                    + "オートパイロットは地上で数秒間ブレードの角度を試してから上昇し、出発点の上でホバリングします。「着陸」は同じ場所に降ろし、"
+                    + "接地後に推力を抜いてブレードを元に戻します。小さいウィンドウの「停止」も着陸です。ブレードの角度はオートパイロットが決めるので、"
+                    + "その間はそれを変える KAL やアクショングループを使わないでください。傾きと方位はリアクションホイールが保ち、電力を使います。"
+                    + "地点への飛行と他の方式はまだありません。"),
                 new HelpSection("飛行機",
                     "「乗り物」サブタブの「飛行機」表示です。オートパイロットは開発中のため、今はこの説明だけでボタンはありません。予定：飛行機が滑走路から離陸し、指定した高度と方位を保ち、地点まで飛んで着陸します。"),
                 new HelpSection("研究で開放される機能",
@@ -4148,7 +4171,7 @@ namespace KerbNavigator.Maneuvers
                     + "”。需要已启用的 RCS 推进器；RCS 组由自动驾驶自行打开。燃料耗尽时会停止并告知。"
                     + "滚转保持按下按钮时的状态，自动驾驶会止住绕轴的旋转；Q 和 E 可以改变它，松开后保持新的滚转。"),
                 new HelpSection("载具",
-                    "用于在地表行驶或在其上方飞行的载具的子标签页。上方的切换开关可选“漫游车”“直升机”或“飞机”，下方内容随之变化。目前只有漫游车有自动驾驶。"),
+                    "用于在地表行驶或在其上方飞行的载具的子标签页。上方的切换开关可选“漫游车”“直升机”或“飞机”，下方内容随之变化。目前漫游车和直升机有自动驾驶。"),
                 new HelpSection("漫游车",
                     "漫游车自动在地表行驶，依次经过路线各点直到最后一点。点由纬度和经度给出；“取自目标”取本天体地表上的载具或"
                     + "旗帜，或游戏中已激活导航点的坐标。"
@@ -4166,9 +4189,10 @@ namespace KerbNavigator.Maneuvers
                     + "在地面 SAS 关闭，因为它会与转向冲突。没有电时停下等待太阳能板。你可以随时按转向或驱动键：这几秒由你控制。最后"
                     + "刹车。"),
                 new HelpSection("直升机",
-                    "“载具”子标签页的“直升机”视图。自动驾驶仪正在开发中，目前这里只有这段说明，没有按钮。"
-                    + "设想：带 Breaking Ground 旋翼和桨叶的载具起飞、在设定高度悬停、飞往某点并降落；"
-                    + "无人直升机与任务控制中心失去连接时会自行原地降落，有坎巴拉人在机上时自动驾驶仪不做任何事。"),
+                    "“载具”标签中的“直升机”视图。目前只支持 Breaking Ground 的共轴直升机：同一轴上的两个旋翼加反作用轮。"
+                    + "停在地面上，打开电机让旋翼转起来，填写“高度（米）”后按“起飞”。自动驾驶先在地面用几秒试桨叶角度，然后上升并在出发点上方悬停。"
+                    + "“降落”让它回到原处，接地后撤掉推力并复原桨叶。小窗口里的“停止”同样是降落。桨叶角度由自动驾驶控制，期间不要用会改变它的 KAL 或动作组。"
+                    + "俯仰和航向由反作用轮保持，需要电力。飞往某点和其他旋翼布局还没有。"),
                 new HelpSection("飞机",
                     "“载具”子标签页的“飞机”视图。自动驾驶仪正在开发中，目前这里只有这段说明，没有按钮。设想：飞机从跑道起飞、保持设定的高度和航向、飞往某点并降落。"),
                 new HelpSection("研究解锁哪些功能",

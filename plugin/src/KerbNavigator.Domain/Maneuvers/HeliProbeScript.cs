@@ -40,8 +40,11 @@ namespace KerbNavigator.Domain.Maneuvers
     /// </summary>
     public sealed class HeliProbeScript
     {
-        public const double Step = 1.0;
-        public const double MaxAngle = 15.0;
+        /// <summary>Ступень угла несущих: первая проба 2026-12-11 показала около 1,1 веса на градус, ступень в градус проскочила всё.</summary>
+        public const double Step = 0.2;
+        public const double SideStep = 1.0;
+        public const double MaxAngle = 3.0;
+        public const double MaxSideAngle = 15.0;
         public const double Hold = 1.5;
         public const double StickHold = 1.0;
 
@@ -84,7 +87,8 @@ namespace KerbNavigator.Domain.Maneuvers
             }
             else if (_stage != HeliProbeStage.Done && elapsed >= Length())
             {
-                if (sweep && _step > 0 && Math.Abs(liftRatio - StickLift) < _stickError)
+                // Только поднимающий угол: на прижимающем рули проверять нечего.
+                if (sweep && _step > 0 && liftRatio > 0.0 && Math.Abs(liftRatio - StickLift) < _stickError)
                 {
                     _stickError = Math.Abs(liftRatio - StickLift);
                     _stickAngle = Angle(_step);
@@ -127,10 +131,15 @@ namespace KerbNavigator.Domain.Maneuvers
                 case HeliProbeStage.LiftDown:
                     return sweep;
                 case HeliProbeStage.Side:
-                    return 2 * sweep;
+                    return 2 * SideCount();
                 default:
                     return 2 * Sticks;
             }
+        }
+
+        private static int SideCount()
+        {
+            return (int)Math.Round(MaxSideAngle / SideStep) + 1;
         }
 
         private double Angle(int step)
@@ -147,8 +156,8 @@ namespace KerbNavigator.Domain.Maneuvers
             }
             else if (_stage == HeliProbeStage.Side)
             {
-                int sweep = (int)Math.Round(MaxAngle / Step) + 1;
-                command.SideAngle = _step < sweep ? _step * Step : -(_step - sweep) * Step;
+                int sweep = SideCount();
+                command.SideAngle = _step < sweep ? _step * SideStep : -(_step - sweep) * SideStep;
             }
             else if (_stage != HeliProbeStage.Done)
             {

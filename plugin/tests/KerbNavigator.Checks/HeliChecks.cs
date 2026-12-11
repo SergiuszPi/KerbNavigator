@@ -17,8 +17,9 @@ namespace KerbNavigator.Checks
             _failed = 0;
             Console.WriteLine("Вертолёт:");
             CheckLayout();
-            CheckProbe(0.1, false);
-            CheckProbe(-0.1, true);
+            CheckProbe(1.1, false);
+            CheckProbe(-1.1, true);
+            CheckFlights();
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
             return _failed;
         }
@@ -79,10 +80,54 @@ namespace KerbNavigator.Checks
             True(name + "сценарий закончен за три минуты", command.Stage == HeliProbeStage.Done && time < 180.0);
             True(name + "вес не взят ни разу", most < 1.0);
             True(name + "ряд оборван у 0,8 веса", most >= HeliProbeScript.LiftLimit - 1e-9);
-            True(name + "угол для рулей - половина веса", Math.Abs(stickAngle * perDegree - 0.5) < 1e-9);
+            True(name + "угол для рулей - половина веса", Math.Abs(stickAngle * perDegree - 0.5) < 0.15);
             True(name + "12 команд рулей: три оси, две стороны, два захода", commands == 12);
             True(name + "боковые винты ходят, только когда они есть",
                 seen.Contains(HeliProbeStage.Side) == side && (sideHigh == (side ? 15.0 : 0.0)) && (sideLow == (side ? -15.0 : 0.0)));
+        }
+
+        /// <summary>Взлёт на 10 м, висение, посадка через 40 с - на модели по пробе и вокруг неё.</summary>
+        private static void CheckFlights()
+        {
+            Flight("по пробе, 460 об/мин", new HeliFlightModel());
+            Flight("380 об/мин", new HeliFlightModel { Rpm = 380.0 });
+            Flight("тяжелее в 1,3 раза", new HeliFlightModel { Mass = 1.81 });
+            Flight("тяга вдвое круче", new HeliFlightModel { Slope = 1.06e-4 });
+            Flight("тяга вдвое положе", new HeliFlightModel { Slope = 2.65e-5 });
+            Flight("тяга запаздывает на 0,5 с", new HeliFlightModel { LiftLag = 0.5 });
+            Flight("винты наоборот", new HeliFlightModel { Sign = -1.0 });
+            Flight("лопасти приставлены с поворотом 1°", new HeliFlightModel { Offset = 1.0 });
+            Flight("короткая лопасть, 1 м", new HeliFlightModel { Radius = 1.0 });
+            Flight("набор высоты не сказывается на тяге", new HeliFlightModel { Inflow = 0.0 });
+            Flight("сказывается втрое сильнее", new HeliFlightModel { Inflow = 3.0 });
+            Flight("сказывается втрое слабее, и тяга запаздывает на 0,5 с", new HeliFlightModel { Inflow = 0.3, LiftLag = 0.5 });
+            Flight("тяга косит на 2°", new HeliFlightModel { Bias = 0.035 });
+
+            var dead = new HeliFlightModel { Slope = 0.0 };
+            dead.Run(new HeliFlight(2, 10.0), 20.0, double.MaxValue);
+            True("винты не отвечают - отказ без взлёта", dead.Failed && dead.MaxHeight == 0.0);
+
+            var cancel = new HeliFlightModel();
+            var early = new HeliFlight(2, 10.0);
+            True("«Сесть» ещё на земле - закончить без взлёта",
+                cancel.Run(early, 20.0, 0.0) == HeliStage.Done && cancel.MaxHeight < 0.3);
+        }
+
+        private static void Flight(string name, HeliFlightModel model)
+        {
+            var flight = new HeliFlight(2, 10.0);
+            model.Run(flight, 40.0, double.MaxValue);
+            double height = model.Height, speed = model.Speed, drift = Math.Abs(model.X);
+            double highest = model.MaxHeight;
+            HeliStage stage = model.Run(flight, 60.0, 0.0);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "    {0}: на 40-й с {1:0.00} м, {2:0.00} м/с, снос {3:0.00} м; выше всего {4:0.00} м; касание {5:0.00} м/с, до {6:0.00} м от старта",
+                name, height, speed, drift, highest, model.TouchSpeed, Math.Abs(model.X)));
+            True(name + ": висит на 10 м", Math.Abs(height - 10.0) < 0.5 && Math.Abs(speed) < 0.3);
+            True(name + ": перелёт меньше метра", highest < 11.0);
+            True(name + ": не уплывает дальше метра", drift < 1.0);
+            True(name + ": при калибровке не взлетает", model.CalibrationHeight == 0.0);
+            True(name + ": сел мягче 1 м/с", stage == HeliStage.Done && model.Height == 0.0 && model.TouchSpeed < 1.0);
         }
 
         private static void True(string what, bool value)
