@@ -156,6 +156,10 @@ namespace KerbNavigator.Maneuvers
             string key;
             switch (_pilot.Stage)
             {
+                case HeliStage.SpinUp:
+                    return string.Format(CultureInfo.InvariantCulture, T("heliSpinUp"), _pilot.Rpm, _pilot.RpmLimit);
+                case HeliStage.SpinDown:
+                    return string.Format(CultureInfo.InvariantCulture, T("heliSpinDown"), _pilot.Rpm);
                 case HeliStage.CalibrateZero:
                 case HeliStage.CalibrateStep:
                     return T("heliCalibrating");

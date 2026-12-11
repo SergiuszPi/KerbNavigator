@@ -11,13 +11,14 @@ namespace KerbNavigator.Maneuvers
     /// <summary>
     /// Мост автопилота вертолёта (<see cref="HeliFlight"/>) к игре (2026-12-11): с лопастей - силы и обороты, на них -
     /// угол раскрытия; ось винтов держат гироскопы через <see cref="AttitudeHold"/>. Пока только соосная схема: у
-    /// хвостового винта углом никто не управляет. Всё ведётся из <c>Vessel.OnFlyByWire</c>.
+    /// хвостового винта углом никто не управляет. Моторы роторов включает перед взлётом и выключает после посадки.
+    /// Всё ведётся из <c>Vessel.OnFlyByWire</c>.
     /// </summary>
     internal sealed class HeliPilot
     {
         private const string Tag = "[KerbNavigator] вертолёт";
 
-        /// <summary>Несущий винт медленнее этого, об/мин, - не раскручен.</summary>
+        /// <summary>Предел оборотов меньше этого, об/мин, - поставить полный.</summary>
         private const double SpinFloor = 50.0;
 
         private readonly AttitudeHold _hold = new AttitudeHold();
@@ -49,6 +50,11 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Как далеко от места старта по горизонтали, м.</summary>
         public double Drift { get; private set; }
 
+        /// <summary>Обороты самого медленного несущего винта и их предел, об/мин.</summary>
+        public double Rpm { get; private set; }
+
+        public double RpmLimit { get; private set; }
+
         /// <summary>Ключ строки о том, чем кончилось; <c>null</c> - нечего сказать.</summary>
         public string Outcome { get; private set; }
 
@@ -74,9 +80,9 @@ namespace KerbNavigator.Maneuvers
             {
                 return "heliOnlyCoaxial";
             }
-            if (!_lifts.TrueForAll(r => r.Powered(SpinFloor)))
+            if (!_lifts.TrueForAll(r => r.Module.servoIsMotorized))
             {
-                return "heliProbeNoSpin";
+                return "heliNoMotor";
             }
             float torque = 0f;
             foreach (ModuleReactionWheel wheel in vessel.FindPartModulesImplementing<ModuleReactionWheel>())
@@ -88,25 +94,13 @@ namespace KerbNavigator.Maneuvers
                 return "heliNoWheels";
             }
 
-            // Ось винтов - то, что даёт тягу: её и держать вертикально, а нос и низ - такими, при каких она вертикальна.
-            Vector3 axis = AxisOf(_lifts, up);
-            Quaternion level = Quaternion.FromToRotation(axis, up);
-            Transform body = vessel.mainBody.bodyTransform;
-            _nose = body.InverseTransformDirection(level * vessel.ReferenceTransform.up);
-            _belly = body.InverseTransformDirection(level * vessel.ReferenceTransform.forward);
-            _x = body.InverseTransformDirection(x);
-            _z = body.InverseTransformDirection(z);
-            Vector3d com = vessel.CoMD;
-            _latitude = vessel.mainBody.GetLatitude(com);
-            _longitude = vessel.mainBody.GetLongitude(com);
-            _altitude = vessel.altitude;
-
+            Aim(vessel);
             _vessel = vessel;
             _states = new HeliRotorState[_lifts.Count];
             _flight = new HeliFlight(_lifts.Count, height);
             TargetHeight = height;
             Stage = _flight.Stage;
-            Height = Drift = Lift = 0.0;
+            Height = Drift = Lift = Rpm = RpmLimit = 0.0;
             _sas = vessel.ActionGroups[KSPActionGroup.SAS];
             vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, false);
             _hold.Reset();
@@ -119,7 +113,28 @@ namespace KerbNavigator.Maneuvers
             return null;
         }
 
-        /// <summary>«Сесть»: из воздуха - снижаться на место старта, с земли - просто закончить.</summary>
+        /// <summary>
+        /// Откуда взлетаем и как стоим: место, горизонтальные оси и положение, при котором тяга винтов вертикальна.
+        /// Берётся при нажатии и ещё раз после раскрутки: пока винты разгоняются, аппарат на опорах может довернуться.
+        /// </summary>
+        private void Aim(Vessel vessel)
+        {
+            Vector3 up = Up(vessel);
+            Vector3 x = Vector3.ProjectOnPlane(vessel.ReferenceTransform.right, up).normalized;
+            // Ось винтов - то, что даёт тягу: её и держать вертикально, а нос и низ - такими, при каких она вертикальна.
+            Quaternion level = Quaternion.FromToRotation(AxisOf(_lifts, up), up);
+            Transform body = vessel.mainBody.bodyTransform;
+            _nose = body.InverseTransformDirection(level * vessel.ReferenceTransform.up);
+            _belly = body.InverseTransformDirection(level * vessel.ReferenceTransform.forward);
+            _x = body.InverseTransformDirection(x);
+            _z = body.InverseTransformDirection(Vector3.Cross(x, up));
+            Vector3d com = vessel.CoMD;
+            _latitude = vessel.mainBody.GetLatitude(com);
+            _longitude = vessel.mainBody.GetLongitude(com);
+            _altitude = vessel.altitude;
+        }
+
+        /// <summary>«Сесть»: из воздуха - снижаться на место старта, с земли - остановить винты и закончить.</summary>
         public void Land()
         {
             if (_flight != null)
@@ -140,7 +155,7 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>
         /// Бросить управление не по своей воле: смена аппарата или сцены. В воздухе лопасти остаются под углом
-        /// висения, а SAS включается: вернуть сохранённый угол значило бы уронить.
+        /// висения, моторы крутят, SAS включается: вернуть сохранённое значило бы уронить.
         /// </summary>
         public void Abandon()
         {
@@ -149,25 +164,34 @@ namespace KerbNavigator.Maneuvers
                 return;
             }
             bool flying = _vessel != null && !_vessel.LandedOrSplashed;
-            Detach(!flying, flying || _sas);
+            bool landed = Stage == HeliStage.Settle || Stage == HeliStage.SpinDown;
+            Detach(flying || _sas);
+            if (!flying)
+            {
+                foreach (HeliRotor rotor in _lifts)
+                {
+                    rotor.Restore();
+                    if (landed)
+                    {
+                        rotor.Park();
+                    }
+                    else
+                    {
+                        rotor.RestoreMotor();
+                    }
+                }
+            }
             Outcome = "heliAborted";
             Log("брошен" + (flying ? " в воздухе" : string.Empty));
         }
 
-        private void Detach(bool restore, bool sas)
+        private void Detach(bool sas)
         {
             _flight = null;
             if (_vessel != null)
             {
                 _vessel.OnFlyByWire -= Drive;
                 _vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, sas);
-            }
-            if (restore)
-            {
-                foreach (HeliRotor rotor in _lifts)
-                {
-                    rotor.Restore();
-                }
             }
             _vessel = null;
         }
@@ -187,6 +211,7 @@ namespace KerbNavigator.Maneuvers
             double weight = _vessel.totalMass * _vessel.graviticAcceleration.magnitude;
 
             double force = 0.0;
+            double slowest = double.MaxValue, limit = 0.0;
             for (int i = 0; i < _lifts.Count; i++)
             {
                 HeliRotor rotor = _lifts[i];
@@ -199,9 +224,19 @@ namespace KerbNavigator.Maneuvers
                     }
                 }
                 force += lift;
-                _states[i] = new HeliRotorState { Lift = lift, Rpm = Math.Abs(rotor.Spin()) };
+                _states[i] = new HeliRotorState
+                {
+                    Lift = lift,
+                    Rpm = Math.Abs(rotor.Spin()),
+                    RpmLimit = rotor.Module.rpmLimit,
+                    Torque = rotor.Torque,
+                };
+                slowest = Math.Min(slowest, _states[i].Rpm);
+                limit = Math.Max(limit, _states[i].RpmLimit);
             }
 
+            Rpm = slowest;
+            RpmLimit = limit;
             Height = _vessel.altitude - _altitude;
             Drift = Vector3.ProjectOnPlane(away, up).magnitude;
             Lift = weight > 0.0 ? force / weight : 0.0;
@@ -221,6 +256,10 @@ namespace KerbNavigator.Maneuvers
 
             bool changed = _flight.Stage != Stage;
             Stage = _flight.Stage;
+            if (changed && Stage == HeliStage.CalibrateZero)
+            {
+                Aim(_vessel);
+            }
             double time = Planetarium.GetUniversalTime();
             if (changed || time - _logAt >= (DebugMode.On ? 0.5 : 5.0))
             {
@@ -229,19 +268,34 @@ namespace KerbNavigator.Maneuvers
             }
             if (Stage == HeliStage.Done || Stage == HeliStage.Failed)
             {
-                Outcome = Stage == HeliStage.Done ? "heliLanded" : "heliNoResponse";
+                Outcome = Stage == HeliStage.Done
+                    ? (_flight.Airborne ? "heliLanded" : "heliCancelled")
+                    : (_flight.NoSpin ? "heliNoSpin" : "heliNoResponse");
                 Log("конец: " + Outcome);
-                Detach(true, _sas);
+                Detach(_sas);
+                foreach (HeliRotor rotor in _lifts)
+                {
+                    rotor.Restore();
+                    rotor.Park();
+                }
                 return;
             }
 
             for (int i = 0; i < _lifts.Count; i++)
             {
+                if (Stage == HeliStage.SpinUp)
+                {
+                    _lifts[i].Spool(output.Power, SpinFloor);
+                }
+                else if (Stage == HeliStage.SpinDown)
+                {
+                    _lifts[i].Brake();
+                }
                 _lifts[i].Turn(_flight.Angle(i));
             }
 
             // На земле гироскопы молчат: опоры держат сами, а выравнивание на склоне качало бы аппарат.
-            if (_vessel.LandedOrSplashed || Stage == HeliStage.Settle)
+            if (_vessel.LandedOrSplashed || (Stage != HeliStage.Fly && Stage != HeliStage.Land))
             {
                 _holding = false;
                 return;
@@ -262,8 +316,9 @@ namespace KerbNavigator.Maneuvers
             string rotors = string.Empty;
             for (int i = 0; i < _lifts.Count; i++)
             {
-                rotors += string.Format(CultureInfo.InvariantCulture, " | {0}: {1:0} об/мин, угол {2:0.00}, тяга {3:0.00} кН",
-                    i + 1, _states[i].Rpm, _flight.Angle(i), _states[i].Lift);
+                rotors += string.Format(CultureInfo.InvariantCulture,
+                    " | {0}: {1:0} из {2:0} об/мин, момент {3:0}%, угол {4:0.00}, тяга {5:0.00} кН",
+                    i + 1, _states[i].Rpm, _states[i].RpmLimit, 100.0 * _states[i].Torque, _flight.Angle(i), _states[i].Lift);
             }
             Vector3 axis = AxisOf(_lifts, up);
             Log(string.Format(CultureInfo.InvariantCulture,

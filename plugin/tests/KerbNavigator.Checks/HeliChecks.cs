@@ -107,10 +107,19 @@ namespace KerbNavigator.Checks
             dead.Run(new HeliFlight(2, 10.0), 20.0, double.MaxValue);
             True("винты не отвечают - отказ без взлёта", dead.Failed && dead.MaxHeight == 0.0);
 
+            Flight("винты уже раскручены", new HeliFlightModel { Spinning = true });
+            Flight("мотор дотягивает до 80% предела", new HeliFlightModel { Reach = 0.8 });
+
+            var stuck = new HeliFlightModel { Accel = 0.0 };
+            var noSpin = new HeliFlight(2, 10.0);
+            True("винты не крутятся - отказ без взлёта",
+                stuck.Run(noSpin, 60.0, double.MaxValue) == HeliStage.Failed && noSpin.NoSpin && stuck.MaxHeight == 0.0);
+
             var cancel = new HeliFlightModel();
             var early = new HeliFlight(2, 10.0);
-            True("«Сесть» ещё на земле - закончить без взлёта",
-                cancel.Run(early, 20.0, 0.0) == HeliStage.Done && cancel.MaxHeight < 0.3);
+            True("«Сесть» на раскрутке - без взлёта, винты остановлены",
+                cancel.Run(early, 30.0, 3.0) == HeliStage.Done && cancel.MaxHeight == 0.0 && cancel.RpmNow < 10.0
+                && !early.Airborne);
         }
 
         private static void Flight(string name, HeliFlightModel model)
@@ -128,6 +137,7 @@ namespace KerbNavigator.Checks
             True(name + ": не уплывает дальше метра", drift < 1.0);
             True(name + ": при калибровке не взлетает", model.CalibrationHeight == 0.0);
             True(name + ": сел мягче 1 м/с", stage == HeliStage.Done && model.Height == 0.0 && model.TouchSpeed < 1.0);
+            True(name + ": после посадки винты остановлены", model.RpmNow < 10.0);
         }
 
         private static void True(string what, bool value)

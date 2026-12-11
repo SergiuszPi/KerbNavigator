@@ -4,6 +4,9 @@ namespace KerbNavigator.Domain.Maneuvers
 {
     public enum HeliStage
     {
+        /// <summary>Моторы раскручивают несущие винты, лопасти без угла.</summary>
+        SpinUp,
+
         /// <summary>Угол ноль: тяга при нём - начало отсчёта.</summary>
         CalibrateZero,
 
@@ -18,9 +21,12 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Сел: тяга плавно в ноль.</summary>
         Settle,
 
+        /// <summary>Моторы выключены, ждём, пока винты встанут.</summary>
+        SpinDown,
+
         Done,
 
-        /// <summary>Винты на угол не отвечают.</summary>
+        /// <summary>Винты не раскрутились или на угол не отвечают.</summary>
         Failed,
     }
 
@@ -31,6 +37,12 @@ namespace KerbNavigator.Domain.Maneuvers
         public double Lift;
 
         public double Rpm;
+
+        /// <summary>Предел оборотов ротора, об/мин.</summary>
+        public double RpmLimit;
+
+        /// <summary>Предел момента мотора, доля; у выключенного мотора 0.</summary>
+        public double Torque;
     }
 
     /// <summary>Аппарат на этом шаге. X и Z - любые взаимно перпендикулярные горизонтальные оси, одни и те же весь полёт.</summary>
@@ -61,6 +73,9 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Какой вертикальной скорости добивается, м/с, и какую тягу просит, в долях веса.</summary>
         public double WantedSpeed, WantedLift;
+
+        /// <summary>Пока винты раскручиваются: не ниже какой доли держать предел момента.</summary>
+        public double Power;
     }
 
     /// <summary>
@@ -72,9 +87,28 @@ namespace KerbNavigator.Domain.Maneuvers
     /// остального. Поэтому регулятор скорости быстрый, а его накопленная часть большая: она и выбирает эту потерю и
     /// всё прочее, чего мы не знаем про аэродинамику игры. Тягу по силе на лопастях в полёте подправлять нельзя:
     /// такой контур против этой потери медленный, и вместе с контуром высоты он раскачивается.
+    ///
+    /// Моторы автопилот включает и выключает сам (2026-12-11, по просьбе автора): у него винты раскручивал KAL,
+    /// поднимая предел момента, и без этого «Взлететь» отвечала отказом, а после посадки винты крутились дальше.
     /// </summary>
     public sealed class HeliFlight
     {
+        /// <summary>Винт медленнее этого, об/мин, - не крутится.</summary>
+        private const double MinRpm = 50.0;
+
+        /// <summary>За сколько предел момента поднимается до полного, с: рывком мотор крутит и сам аппарат.</summary>
+        private const double RampTime = 5.0;
+
+        /// <summary>
+        /// Раскручены - обороты у этой доли предела. До неё не дошли, но перестали расти (прибавка меньше
+        /// <c>StallGain</c> об/мин за <c>StallTime</c> с) или вышло время - взлетаем на том, что есть.
+        /// </summary>
+        private const double ReadyShare = 0.95;
+        private const double StallTime = 3.0, StallGain = 3.0, SpinTimeout = 40.0;
+
+        /// <summary>Встали - медленнее этого, об/мин; без тормоза винт крутится минутами, дольше не ждём.</summary>
+        private const double StoppedRpm = 10.0, StopTimeout = 60.0;
+
         /// <summary>Пробный угол калибровки, градусы: при нём тяга меньше веса и при полных оборотах.</summary>
         public const double StepAngle = 0.3;
 
@@ -118,7 +152,8 @@ namespace KerbNavigator.Domain.Maneuvers
         private double _integral, _integralX, _integralZ;
         private double _grounded;
         private double _settleLift;
-        private bool _airborne;
+        private bool _airborne, _calibrated, _failed;
+        private double _checkTime, _checkRpm;
 
         public HeliFlight(int rotors, double targetHeight)
         {
@@ -136,6 +171,9 @@ namespace KerbNavigator.Domain.Maneuvers
 
         public HeliStage Stage { get; private set; }
 
+        /// <summary>Отказ из-за того, что винты не раскрутились.</summary>
+        public bool NoSpin { get; private set; }
+
         /// <summary>Отрывался от земли.</summary>
         public bool Airborne
         {
@@ -148,16 +186,16 @@ namespace KerbNavigator.Domain.Maneuvers
             return _angles[rotor];
         }
 
-        /// <summary>«Сесть»: в воздухе - снижаться, ещё на земле - просто закончить.</summary>
+        /// <summary>«Сесть»: в воздухе - снижаться, ещё на земле - остановить винты и закончить.</summary>
         public void Land()
         {
             if (Stage == HeliStage.Fly)
             {
                 Enter(_airborne ? HeliStage.Land : HeliStage.Settle);
             }
-            else if (Stage == HeliStage.CalibrateZero || Stage == HeliStage.CalibrateStep)
+            else if (Stage == HeliStage.SpinUp || Stage == HeliStage.CalibrateZero || Stage == HeliStage.CalibrateStep)
             {
-                Enter(HeliStage.Done);
+                Enter(HeliStage.SpinDown);
             }
         }
 
@@ -167,6 +205,12 @@ namespace KerbNavigator.Domain.Maneuvers
             _airborne |= !state.Landed && state.Height > 0.3;
             switch (Stage)
             {
+                case HeliStage.SpinUp:
+                    Level(dt);
+                    var spin = new HeliOutput { Power = Math.Min(1.0, _time / RampTime) };
+                    Watch(rotors);
+                    return spin;
+
                 case HeliStage.CalibrateZero:
                     Calibrate(dt, rotors, _zeroLift, 0.0, ZeroTime);
                     if (_time >= ZeroTime)
@@ -179,7 +223,14 @@ namespace KerbNavigator.Domain.Maneuvers
                     Calibrate(dt, rotors, _stepLift, StepAngle, StepTime);
                     if (_time >= StepTime)
                     {
-                        Enter(Slopes(state.Weight, rotors) ? HeliStage.Fly : HeliStage.Failed);
+                        if (Slopes(state.Weight, rotors))
+                        {
+                            Enter(HeliStage.Fly);
+                        }
+                        else
+                        {
+                            Fail();
+                        }
                     }
                     return new HeliOutput();
 
@@ -201,6 +252,14 @@ namespace KerbNavigator.Domain.Maneuvers
                 case HeliStage.Settle:
                     return Settle(dt, state, rotors);
 
+                case HeliStage.SpinDown:
+                    Level(dt);
+                    if (_time >= StopTimeout || Array.TrueForAll(rotors, r => r.Rpm < StoppedRpm))
+                    {
+                        Enter(_failed ? HeliStage.Failed : HeliStage.Done);
+                    }
+                    return new HeliOutput();
+
                 default:
                     return new HeliOutput();
             }
@@ -211,6 +270,50 @@ namespace KerbNavigator.Domain.Maneuvers
             Stage = stage;
             _time = 0.0;
             _samples = 0;
+        }
+
+        /// <summary>Раскрутились ли винты: дальше калибровка или отказ.</summary>
+        private void Watch(HeliRotorState[] rotors)
+        {
+            bool ready = true;
+            double slowest = double.MaxValue;
+            for (int i = 0; i < _count; i++)
+            {
+                slowest = Math.Min(slowest, rotors[i].Rpm);
+                ready &= rotors[i].Torque >= 0.99
+                    && rotors[i].Rpm >= Math.Max(MinRpm, ReadyShare * rotors[i].RpmLimit);
+            }
+            bool over = _time >= SpinTimeout;
+            if (_time - _checkTime >= StallTime)
+            {
+                over |= _time > RampTime + StallTime && slowest - _checkRpm < StallGain;
+                _checkTime = _time;
+                _checkRpm = slowest;
+            }
+            if (ready || (over && slowest >= MinRpm))
+            {
+                Enter(HeliStage.CalibrateZero);
+            }
+            else if (over)
+            {
+                NoSpin = true;
+                Fail();
+            }
+        }
+
+        private void Fail()
+        {
+            _failed = true;
+            Enter(HeliStage.SpinDown);
+        }
+
+        /// <summary>Лопасти без тяги: до калибровки это угол 0, после - тот, при котором винт не тянет.</summary>
+        private void Level(double dt)
+        {
+            for (int i = 0; i < _count; i++)
+            {
+                Turn(i, _calibrated ? _zeroLift[i] : 0.0, dt);
+            }
         }
 
         private void Calibrate(double dt, HeliRotorState[] rotors, double[] lift, double angle, double length)
@@ -248,6 +351,7 @@ namespace KerbNavigator.Domain.Maneuvers
                 _highest[i] = zero + (sign < 0.0 ? AngleDown : AngleUp);
                 _zeroLift[i] = zero;
             }
+            _calibrated = true;
             return total >= WeakSlope * weight;
         }
 
@@ -293,7 +397,7 @@ namespace KerbNavigator.Domain.Maneuvers
             Collective(dt, state, rotors, lift);
             if (_time >= 1.5)
             {
-                Enter(HeliStage.Done);
+                Enter(HeliStage.SpinDown);
             }
             return new HeliOutput { WantedLift = lift };
         }

@@ -21,6 +21,10 @@ namespace KerbNavigator.Maneuvers
     /// </summary>
     internal sealed class HeliRotor
     {
+        // Что было у мотора до нас.
+        private bool _engaged, _locked;
+        private float _limit, _rpmLimit;
+
         public ModuleRoboticServoRotor Module { get; private set; }
 
         public RotorRole Role { get; private set; }
@@ -35,7 +39,14 @@ namespace KerbNavigator.Maneuvers
             var rotors = new List<HeliRotor>();
             foreach (ModuleRoboticServoRotor module in vessel.FindPartModulesImplementing<ModuleRoboticServoRotor>())
             {
-                var rotor = new HeliRotor { Module = module };
+                var rotor = new HeliRotor
+                {
+                    Module = module,
+                    _engaged = module.servoMotorIsEngaged,
+                    _locked = module.servoIsLocked,
+                    _limit = module.servoMotorLimit,
+                    _rpmLimit = module.rpmLimit,
+                };
                 rotor.AddBlades(module.part);
                 Vector3 axis = rotor.Axis();
                 Vector3 offset = module.part.transform.position - (Vector3)vessel.CurrentCoM;
@@ -94,6 +105,91 @@ namespace KerbNavigator.Maneuvers
         public bool Powered(double floor)
         {
             return Module.servoMotorIsEngaged && Module.servoMotorLimit > 0f && Math.Abs(Spin()) >= floor;
+        }
+
+        /// <summary>Доля предела момента, с которой мотор крутит; у выключенного 0.</summary>
+        public double Torque
+        {
+            get { return Module.servoMotorIsEngaged ? Module.servoMotorLimit / 100.0 : 0.0; }
+        }
+
+        /// <summary>
+        /// Раскручивать: снять замок, включить мотор и поднять предел момента не ниже доли <paramref name="power"/>.
+        /// Нулевой предел оборотов - полный: иначе мотору некуда крутить.
+        /// </summary>
+        public void Spool(double power, double floor)
+        {
+            if (Module.servoIsLocked)
+            {
+                Module.DisengageServoLock();
+            }
+            if (!Module.servoMotorIsEngaged)
+            {
+                // Включать с нуля: с сохранённым пределом мотор дёрнул бы сразу в полную силу.
+                Module.servoMotorLimit = 0f;
+                Module.EngageMotor();
+            }
+            var range = Module.Fields["rpmLimit"].uiControlFlight as UI_FloatRange;
+            if (Module.rpmLimit < floor && range != null)
+            {
+                Module.rpmLimit = range.maxValue;
+            }
+            Module.servoMotorLimit = Mathf.Max(Module.servoMotorLimit, (float)(100.0 * power));
+        }
+
+        /// <summary>Выключить мотор: ротор тормозит так, как настроен игроком.</summary>
+        public void Brake()
+        {
+            if (Module != null && Module.servoMotorIsEngaged)
+            {
+                Module.DisengageMotor();
+            }
+        }
+
+        /// <summary>
+        /// Винт встал: мотор и замок - как были, но так, чтобы он не закрутил снова. Включённый до нас мотор остаётся
+        /// включённым с нулевым пределом момента: иначе игрок не раскрутил бы винт своими ползунками или KAL.
+        /// </summary>
+        public void Park()
+        {
+            if (Module == null)
+            {
+                return;
+            }
+            Module.rpmLimit = _rpmLimit;
+            if (_engaged)
+            {
+                Module.servoMotorLimit = 0f;
+                Module.EngageMotor();
+            }
+            else
+            {
+                Brake();
+                Module.servoMotorLimit = _limit;
+            }
+            if (_locked)
+            {
+                Module.EngageServoLock();
+            }
+        }
+
+        /// <summary>Мотор в точности как был: автопилот бросили на земле до посадки.</summary>
+        public void RestoreMotor()
+        {
+            if (Module == null)
+            {
+                return;
+            }
+            Module.rpmLimit = _rpmLimit;
+            Module.servoMotorLimit = _limit;
+            if (_engaged)
+            {
+                Module.EngageMotor();
+            }
+            else
+            {
+                Brake();
+            }
         }
 
         /// <summary>Раскрыть все лопасти винта на угол, в их пределах.</summary>
