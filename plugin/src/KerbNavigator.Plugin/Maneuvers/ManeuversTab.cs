@@ -559,6 +559,8 @@ namespace KerbNavigator.Maneuvers
             // То же у посадки в точку (2026-12-05).
             _landingPage.Pick(Shown && _page == Page.Landing && !_help.Open && !Compact,
                 Host != null && Host.WindowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)));
+            _heliPage.Pick(Shown && HeliShown && !_help.Open && !Compact,
+                Host != null && Host.WindowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)));
             _roverPage.Pick(Shown && RoverShown && !_help.Open && !Compact,
                 Host != null && Host.WindowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)));
             RunExecutor();
@@ -3319,7 +3321,7 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Метки ровера на карте и подсказка у курсора, пока выбирают точку (2026-11-06).</summary>
         public override void DrawOverlay()
         {
-            if ((!RoverShown && _page != Page.Landing) || _help.Open)
+            if ((!RoverShown && !HeliShown && _page != Page.Landing) || _help.Open)
             {
                 return;
             }
@@ -3330,6 +3332,11 @@ namespace KerbNavigator.Maneuvers
             if (_page == Page.Landing)
             {
                 _landingPage.DrawOverlay(_styles, 0.55f * Host.WindowWidth);
+                return;
+            }
+            if (HeliShown)
+            {
+                _heliPage.DrawOverlay(_styles, 0.55f * Host.WindowWidth);
                 return;
             }
             _roverPage.DrawOverlay(_styles, 0.55f * Host.WindowWidth);
@@ -3528,6 +3535,11 @@ namespace KerbNavigator.Maneuvers
         private static string Locked(Vehicle vehicle)
         {
             return vehicle == Vehicle.Rover ? ResearchGate.Hint(PluginFeature.Rover) : null;
+        }
+
+        private bool HeliShown
+        {
+            get { return _page == Page.Transport && _vehicle == Vehicle.Helicopter; }
         }
 
         private bool RoverShown

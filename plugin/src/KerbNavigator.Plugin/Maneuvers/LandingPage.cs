@@ -247,7 +247,7 @@ namespace KerbNavigator.Maneuvers
         /// Цель игры - аппарат или флаг на поверхности того же тела, что и
         /// аппарат (у стыковочного узла - его аппарат); иначе <c>null</c>.
         /// </summary>
-        private static Vessel LandedTarget()
+        internal static Vessel LandedTarget()
         {
             Vessel active = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
             ITargetable target = FlightGlobals.fetch != null ? FlightGlobals.fetch.VesselTarget : null;

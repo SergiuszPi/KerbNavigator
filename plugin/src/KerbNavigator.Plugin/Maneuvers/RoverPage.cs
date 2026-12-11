@@ -701,7 +701,7 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>Расстояние: до 10 км - в метрах, дальше - в километрах с десятыми.</summary>
-        private static string Distance(double meters)
+        internal static string Distance(double meters)
         {
             return Math.Abs(meters) < 10000.0
                 ? string.Format(Numbers, T("meters"), meters)
@@ -877,7 +877,7 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>Крестик с чёрной обводкой и номер рядом, в рамке подсказки: читается на любом фоне.</summary>
-        private static void DrawMark(Vector2 at, int number, WindowStyles styles)
+        internal static void DrawMark(Vector2 at, int number, WindowStyles styles)
         {
             Texture2D white = Texture2D.whiteTexture;
             Color was = GUI.color;

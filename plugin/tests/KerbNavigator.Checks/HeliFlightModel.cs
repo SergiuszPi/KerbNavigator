@@ -7,7 +7,9 @@ namespace KerbNavigator.Checks
     /// Модель соосного вертолёта для проверок (2026-12-11), по пробе автора: 1,393 т, два винта, тяга винта
     /// 5,3·10⁻⁵ кН на (об/мин)² и градус, лопасть на 2,2 м от оси. Угол атаки уменьшает набор высоты
     /// (atan(v / скорость лопасти)) сразу, а угол лопасти доходит до заданного не сразу: так в игре, силу она считает
-    /// каждый шаг по тому, что есть. Наклон тоже запаздывает, земля держит снизу.
+    /// каждый шаг по тому, что есть. Наклон тоже запаздывает, земля держит снизу. В перелёте поток сквозь наклонённый
+    /// винт отнимает тягу так же, как набор высоты, а воздух тормозит; сколько именно, в пробе не мерили, поэтому
+    /// проверки берут разное сопротивление.
     /// </summary>
     internal sealed class HeliFlightModel
     {
@@ -42,7 +44,37 @@ namespace KerbNavigator.Checks
         /// <summary>Постоянный перекос тяги по X, касательная: гироскопы держат не ту ось.</summary>
         public double Bias;
 
-        public double Height, Speed, X, VelocityX, TiltX;
+        public double Height, Speed, X, VelocityX, TiltX, Z, VelocityZ, TiltZ;
+
+        /// <summary>Точка перелёта и скорость; <c>Cruise</c> 0 - висеть над стартом.</summary>
+        public double TargetX, TargetZ, Cruise;
+
+        /// <summary>Рельеф по X, м относительно старта.</summary>
+        public Func<double, double> Terrain;
+
+        /// <summary>Сопротивление воздуха: ускорение на м/с и на (м/с)².</summary>
+        public double Drag = 0.05, Drag2;
+
+        /// <summary>Въехал в склон или стену.</summary>
+        public bool Crashed;
+
+        /// <summary>Наибольшая скорость, наименьший просвет в пути и самый дальний заход за точку по X.</summary>
+        public double MaxSpeed, LowClearance = double.MaxValue, Overshoot;
+
+        public double Away
+        {
+            get { return Math.Sqrt((X - TargetX) * (X - TargetX) + (Z - TargetZ) * (Z - TargetZ)); }
+        }
+
+        public double Ground
+        {
+            get { return Ground0(X); }
+        }
+
+        private double Ground0(double x)
+        {
+            return Terrain == null ? 0.0 : Terrain(x);
+        }
         public double MaxHeight, MaxDrift, CalibrationHeight, TouchSpeed;
         public bool Failed;
         public double RpmNow;
@@ -54,7 +86,7 @@ namespace KerbNavigator.Checks
 
         public bool Landed
         {
-            get { return Height <= 0.0; }
+            get { return Height <= Ground; }
         }
 
         public HeliStage Run(HeliFlight flight, double seconds, double landAt)
@@ -78,6 +110,14 @@ namespace KerbNavigator.Checks
                 if (time >= landAt && !_landed)
                 {
                     _landed = true;
+                    // Как пилот: на ходу точка посадки - там, где аппарат успеет встать.
+                    double going = Math.Sqrt(VelocityX * VelocityX + VelocityZ * VelocityZ);
+                    if (Cruise > 0.0 && Away > 10.0)
+                    {
+                        double stop = going > 0.5 ? HeliFlight.StopDistance(going) / going : 0.0;
+                        TargetX = X + VelocityX * stop;
+                        TargetZ = Z + VelocityZ * stop;
+                    }
                     flight.Land();
                 }
                 for (int i = 0; i < 2; i++)
@@ -92,14 +132,28 @@ namespace KerbNavigator.Checks
                 }
                 var state = new HeliState
                 {
-                    Height = Math.Max(0.0, Height),
+                    Height = Math.Max(Ground, Height),
                     VerticalSpeed = Speed,
                     Weight = Mass * Gravity,
-                    TiltCos = 1.0 / Math.Sqrt(1.0 + TiltX * TiltX),
+                    TiltCos = 1.0 / Math.Sqrt(1.0 + TiltX * TiltX + TiltZ * TiltZ),
                     Landed = Landed,
-                    X = X,
+                    X = X - TargetX,
+                    Z = Z - TargetZ,
                     VelocityX = VelocityX,
+                    VelocityZ = VelocityZ,
+                    Cruise = Cruise,
+                    Ground = Ground,
                 };
+                if (Cruise > 0.0 && Away > 1e-3)
+                {
+                    state.AheadStart = -8.0;
+                    state.AheadStep = 8.0;
+                    state.Ahead = new double[(int)(Math.Max(80.0, 20.0 * Cruise) / 8.0) + 2];
+                    for (int i = 0; i < state.Ahead.Length; i++)
+                    {
+                        state.Ahead[i] = Ground0(X + (TargetX - X) / Away * (-8.0 + 8.0 * i));
+                    }
+                }
                 HeliOutput output = flight.Step(Dt, state, rotors);
 
                 if (flight.Stage == HeliStage.SpinUp)
@@ -117,27 +171,44 @@ namespace KerbNavigator.Checks
                 double angle = (flight.Angle(0) + flight.Angle(1)) / 2.0;
                 _blade += (angle - _blade) * Dt / LiftLag;
                 TiltX += (output.TiltX - TiltX) * Dt / TiltLag;
+                TiltZ += (output.TiltZ - TiltZ) * Dt / TiltLag;
 
-                double accel = Lift(_blade) / Mass - Gravity;
-                Speed += accel * Dt;
+                double thrust = Lift(_blade) / Mass / Math.Sqrt(1.0 + TiltX * TiltX + TiltZ * TiltZ);
+                Speed += (thrust - Gravity) * Dt;
                 Height += Speed * Dt;
-                if (Height <= 0.0)
+                if (Height <= Ground)
                 {
+                    // Земля поднялась выше нас разом - это стена, а не посадка.
+                    Crashed |= Ground - Height > 0.5;
                     if (Speed < 0.0)
                     {
                         TouchSpeed = flight.Airborne ? Math.Max(TouchSpeed, -Speed) : TouchSpeed;
                     }
-                    Height = 0.0;
+                    Height = Ground;
                     Speed = Math.Max(0.0, Speed);
                     VelocityX = 0.0;
+                    VelocityZ = 0.0;
                 }
                 else
                 {
-                    VelocityX += (Gravity * (TiltX + Bias) - 0.05 * VelocityX) * Dt;
+                    double going = Math.Sqrt(VelocityX * VelocityX + VelocityZ * VelocityZ);
+                    double drag = Drag + Drag2 * going;
+                    VelocityX += (thrust * (TiltX + Bias) - drag * VelocityX) * Dt;
+                    VelocityZ += (thrust * TiltZ - drag * VelocityZ) * Dt;
                     X += VelocityX * Dt;
+                    Z += VelocityZ * Dt;
+                    MaxSpeed = Math.Max(MaxSpeed, going);
+                    if (flight.Stage == HeliStage.Fly && Cruise > 0.0 && going > 3.0)
+                    {
+                        LowClearance = Math.Min(LowClearance, Height - Ground);
+                    }
+                    if (TargetX > 0.0)
+                    {
+                        Overshoot = Math.Max(Overshoot, X - TargetX);
+                    }
                 }
                 MaxHeight = Math.Max(MaxHeight, Height);
-                MaxDrift = Math.Max(MaxDrift, Math.Abs(X));
+                MaxDrift = Math.Max(MaxDrift, Math.Sqrt(X * X + Z * Z));
                 if (flight.Stage <= HeliStage.CalibrateStep)
                 {
                     CalibrationHeight = Math.Max(CalibrationHeight, Height);
@@ -154,7 +225,9 @@ namespace KerbNavigator.Checks
             {
                 return 0.0;
             }
-            double inflow = Inflow * Math.Atan(Speed / (RpmNow * 2.0 * Math.PI / 60.0 * Radius)) * 180.0 / Math.PI;
+            // Поток вдоль оси винта: набор высоты и полёт вперёд с наклоном.
+            double through = (Speed + VelocityX * TiltX + VelocityZ * TiltZ) / Math.Sqrt(1.0 + TiltX * TiltX + TiltZ * TiltZ);
+            double inflow = Inflow * Math.Atan(through / (RpmNow * 2.0 * Math.PI / 60.0 * Radius)) * 180.0 / Math.PI;
             return 2.0 * Slope * RpmNow * RpmNow * (Sign * (angle - Offset) - inflow);
         }
     }

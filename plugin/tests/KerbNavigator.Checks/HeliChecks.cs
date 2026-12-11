@@ -120,6 +120,98 @@ namespace KerbNavigator.Checks
             True("«Сесть» на раскрутке - без взлёта, винты остановлены",
                 cancel.Run(early, 30.0, 3.0) == HeliStage.Done && cancel.MaxHeight == 0.0 && cancel.RpmNow < 10.0
                 && !early.Airborne);
+
+            Console.WriteLine("  Перелёт к точке");
+            Trip("300 м на 10 м/с", To(300.0, 0.0, 10.0));
+            Trip("наискось, 250 м", To(200.0, 150.0, 10.0));
+            Trip("2 км на 30 м/с", To(2000.0, 0.0, 30.0));
+            Trip("30 м, скорость не успевает набраться", To(30.0, 0.0, 10.0));
+            Trip("сильное сопротивление", With(To(300.0, 0.0, 10.0), m => m.Drag = 0.18));
+            Trip("квадратичное сопротивление, 20 м/с", With(To(600.0, 0.0, 20.0), m => m.Drag2 = 0.006));
+            Trip("без сопротивления", With(To(300.0, 0.0, 10.0), m => m.Drag = 0.0));
+            Trip("тяжелее в 1,3 раза, 380 об/мин", With(To(300.0, 0.0, 10.0), m => { m.Mass = 1.81; m.Rpm = 380.0; }));
+            Trip("поток отнимает тягу втрое сильнее", With(To(300.0, 0.0, 10.0), m => m.Inflow = 3.0));
+            // Постоянную помеху у точки выбирает медленный накопитель сноса, поэтому заход за неё чуть дальше.
+            Trip("тяга косит на 2°", With(To(300.0, 0.0, 10.0), m => m.Bias = 0.035), 4.0);
+            Trip("гора 30 м на пути", With(To(400.0, 0.0, 10.0), m => m.Terrain = Hill(150.0, 250.0, 30.0)));
+            Trip("здание 60 м у самого старта", With(To(300.0, 0.0, 10.0), m => m.Terrain = Wall(40.0, 60.0, 60.0)));
+            Trip("точка на 40 м ниже", With(To(300.0, 0.0, 10.0), m => m.Terrain = x => x > 100.0 ? -40.0 : 0.0));
+            Trip("точка на 50 м выше", With(To(300.0, 0.0, 10.0), m => m.Terrain = x => x > 150.0 ? 50.0 : 0.0));
+
+            var halfway = To(600.0, 0.0, 10.0);
+            var brake = new HeliFlight(2, 10.0);
+            halfway.Run(brake, 40.0, double.MaxValue);
+            double from = halfway.X, speed = halfway.VelocityX;
+            HeliStage ended = halfway.Run(brake, 90.0, 0.0);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "    «Сесть» в пути на {0:0} м и {1:0.0} м/с: сел на {2:0} м, касание {3:0.00} м/с",
+                from, speed, halfway.X, halfway.TouchSpeed));
+            True("«Сесть» в пути: тормозит и садится впереди", ended == HeliStage.Done && speed > 8.0
+                && halfway.X > from && halfway.X < from + 150.0 && halfway.TouchSpeed < 1.0 && !halfway.Crashed);
+
+            var back = To(200.0, 0.0, 10.0);
+            var round = new HeliFlight(2, 10.0);
+            back.Run(round, 60.0, double.MaxValue);
+            back.TargetX = 0.0;
+            back.Run(round, 60.0, double.MaxValue);
+            True("новая точка из висения: вернулся", back.Away < 1.0 && Math.Abs(back.Height - 10.0) < 0.5);
+
+            var again = To(200.0, 0.0, 10.0);
+            var resumed = new HeliFlight(2, 10.0);
+            again.Run(resumed, 60.0, double.MaxValue);
+            again.Run(resumed, 2.0, 0.0);
+            again.TargetX = 350.0;
+            resumed.Resume();
+            again.Run(resumed, 60.0, double.MaxValue);
+            True("новая точка во время посадки: летит дальше",
+                resumed.Stage == HeliStage.Fly && again.Away < 1.0 && Math.Abs(again.Height - 10.0) < 0.5);
+        }
+
+        private static HeliFlightModel To(double x, double z, double cruise)
+        {
+            return new HeliFlightModel { TargetX = x, TargetZ = z, Cruise = cruise };
+        }
+
+        private static HeliFlightModel With(HeliFlightModel model, Action<HeliFlightModel> change)
+        {
+            change(model);
+            return model;
+        }
+
+        /// <summary>Гора: склоны по 60 м, наверху плоско от <paramref name="from"/> до <paramref name="to"/>.</summary>
+        private static Func<double, double> Hill(double from, double to, double height)
+        {
+            return x => height * Math.Max(0.0, Math.Min(1.0, Math.Min((x - from + 60.0) / 60.0, (to + 60.0 - x) / 60.0)));
+        }
+
+        private static Func<double, double> Wall(double from, double to, double height)
+        {
+            return x => x >= from && x <= to ? height : 0.0;
+        }
+
+        private static void Trip(string name, HeliFlightModel model, double past = 3.0)
+        {
+            var flight = new HeliFlight(2, 10.0);
+            double distance = model.Away, arrived = -1.0;
+            for (int second = 1; second <= 200; second++)
+            {
+                model.Run(flight, 1.0, double.MaxValue);
+                if (arrived < 0.0 && model.Away < 3.0 && Math.Abs(model.VelocityX) < 0.5)
+                {
+                    arrived = second;
+                }
+            }
+            double above = model.Height - model.Ground, left = model.Away, over = model.Overshoot;
+            HeliStage stage = model.Run(flight, 90.0, 0.0);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "    {0}: прибыл на {1:0} с, до {2:0.0} м/с, за точку {3:0.0} м, просвет в пути от {4:0.0} м, над точкой {5:0.0} м, сел в {6:0.0} м",
+                name, arrived, model.MaxSpeed, over, model.LowClearance > 1e9 ? 0.0 : model.LowClearance, above, model.Away));
+            True(name + ": долетел и не врезался", arrived > 0.0 && arrived < distance / 5.0 + 90.0 && !model.Crashed);
+            True(name + ": за точку не дальше " + past + " м", over < past);
+            True(name + ": в пути не ниже 4 м над землёй", model.LowClearance > 4.0);
+            True(name + ": висит в метре от точки на 10 м", left < 1.0 && Math.Abs(above - 10.0) < 0.5);
+            True(name + ": сел мягко в точке", stage == HeliStage.Done && model.TouchSpeed < 1.0 && model.Away < 1.5
+                && Math.Abs(model.Height - model.Ground) < 0.01);
         }
 
         private static void Flight(string name, HeliFlightModel model)

@@ -10,7 +10,7 @@ using UnityEngine.EventSystems;
 namespace KerbNavigator.Maneuvers
 {
     /// <summary>
-    /// Выбор точки на поверхности щелчком по карте для подвкладки «Посадка» (2026-12-05, просьба автора:
+    /// Выбор точки на поверхности щелчком по карте для подвкладок «Посадка» и «Вертолёт» (2026-12-05, просьба автора:
     /// посадка в точку, выбранную на карте). Та же механика, что у ровера (<see cref="RoverPage"/>): луч камеры
     /// карты, <see cref="SurfacePick"/> по рельефу, замок паузы, чтобы Esc отменял выбор, а не открывал меню.
     /// Код ровера не трогали: он проверен в игре, а каждая проверка стоит перезапуска; общее место для обоих
@@ -19,10 +19,9 @@ namespace KerbNavigator.Maneuvers
     /// </summary>
     internal sealed class SurfacePicker
     {
-        private const string LockId = "KerbNavigatorLandingPick";
-
         private readonly MapPick _pick = new MapPick();
         private readonly string _who;
+        private readonly string _lockId;
         private bool _locked;
         private CelestialBody _body;
         private string _bodyName;
@@ -46,6 +45,8 @@ namespace KerbNavigator.Maneuvers
         public SurfacePicker(string who)
         {
             _who = who;
+            // Свой замок у каждой подвкладки: общий сняла бы та, где выбор отменился.
+            _lockId = "KerbNavigatorPick:" + who;
         }
 
         public bool Active
@@ -241,11 +242,11 @@ namespace KerbNavigator.Maneuvers
             }
             if (hold)
             {
-                InputLockManager.SetControlLock(ControlTypes.PAUSE, LockId);
+                InputLockManager.SetControlLock(ControlTypes.PAUSE, _lockId);
             }
             else
             {
-                InputLockManager.RemoveControlLock(LockId);
+                InputLockManager.RemoveControlLock(_lockId);
             }
             _locked = hold;
         }
