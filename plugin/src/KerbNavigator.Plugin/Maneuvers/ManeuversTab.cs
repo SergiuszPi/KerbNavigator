@@ -53,6 +53,9 @@ namespace KerbNavigator.Maneuvers
 
         private const float PageGap = 4f;
 
+        /// <summary>Плашка переключателя транспорта: уже ряда, чтобы меню отличалось от подвкладок над ним.</summary>
+        private const float VehicleWidth = 140f;
+
         /// <summary>Мельче подписи подвкладок не ужимаются: дальше их не прочесть.</summary>
         private const int MinPageFont = 12;
 
@@ -3343,7 +3346,9 @@ namespace KerbNavigator.Maneuvers
             }
 
             float width = TextWidth;
-            DrawPages(width);
+            // Ярлыки - во всю ширину окна, как ярлыки вкладок над ними: место под полосу прокрутки нужно только
+            // тому, что под ними, и ряд кончался заметно раньше правого края (2026-12-11, замечание автора).
+            DrawPages(width + Host.ScrollbarWidth + 2f);
             GUILayout.Space(4f);
 
             // Закрытая наукой подвкладка открывается: кнопки и переключатели видны, но не работают,
@@ -3352,8 +3357,11 @@ namespace KerbNavigator.Maneuvers
             // Переключатель - над прокруткой и до выключения: закрытый наукой ровер не запирает остальные виды.
             if (_page == Page.Transport)
             {
-                DrawVehicles(width);
                 GUILayout.Space(4f);
+                _styles.DrawSeparator();
+                GUILayout.Space(8f);
+                DrawVehicles(width);
+                GUILayout.Space(8f);
             }
             string locked = _page == Page.Transport ? Locked(_vehicle) : Locked(_page);
             _scroll = GUILayout.BeginScrollView(_scroll, false, false,
@@ -3510,11 +3518,15 @@ namespace KerbNavigator.Maneuvers
             get { return _page == Page.Transport && _vehicle == Vehicle.Rover; }
         }
 
-        /// <summary>Переключатель «Ровер - Вертолёт - Самолёт»: три равные кнопки строкой, выбранная выделена.</summary>
+        /// <summary>
+        /// Переключатель «Ровер - Вертолёт - Самолёт»: отдельное меню под чертой, три равные плашки посередине с
+        /// подписями по центру. Строками списка во всю ширину, слева, они не читались как меню (2026-12-11).
+        /// </summary>
         private void DrawVehicles(float width)
         {
-            float each = (width - PageGap * (VehicleKeys.Length - 1)) / VehicleKeys.Length;
+            float each = Mathf.Min(VehicleWidth, (width - PageGap * (VehicleKeys.Length - 1)) / VehicleKeys.Length);
             GUILayout.BeginHorizontal(GUILayout.Width(width), GUILayout.Height(OperationHeight));
+            GUILayout.FlexibleSpace();
             for (int i = 0; i < VehicleKeys.Length; i++)
             {
                 if (i > 0)
@@ -3527,7 +3539,7 @@ namespace KerbNavigator.Maneuvers
                 {
                     GUI.contentColor = LockedTab;
                 }
-                if (GUILayout.Button(T(VehicleKeys[i]), (int)_vehicle == i ? _styles.BodyItemActive : _styles.BodyItem,
+                if (GUILayout.Button(T(VehicleKeys[i]), (int)_vehicle == i ? _styles.TabActive : _styles.Tab,
                         GUILayout.Width(each), GUILayout.Height(OperationHeight)) && (int)_vehicle != i)
                 {
                     _pendingVehicle = (Vehicle)i;
@@ -3539,6 +3551,7 @@ namespace KerbNavigator.Maneuvers
                     _tabTip = locked;
                 }
             }
+            GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
         }
 
