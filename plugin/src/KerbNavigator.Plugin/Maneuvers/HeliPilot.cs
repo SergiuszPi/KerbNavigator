@@ -646,10 +646,15 @@ namespace KerbNavigator.Maneuvers
                 _all[i].Turn(i < _lifts.Count ? _flight.Angle(i) : _flight.TailAngle);
             }
 
-            // На земле гироскопы молчат: опоры держат сами, а выравнивание на склоне качало бы аппарат.
+            // На земле гироскопы не выравнивают: опоры держат сами, а выравнивание на склоне качало бы аппарат.
+            // Курс хвостатого на земле держат гироскопы: стойки не держат, и привод несущего разворачивал аппарат.
             if (_vessel.LandedOrSplashed || (Stage != HeliStage.Fly && Stage != HeliStage.Land))
             {
                 _holding = false;
+                if (_tail != null)
+                {
+                    HoldHeading(state, body, up, output.HeadingHelp);
+                }
                 return;
             }
             if (!_holding)
@@ -666,8 +671,27 @@ namespace KerbNavigator.Maneuvers
                 V(lean * body.bodyTransform.TransformDirection(_belly)), state);
             if (_tail != null)
             {
-                LeaveHeading(state, up, pitch, roll, yaw);
+                LeaveHeading(state, up, pitch, roll, yaw, (float)output.HeadingHelp);
             }
+        }
+
+        /// <summary>
+        /// На земле: гироскопам только ось, что смотрит вверх, - курс взлёта. Наклон держат опоры, а выравнивание на склоне
+        /// качало бы аппарат.
+        /// </summary>
+        private void HoldHeading(FlightCtrlState state, CelestialBody body, Vector3 up, double help)
+        {
+            float pitch = state.pitch, roll = state.roll, yaw = state.yaw;
+            _hold.Reset();
+            _hold.Drive(_vessel, V(body.bodyTransform.TransformDirection(_nose)),
+                V(body.bodyTransform.TransformDirection(_belly)), state);
+            Transform reference = _vessel.ReferenceTransform;
+            float right = Mathf.Abs(Vector3.Dot(reference.right, up)), along = Mathf.Abs(Vector3.Dot(reference.up, up));
+            float forward = Mathf.Abs(Vector3.Dot(reference.forward, up));
+            bool onYaw = forward >= right && forward >= along, onRoll = !onYaw && along >= right;
+            state.yaw = onYaw ? Mathf.Lerp(yaw, state.yaw, (float)help) : yaw;
+            state.roll = onRoll ? Mathf.Lerp(roll, state.roll, (float)help) : roll;
+            state.pitch = !onYaw && !onRoll ? Mathf.Lerp(pitch, state.pitch, (float)help) : pitch;
         }
 
         /// <summary>
@@ -728,25 +752,26 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Курс держит хвостовой винт один: гироскопам команду по той оси, что смотрит вверх, возвращаем, как была.
+        /// Курс в полёте держит хвостовой винт: гироскопам по той оси, что смотрит вверх, после отрыва оставляется доля
+        /// <paramref name="help"/>, а затем команда, какой была.
         /// Иначе они забрали бы реактивный момент себе, и хвостовой так и не узнал бы о нём.
         /// </summary>
-        private void LeaveHeading(FlightCtrlState state, Vector3 up, float pitch, float roll, float yaw)
+        private void LeaveHeading(FlightCtrlState state, Vector3 up, float pitch, float roll, float yaw, float help)
         {
             Transform reference = _vessel.ReferenceTransform;
             float right = Mathf.Abs(Vector3.Dot(reference.right, up)), along = Mathf.Abs(Vector3.Dot(reference.up, up));
             float forward = Mathf.Abs(Vector3.Dot(reference.forward, up));
             if (forward >= right && forward >= along)
             {
-                state.yaw = yaw;
+                state.yaw = Mathf.Lerp(yaw, state.yaw, help);
             }
             else if (along >= right)
             {
-                state.roll = roll;
+                state.roll = Mathf.Lerp(roll, state.roll, help);
             }
             else
             {
-                state.pitch = pitch;
+                state.pitch = Mathf.Lerp(pitch, state.pitch, help);
             }
         }
 

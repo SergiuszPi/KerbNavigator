@@ -96,18 +96,30 @@ namespace KerbNavigator.Checks
         {
             Console.WriteLine("  Хвостовой винт");
             Tail("по пробе", m => { });
-            Tail("хвостовой наоборот", m => m.TailSign = -1.0);
-            Tail("лопасти хвостового с поворотом 2°", m => m.TailOffset = 2.0);
-            Tail("реактивный момент вдвое больше", m => m.Torque = 0.2);
-            Tail("реактивный момент в другую сторону", m => m.Torque = -0.1);
-            Tail("хвостовой вдвое круче", m => m.TailSlope = 4.4e-5);
-            Tail("хвостовой вдвое положе", m => m.TailSlope = 1.1e-5);
+            Tail("хвостовой наоборот", m => { m.TailSign = 1.0; m.TailOffset = -0.7; });
+            Tail("лопасти хвостового с поворотом 2°", m => m.TailOffset = 2.5);
+            Tail("реактивный момент в полтора раза больше", m => { m.Torque = -0.2; m.Drag0 = -1.8; });
+            Tail("реактивный момент в другую сторону", m => { m.Torque = 0.13; m.Drag0 = 1.2; });
+            Tail("хвостовой вдвое круче", m => m.TailSlope = 7.8e-5);
+            Tail("хвостовой вдвое положе", m => m.TailSlope = 2.0e-5);
             Tail("инерция вчетверо меньше", m => m.YawInertia = 2.0);
+            Tail("лопасть хвостового 1 м, как у соосного", m => m.TailRadius = 1.0);
             Tail("инерция втрое больше", m => m.YawInertia = 24.0);
             Tail("лопасти запаздывают на 0,5 с", m => m.LiftLag = 0.5);
             Sideways("боком на 20 м/с", 0.0, 1500.0, 20.0);
             Sideways("боком в другую сторону", 0.0, -1500.0, 20.0);
             Sideways("наискось на 30 м/с", 1800.0, 1800.0, 30.0);
+
+            // 2026-12-11: в первом полёте вертолёт крутился, а ошибка курса перескакивала через 180°.
+            var spun = new HeliFlightModel { HasTail = true };
+            var arrest = new HeliFlight(2, 10.0, true);
+            spun.Run(arrest, 40.0, double.MaxValue);
+            spun.YawRate = 2.5;
+            spun.Run(arrest, 25.0, double.MaxValue);
+            True("раскрученный в воздухе останавливается", Math.Abs(spun.YawRate) < 0.05
+                && Math.Abs(spun.Height - 10.0) < 0.5);
+
+            Tail("как в первом полёте: стойки не держат, момент 4,5 кН·м", m => { m.Grip = 0.0; m.Torque = -0.2; });
 
             var dead = new HeliFlightModel { HasTail = true, TailSlope = 0.0 };
             var none = new HeliFlight(2, 10.0, true);
@@ -164,6 +176,17 @@ namespace KerbNavigator.Checks
             Flight("сказывается втрое сильнее", new HeliFlightModel { Inflow = 3.0 });
             Flight("сказывается втрое слабее, и тяга запаздывает на 0,5 с", new HeliFlightModel { Inflow = 0.3, LiftLag = 0.5 });
             Flight("тяга косит на 2°", new HeliFlightModel { Bias = 0.035 });
+
+            // 2026-12-11: в первом полёте вертолёт крутился, а ошибка курса перескакивала через 180°.
+            var spun = new HeliFlightModel { HasTail = true };
+            var arrest = new HeliFlight(2, 10.0, true);
+            spun.Run(arrest, 40.0, double.MaxValue);
+            spun.YawRate = 2.5;
+            spun.Run(arrest, 25.0, double.MaxValue);
+            True("раскрученный в воздухе останавливается", Math.Abs(spun.YawRate) < 0.05
+                && Math.Abs(spun.Height - 10.0) < 0.5);
+
+            Tail("как в первом полёте: стойки не держат, момент 4,5 кН·м", m => { m.Grip = 0.0; m.Torque = -0.2; });
 
             var dead = new HeliFlightModel { Slope = 0.0 };
             dead.Run(new HeliFlight(2, 10.0), 40.0, double.MaxValue);

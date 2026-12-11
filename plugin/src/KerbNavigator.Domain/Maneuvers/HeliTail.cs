@@ -6,7 +6,11 @@ namespace KerbNavigator.Domain.Maneuvers
     /// Хвостовой винт (2026-12-11): держит курс, каким был при взлёте. Его крутизну и угол без тяги, как у несущих,
     /// меряем перед взлётом по моменту от сил его лопастей вокруг вертикали - так не важны ни размеры винта, ни плечо, ни
     /// то, какой стороной он поставлен. По пробе: около 1 кН·м на градус, линейно до 5°, после 9° тяга падает. Реактивный
-    /// момент несущего не меряется: его выбирает накопитель ошибки курса.
+    /// момент несущего не меряется: его выбирает накопитель.
+    /// <para>В первом полёте (2026-12-11) вертолёт крутился: на земле его разворачивал привод несущего (21°/с), замер
+    /// на вращающемся аппарате принял изменение потока от вращения за отклик на угол и получил крутизну с обратным
+    /// знаком. Поэтому на земле курс держат гироскопы (<see cref="Help"/>), замер на вращающемся не засчитывается, а
+    /// регулятор ведёт скорость поворота: перескок ошибки через 180° не раскачивает.</para>
     /// </summary>
     internal sealed class HeliTail
     {
@@ -21,18 +25,31 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Прирост момента на пробном угле меньше этого, кН·м, - винт не отвечает.</summary>
         private const double Weak = 0.01;
 
-        /// <summary>Ускорение курса на ошибку, 1/с², на скорость поворота, 1/с, и накопление, 1/с³.</summary>
-        private const double HeadingGain = 1.5, RateGain = 2.4, Integral = 0.6, IntegralLimit = 1.0;
+        /// <summary>Быстрее этого при замере, рад/с, - замер не годится.</summary>
+        private const double Still = 0.05;
+
+        /// <summary>За сколько секунд после отрыва гироскопы отдают курс: накопитель успевает набрать момент.</summary>
+        private const double HelpFade = 4.0;
+
+        /// <summary>Скорость возврата на ошибку курса, 1/с, и её предел, рад/с; ускорение на ошибку скорости, 1/с, и
+        /// накопление, 1/с².</summary>
+        private const double HeadingGain = 0.6, MaxRate = 0.5, RateGain = 2.4, Integral = 1.0, IntegralLimit = 3.0;
 
         private double _zeroMoment, _stepMoment, _zero, _slope;
         private double _integral, _previous = double.NaN;
-        private bool _calibrated;
+        private bool _calibrated, _turned;
+
+        /// <summary>Доля помощи гироскопов по курсу.</summary>
+        public double Help { get; private set; } = 1.0;
 
         public double Angle { get; private set; }
 
         /// <summary>Пробный угол: сначала ноль, потом <see cref="StepAngle"/>; момент усредняется, как тяга несущих.</summary>
-        public void Calibrate(double dt, HeliRotorState rotor, bool step, int samples)
+        public void Calibrate(double dt, HeliState state, bool step, int samples)
         {
+            HeliRotorState rotor = state.Tail;
+            _turned |= samples > 0 && Math.Abs(Rate(dt, state.Heading)) > Still;
+            _previous = state.Heading;
             Turn(step ? StepAngle : 0.0, dt);
             if (samples <= 0)
             {
@@ -53,7 +70,7 @@ namespace KerbNavigator.Domain.Maneuvers
         {
             double step = _stepMoment - _zeroMoment;
             double square = rotor.Rpm * rotor.Rpm;
-            if (Math.Abs(step) < Weak || square <= 0.0)
+            if (_turned || Math.Abs(step) < Weak || square <= 0.0)
             {
                 return false;
             }
@@ -73,14 +90,15 @@ namespace KerbNavigator.Domain.Maneuvers
         public void Hold(double dt, HeliState state)
         {
             double slope = _slope * state.Tail.Rpm * state.Tail.Rpm;
-            double rate = double.IsNaN(_previous) ? 0.0 : Wrap(state.Heading - _previous) / dt;
+            double rate = Rate(dt, state.Heading);
             _previous = state.Heading;
 
             // Поток вдоль оси хвостового от полёта боком: без поправки на скорости винт перестал бы слушаться.
             double blade = state.Tail.Rpm * 2.0 * Math.PI / 60.0 * state.Tail.Radius;
             double flow = blade > 1.0 ? Math.Sign(slope) * Math.Atan(state.TailThrough / blade) * 180.0 / Math.PI : 0.0;
 
-            double wanted = -HeadingGain * state.Heading - RateGain * rate + _integral;
+            double miss = Math.Max(-MaxRate, Math.Min(MaxRate, -HeadingGain * Wrap(state.Heading))) - rate;
+            double wanted = RateGain * miss + _integral;
             double angle = _zero + flow;
             if (Math.Abs(slope) > 1e-6)
             {
@@ -90,11 +108,22 @@ namespace KerbNavigator.Domain.Maneuvers
             Turn(allowed, dt);
 
             // На земле курс держат стойки; упёрлись в предел - в ту же сторону не копим.
-            bool pinned = (angle - allowed) * slope * -state.Heading > 0.0;
+            bool pinned = (angle - allowed) * slope * miss > 0.0;
             if (!state.Landed && !pinned)
             {
-                _integral = Math.Max(-IntegralLimit, Math.Min(IntegralLimit, _integral - Integral * state.Heading * dt));
+                _integral = Math.Max(-IntegralLimit, Math.Min(IntegralLimit, _integral + Integral * miss * dt));
             }
+        }
+
+        /// <summary>Сколько курса ещё держать гироскопам.</summary>
+        public void Share(double dt, bool landed)
+        {
+            Help = landed ? 1.0 : Math.Max(0.0, Help - dt / HelpFade);
+        }
+
+        private double Rate(double dt, double heading)
+        {
+            return double.IsNaN(_previous) ? 0.0 : Wrap(heading - _previous) / dt;
         }
 
         private void Turn(double angle, double dt)

@@ -127,6 +127,9 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Пока винты раскручиваются: не ниже какой доли держать предел момента.</summary>
         public double Power;
+
+        /// <summary>Доля помощи гироскопов по курсу: 1 на земле, после отрыва за несколько секунд до нуля.</summary>
+        public double HeadingHelp;
     }
 
     /// <summary>
@@ -346,6 +349,17 @@ namespace KerbNavigator.Domain.Maneuvers
 
         public HeliOutput Step(double dt, HeliState state, HeliRotorState[] rotors)
         {
+            HeliOutput output = Advance(dt, state, rotors);
+            if (_tail != null)
+            {
+                _tail.Share(dt, state.Landed);
+                output.HeadingHelp = _tail.Help;
+            }
+            return output;
+        }
+
+        private HeliOutput Advance(double dt, HeliState state, HeliRotorState[] rotors)
+        {
             _time += dt;
             Refused = false;
             _airborne |= !state.Landed && state.Height - state.Ground > 0.3;
@@ -359,7 +373,7 @@ namespace KerbNavigator.Domain.Maneuvers
 
                 case HeliStage.CalibrateZero:
                     Calibrate(dt, rotors, _zeroLift, 0.0, ZeroTime);
-                    _tail?.Calibrate(dt, state.Tail, false, _samples);
+                    _tail?.Calibrate(dt, state, false, _samples);
                     if (_time >= ZeroTime)
                     {
                         Enter(HeliStage.CalibrateStep);
@@ -368,7 +382,7 @@ namespace KerbNavigator.Domain.Maneuvers
 
                 case HeliStage.CalibrateStep:
                     Calibrate(dt, rotors, _stepLift, StepAngle, StepTime);
-                    _tail?.Calibrate(dt, state.Tail, true, _samples);
+                    _tail?.Calibrate(dt, state, true, _samples);
                     if (_time >= StepTime)
                     {
                         if (Slopes(state.Weight, rotors) && (_tail == null || _tail.Solve(state.Tail)))

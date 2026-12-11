@@ -154,14 +154,17 @@ namespace KerbNavigator.Checks
         }
         /// <summary>
         /// Хвостовой винт (2026-12-11): реактивный момент несущих тянет нос в минус пропорционально их тяге, хвостовой -
-        /// куда повернёт угол; боковая сила от него сносит. На земле стойки держат момент до <see cref="Grip"/>.
+        /// куда повернёт угол; боковая сила от него сносит. На земле стойки держат момент до <see cref="Grip"/> - по
+        /// первому полёту почти ничего, вертолёт крутится сам. Вращение гонит поток сквозь хвостовой и тормозит его. Числа -
+        /// того полёта: 1 кН·м на градус, угол с обратным знаком, лопасть игра считает на 4,9 м от оси.
         /// </summary>
         public bool HasTail;
-        public double TailSlope = 2.2e-5, TailSign = 1.0, TailOffset = -0.7, TailRadius = 1.0, TailRpm = 160.0;
-        public double Torque = 0.1, YawInertia = 8.0, Arm = 3.0, Grip = 3.0;
+        public double TailSlope = 3.9e-5, TailSign = -1.0, TailOffset = 0.7, TailRadius = 4.9, TailRpm = 160.0;
+        public double Torque = -0.13, Drag0 = -1.2, YawInertia = 9.2, Arm = 4.5, Grip = 0.2;
         public double Heading, MaxHeading, TailBlade;
 
-        private double _yawRate;
+        public double YawRate;
+        private double _help;
 
         private double TailSpeed
         {
@@ -178,7 +181,7 @@ namespace KerbNavigator.Checks
             get
             {
                 double blade = TailSpeed * 2.0 * Math.PI / 60.0 * TailRadius;
-                double inflow = blade > 1.0 ? Math.Atan(TailThrough / blade) * 180.0 / Math.PI : 0.0;
+                double inflow = blade > 1.0 ? Math.Atan((TailThrough + YawRate * Arm) / blade) * 180.0 / Math.PI : 0.0;
                 return TailSlope * TailSpeed * TailSpeed * (TailSign * (TailBlade - TailOffset) - inflow);
             }
         }
@@ -273,6 +276,7 @@ namespace KerbNavigator.Checks
                     Way(ref state);
                 }
                 HeliOutput output = flight.Step(Dt, state, rotors);
+                _help = output.HeadingHelp;
 
                 if (flight.Stage == HeliStage.SpinUp)
                 {
@@ -346,13 +350,18 @@ namespace KerbNavigator.Checks
         private void Turn(double wanted, double thrust)
         {
             TailBlade += (wanted - TailBlade) * Dt / LiftLag;
-            double moment = TailMoment - Torque * Math.Abs(thrust);
-            if (Height <= Ground && _yawRate == 0.0 && Math.Abs(moment) < Grip)
+            double moment = TailMoment - Torque * Math.Abs(thrust) - Drag0 * Math.Pow(RpmNow / Rpm, 2.0);
+            if (_help >= 1.0)
+            {
+                YawRate = 0.0;
+                return;
+            }
+            if (Height <= Ground && YawRate == 0.0 && Math.Abs(moment) < Grip)
             {
                 return;
             }
-            _yawRate = Height <= Ground ? 0.0 : _yawRate + moment / YawInertia * Dt;
-            Heading += _yawRate * Dt;
+            YawRate += (1.0 - _help) * moment / YawInertia * Dt;
+            Heading += YawRate * Dt;
             MaxHeading = Math.Max(MaxHeading, Math.Abs(Heading));
             // Боковая сила хвостового.
             double side = TailMoment / Arm / Mass;
