@@ -20,6 +20,7 @@ namespace KerbNavigator.Checks
             CheckProbe(1.1, false);
             CheckProbe(-1.1, true);
             CheckFlights();
+            CheckTail();
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
             return _failed;
         }
@@ -89,6 +90,63 @@ namespace KerbNavigator.Checks
             True(name + "боковые винты ходят, только когда они есть",
                 seen.Contains(HeliProbeStage.Side) == side && (sideHigh == (side ? 15.0 : 0.0)) && (sideLow == (side ? -15.0 : 0.0)));
         }
+
+        /// <summary>Хвостовой винт (2026-12-11): курс против реактивного момента, на месте и в перелёте боком.</summary>
+        private static void CheckTail()
+        {
+            Console.WriteLine("  Хвостовой винт");
+            Tail("по пробе", m => { });
+            Tail("хвостовой наоборот", m => m.TailSign = -1.0);
+            Tail("лопасти хвостового с поворотом 2°", m => m.TailOffset = 2.0);
+            Tail("реактивный момент вдвое больше", m => m.Torque = 0.2);
+            Tail("реактивный момент в другую сторону", m => m.Torque = -0.1);
+            Tail("хвостовой вдвое круче", m => m.TailSlope = 4.4e-5);
+            Tail("хвостовой вдвое положе", m => m.TailSlope = 1.1e-5);
+            Tail("инерция вчетверо меньше", m => m.YawInertia = 2.0);
+            Tail("инерция втрое больше", m => m.YawInertia = 24.0);
+            Tail("лопасти запаздывают на 0,5 с", m => m.LiftLag = 0.5);
+            Sideways("боком на 20 м/с", 0.0, 1500.0, 20.0);
+            Sideways("боком в другую сторону", 0.0, -1500.0, 20.0);
+            Sideways("наискось на 30 м/с", 1800.0, 1800.0, 30.0);
+
+            var dead = new HeliFlightModel { HasTail = true, TailSlope = 0.0 };
+            var none = new HeliFlight(2, 10.0, true);
+            True("хвостовой не отвечает - не взлетает", dead.Run(none, 120.0, double.MaxValue) == HeliStage.Failed
+                && dead.MaxHeight < 0.01);
+        }
+
+        private static void Tail(string name, Action<HeliFlightModel> change)
+        {
+            var model = new HeliFlightModel { HasTail = true };
+            change(model);
+            var flight = new HeliFlight(2, 10.0, true);
+            model.Run(flight, 60.0, double.MaxValue);
+            double height = model.Height, heading = model.Heading, drift = Math.Sqrt(model.X * model.X + model.Z * model.Z);
+            HeliStage stage = model.Run(flight, 90.0, 0.0);
+            double degrees = 180.0 / Math.PI;
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "    {0}: на 60-й с {1:0.00} м, курс {2:0.00}° (дальше всего {3:0.0}°), снос {4:0.00} м",
+                name, height, heading * degrees, model.MaxHeading * degrees, drift));
+            True(name + ": висит на 10 м и держит курс", Math.Abs(height - 10.0) < 0.5 && Math.Abs(heading * degrees) < 3.0
+                && model.MaxHeading * degrees < 45.0 && drift < 2.0);
+            True(name + ": сел мягко, винты стоят", stage == HeliStage.Done && model.TouchSpeed < 1.0 && model.RpmNow < 10.0);
+        }
+
+        private static void Sideways(string name, double x, double z, double cruise)
+        {
+            var model = To(x, z, cruise);
+            model.HasTail = true;
+            var flight = new HeliFlight(2, 10.0, true);
+            model.Run(flight, 200.0, double.MaxValue);
+            double away = model.Away, height = model.Height;
+            HeliStage stage = model.Run(flight, 90.0, 0.0);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "    {0}: до {1:0.0} м/с, курс дальше всего {2:0.0}°, над точкой {3:0.0} м",
+                name, model.MaxSpeed, model.MaxHeading * 180.0 / Math.PI, away));
+            True(name + ": долетел, курс не дальше 45°", away < 2.0 && Math.Abs(height - 10.0) < 0.5
+                && model.MaxHeading < Math.PI / 4.0 && stage == HeliStage.Done && model.TouchSpeed < 1.0);
+        }
+
 
         /// <summary>Взлёт на 10 м, висение, посадка через 40 с - на модели по пробе и вокруг неё.</summary>
         private static void CheckFlights()

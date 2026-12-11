@@ -97,6 +97,20 @@ namespace KerbNavigator.Domain.Maneuvers
         /// Земля и постройки по пути, м относительно земли на старте: первая в <see cref="AheadStart"/> м от аппарата
         /// (меньше нуля - позади), дальше через <see cref="AheadStep"/>. <c>null</c> - пути нет.
         /// </summary>
+        /// <summary>
+        /// Хвостовой винт: <see cref="HeliRotorState.Lift"/> у него - момент сил лопастей вокруг вертикали, кН·м.
+        /// </summary>
+        public HeliRotorState Tail;
+
+        /// <summary>Уход носа от курса взлёта, рад, в сторону положительного момента.</summary>
+        public double Heading;
+
+        /// <summary>Инерция аппарата вокруг вертикали, т·м².</summary>
+        public double YawInertia;
+
+        /// <summary>Скорость вдоль тяги хвостового с положительным моментом, м/с.</summary>
+        public double TailThrough;
+
         public double[] Ahead;
 
         public double AheadStart, AheadStep;
@@ -213,6 +227,7 @@ namespace KerbNavigator.Domain.Maneuvers
         /// </summary>
         private const double BrakeTilt = 25.0 * Math.PI / 180.0, BrakeGain = 1.5, Halted = 1.0;
 
+        private readonly HeliTail _tail;
         private readonly int _count;
         private readonly double[] _zeroLift, _stepLift, _slope, _angles;
         private readonly double[] _lowest, _highest;
@@ -228,10 +243,11 @@ namespace KerbNavigator.Domain.Maneuvers
         private bool _airborne, _calibrated, _failed;
         private double _checkTime, _checkRpm, _still;
 
-        public HeliFlight(int rotors, double targetHeight)
+        public HeliFlight(int rotors, double targetHeight, bool tail = false)
         {
             _count = rotors;
             TargetHeight = targetHeight;
+            _tail = tail ? new HeliTail() : null;
             _zeroLift = new double[rotors];
             _stepLift = new double[rotors];
             _slope = new double[rotors];
@@ -257,6 +273,12 @@ namespace KerbNavigator.Domain.Maneuvers
         public double Angle(int rotor)
         {
             return _angles[rotor];
+        }
+
+        /// <summary>Угол лопастей хвостового винта, градусы.</summary>
+        public double TailAngle
+        {
+            get { return _tail != null ? _tail.Angle : 0.0; }
         }
 
         /// <summary>Садимся, но под нами негде: висим на заданной высоте (2026-12-11, шаг 7).</summary>
@@ -332,11 +354,12 @@ namespace KerbNavigator.Domain.Maneuvers
                 case HeliStage.SpinUp:
                     Level(dt);
                     var spin = new HeliOutput { Power = Math.Min(1.0, _time / RampTime) };
-                    Watch(rotors);
+                    Watch(rotors, state.Tail);
                     return spin;
 
                 case HeliStage.CalibrateZero:
                     Calibrate(dt, rotors, _zeroLift, 0.0, ZeroTime);
+                    _tail?.Calibrate(dt, state.Tail, false, _samples);
                     if (_time >= ZeroTime)
                     {
                         Enter(HeliStage.CalibrateStep);
@@ -345,9 +368,10 @@ namespace KerbNavigator.Domain.Maneuvers
 
                 case HeliStage.CalibrateStep:
                     Calibrate(dt, rotors, _stepLift, StepAngle, StepTime);
+                    _tail?.Calibrate(dt, state.Tail, true, _samples);
                     if (_time >= StepTime)
                     {
-                        if (Slopes(state.Weight, rotors))
+                        if (Slopes(state.Weight, rotors) && (_tail == null || _tail.Solve(state.Tail)))
                         {
                             Enter(HeliStage.Fly);
                         }
@@ -393,7 +417,8 @@ namespace KerbNavigator.Domain.Maneuvers
 
                 case HeliStage.SpinDown:
                     Level(dt);
-                    _still = Array.TrueForAll(rotors, r => r.Rpm < StoppedRpm) ? _still + dt : 0.0;
+                    _still = Array.TrueForAll(rotors, r => r.Rpm < StoppedRpm) && (_tail == null || state.Tail.Rpm < StoppedRpm)
+                        ? _still + dt : 0.0;
                     if (_time >= StopTimeout || _still >= HoldTime)
                     {
                         Enter(_failed ? HeliStage.Failed : HeliStage.Done);
@@ -450,7 +475,7 @@ namespace KerbNavigator.Domain.Maneuvers
         }
 
         /// <summary>Раскрутились ли винты: дальше калибровка или отказ.</summary>
-        private void Watch(HeliRotorState[] rotors)
+        private void Watch(HeliRotorState[] rotors, HeliRotorState tail)
         {
             bool ready = true;
             double slowest = double.MaxValue;
@@ -459,6 +484,11 @@ namespace KerbNavigator.Domain.Maneuvers
                 slowest = Math.Min(slowest, rotors[i].Rpm);
                 ready &= rotors[i].Torque >= 0.99
                     && rotors[i].Rpm >= Math.Max(MinRpm, ReadyShare * rotors[i].RpmLimit);
+            }
+            if (_tail != null)
+            {
+                slowest = Math.Min(slowest, tail.Rpm);
+                ready &= tail.Torque >= 0.99 && tail.Rpm >= Math.Max(MinRpm, ReadyShare * tail.RpmLimit);
             }
             bool over = _time >= SpinTimeout;
             if (_time - _checkTime >= StallTime)
@@ -487,6 +517,7 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Лопасти без тяги: до калибровки это угол 0, после - тот, при котором винт не тянет.</summary>
         private void Level(double dt)
         {
+            _tail?.Level(dt);
             for (int i = 0; i < _count; i++)
             {
                 Turn(i, _calibrated ? _zeroLift[i] : 0.0, dt);
@@ -608,6 +639,8 @@ namespace KerbNavigator.Domain.Maneuvers
 
             var output = new HeliOutput { WantedSpeed = _wanted, WantedLift = lift };
             // У самой земли ровно: наклон опрокинул бы на опорах.
+            _tail?.Hold(dt, state);
+
             if (state.Height - state.Ground > 1.0)
             {
                 Lean(dt, state, ref output);
@@ -680,6 +713,7 @@ namespace KerbNavigator.Domain.Maneuvers
             // Из полёта на посадку тяга в ноль за секунду; без отрыва - сразу.
             double lift = _settleLift * Math.Max(0.0, 1.0 - _time);
             Collective(dt, state, rotors, lift);
+            _tail?.Level(dt);
             if (_time >= 1.5)
             {
                 Enter(HeliStage.SpinDown);

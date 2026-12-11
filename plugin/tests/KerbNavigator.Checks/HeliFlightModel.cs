@@ -152,12 +152,45 @@ namespace KerbNavigator.Checks
                 }
             }
         }
+        /// <summary>
+        /// Хвостовой винт (2026-12-11): реактивный момент несущих тянет нос в минус пропорционально их тяге, хвостовой -
+        /// куда повернёт угол; боковая сила от него сносит. На земле стойки держат момент до <see cref="Grip"/>.
+        /// </summary>
+        public bool HasTail;
+        public double TailSlope = 2.2e-5, TailSign = 1.0, TailOffset = -0.7, TailRadius = 1.0, TailRpm = 160.0;
+        public double Torque = 0.1, YawInertia = 8.0, Arm = 3.0, Grip = 3.0;
+        public double Heading, MaxHeading, TailBlade;
+
+        private double _yawRate;
+
+        private double TailSpeed
+        {
+            get { return TailRpm * RpmNow / Rpm; }
+        }
+
+        private double TailThrough
+        {
+            get { return -VelocityX * Math.Sin(Heading) + VelocityZ * Math.Cos(Heading); }
+        }
+
+        private double TailMoment
+        {
+            get
+            {
+                double blade = TailSpeed * 2.0 * Math.PI / 60.0 * TailRadius;
+                double inflow = blade > 1.0 ? Math.Atan(TailThrough / blade) * 180.0 / Math.PI : 0.0;
+                return TailSlope * TailSpeed * TailSpeed * (TailSign * (TailBlade - TailOffset) - inflow);
+            }
+        }
+
+
         public double MaxHeight, MaxDrift, CalibrationHeight, TouchSpeed;
         public bool Failed;
         public double RpmNow;
 
         private double _torque;
         private bool _started, _landed;
+        private HeliRotorState _state;
 
         private double _blade;
 
@@ -200,6 +233,17 @@ namespace KerbNavigator.Checks
                         Radius = Radius * Seen,
                     };
                 }
+                if (HasTail)
+                {
+                    _state = new HeliRotorState
+                    {
+                        Lift = TailMoment,
+                        Rpm = TailSpeed,
+                        RpmLimit = TailRpm,
+                        Torque = _torque,
+                        Radius = TailRadius,
+                    };
+                }
                 if (flight.Stage == HeliStage.Fly && Cruise > 0.0 && !Stopped)
                 {
                     Advance();
@@ -219,6 +263,10 @@ namespace KerbNavigator.Checks
                     Ground = Ground,
                     Unfit = Unfit,
                     Through = (VelocityX * TiltX + VelocityZ * TiltZ) / Math.Sqrt(1.0 + TiltX * TiltX + TiltZ * TiltZ),
+                    Tail = _state,
+                    Heading = Heading,
+                    YawInertia = YawInertia,
+                    TailThrough = TailThrough,
                 };
                 if (Cruise > 0.0 && Away > 1e-3)
                 {
@@ -242,6 +290,11 @@ namespace KerbNavigator.Checks
                 _blade += (angle - _blade) * Dt / LiftLag;
                 TiltX += (output.TiltX - TiltX) * Dt / TiltLag;
                 TiltZ += (output.TiltZ - TiltZ) * Dt / TiltLag;
+
+                if (HasTail)
+                {
+                    Turn(flight.TailAngle, thrust: Lift(_blade));
+                }
 
                 double thrust = Lift(_blade) / Mass / Math.Sqrt(1.0 + TiltX * TiltX + TiltZ * TiltZ);
                 Speed += (thrust - Gravity) * Dt;
@@ -287,6 +340,27 @@ namespace KerbNavigator.Checks
             }
             Failed = flight.Stage == HeliStage.Failed;
             return flight.Stage;
+        }
+
+        /// <summary>Шаг по курсу: лопасти хвостового доходят до угла не сразу, как у несущих.</summary>
+        private void Turn(double wanted, double thrust)
+        {
+            TailBlade += (wanted - TailBlade) * Dt / LiftLag;
+            double moment = TailMoment - Torque * Math.Abs(thrust);
+            if (Height <= Ground && _yawRate == 0.0 && Math.Abs(moment) < Grip)
+            {
+                return;
+            }
+            _yawRate = Height <= Ground ? 0.0 : _yawRate + moment / YawInertia * Dt;
+            Heading += _yawRate * Dt;
+            MaxHeading = Math.Max(MaxHeading, Math.Abs(Heading));
+            // Боковая сила хвостового.
+            double side = TailMoment / Arm / Mass;
+            if (Height > Ground)
+            {
+                VelocityX += -side * Math.Sin(Heading) * Dt;
+                VelocityZ += side * Math.Cos(Heading) * Dt;
+            }
         }
 
         private double Lift(double angle)
