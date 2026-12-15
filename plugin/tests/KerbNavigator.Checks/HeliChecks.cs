@@ -21,6 +21,7 @@ namespace KerbNavigator.Checks
             CheckProbe(-1.1, true);
             CheckFlights();
             CheckTail();
+            CheckSlope();
             HeliChecksSteer.Run(True);
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
             return _failed;
@@ -614,6 +615,31 @@ namespace KerbNavigator.Checks
             True(name + ": при калибровке не взлетает", model.CalibrationHeight == 0.0);
             True(name + ": сел мягче 1 м/с", stage == HeliStage.Done && model.Height == 0.0 && model.TouchSpeed < 1.0);
             True(name + ": после посадки винты остановлены", model.RpmNow < 10.0);
+        }
+
+        /// <summary>
+        /// Склон под вертолётом (2026-12-15): один выброс в замере не склон, настоящий склон и край крыши - склон.
+        /// </summary>
+        private static void CheckSlope()
+        {
+            Console.WriteLine("  склон под вертолётом");
+            double angle, range;
+            var flat = new double[8];
+            True("ровно: не склон", !HeliSlope.Steep(flat, 3.0, out angle, out range) && angle < 0.01);
+            var bump = new double[8];
+            bump[3] = 0.9;
+            bool steep = HeliSlope.Steep(bump, 3.0, out angle, out range);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "    выброс 0,9 м в одной точке: наклон {0:0.0}°, разброс {1:0.00} м", angle, range));
+            True("выброс 0,9 м в одной точке (прежний порог 0,64 м это склон) - не склон", !steep);
+            var slope = new double[8];
+            for (int i = 0; i < 8; i++)
+            {
+                slope[i] = 3.0 * Math.Tan(15.0 * Math.PI / 180.0) * Math.Cos(2.0 * Math.PI * i / 8.0);
+            }
+            True("плоскость 15°: склон", HeliSlope.Steep(slope, 3.0, out angle, out range) && Math.Abs(angle - 15.0) < 1.0);
+            var edge = new double[] { 0.0, 0.0, -60.0, -60.0, -60.0, 0.0, 0.0, 0.0 };
+            True("край крыши (три точки на 60 м ниже): склон", HeliSlope.Steep(edge, 3.0, out angle, out range));
         }
 
         private static void True(string what, bool value)

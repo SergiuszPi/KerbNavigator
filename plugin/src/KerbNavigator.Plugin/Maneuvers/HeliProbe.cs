@@ -26,7 +26,7 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>Поднялся выше или быстрее этого - прервать.</summary>
         private const double LiftOffHeight = 0.5;
-        private const double LiftOffSpeed = 0.7;
+        private const double LiftOffSpeed = 0.7, LiftOffRise = 0.1;
 
         /// <summary>Суммы сил и моментов винта за окно строки журнала.</summary>
         private sealed class Sums
@@ -144,7 +144,10 @@ namespace KerbNavigator.Maneuvers
                 return;
             }
             double now = Planetarium.GetUniversalTime();
-            if (_vessel.altitude - _startHeight > LiftOffHeight || _vessel.verticalSpeed > LiftOffSpeed)
+            double rise = _vessel.altitude - _startHeight;
+            // 2026-12-15: скорость одна, без высоты, обрывала пробу на первом шаге: на земле при высоте 0,03 м она показывала
+            // 0,75-0,79 м/с и медленно спадала, то есть вертолёт не двигался. Взлёт - это высота; скорость считается с 0,1 м.
+            if (rise > LiftOffHeight || (rise > LiftOffRise && _vessel.verticalSpeed > LiftOffSpeed))
             {
                 // Числа - потому что без них 2026-12-11 обрывы пробы пришлось угадывать.
                 Log(string.Format(CultureInfo.InvariantCulture, "оторвался: высота {0:0.00} м, скорость вверх {1:0.00} м/с",

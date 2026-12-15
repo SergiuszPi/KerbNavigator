@@ -446,7 +446,7 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Тормоз несущего не слабее этой доли: иначе он не встанет за <c>StopTimeout</c>.</summary>
         public const double MinSpinBrake = 0.2;
 
-        private const double BrakeHigh = 0.5, BrakeLow = 0.3, BrakeFall = 0.5, BrakeRise = 0.2;
+        private const double BrakeHigh = 0.5, BrakeLow = 0.4, BrakeFall = 0.5, BrakeRise = 0.2;
 
         /// <summary>
         /// Остановка винтов по курсу (2026-12-15, журнал Bell): хвостовой тормозился со 160 об/мин до нуля за секунду, нос

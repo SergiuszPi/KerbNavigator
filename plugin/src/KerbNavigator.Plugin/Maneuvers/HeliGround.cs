@@ -48,8 +48,16 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Высота земли или постройки в точке над уровнем моря, м; <paramref name="from"/> - высота аппарата.</summary>
         public static double Altitude(Vessel own, double latitude, double longitude, double from)
         {
+            string what;
+            return Altitude(own, latitude, longitude, from, out what);
+        }
+
+        /// <summary>То же, а <paramref name="what"/> - что подняло высоту над рельефом (имя и слой коллайдера) или «рельеф».</summary>
+        public static double Altitude(Vessel own, double latitude, double longitude, double from, out string what)
+        {
             CelestialBody body = own.mainBody;
             double ground = body.TerrainAltitude(latitude, longitude, !body.ocean);
+            what = "рельеф";
             Vector3d origin = body.GetWorldSurfacePosition(latitude, longitude, Math.Max(from, ground) + Over);
             Vector3d up = (origin - body.position).normalized;
             float length = (float)(Math.Max(from, ground) + Over - ground + 5.0);
@@ -59,13 +67,21 @@ namespace KerbNavigator.Maneuvers
                 Part part = hit.collider.GetComponentInParent<Part>();
                 if (part == null || (part.vessel != own && !part.vessel.isEVA))
                 {
-                    ground = Math.Max(ground, body.GetAltitude(hit.point));
+                    double at = body.GetAltitude(hit.point);
+                    if (at > ground)
+                    {
+                        what = hit.collider.name + " слой " + hit.collider.gameObject.layer;
+                    }
+                    ground = Math.Max(ground, at);
                 }
             }
             return ground;
         }
 
         private const double Footprint = 3.0, SteepSlope = 12.0;
+
+        /// <summary>Что намерил последний <see cref="Surface"/>: для журнала.</summary>
+        public static string Detail = string.Empty;
 
         /// <summary>
         /// Можно ли сесть под аппаратом: вода без палубы под лучом - нельзя, как и склон круче
@@ -75,22 +91,31 @@ namespace KerbNavigator.Maneuvers
         {
             CelestialBody body = vessel.mainBody;
             double latitude = vessel.latitude, longitude = vessel.longitude;
-            double middle = Altitude(vessel, latitude, longitude, vessel.altitude);
+            string middleWhat;
+            double middle = Altitude(vessel, latitude, longitude, vessel.altitude, out middleWhat);
             if (body.ocean && body.TerrainAltitude(latitude, longitude, true) < 0.0 && middle < 0.5)
             {
                 return HeliSurface.Water;
             }
-            double most = Footprint * Math.Tan(SteepSlope * Math.PI / 180.0);
+            var heights = new double[8];
+            var what = new string[8];
             for (int i = 0; i < 8; i++)
             {
                 double atLatitude, atLongitude;
                 RoverMath.Ahead(latitude, longitude, 45.0 * i, Footprint, body.Radius, out atLatitude, out atLongitude);
-                if (Math.Abs(Altitude(vessel, atLatitude, atLongitude, vessel.altitude) - middle) > most)
-                {
-                    return HeliSurface.Slope;
-                }
+                heights[i] = Altitude(vessel, atLatitude, atLongitude, vessel.altitude, out what[i]);
             }
-            return HeliSurface.Land;
+            double angle, range;
+            bool steep = HeliSlope.Steep(heights, Footprint, out angle, out range);
+            // Числа в журнал: без них 2026-12-15 «склон» на ровном берегу нечем было разбирать.
+            var detail = new System.Text.StringBuilder();
+            detail.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "середина {0:0.00} м ({1}), наклон {2:0.0}°, разброс {3:0.00} м;", middle, middleWhat, angle, range);
+            for (int i = 0; i < 8; i++)
+            {
+                detail.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, " {0}°: {1:+0.00;-0.00} ({2})", 45 * i, heights[i] - middle, what[i]);
+            }
+            Detail = detail.ToString();
+            return steep ? HeliSurface.Slope : HeliSurface.Land;
         }
 
         /// <summary>

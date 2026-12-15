@@ -294,9 +294,9 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Не сильнее этого процента тормоза на несущем в остановке, а при большем сохранённом - сохранённый (2026-12-15).
+        /// Нижняя граница потолка тормоза на несущем в остановке, %: потолок - 100 % × <see cref="HeliOutput.SpinBrake"/>, и пока гироскопы не нагружены, тормоз может быть полным (2026-12-15: по журналу декремент около 8 об/мин в секунду от воздуха плюс 0,35 на процент тормоза, потолок 30 % давал только 10 об/мин в секунду и 37 с остановки).
         /// </summary>
-        private const double MainBrakeCap = 30.0;
+        private const double MainBrakeCap = 10.0;
 
         /// <summary>
         /// Несущий ведут к целевой доле оборотов <paramref name="target"/> (<see cref="HeliOutput.SpinTarget"/>, падает по
@@ -321,7 +321,7 @@ namespace KerbNavigator.Maneuvers
                 SetBrake(false);
                 return;
             }
-            Module.brakePercentage = (float)Math.Max(1.0, Math.Min(Math.Max(MainBrakeCap, _brakePercent), 100.0 * excess));
+            Module.brakePercentage = (float)Math.Max(1.0, Math.Min(Math.Max(MainBrakeCap, 100.0 * fallback), 100.0 * excess));
             SetBrake(true);
         }
 

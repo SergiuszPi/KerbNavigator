@@ -380,6 +380,7 @@ namespace KerbNavigator.Maneuvers
                 if (surface != _surface)
                 {
                     Log("под нами: " + (surface == HeliSurface.Water ? "вода" : surface == HeliSurface.Slope ? "склон" : "ровно"));
+                    Log("замеры под нами: " + HeliGround.Detail);
                 }
                 _surface = surface;
             }
