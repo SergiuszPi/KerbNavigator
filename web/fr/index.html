@@ -82,6 +82,7 @@
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Présentation</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Nouveautés</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Installation</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Demander à l'IA</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Aide</label>
@@ -165,6 +166,26 @@
 
       </div>
 
+      <div class="p p-news">
+    <section id="news">
+      <h2>Nouveautés de la version 0.7.1</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Path Finder, colonne « réel »</h3>
+          <p>Les nombres tombaient dans les mauvaises lignes (le décollage affichait 0, l'atterrissage était compté dès la manœuvre de désorbitation). Une étape est maintenant comptée jusqu'au début de la suivante : une capture en plusieurs poussées s'additionne sur une seule ligne, un atterrissage ne compte qu'au toucher du sol. Les vaisseaux déjà en vol affichent « fait » sans nombre pour les étapes passées.</p>
+        </div>
+        <div class="card">
+          <h3>Demander à l'IA</h3>
+          <p>Les corps sont tirés de la question elle-même (jusqu'à quatre) et le vaisseau est toujours joint. La liste déroulante et les cases ont disparu ; une ligne sous la question montre ce qui sera envoyé. Après la réponse, la question s'affiche au-dessus.</p>
+        </div>
+        <div class="card">
+          <h3>Maneuvers</h3>
+          <p>Police plus grande pour les sous-onglets ; s'ils ne tiennent pas sur une ligne, ils en prennent deux.</p>
+        </div>
+      </div>
+    </section>
+      </div>
+
       <div class="p p-install">
     <section id="install">
       <h2>Installation</h2>
@@ -174,7 +195,7 @@
           <ol class="steps">
             <li>Téléchargez <code>KerbNavigator-&lt;version&gt;.zip</code> depuis <a href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Releases</a>.</li>
             <li>Copiez le dossier <code>GameData/KerbNavigator</code> de l'archive dans le dossier <code>GameData</code> de votre jeu.</li>
-            <li>Recommandé : installez <a href="https://github.com/KSPModdingLibs/HarmonyKSP">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Sans lui, le mod fonctionne quand même, il ignore seulement un correctif facultatif : les tours lointains ne sont simplement pas proposés.</li>
+            <li>Obligatoire : installez <a href="https://github.com/KSPModdingLibs/HarmonyKSP">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Kerb Navigator en a besoin, placez-le donc dans <code>GameData</code> avant le premier lancement.</li>
             <li>Facultatif : l'extension Breaking Ground. Seul le pilote d'hélicoptère en a besoin (les rotors en sont des pièces) ; le rover, l'avion et le reste fonctionnent sans elle.</li>
           </ol>
         </div>
@@ -243,7 +264,7 @@
             <div><dt>Code source</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Langues</dt><dd>10</dd></div>
             <div><dt>Soutenir le mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Offrir un café</a></dd></div>
-            <div><dt>Dépendances</dt><dd>aucune (Harmony, Breaking Ground facultatifs)</dd></div>
+            <div><dt>Dépendances</dt><dd>Obligatoire : HarmonyKSP<br>Facultatif : Breaking Ground</dd></div>
           </dl>
         </section>
       </div>

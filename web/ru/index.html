@@ -82,6 +82,7 @@
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Обзор</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Новое</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Установка</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Спросить ИИ</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Помощь</label>
@@ -165,6 +166,26 @@
 
       </div>
 
+      <div class="p p-news">
+    <section id="news">
+      <h2>Что нового в версии 0.7.1</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Path Finder, столбец «факт»</h3>
+          <p>Числа попадали не в свои строки (у взлёта 0, посадка засчитывалась ещё на сходе с орбиты). Теперь этап считается, пока не начался следующий: захват в несколько прожигов складывается в одну строку, посадка засчитывается только по касанию. У аппаратов, которые уже в полёте, пройденные этапы покажут «пройдено» без числа.</p>
+        </div>
+        <div class="card">
+          <h3>Спросить ИИ</h3>
+          <p>Тела берутся из самого вопроса (до четырёх), корабль прикладывается всегда. Выпадающего списка и галочек больше нет, а под вопросом видно, что уйдёт. После ответа вопрос показан над ним.</p>
+        </div>
+        <div class="card">
+          <h3>Maneuvers</h3>
+          <p>Крупнее шрифт подвкладок; если они не помещаются в строку, их две.</p>
+        </div>
+      </div>
+    </section>
+      </div>
+
       <div class="p p-install">
     <section id="install">
       <h2>Установка</h2>
@@ -174,7 +195,7 @@
           <ol class="steps">
             <li>Скачайте <code>KerbNavigator-&lt;версия&gt;.zip</code> со страницы <a href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Releases</a>.</li>
             <li>Скопируйте папку <code>GameData/KerbNavigator</code> из архива в папку <code>GameData</code> вашей игры.</li>
-            <li>Желательно поставьте <a href="https://github.com/KSPModdingLibs/HarmonyKSP">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Без него мод работает, только пропускает одну необязательную правку: дальние туры просто не предлагаются.</li>
+            <li>Обязательно: установите <a href="https://github.com/KSPModdingLibs/HarmonyKSP">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Kerb Navigator без него не обойдётся, поэтому положите его в <code>GameData</code> до первого запуска.</li>
             <li>Необязательно: дополнение Breaking Ground. Оно нужно только автопилоту вертолёта (винты - его детали); ровер, самолёт и всё остальное работают без него.</li>
           </ol>
         </div>
@@ -243,7 +264,7 @@
             <div><dt>Исходный код</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Языков</dt><dd>10</dd></div>
             <div><dt>Поддержать мод</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Угостить автора кофе</a></dd></div>
-            <div><dt>Зависимости</dt><dd>нет (Harmony и Breaking Ground по желанию)</dd></div>
+            <div><dt>Зависимости</dt><dd>Обязательно: HarmonyKSP<br>По желанию: Breaking Ground</dd></div>
           </dl>
         </section>
       </div>

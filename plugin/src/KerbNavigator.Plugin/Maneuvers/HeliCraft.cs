@@ -293,36 +293,51 @@ namespace KerbNavigator.Maneuvers
             SetBrake(true);
         }
 
-        /// <summary>
-        /// Нижняя граница потолка тормоза на несущем в остановке, %: потолок - 100 % × <see cref="HeliOutput.SpinBrake"/>, и пока гироскопы не нагружены, тормоз может быть полным (2026-12-15: по журналу декремент около 8 об/мин в секунду от воздуха плюс 0,35 на процент тормоза, потолок 30 % давал только 10 об/мин в секунду и 37 с остановки).
-        /// </summary>
-        private const double MainBrakeCap = 10.0;
+        /// <summary>Мотор несущего в остановке работает тормозом: доля его момента, %, при свободных гироскопах.</summary>
+        private const double MotorBrakePercent = 50.0;
+
+        /// <summary>Ниже этой доли предела оборотов несущий добивают тормозом: инерции там мало.</summary>
+        private const double FinishShare = 0.1;
 
         /// <summary>
-        /// Несущий ведут к целевой доле оборотов <paramref name="target"/> (<see cref="HeliOutput.SpinTarget"/>, падает по
-        /// прямой за <see cref="HeliFlight.StopTime"/>): тормоз растёт с превышением оборотов над целью и снят под ней,
-        /// полный на десятой предела превышения. Прежняя доля сохранённого тормоза (5 % у Bell) давала то 9, то 49
-        /// об/мин в секунду и останавливала винт за 43 с (замечание автора 2026-12-15); цель не зависит от тормоза.
-        /// Без замера оборотов - прежний мягкий тормоз <see cref="StopGently"/>.
+        /// Несущий в остановке ведёт мотор к целевой доле оборотов <paramref name="target"/>
+        /// (<see cref="HeliOutput.SpinTarget"/>, падает по прямой за <see cref="HeliFlight.StopTime"/>), 2026-12-15.
+        /// Журнал: тормоз ротора давал около 9 об/мин в секунду при 5, 30 и 100 % - сила тормоза от процента не зависит, и
+        /// остановка занимала 43 с. Привод сустава (<c>OnModifyServo</c>) при включённом моторе тянет обороты к
+        /// <c>rpmLimit</c> с моментом до <c>maxTorque</c> × <c>servoMotorLimit</c> в обе стороны, то есть мотор с
+        /// пониженным пределом сам тормозит. Момент ограничен долей <paramref name="factor"/>
+        /// (<see cref="HeliOutput.SpinBrake"/>: падает, когда гироскопы нагружены). Ниже <see cref="FinishShare"/>
+        /// предела - прежний тормоз. Без замера оборотов - <see cref="StopGently"/>.
         /// </summary>
-        public void StopTo(double target, double fallback)
+        public void StopTo(double target, double factor)
         {
             double rpm;
             if (Module == null || !TrySpin(out rpm))
             {
-                StopGently(fallback);
+                StopGently(factor);
                 return;
             }
-            Disengage();
-            double limit = Module.rpmLimit > 1f ? Module.rpmLimit : 1f;
-            double excess = (Math.Abs(rpm) - target * limit) / (0.1 * limit);
-            if (excess <= 0.0)
+            double full = _rpmLimit > 1f ? _rpmLimit : 1f;
+            if (Math.Abs(rpm) < FinishShare * full)
             {
-                SetBrake(false);
+                Disengage();
+                Module.brakePercentage = (float)Math.Max(1.0, Math.Max(_brakePercent, 30.0));
+                SetBrake(true);
                 return;
             }
-            Module.brakePercentage = (float)Math.Max(1.0, Math.Min(Math.Max(MainBrakeCap, 100.0 * fallback), 100.0 * excess));
-            SetBrake(true);
+            SetBrake(false);
+            if (Module.servoIsLocked)
+            {
+                Module.DisengageServoLock();
+            }
+            if (!Module.servoMotorIsEngaged)
+            {
+                Module.servoMotorLimit = 0f;
+                Module.EngageMotor();
+            }
+            Module.rpmLimit = (float)Math.Max(1.0, Math.Min(full, target * full));
+            Module.servoMotorLimit = (float)Math.Max(5.0, Math.Min(100.0, MotorBrakePercent * factor));
+            Apply();
         }
 
         /// <summary>
@@ -435,6 +450,8 @@ namespace KerbNavigator.Maneuvers
             {
                 text += string.Format(System.Globalization.CultureInfo.InvariantCulture, ", тормоз {0:0} %, {1}",
                     Module.brakePercentage, BrakingMode != null && Braking(Module) ? "включён" : "выключен");
+                text += string.Format(System.Globalization.CultureInfo.InvariantCulture, ", мотор {0} {1:0} %, предел {2:0}",
+                    Module.servoMotorIsEngaged ? "вкл" : "выкл", Module.servoMotorLimit, Module.rpmLimit);
             }
             return text;
         }

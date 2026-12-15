@@ -45,8 +45,8 @@
 1. Скачайте `KerbNavigator-<версия>.zip` из списка Assets на странице [Releases](https://github.com/SergiuszPi/KerbNavigator/releases).
    «Source code (zip)» и «Source code (tar.gz)» GitHub добавляет сам: это исходники, DLL в них нет.
 2. Скопируйте папку `GameData/KerbNavigator` из архива в `GameData` вашей игры.
-3. Желательно поставьте [HarmonyKSP](https://github.com/KSPModdingLibs/HarmonyKSP) (папка `GameData/000_Harmony`).
-   Без него мод работает, но не правит выбор тел для туров: дальние туры просто снимаются с предложения.
+3. Обязательно поставьте [HarmonyKSP](https://github.com/KSPModdingLibs/HarmonyKSP) (папка `GameData/000_Harmony`).
+   Положите его в `GameData` до первого запуска.
 4. По желанию - дополнение Breaking Ground (официальное DLC от Squad, не мод). Оно нужно только автопилоту вертолёта,
    потому что винты - его детали; без него страница вертолёта так и пишет. Ровер, самолёт и остальные вкладки
    работают без него. Объезд камней и других объектов поверхности у ровера тоже требует это дополнение.

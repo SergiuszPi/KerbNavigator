@@ -87,7 +87,7 @@ namespace KerbNavigator.Checks
             // 2026-12-11: без предела вниз прижало в 4 веса, стойки подбросили, и проба решила, что взлетел.
             True(name + "прижимает не сильнее веса", least > -1.0);
             True(name + "ряд оборван у 0,8 веса", most >= HeliProbeScript.LiftLimit - 1e-9);
-            True(name + "угол для рулей - половина веса", Math.Abs(stickAngle * perDegree - 0.5) < 0.15);
+            True(name + "угол для рулей - четверть веса (HeliProbeScript.StickLift)", Math.Abs(stickAngle * perDegree - HeliProbeScript.StickLift) < 0.15);
             True(name + "12 команд рулей: три оси, две стороны, два захода", commands == 12);
             True(name + "боковые винты ходят, только когда они есть",
                 seen.Contains(HeliProbeStage.Side) == side && (sideHigh == (side ? 15.0 : 0.0)) && (sideLow == (side ? -15.0 : 0.0)));

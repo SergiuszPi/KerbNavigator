@@ -54,7 +54,14 @@ const T = {
     byHand: 'By hand',
     s1: `Download <code>KerbNavigator-&lt;version&gt;.zip</code> from <a href="${REL}">Releases</a>.`,
     s2: 'Copy the <code>GameData/KerbNavigator</code> folder from the archive into the <code>GameData</code> folder of your game.',
-    s3: `Recommended: install <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Without it the mod still works, it only skips one optional patch: far tours are simply not offered.`,
+    s3: `Required: install <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Kerb Navigator needs it, so put it into <code>GameData</code> before the first start.`,
+    s4: "Optional: the Breaking Ground expansion. Only the helicopter autopilot needs it (the rotors are its parts); the rover, plane and everything else work without it.",
+    navNews: "What's new", newsH: "What's new in version %V",
+    news: [
+      ["Path Finder: the \"spent\" column", "Numbers fell into the wrong rows (ascent showed 0, the landing was counted during the deorbit burn). A stage is now counted until the next one begins: a capture in several burns adds up in one line, a landing is passed only on touchdown. Vessels already in flight show \"done\" without a number for the stages they have passed."],
+      ["Ask AI", "The bodies are taken from your question (up to four) and the ship is always attached. The drop-down and checkboxes are gone; a line under the question shows what will be sent. After the answer, the question is shown above it."],
+      ["Maneuvers", "Larger font on the sub-tabs; if they do not fit in one row, they take two."],
+    ],
     ckanH: 'With CKAN',
     ckanP: 'Kerb Navigator is in CKAN: find it by name in the CKAN client, install it and get updates there.',
     aiH: 'Ask AI',
@@ -76,7 +83,7 @@ const T = {
     tiles: ['Find and clean up vessels', 'Nodes and autopilots', 'Launch window countdown', 'Delta-v, step by step', 'Accepted contracts at hand', 'Every body of your game'],
     details: 'Mod details',
     facts: ['License', 'Game version', 'Author', 'Mod version', 'Source code', 'Languages', 'Support this mod', 'Dependencies'],
-    noDeps: 'none (Harmony optional)', toTop: 'Back to top',
+    noDeps: "Required: HarmonyKSP<br>Optional: Breaking Ground", toTop: 'Back to top',
     privacy: 'Visits are counted anonymously with GoatCounter: no cookies, no personal data.',
   },
   ru: {
@@ -103,7 +110,14 @@ const T = {
     byHand: 'Вручную',
     s1: `Скачайте <code>KerbNavigator-&lt;версия&gt;.zip</code> со страницы <a href="${REL}">Releases</a>.`,
     s2: 'Скопируйте папку <code>GameData/KerbNavigator</code> из архива в папку <code>GameData</code> вашей игры.',
-    s3: `Желательно поставьте <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Без него мод работает, только пропускает одну необязательную правку: дальние туры просто не предлагаются.`,
+    s3: `Обязательно: установите <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Kerb Navigator без него не обойдётся, поэтому положите его в <code>GameData</code> до первого запуска.`,
+    s4: "Необязательно: дополнение Breaking Ground. Оно нужно только автопилоту вертолёта (винты - его детали); ровер, самолёт и всё остальное работают без него.",
+    navNews: "Новое", newsH: "Что нового в версии %V",
+    news: [
+      ["Path Finder, столбец «факт»", "Числа попадали не в свои строки (у взлёта 0, посадка засчитывалась ещё на сходе с орбиты). Теперь этап считается, пока не начался следующий: захват в несколько прожигов складывается в одну строку, посадка засчитывается только по касанию. У аппаратов, которые уже в полёте, пройденные этапы покажут «пройдено» без числа."],
+      ["Спросить ИИ", "Тела берутся из самого вопроса (до четырёх), корабль прикладывается всегда. Выпадающего списка и галочек больше нет, а под вопросом видно, что уйдёт. После ответа вопрос показан над ним."],
+      ["Maneuvers", "Крупнее шрифт подвкладок; если они не помещаются в строку, их две."],
+    ],
     ckanH: 'Через CKAN',
     ckanP: 'Kerb Navigator есть в CKAN: найдите его по названию в клиенте CKAN, там же приходят обновления.',
     aiH: 'Спросить ИИ',
@@ -125,7 +139,7 @@ const T = {
     tiles: ['Поиск и уборка аппаратов', 'Узлы и автопилоты', 'Отсчёт до пусковых окон', 'Δv по шагам', 'Принятые контракты под рукой', 'Все тела вашей игры'],
     details: 'О моде',
     facts: ['Лицензия', 'Версия игры', 'Автор', 'Версия мода', 'Исходный код', 'Языков', 'Поддержать мод', 'Зависимости'],
-    noDeps: 'нет (Harmony по желанию)', toTop: 'Наверх',
+    noDeps: "Обязательно: HarmonyKSP<br>По желанию: Breaking Ground", toTop: 'Наверх',
     privacy: 'Посещения считаются анонимно через GoatCounter: без cookie и личных данных.',
   },
   pl: {
@@ -152,7 +166,14 @@ const T = {
     byHand: 'Ręcznie',
     s1: `Pobierz <code>KerbNavigator-&lt;wersja&gt;.zip</code> ze strony <a href="${REL}">Releases</a>.`,
     s2: 'Skopiuj folder <code>GameData/KerbNavigator</code> z archiwum do folderu <code>GameData</code> swojej gry.',
-    s3: `Zalecane: zainstaluj <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Bez niego mod działa, tylko pomija jedną opcjonalną poprawkę: dalekie wycieczki po prostu nie są proponowane.`,
+    s3: `Wymagane: zainstaluj <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Kerb Navigator go potrzebuje, więc wgraj go do <code>GameData</code> przed pierwszym uruchomieniem.`,
+    s4: "Opcjonalnie: dodatek Breaking Ground. Potrzebuje go tylko autopilot śmigłowca (wirniki to jego części); łazik, samolot i reszta działają bez niego.",
+    navNews: "Nowości", newsH: "Co nowego w wersji %V",
+    news: [
+      ["Path Finder, kolumna „faktycznie”", "Liczby trafiały do niewłaściwych wierszy (start pokazywał 0, lądowanie zaliczano już przy hamowaniu z orbity). Etap jest teraz liczony do rozpoczęcia następnego: przechwycenie w kilku odpaliach sumuje się w jednym wierszu, lądowanie liczy się dopiero po dotknięciu gruntu. Pojazdy już w locie pokazują dla minionych etapów „zaliczono” bez liczby."],
+      ["Zapytaj AI", "Ciała są brane z samego pytania (do czterech), a statek jest zawsze dołączany. Listy rozwijanej i pól wyboru już nie ma; wiersz pod pytaniem pokazuje, co zostanie wysłane. Po odpowiedzi pytanie widać nad nią."],
+      ["Maneuvers", "Większa czcionka podzakładek; jeśli nie mieszczą się w jednym wierszu, zajmują dwa."],
+    ],
     ckanH: 'Przez CKAN',
     ckanP: 'Kerb Navigator jest w CKAN: znajdź go po nazwie w kliencie CKAN, tam też przychodzą aktualizacje.',
     aiH: 'Zapytaj AI',
@@ -174,7 +195,7 @@ const T = {
     tiles: ['Szukaj i sprzątaj statki', 'Węzły i autopiloty', 'Odliczanie do okien', 'Delta-v krok po kroku', 'Przyjęte kontrakty pod ręką', 'Wszystkie ciała z twojej gry'],
     details: 'O modzie',
     facts: ['Licencja', 'Wersja gry', 'Autor', 'Wersja moda', 'Kod źródłowy', 'Języki', 'Wesprzyj moda', 'Zależności'],
-    noDeps: 'brak (Harmony opcjonalnie)', toTop: 'Na górę',
+    noDeps: "Wymagane: HarmonyKSP<br>Opcjonalnie: Breaking Ground", toTop: 'Na górę',
     privacy: 'Odwiedziny są liczone anonimowo przez GoatCounter: bez plików cookie i danych osobowych.',
   },
   de: {
@@ -201,7 +222,14 @@ const T = {
     byHand: 'Von Hand',
     s1: `Lade <code>KerbNavigator-&lt;Version&gt;.zip</code> von <a href="${REL}">Releases</a> herunter.`,
     s2: 'Kopiere den Ordner <code>GameData/KerbNavigator</code> aus dem Archiv in den Ordner <code>GameData</code> deines Spiels.',
-    s3: `Empfohlen: Installiere <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Ohne es funktioniert die Mod weiter, überspringt aber einen optionalen Eingriff: weite Touren werden einfach nicht angeboten.`,
+    s3: `Erforderlich: Installiere <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Kerb Navigator braucht es, lege es also vor dem ersten Start in <code>GameData</code>.`,
+    s4: "Optional: die Erweiterung Breaking Ground. Nur der Hubschrauber-Autopilot braucht sie (die Rotoren sind ihre Bauteile); Rover, Flugzeug und alles andere funktionieren ohne.",
+    navNews: "Neu", newsH: "Neu in Version %V",
+    news: [
+      ["Path Finder, Spalte „Ist“", "Die Zahlen landeten in den falschen Zeilen (der Aufstieg zeigte 0, die Landung wurde schon beim Abbremsen aus dem Orbit gezählt). Eine Etappe zählt jetzt, bis die nächste beginnt: ein Einfang mit mehreren Zündungen ergibt eine Zeile, eine Landung gilt erst bei der Bodenberührung. Fahrzeuge, die schon fliegen, zeigen für bereits absolvierte Etappen „erledigt“ ohne Zahl."],
+      ["KI fragen", "Die Himmelskörper werden aus der Frage selbst übernommen (bis zu vier), das Schiff wird immer angehängt. Die Auswahlliste und die Häkchen entfallen; eine Zeile unter der Frage zeigt, was gesendet wird. Nach der Antwort steht die Frage darüber."],
+      ["Maneuvers", "Größere Schrift bei den Unterreitern; passen sie nicht in eine Zeile, belegen sie zwei."],
+    ],
     ckanH: 'Mit CKAN',
     ckanP: 'Kerb Navigator ist in CKAN: im CKAN-Client nach dem Namen suchen, dort kommen auch die Updates.',
     aiH: 'KI fragen',
@@ -223,7 +251,7 @@ const T = {
     tiles: ['Schiffe finden und aufräumen', 'Knoten und Autopiloten', 'Countdown zum Startfenster', 'Delta-v Schritt für Schritt', 'Angenommene Verträge zur Hand', 'Alle Körper deines Spiels'],
     details: 'Über die Mod',
     facts: ['Lizenz', 'Spielversion', 'Autor', 'Mod-Version', 'Quellcode', 'Sprachen', 'Mod unterstützen', 'Abhängigkeiten'],
-    noDeps: 'keine (Harmony optional)', toTop: 'Nach oben',
+    noDeps: "Erforderlich: HarmonyKSP<br>Optional: Breaking Ground", toTop: 'Nach oben',
     privacy: 'Besuche werden anonym mit GoatCounter gezählt: ohne Cookies und ohne personenbezogene Daten.',
   },
   fr: {
@@ -250,7 +278,14 @@ const T = {
     byHand: 'À la main',
     s1: `Téléchargez <code>KerbNavigator-&lt;version&gt;.zip</code> depuis <a href="${REL}">Releases</a>.`,
     s2: 'Copiez le dossier <code>GameData/KerbNavigator</code> de l\'archive dans le dossier <code>GameData</code> de votre jeu.',
-    s3: `Recommandé : installez <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Sans lui, le mod fonctionne quand même, il ignore seulement un correctif facultatif : les tours lointains ne sont simplement pas proposés.`,
+    s3: `Obligatoire : installez <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Kerb Navigator en a besoin, placez-le donc dans <code>GameData</code> avant le premier lancement.`,
+    s4: "Facultatif : l'extension Breaking Ground. Seul le pilote d'hélicoptère en a besoin (les rotors en sont des pièces) ; le rover, l'avion et le reste fonctionnent sans elle.",
+    navNews: "Nouveautés", newsH: "Nouveautés de la version %V",
+    news: [
+      ["Path Finder, colonne « réel »", "Les nombres tombaient dans les mauvaises lignes (le décollage affichait 0, l'atterrissage était compté dès la manœuvre de désorbitation). Une étape est maintenant comptée jusqu'au début de la suivante : une capture en plusieurs poussées s'additionne sur une seule ligne, un atterrissage ne compte qu'au toucher du sol. Les vaisseaux déjà en vol affichent « fait » sans nombre pour les étapes passées."],
+      ["Demander à l'IA", "Les corps sont tirés de la question elle-même (jusqu'à quatre) et le vaisseau est toujours joint. La liste déroulante et les cases ont disparu ; une ligne sous la question montre ce qui sera envoyé. Après la réponse, la question s'affiche au-dessus."],
+      ["Maneuvers", "Police plus grande pour les sous-onglets ; s'ils ne tiennent pas sur une ligne, ils en prennent deux."],
+    ],
     ckanH: 'Avec CKAN',
     ckanP: 'Kerb Navigator est dans CKAN : cherchez-le par son nom dans le client CKAN, les mises à jour y arrivent aussi.',
     aiH: 'Demander à l\'IA',
@@ -272,7 +307,7 @@ const T = {
     tiles: ['Trouver et nettoyer les vaisseaux', 'Nœuds et autopilotes', 'Compte à rebours des fenêtres', 'Delta-v étape par étape', 'Vos contrats sous la main', 'Tous les corps de votre jeu'],
     details: 'À propos',
     facts: ['Licence', 'Version du jeu', 'Auteur', 'Version du mod', 'Code source', 'Langues', 'Soutenir le mod', 'Dépendances'],
-    noDeps: 'aucune (Harmony facultatif)', toTop: 'Haut de page',
+    noDeps: "Obligatoire : HarmonyKSP<br>Facultatif : Breaking Ground", toTop: 'Haut de page',
     privacy: 'Les visites sont comptées de façon anonyme avec GoatCounter : sans cookies ni données personnelles.',
   },
   es: {
@@ -299,7 +334,14 @@ const T = {
     byHand: 'A mano',
     s1: `Descarga <code>KerbNavigator-&lt;versión&gt;.zip</code> desde <a href="${REL}">Releases</a>.`,
     s2: 'Copia la carpeta <code>GameData/KerbNavigator</code> del archivo en la carpeta <code>GameData</code> de tu juego.',
-    s3: `Recomendado: instala <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Sin él el mod funciona igualmente, solo omite un parche opcional: los viajes lejanos simplemente no se ofrecen.`,
+    s3: `Obligatorio: instala <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Kerb Navigator lo necesita, así que ponlo en <code>GameData</code> antes del primer arranque.`,
+    s4: "Opcional: la expansión Breaking Ground. Solo la necesita el piloto del helicóptero (los rotores son piezas suyas); el rover, el avión y lo demás funcionan sin ella.",
+    navNews: "Novedades", newsH: "Novedades de la versión %V",
+    news: [
+      ["Path Finder, columna «real»", "Los números caían en filas equivocadas (el despegue mostraba 0, el aterrizaje se contaba ya durante la quema de desorbitado). Ahora una etapa se cuenta hasta que empieza la siguiente: una captura en varias quemas se suma en una sola fila y el aterrizaje solo cuenta al tocar suelo. Las naves que ya están en vuelo muestran «hecho» sin número en las etapas pasadas."],
+      ["Preguntar a la IA", "Los cuerpos se toman de la propia pregunta (hasta cuatro) y la nave se adjunta siempre. Ya no hay lista desplegable ni casillas; una línea bajo la pregunta muestra qué se enviará. Tras la respuesta, la pregunta se ve encima."],
+      ["Maneuvers", "Fuente más grande en las subpestañas; si no caben en una fila, ocupan dos."],
+    ],
     ckanH: 'Con CKAN',
     ckanP: 'Kerb Navigator está en CKAN: búscalo por su nombre en el cliente CKAN, allí llegan también las actualizaciones.',
     aiH: 'Preguntar a la IA',
@@ -321,7 +363,7 @@ const T = {
     tiles: ['Buscar y limpiar naves', 'Nodos y autopilotos', 'Cuenta atrás de ventanas', 'Delta-v paso a paso', 'Contratos aceptados a mano', 'Todos los cuerpos de tu juego'],
     details: 'Sobre el mod',
     facts: ['Licencia', 'Versión del juego', 'Autor', 'Versión del mod', 'Código fuente', 'Idiomas', 'Apoyar el mod', 'Dependencias'],
-    noDeps: 'ninguna (Harmony opcional)', toTop: 'Volver arriba',
+    noDeps: "Obligatorio: HarmonyKSP<br>Opcional: Breaking Ground", toTop: 'Volver arriba',
     privacy: 'Las visitas se cuentan de forma anónima con GoatCounter: sin cookies ni datos personales.',
   },
   it: {
@@ -348,7 +390,14 @@ const T = {
     byHand: 'A mano',
     s1: `Scarica <code>KerbNavigator-&lt;versione&gt;.zip</code> da <a href="${REL}">Releases</a>.`,
     s2: 'Copia la cartella <code>GameData/KerbNavigator</code> dell\'archivio nella cartella <code>GameData</code> del tuo gioco.',
-    s3: `Consigliato: installa <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Senza di esso la mod funziona comunque, salta solo una modifica facoltativa: i tour lontani semplicemente non vengono proposti.`,
+    s3: `Obbligatorio: installa <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Kerb Navigator ne ha bisogno, quindi mettilo in <code>GameData</code> prima del primo avvio.`,
+    s4: "Facoltativo: l'espansione Breaking Ground. Serve solo al pilota dell'elicottero (i rotori sono suoi componenti); rover, aereo e il resto funzionano senza.",
+    navNews: "Novità", newsH: "Novità della versione %V",
+    news: [
+      ["Path Finder, colonna «effettivo»", "I numeri finivano nelle righe sbagliate (il decollo mostrava 0, l'atterraggio veniva contato già durante la frenata di deorbita). Ora una tappa viene contata finché non inizia la successiva: una cattura in più accensioni si somma in una sola riga, l'atterraggio conta solo al contatto col suolo. I veicoli già in volo mostrano «fatto» senza numero per le tappe superate."],
+      ["Chiedi all'IA", "I corpi vengono presi dalla domanda stessa (fino a quattro) e la nave è sempre allegata. L'elenco a discesa e le caselle non ci sono più; una riga sotto la domanda mostra cosa verrà inviato. Dopo la risposta, la domanda è mostrata sopra."],
+      ["Maneuvers", "Carattere più grande nelle sottoschede; se non stanno in una riga, ne occupano due."],
+    ],
     ckanH: 'Con CKAN',
     ckanP: 'Kerb Navigator è in CKAN: cercalo per nome nel client CKAN, lì arrivano anche gli aggiornamenti.',
     aiH: 'Chiedi all\'IA',
@@ -370,7 +419,7 @@ const T = {
     tiles: ['Trova e ripulisci i veicoli', 'Nodi e autopiloti', 'Conto alla rovescia', 'Delta-v passo per passo', 'Contratti accettati a portata', 'Tutti i corpi del tuo gioco'],
     details: 'Info sulla mod',
     facts: ['Licenza', 'Versione del gioco', 'Autore', 'Versione della mod', 'Codice sorgente', 'Lingue', 'Sostieni la mod', 'Dipendenze'],
-    noDeps: 'nessuna (Harmony facoltativo)', toTop: 'Torna su',
+    noDeps: "Obbligatorio: HarmonyKSP<br>Facoltativo: Breaking Ground", toTop: 'Torna su',
     privacy: 'Le visite sono contate in forma anonima con GoatCounter: senza cookie e senza dati personali.',
   },
   pt: {
@@ -397,7 +446,14 @@ const T = {
     byHand: 'Manualmente',
     s1: `Baixe <code>KerbNavigator-&lt;versão&gt;.zip</code> em <a href="${REL}">Releases</a>.`,
     s2: 'Copie a pasta <code>GameData/KerbNavigator</code> do arquivo para a pasta <code>GameData</code> do seu jogo.',
-    s3: `Recomendado: instale o <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Sem ele o mod funciona do mesmo jeito, apenas ignora um ajuste opcional: os tours distantes simplesmente não são oferecidos.`,
+    s3: `Obrigatório: instale o <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). O Kerb Navigator precisa dele, então coloque-o em <code>GameData</code> antes da primeira execução.`,
+    s4: "Opcional: a expansão Breaking Ground. Só o piloto do helicóptero precisa dela (os rotores são peças dela); o rover, o avião e o resto funcionam sem ela.",
+    navNews: "Novidades", newsH: "Novidades da versão %V",
+    news: [
+      ["Path Finder, coluna «real»", "Os números caíam nas linhas erradas (a subida mostrava 0, o pouso era contado já na queima de desorbitação). Agora uma etapa é contada até a próxima começar: uma captura em várias queimas soma-se numa só linha e o pouso só conta ao tocar o solo. Naves que já estão em voo mostram «feito» sem número nas etapas já passadas."],
+      ["Perguntar à IA", "Os corpos são tirados da própria pergunta (até quatro) e a nave é sempre anexada. A lista suspensa e as caixas de seleção acabaram; uma linha abaixo da pergunta mostra o que será enviado. Depois da resposta, a pergunta aparece acima dela."],
+      ["Maneuvers", "Fonte maior nas subabas; se não couberem em uma linha, ocupam duas."],
+    ],
     ckanH: 'Com o CKAN',
     ckanP: 'O Kerb Navigator está no CKAN: procure pelo nome no cliente CKAN, as atualizações chegam por lá.',
     aiH: 'Perguntar à IA',
@@ -419,7 +475,7 @@ const T = {
     tiles: ['Buscar e limpar naves', 'Nós e autopilotos', 'Contagem das janelas', 'Delta-v passo a passo', 'Contratos aceitos à mão', 'Todos os corpos do seu jogo'],
     details: 'Sobre o mod',
     facts: ['Licença', 'Versão do jogo', 'Autor', 'Versão do mod', 'Código-fonte', 'Idiomas', 'Apoiar o mod', 'Dependências'],
-    noDeps: 'nenhuma (Harmony opcional)', toTop: 'Voltar ao topo',
+    noDeps: "Obrigatório: HarmonyKSP<br>Opcional: Breaking Ground", toTop: 'Voltar ao topo',
     privacy: 'As visitas são contadas de forma anônima com o GoatCounter: sem cookies e sem dados pessoais.',
   },
   ja: {
@@ -446,7 +502,14 @@ const T = {
     byHand: '手動で',
     s1: `<a href="${REL}">Releases</a> から <code>KerbNavigator-&lt;バージョン&gt;.zip</code> をダウンロードします。`,
     s2: 'アーカイブの <code>GameData/KerbNavigator</code> フォルダを、ゲームの <code>GameData</code> フォルダにコピーします。',
-    s3: `推奨: <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>) を入れてください。なくても MOD は動作しますが、任意の修正をひとつ省きます。遠方のツアーが提案されなくなるだけです。`,
+    s3: `必須: <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>) を入れてください。Kerb Navigator はこれを必要とするので、初回起動の前に <code>GameData</code> に置いてください。`,
+    s4: "任意: 拡張版 Breaking Ground。必要なのはヘリコプターのオートパイロットだけです（ローターはその部品）。ローバー、飛行機、その他は不要です。",
+    navNews: "新機能", newsH: "バージョン %V の更新内容",
+    news: [
+      ["Path Finder の「実績」列", "数値が違う行に入っていました（上昇が 0、着陸が軌道離脱の燃焼中に計上されるなど）。現在は次の区間が始まるまでその区間として数えます。複数回の燃焼による捕捉は 1 行にまとまり、着陸は接地したときだけ数えます。すでに飛行中の機体では、通過した区間は数値なしで「完了」と表示されます。"],
+      ["AI に聞く", "天体は質問そのものから取られ（最大 4 つ）、機体は常に添付されます。ドロップダウンとチェックボックスはなくなり、質問の下の行に送信内容が表示されます。回答後は、質問が回答の上に表示されます。"],
+      ["Maneuvers", "サブタブの文字が大きくなりました。1 行に収まらない場合は 2 行になります。"],
+    ],
     ckanH: 'CKAN で',
     ckanP: 'Kerb Navigator は CKAN に登録されています。CKAN クライアントで名前を検索して導入でき、更新もそこで届きます。',
     aiH: 'AI に聞く',
@@ -468,7 +531,7 @@ const T = {
     tiles: ['機体の検索と整理', 'ノードと自動操縦', 'ウィンドウまでの時間', 'Δv を段階ごとに', '受注中の契約を一覧', 'ゲーム内の全天体'],
     details: 'MOD 情報',
     facts: ['ライセンス', 'ゲームのバージョン', '作者', 'MOD のバージョン', 'ソースコード', '対応言語数', 'MOD を応援', '依存関係'],
-    noDeps: 'なし (Harmony は任意)', toTop: 'ページ上部へ',
+    noDeps: "必須: HarmonyKSP<br>任意: Breaking Ground", toTop: 'ページ上部へ',
     privacy: '訪問数は GoatCounter で匿名に集計しています。Cookie も個人情報も使いません。',
   },
   zh: {
@@ -495,7 +558,14 @@ const T = {
     byHand: '手动安装',
     s1: `从 <a href="${REL}">Releases</a> 下载 <code>KerbNavigator-&lt;版本&gt;.zip</code>。`,
     s2: '把压缩包中的 <code>GameData/KerbNavigator</code> 文件夹复制到游戏的 <code>GameData</code> 文件夹中。',
-    s3: `推荐：安装 <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>)。没有它模组也能运行，只是会跳过一项可选的修改：远途旅游合约不会被提供。`,
+    s3: `必需：安装 <a href="${HARMONY}">HarmonyKSP</a> (<code>GameData/000_Harmony</code>)。Kerb Navigator 离不开它，请在首次启动前把它放进 <code>GameData</code>。`,
+    s4: "可选：Breaking Ground 扩展包。只有直升机自动驾驶需要它（旋翼是其部件）；探测车、飞机及其他功能无需它。",
+    navNews: "更新内容", newsH: "版本 %V 更新内容",
+    news: [
+      ["Path Finder 的“实际”列", "数字曾落在错误的行里（起飞显示 0，着陆在离轨燃烧时就被计入）。现在一个阶段会一直计到下一个阶段开始：分多次点火的捕获合并为一行，着陆只在触地时才算。已在飞行中的飞行器，对已经过的阶段显示“已完成”而不带数字。"],
+      ["询问 AI", "天体取自问题本身（最多四个），飞行器始终附带。下拉列表和复选框已取消；问题下方的一行会显示将要发送的内容。回答后，问题显示在回答上方。"],
+      ["Maneuvers", "子标签的字体更大；一行放不下时会分成两行。"],
+    ],
     ckanH: '通过 CKAN',
     ckanP: 'Kerb Navigator 已收录于 CKAN：在 CKAN 客户端中按名称搜索安装，更新也在那里获取。',
     aiH: '询问 AI',
@@ -517,7 +587,7 @@ const T = {
     tiles: ['查找和清理载具', '节点与自动驾驶', '发射窗口倒计时', '逐步估算 Δv', '随时查看已接合同', '游戏中的所有天体'],
     details: '模组信息',
     facts: ['许可证', '游戏版本', '作者', '模组版本', '源代码', '语言数量', '支持模组', '依赖'],
-    noDeps: '无 (Harmony 可选)', toTop: '回到顶部',
+    noDeps: "必需：HarmonyKSP<br>可选：Breaking Ground", toTop: '回到顶部',
     privacy: '访问量通过 GoatCounter 匿名统计：不使用 Cookie，也不收集个人信息。',
   },
 };
@@ -579,7 +649,7 @@ function page(code) {
     `<a href="${REPO}">KerbNavigator</a>`, LANGS.length, `<a class="btn coffee" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.coffeeBtn}</a>`, t.noDeps,
   ];
   const facts = t.facts.map((k, i) => `            <div><dt>${k}</dt><dd>${values[i]}</dd></div>`).join('\n');
-  const panes = [['info', t.info], ['install', t.navInstall], ['ai', t.aiH], ['help', t.navHelp], ['details', t.details]];
+  const panes = [['info', t.info], ['news', t.navNews], ['install', t.navInstall], ['ai', t.aiH], ['help', t.navHelp], ['details', t.details]];
 
   return `<!DOCTYPE html>
 <html lang="${code}">
@@ -663,6 +733,18 @@ ${tabs}
 
       </div>
 
+      <div class="p p-news">
+    <section id="news">
+      <h2>${t.newsH.replace("%V", VERSION)}</h2>
+      <div class="cols">
+${t.news.map(([h, p]) => `        <div class="card">
+          <h3>${h}</h3>
+          <p>${p}</p>
+        </div>`).join('\n')}
+      </div>
+    </section>
+      </div>
+
       <div class="p p-install">
     <section id="install">
       <h2>${t.h2install}</h2>
@@ -673,6 +755,7 @@ ${tabs}
             <li>${t.s1}</li>
             <li>${t.s2}</li>
             <li>${t.s3}</li>
+            <li>${t.s4}</li>
           </ol>
         </div>
         <div class="card">
