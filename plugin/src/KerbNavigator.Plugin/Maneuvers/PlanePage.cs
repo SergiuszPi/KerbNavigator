@@ -33,6 +33,14 @@ namespace KerbNavigator.Maneuvers
         private readonly List<RoverPoint> _markPoints = new List<RoverPoint>();
         private PlaneRunway _runway;
         private bool _pendingPick, _pendingReset, _pendingLand, _canGround;
+
+        /// <summary>
+        /// 2026-12-15 (замечание автора): после «Держать» кнопка неактивна, пока значения те же и автопилот идёт; снова
+        /// активна после правки полей или «Остановить». Взлёт возможен только с земли: после «Остановить» в воздухе
+        /// «Взлететь» была активна.
+        /// </summary>
+        private string _holdKey;
+        private bool _onGround;
         private bool _pendingHold;
         private string _message;
         private string _status;
@@ -89,6 +97,10 @@ namespace KerbNavigator.Maneuvers
                 _pilot.Stop();
             }
             _pilot.Run();
+            if (!Underway)
+            {
+                _holdKey = null;
+            }
             if (!_pilot.Running)
             {
                 _status = null;
@@ -114,6 +126,7 @@ namespace KerbNavigator.Maneuvers
             _pilot.Stop();
             _buttons.Forget();
             _pendingHold = _pendingPick = _pendingReset = _pendingLand = false;
+            _holdKey = null;
             _message = null;
             _ground.Reset();
             _marks.Clear();
@@ -173,6 +186,8 @@ namespace KerbNavigator.Maneuvers
         public void Update(string busy)
         {
             _canGround = GroundPicker.CanPick;
+            Vessel here = FlightGlobals.ActiveVessel;
+            _onGround = here != null && here.LandedOrSplashed;
             if (_pendingReset)
             {
                 _pendingReset = false;
@@ -254,6 +269,7 @@ namespace KerbNavigator.Maneuvers
             else if (!takeOff)
             {
                 _message = _pilot.Hold(altitude, heading, speed);
+                _holdKey = _message == null ? FieldsKey() : null;
             }
             else if (altitude == null || speed == null)
             {
@@ -263,6 +279,11 @@ namespace KerbNavigator.Maneuvers
             {
                 _message = _pilot.TakeOff(altitude.Value, heading, speed.Value);
             }
+        }
+
+        private string FieldsKey()
+        {
+            return _altitude + "|" + _heading + "|" + _speed;
         }
 
         private static bool Field(string text, double lowest, double highest, out double? value)
@@ -294,12 +315,12 @@ namespace KerbNavigator.Maneuvers
 
             bool was = GUI.enabled;
             GUILayout.BeginHorizontal(GUILayout.Width(width));
-            GUI.enabled = was && !Underway;
+            GUI.enabled = was && !Underway && _onGround;
             if (GUILayout.Button(T("heliGo"), styles.Button))
             {
                 _buttons.PressStart();
             }
-            GUI.enabled = was;
+            GUI.enabled = was && (_holdKey == null || _holdKey != FieldsKey() || _pilot.Phase != null);
             if (GUILayout.Button(T("planeHold"), styles.Button))
             {
                 _pendingHold = true;

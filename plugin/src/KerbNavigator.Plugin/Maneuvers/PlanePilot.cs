@@ -28,6 +28,9 @@ namespace KerbNavigator.Maneuvers
         private double _logAt, _engineAt;
         private float _throttle;
 
+        /// <summary>Дальше этого от порога, лицом от него, на взлёт может не хватить полосы, м.</summary>
+        private const double RunwayLeft = 1500.0;
+
         public bool Running
         {
             get { return _flight != null; }
@@ -75,6 +78,19 @@ namespace KerbNavigator.Maneuvers
             {
                 return "planeNoJets";
             }
+            // 2026-12-15: после посадки самолёт стоял в 2134 м от порога, до конца полосы оставалось метров 350, взлёт ушёл на
+            // траву и ударил хвостом. Разбегу нужно 450-500 м, а длины полосы игра не отдаёт, поэтому отказ только когда
+            // самолёт далеко от порога и смотрит дальше от него.
+            PlaneRunway behind = Home;
+            if (behind != null && behind.Body == vessel.mainBody)
+            {
+                double passed, aside, up;
+                behind.Locate(vessel, out passed, out aside, out up);
+                if (passed > RunwayLeft && Math.Abs(aside) < 100.0 && Math.Abs(PlaneFlight.Turn(Read(vessel).Heading, behind.Heading)) < 30.0)
+                {
+                    return "planeRunwayEnd";
+                }
+            }
             foreach (ModuleEngines engine in jets)
             {
                 if (!engine.EngineIgnited)
@@ -90,6 +106,10 @@ namespace KerbNavigator.Maneuvers
             CelestialBody body = vessel.mainBody;
             string where;
             _axis = FindRunway(vessel, state.Heading, out where);
+            if (_axis == null)
+            {
+                Log("ось полосы не найдена: " + where);
+            }
             Home = _axis != null ? _axis
                 : body.pqsController != null
                     ? new PlaneRunway(body, vessel.latitude, vessel.longitude,
@@ -201,6 +221,8 @@ namespace KerbNavigator.Maneuvers
             }
             Vector3d here = vessel.CoMD;
             double nearest = 3000.0;
+            double diagNear = 10000.0;
+            where = "точек появления в 10 км нет";
             PlaneRunway found = null;
             foreach (LaunchSite site in setup.LaunchSites)
             {
@@ -217,15 +239,25 @@ namespace KerbNavigator.Maneuvers
                     }
                     Vector3d at = transform.position;
                     double distance = (at - here).magnitude;
+                    Vector3d up = (at - body.position).normalized;
+                    Vector3d north = Vector3d.Exclude(up, (Vector3d)body.transform.up).normalized;
+                    Vector3d east = Vector3d.Cross(up, north);
+                    if (distance < diagNear && found == null)
+                    {
+                        // 2026-12-15: ось не нашлась (журнал автора, строки «ось полосы» нет), а почему - из кода не видно.
+                        // Пишем направления ближайшей точки, чтобы следующий журнал ответил.
+                        diagNear = distance;
+                        where = string.Format(CultureInfo.InvariantCulture,
+                            "{0}/{1}, {2:0} м, вперёд {3}, вправо {4}, вверх {5}, нос {6:0.0}°", site.name, spawn.name, distance,
+                            DirectionText(transform.forward, up, east, north), DirectionText(transform.right, up, east, north),
+                            DirectionText(transform.up, up, east, north), nose);
+                    }
                     if (distance >= nearest)
                     {
                         continue;
                     }
-                    Vector3d up = (at - body.position).normalized;
-                    Vector3d north = Vector3d.Exclude(up, (Vector3d)body.transform.up).normalized;
-                    Vector3d east = Vector3d.Cross(up, north);
                     double best = 25.0, axis = double.NaN;
-                    foreach (Vector3 direction in new[] { transform.forward, transform.right })
+                    foreach (Vector3 direction in new[] { transform.forward, transform.right, transform.up })
                     {
                         Vector3d flat = Vector3d.Exclude(up, (Vector3d)direction);
                         if (flat.magnitude < 0.5)
@@ -256,6 +288,14 @@ namespace KerbNavigator.Maneuvers
                 }
             }
             return found;
+        }
+
+        /// <summary>Для журнала: курс горизонтальной части направления и доля горизонтальной части (1 - лежит плашмя).</summary>
+        private static string DirectionText(Vector3 direction, Vector3d up, Vector3d east, Vector3d north)
+        {
+            Vector3d flat = Vector3d.Exclude(up, (Vector3d)direction);
+            double course = (Degrees(Math.Atan2(Vector3d.Dot(flat, east), Vector3d.Dot(flat, north))) + 360.0) % 360.0;
+            return string.Format(CultureInfo.InvariantCulture, "{0:0.0}° ({1:0.00})", course, flat.magnitude);
         }
 
         /// <summary>Полоса, с которой взлетел автопилот в этой игре; <c>null</c> - не взлетал.</summary>
