@@ -83,7 +83,7 @@ const T = {
     tiles: ['Find and clean up vessels', 'Nodes and autopilots', 'Launch window countdown', 'Delta-v, step by step', 'Accepted contracts at hand', 'Every body of your game'],
     details: 'Mod details',
     facts: ['License', 'Game version', 'Author', 'Mod version', 'Source code', 'Languages', 'Support this mod', 'Dependencies'],
-    noDeps: "HarmonyKSP (Breaking Ground optional)", toTop: 'Back to top',
+    noDeps: "Required: HarmonyKSP<br>Optional: Breaking Ground", toTop: 'Back to top',
     privacy: 'Visits are counted anonymously with GoatCounter: no cookies, no personal data.',
   },
   ru: {
@@ -139,7 +139,7 @@ const T = {
     tiles: ['Поиск и уборка аппаратов', 'Узлы и автопилоты', 'Отсчёт до пусковых окон', 'Δv по шагам', 'Принятые контракты под рукой', 'Все тела вашей игры'],
     details: 'О моде',
     facts: ['Лицензия', 'Версия игры', 'Автор', 'Версия мода', 'Исходный код', 'Языков', 'Поддержать мод', 'Зависимости'],
-    noDeps: "HarmonyKSP (Breaking Ground по желанию)", toTop: 'Наверх',
+    noDeps: "Обязательно: HarmonyKSP<br>По желанию: Breaking Ground", toTop: 'Наверх',
     privacy: 'Посещения считаются анонимно через GoatCounter: без cookie и личных данных.',
   },
   pl: {
@@ -195,7 +195,7 @@ const T = {
     tiles: ['Szukaj i sprzątaj statki', 'Węzły i autopiloty', 'Odliczanie do okien', 'Delta-v krok po kroku', 'Przyjęte kontrakty pod ręką', 'Wszystkie ciała z twojej gry'],
     details: 'O modzie',
     facts: ['Licencja', 'Wersja gry', 'Autor', 'Wersja moda', 'Kod źródłowy', 'Języki', 'Wesprzyj moda', 'Zależności'],
-    noDeps: "HarmonyKSP (Breaking Ground opcjonalnie)", toTop: 'Na górę',
+    noDeps: "Wymagane: HarmonyKSP<br>Opcjonalnie: Breaking Ground", toTop: 'Na górę',
     privacy: 'Odwiedziny są liczone anonimowo przez GoatCounter: bez plików cookie i danych osobowych.',
   },
   de: {
@@ -251,7 +251,7 @@ const T = {
     tiles: ['Schiffe finden und aufräumen', 'Knoten und Autopiloten', 'Countdown zum Startfenster', 'Delta-v Schritt für Schritt', 'Angenommene Verträge zur Hand', 'Alle Körper deines Spiels'],
     details: 'Über die Mod',
     facts: ['Lizenz', 'Spielversion', 'Autor', 'Mod-Version', 'Quellcode', 'Sprachen', 'Mod unterstützen', 'Abhängigkeiten'],
-    noDeps: "HarmonyKSP (Breaking Ground optional)", toTop: 'Nach oben',
+    noDeps: "Erforderlich: HarmonyKSP<br>Optional: Breaking Ground", toTop: 'Nach oben',
     privacy: 'Besuche werden anonym mit GoatCounter gezählt: ohne Cookies und ohne personenbezogene Daten.',
   },
   fr: {
@@ -307,7 +307,7 @@ const T = {
     tiles: ['Trouver et nettoyer les vaisseaux', 'Nœuds et autopilotes', 'Compte à rebours des fenêtres', 'Delta-v étape par étape', 'Vos contrats sous la main', 'Tous les corps de votre jeu'],
     details: 'À propos',
     facts: ['Licence', 'Version du jeu', 'Auteur', 'Version du mod', 'Code source', 'Langues', 'Soutenir le mod', 'Dépendances'],
-    noDeps: "HarmonyKSP (Breaking Ground facultatif)", toTop: 'Haut de page',
+    noDeps: "Obligatoire : HarmonyKSP<br>Facultatif : Breaking Ground", toTop: 'Haut de page',
     privacy: 'Les visites sont comptées de façon anonyme avec GoatCounter : sans cookies ni données personnelles.',
   },
   es: {
@@ -363,7 +363,7 @@ const T = {
     tiles: ['Buscar y limpiar naves', 'Nodos y autopilotos', 'Cuenta atrás de ventanas', 'Delta-v paso a paso', 'Contratos aceptados a mano', 'Todos los cuerpos de tu juego'],
     details: 'Sobre el mod',
     facts: ['Licencia', 'Versión del juego', 'Autor', 'Versión del mod', 'Código fuente', 'Idiomas', 'Apoyar el mod', 'Dependencias'],
-    noDeps: "HarmonyKSP (Breaking Ground opcional)", toTop: 'Volver arriba',
+    noDeps: "Obligatorio: HarmonyKSP<br>Opcional: Breaking Ground", toTop: 'Volver arriba',
     privacy: 'Las visitas se cuentan de forma anónima con GoatCounter: sin cookies ni datos personales.',
   },
   it: {
@@ -419,7 +419,7 @@ const T = {
     tiles: ['Trova e ripulisci i veicoli', 'Nodi e autopiloti', 'Conto alla rovescia', 'Delta-v passo per passo', 'Contratti accettati a portata', 'Tutti i corpi del tuo gioco'],
     details: 'Info sulla mod',
     facts: ['Licenza', 'Versione del gioco', 'Autore', 'Versione della mod', 'Codice sorgente', 'Lingue', 'Sostieni la mod', 'Dipendenze'],
-    noDeps: "HarmonyKSP (Breaking Ground facoltativo)", toTop: 'Torna su',
+    noDeps: "Obbligatorio: HarmonyKSP<br>Facoltativo: Breaking Ground", toTop: 'Torna su',
     privacy: 'Le visite sono contate in forma anonima con GoatCounter: senza cookie e senza dati personali.',
   },
   pt: {
@@ -475,7 +475,7 @@ const T = {
     tiles: ['Buscar e limpar naves', 'Nós e autopilotos', 'Contagem das janelas', 'Delta-v passo a passo', 'Contratos aceitos à mão', 'Todos os corpos do seu jogo'],
     details: 'Sobre o mod',
     facts: ['Licença', 'Versão do jogo', 'Autor', 'Versão do mod', 'Código-fonte', 'Idiomas', 'Apoiar o mod', 'Dependências'],
-    noDeps: "HarmonyKSP (Breaking Ground opcional)", toTop: 'Voltar ao topo',
+    noDeps: "Obrigatório: HarmonyKSP<br>Opcional: Breaking Ground", toTop: 'Voltar ao topo',
     privacy: 'As visitas são contadas de forma anônima com o GoatCounter: sem cookies e sem dados pessoais.',
   },
   ja: {
@@ -531,7 +531,7 @@ const T = {
     tiles: ['機体の検索と整理', 'ノードと自動操縦', 'ウィンドウまでの時間', 'Δv を段階ごとに', '受注中の契約を一覧', 'ゲーム内の全天体'],
     details: 'MOD 情報',
     facts: ['ライセンス', 'ゲームのバージョン', '作者', 'MOD のバージョン', 'ソースコード', '対応言語数', 'MOD を応援', '依存関係'],
-    noDeps: "HarmonyKSP (Breaking Ground は任意)", toTop: 'ページ上部へ',
+    noDeps: "必須: HarmonyKSP<br>任意: Breaking Ground", toTop: 'ページ上部へ',
     privacy: '訪問数は GoatCounter で匿名に集計しています。Cookie も個人情報も使いません。',
   },
   zh: {
@@ -587,7 +587,7 @@ const T = {
     tiles: ['查找和清理载具', '节点与自动驾驶', '发射窗口倒计时', '逐步估算 Δv', '随时查看已接合同', '游戏中的所有天体'],
     details: '模组信息',
     facts: ['许可证', '游戏版本', '作者', '模组版本', '源代码', '语言数量', '支持模组', '依赖'],
-    noDeps: "HarmonyKSP (Breaking Ground 可选)", toTop: '回到顶部',
+    noDeps: "必需：HarmonyKSP<br>可选：Breaking Ground", toTop: '回到顶部',
     privacy: '访问量通过 GoatCounter 匿名统计：不使用 Cookie，也不收集个人信息。',
   },
 };
