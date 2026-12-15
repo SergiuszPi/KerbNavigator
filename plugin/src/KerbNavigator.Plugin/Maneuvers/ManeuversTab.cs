@@ -575,6 +575,8 @@ namespace KerbNavigator.Maneuvers
                 Host != null && Host.WindowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)));
             _heliPage.Pick(Shown && HeliShown && !_help.Open && !Compact,
                 Host != null && Host.WindowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)));
+            _planePage.Pick(Shown && PlaneShown && !_help.Open && !Compact,
+                Host != null && Host.WindowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)));
             _roverPage.Pick(Shown && RoverShown && !_help.Open && !Compact,
                 Host != null && Host.WindowRect.Contains(new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y)));
             RunExecutor();
@@ -3364,6 +3366,11 @@ namespace KerbNavigator.Maneuvers
                 _heliPage.DrawOverlay(_styles, 0.55f * Host.WindowWidth);
                 return;
             }
+            if (PlaneShown)
+            {
+                _planePage.DrawOverlay(_styles, 0.55f * Host.WindowWidth);
+                return;
+            }
             _roverPage.DrawOverlay(_styles, 0.55f * Host.WindowWidth);
         }
 
@@ -3571,6 +3578,11 @@ namespace KerbNavigator.Maneuvers
         private bool HeliShown
         {
             get { return _page == Page.Transport && _vehicle == Vehicle.Helicopter; }
+        }
+
+        private bool PlaneShown
+        {
+            get { return _page == Page.Transport && _vehicle == Vehicle.Plane; }
         }
 
         private bool RoverShown

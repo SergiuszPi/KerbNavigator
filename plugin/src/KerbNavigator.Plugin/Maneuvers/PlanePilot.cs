@@ -23,7 +23,8 @@ namespace KerbNavigator.Maneuvers
         private readonly AttitudeHold _torque = new AttitudeHold();
         private PlaneFlight _flight;
         private Vessel _vessel;
-        private bool _sas, _gearUp;
+        private bool _sas, _gearUp, _gearDown, _brakes;
+        private PlaneRunway _runway;
         private double _logAt, _engineAt;
         private float _throttle;
 
@@ -83,6 +84,12 @@ namespace KerbNavigator.Maneuvers
             }
             // Курс до отрыва - полосы, его пилот берёт сам; заданный - после набора безопасной высоты.
             PlaneState state = Read(vessel);
+            // Полоса, на которую «Сесть» вернёт без щелчков (2026-12-15): порог - где стоял самолёт, курс - куда смотрел нос.
+            CelestialBody body = vessel.mainBody;
+            Home = body.pqsController != null
+                ? new PlaneRunway(body, vessel.latitude, vessel.longitude,
+                    body.Radius + body.TerrainAltitude(vessel.latitude, vessel.longitude, !body.ocean), state.Heading)
+                : null;
             Begin(vessel, PlaneFlight.TakeOff(altitude, heading ?? state.Heading, speed));
             vessel.ActionGroups.SetGroup(KSPActionGroup.Brakes, false);
             Log(string.Format(CultureInfo.InvariantCulture,
@@ -111,6 +118,11 @@ namespace KerbNavigator.Maneuvers
             {
                 Begin(vessel, PlaneFlight.Hold(toAltitude, toHeading, toSpeed, vessel.ctrlState.mainThrottle));
             }
+            else if (_flight.Stage == PlaneStage.Land)
+            {
+                // «Держать» во время посадки - отказ от неё: уход вверх на заданные значения.
+                _flight = PlaneFlight.Hold(toAltitude, toHeading, toSpeed, _throttle);
+            }
             else
             {
                 _flight.Set(toAltitude, toHeading, toSpeed);
@@ -120,12 +132,85 @@ namespace KerbNavigator.Maneuvers
             return null;
         }
 
+        /// <summary>
+        /// Посадка на полосу (2026-12-15): начать в воздухе откуда угодно, самолёт сам выйдет на ось, снизится по глиссаде,
+        /// выровняет, сядет и остановится. Ключ строки, почему нельзя, или <c>null</c>.
+        /// </summary>
+        public string Land(PlaneRunway runway, double speed)
+        {
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            if (vessel == null || vessel.LandedOrSplashed)
+            {
+                return "planeLandOnGround";
+            }
+            if (runway == null || runway.Body != vessel.mainBody)
+            {
+                return "planeNoRunway";
+            }
+            if (runway.Length < PlaneRunway.LeastLength)
+            {
+                return "planeRunwayShort";
+            }
+            if (Jets(vessel).Count == 0)
+            {
+                return "planeNoJets";
+            }
+            PlaneFlight flight = PlaneFlight.Land(runway.Heading, speed, _flight != null ? _throttle : vessel.ctrlState.mainThrottle);
+            _runway = runway;
+            if (_flight == null)
+            {
+                Begin(vessel, flight);
+            }
+            else
+            {
+                _flight = flight;
+            }
+            double along, across, height;
+            runway.Locate(vessel, out along, out across, out height);
+            Log(string.Format(CultureInfo.InvariantCulture,
+                "посадка: полоса курс {0:0.0}°, длина {1:0} м, порог {2:0.0000}° {3:0.0000}°; скорость захода {4:0} м/с; сейчас {5:0} м от порога, {6:0} м вбок, {7:0} м над ним",
+                runway.Heading, runway.Length, runway.ThresholdLatitude, runway.ThresholdLongitude, speed, along, across, height));
+            return null;
+        }
+
+        /// <summary>Полоса, с которой взлетел автопилот в этой игре; <c>null</c> - не взлетал.</summary>
+        public PlaneRunway Home { get; private set; }
+
+        /// <summary>Сцена сменилась: полоса взлёта относилась к прежнему аппарату.</summary>
+        public void ForgetHome()
+        {
+            Home = null;
+        }
+
+        /// <summary>Фаза посадки, если идёт; иначе <c>null</c>.</summary>
+        public LandPhase? Phase
+        {
+            get { return _flight != null && _flight.Stage == PlaneStage.Land ? _flight.Phase : (LandPhase?)null; }
+        }
+
+        /// <summary>Вдоль полосы от порога («-» до него), вбок, над порогом - для строки состояния, м.</summary>
+        public double Along { get; private set; }
+
+        public double Across { get; private set; }
+
+        public double Above { get; private set; }
+
+        public double ApproachSpeed
+        {
+            get { return _flight != null ? _flight.TargetSpeed : 0.0; }
+        }
+
+        public double RunwayHeading
+        {
+            get { return _flight != null ? _flight.TargetHeading : 0.0; }
+        }
+
         private void Begin(Vessel vessel, PlaneFlight flight)
         {
             _flight = flight;
             _vessel = vessel;
             _torque.Reset();
-            _gearUp = false;
+            _gearUp = _gearDown = _brakes = false;
             _logAt = _engineAt = double.NegativeInfinity;
             _throttle = vessel.ctrlState.mainThrottle;
             _sas = vessel.ActionGroups[KSPActionGroup.SAS];
@@ -149,6 +234,10 @@ namespace KerbNavigator.Maneuvers
             else if (_flight != null && _flight.Stage == PlaneStage.Aborted)
             {
                 Release("planeAborted", "разбег прекращён: увело с курса полосы");
+            }
+            else if (_flight != null && _flight.Stage == PlaneStage.Landed)
+            {
+                Release("planeLanded", "сел и остановился");
             }
         }
 
@@ -197,6 +286,17 @@ namespace KerbNavigator.Maneuvers
             {
                 Relight();
             }
+            if (_flight.Stage == PlaneStage.Land && _runway != null)
+            {
+                double along, across, height;
+                _runway.Locate(_vessel, out along, out across, out height);
+                plane.RunwayAlong = along;
+                plane.RunwayAcross = across;
+                plane.RunwayHeight = height;
+                Along = along;
+                Across = across;
+                Above = height;
+            }
             PlaneCommand command = _flight.Step(plane, TimeWarp.fixedDeltaTime);
             if (_flight.Stage == PlaneStage.Aborted)
             {
@@ -218,7 +318,8 @@ namespace KerbNavigator.Maneuvers
             _throttle = (float)command.Throttle;
             state.mainThrottle = _throttle;
             FlightInputHandler.state.mainThrottle = _throttle;
-            if (_flight.Stage == PlaneStage.Roll && !Manual(state.wheelSteer, state.wheelSteerTrim))
+            bool onWheels = _flight.Stage == PlaneStage.Roll || _flight.Stage == PlaneStage.Land && _flight.Phase == LandPhase.Rollout;
+            if (onWheels && !Manual(state.wheelSteer, state.wheelSteerTrim))
             {
                 // У игры «+» - влево (RoverPilot).
                 state.wheelSteer = (float)-command.Steer - state.wheelSteerTrim;
@@ -226,8 +327,22 @@ namespace KerbNavigator.Maneuvers
             if (command.GearUp && !_gearUp)
             {
                 _gearUp = true;
+                _gearDown = false;
                 _vessel.ActionGroups.SetGroup(KSPActionGroup.Gear, false);
                 Log("шасси убрано");
+            }
+            if (command.GearDown && !_gearDown)
+            {
+                _gearDown = true;
+                _gearUp = false;
+                _vessel.ActionGroups.SetGroup(KSPActionGroup.Gear, true);
+                Log("шасси выпущено");
+            }
+            if (command.Brake != _brakes)
+            {
+                _brakes = command.Brake;
+                _vessel.ActionGroups.SetGroup(KSPActionGroup.Brakes, _brakes);
+                Log(_brakes ? "тормоза включены" : "тормоза отпущены");
             }
             Write(plane, command);
         }
@@ -353,7 +468,11 @@ namespace KerbNavigator.Maneuvers
                 + "по силам {15:0.00} {16:0.00} {17:0.00}; рули {18:0.00} {19:0.00} {20:0.00}, газ {21:0.00}, колесо {22:0.00}; двигатели{23}",
                 _flight.Stage, s.Speed, s.Altitude, s.Radar, s.Climb, _flight.WantClimb, s.Attack, s.Slip, s.Pitch, s.Bank,
                 _flight.WantBank, s.Heading, s.RollRate, s.PitchRate, s.YawRate, s.RollAccel, s.PitchAccel, s.YawAccel,
-                c.Roll, c.Pitch, c.Yaw, c.Throttle, c.Steer, Describe(Jets(_vessel))));
+                c.Roll, c.Pitch, c.Yaw, c.Throttle, c.Steer, Describe(Jets(_vessel)))
+                + (_flight.Stage == PlaneStage.Land
+                    ? string.Format(CultureInfo.InvariantCulture, "; посадка {0}: от порога {1:0} вбок {2:0} над порогом {3:0}, глиссада {4:0}",
+                        _flight.Phase, s.RunwayAlong, s.RunwayAcross, s.RunwayHeight, _flight.GlideHeight)
+                    : string.Empty));
         }
 
         private static void Log(string message)

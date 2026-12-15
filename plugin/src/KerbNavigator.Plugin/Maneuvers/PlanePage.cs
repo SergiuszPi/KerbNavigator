@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using KerbNavigator.Domain.Maneuvers;
 using KerbNavigator.Ui;
@@ -24,6 +25,14 @@ namespace KerbNavigator.Maneuvers
         private string _altitude = "1000";
         private string _heading = string.Empty;
         private string _speed = "150";
+        private string _approach = "90";
+
+        // 2026-12-15: полоса - два щелчка по земле в виде полёта (порог и дальний конец), как точки у ровера.
+        private readonly GroundPicker _ground = new GroundPicker("самолёт");
+        private readonly List<SurfaceHit> _marks = new List<SurfaceHit>();
+        private readonly List<RoverPoint> _markPoints = new List<RoverPoint>();
+        private PlaneRunway _runway;
+        private bool _pendingPick, _pendingLand, _canGround;
         private bool _pendingHold;
         private string _message;
         private string _status;
@@ -85,6 +94,14 @@ namespace KerbNavigator.Maneuvers
                 _status = null;
                 return;
             }
+            LandPhase? phase = _pilot.Phase;
+            if (phase != null)
+            {
+                _settings = string.Format(CultureInfo.InvariantCulture, T("planeLandSettings"), _pilot.RunwayHeading, _pilot.ApproachSpeed);
+                _status = string.Format(CultureInfo.InvariantCulture, T("planeLandStatus"), T("planePhase" + phase.Value),
+                    -_pilot.Along, _pilot.Above, _pilot.Speed);
+                return;
+            }
             _settings = string.Format(CultureInfo.InvariantCulture, T("planeSettings"), _pilot.TargetAltitude,
                 _pilot.TargetHeading, _pilot.TargetSpeed);
             _status = _pilot.Stage == PlaneStage.Roll
@@ -96,13 +113,69 @@ namespace KerbNavigator.Maneuvers
         {
             _pilot.Stop();
             _buttons.Forget();
-            _pendingHold = false;
+            _pendingHold = _pendingPick = _pendingLand = false;
             _message = null;
+            _ground.Reset();
+            _marks.Clear();
+            _markPoints.Clear();
+            _runway = null;
+            _pilot.ForgetHome();
+        }
+
+        /// <summary>Выбор полосы щелчками по земле - каждый кадр, при любом состоянии окна.</summary>
+        public void Pick(bool shown, bool overWindow)
+        {
+            _ground.Step(shown, overWindow);
+        }
+
+        /// <summary>Поверх вида полёта: крестики у меток полосы и подсказка у курсора. Только читает.</summary>
+        public void DrawOverlay(WindowStyles styles, float tipWidth)
+        {
+            _ground.DrawOverlay(styles, tipWidth, _markPoints);
+        }
+
+        /// <summary>Что щёлкнули по земле: две метки - полоса; третий щелчок начинает полосу заново.</summary>
+        private void TakeMarks()
+        {
+            List<SurfaceHit> clicked = _ground.Take();
+            if (clicked == null)
+            {
+                return;
+            }
+            foreach (SurfaceHit hit in clicked)
+            {
+                if (_marks.Count >= 2)
+                {
+                    _marks.Clear();
+                    _markPoints.Clear();
+                }
+                _marks.Add(hit);
+                _markPoints.Add(new RoverPoint(hit.Latitude, hit.Longitude));
+            }
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            _runway = _marks.Count == 2 && vessel != null ? new PlaneRunway(vessel.mainBody, _marks[0], _marks[1]) : null;
+            _message = null;
+            if (_marks.Count == 2 && _ground.Active)
+            {
+                _ground.Toggle();
+            }
         }
 
         /// <summary>Окно на экране: намерения; <paramref name="busy"/> - ключ «сначала остановите».</summary>
         public void Update(string busy)
         {
+            _canGround = GroundPicker.CanPick;
+            if (_pendingPick)
+            {
+                _pendingPick = false;
+                _ground.Toggle();
+            }
+            TakeMarks();
+            if (_pendingLand)
+            {
+                _pendingLand = false;
+                ApplyLanding(busy);
+            }
             if (_pendingHold)
             {
                 _pendingHold = false;
@@ -111,6 +184,39 @@ namespace KerbNavigator.Maneuvers
             if (_buttons.TakeStart(Underway))
             {
                 Apply(busy, true);
+            }
+        }
+
+        /// <summary>Своя полоса (два щелчка), а если не задана - откуда взлетели в этом сеансе на этом теле.</summary>
+        private PlaneRunway Runway()
+        {
+            if (_runway != null)
+            {
+                return _runway;
+            }
+            PlaneRunway home = _pilot.Home;
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            return home != null && vessel != null && home.Body == vessel.mainBody ? home : null;
+        }
+
+        private void ApplyLanding(string busy)
+        {
+            double? speed;
+            if (busy != null)
+            {
+                _message = busy;
+            }
+            else if (Runway() == null)
+            {
+                _message = "planeNoRunway";
+            }
+            else if (!Field(_approach, LowestSpeed, HighestSpeed, out speed) || speed == null)
+            {
+                _message = "planeBadValue";
+            }
+            else
+            {
+                _message = _pilot.Land(Runway(), speed.Value);
             }
         }
 
@@ -194,6 +300,8 @@ namespace KerbNavigator.Maneuvers
             ManeuversTab.DrawClose(styles, host);
             GUILayout.EndHorizontal();
 
+            DrawLanding(width, styles, unit);
+
             if (_message != null)
             {
                 GUILayout.Label(T(_message), styles.MutedLabel, GUILayout.Width(width));
@@ -203,6 +311,34 @@ namespace KerbNavigator.Maneuvers
             {
                 GUILayout.Label(line, styles.MutedLabel, GUILayout.Width(width));
             }
+        }
+
+        /// <summary>Посадка: полоса двумя щелчками по земле, скорость захода, «Сесть».</summary>
+        private void DrawLanding(float width, WindowStyles styles, string unit)
+        {
+            styles.DrawSeparator();
+            GUILayout.Label(T("planeLandNote"), styles.MutedLabel, GUILayout.Width(width));
+            _approach = ManeuversTab.DrawField(styles, "planeApproach", T("planeApproach"), _approach, unit, width);
+            bool was = GUI.enabled;
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUI.enabled = was && (_canGround || _ground.Active);
+            if (GUILayout.Button(_ground.Active ? T("rvrGroundDone") : T("planeRunwayPick"), styles.Button))
+            {
+                _pendingPick = true;
+            }
+            GUI.enabled = was;
+            if (GUILayout.Button(T("planeLand"), styles.Button))
+            {
+                _pendingLand = true;
+            }
+            GUILayout.EndHorizontal();
+            PlaneRunway shown = Runway();
+            string runway = shown != null && _runway == null
+                ? string.Format(CultureInfo.InvariantCulture, T("planeRunwayHome"), shown.Heading)
+                : _runway != null
+                ? string.Format(CultureInfo.InvariantCulture, T("planeRunwaySet"), _runway.Heading, _runway.Length)
+                : T(_marks.Count == 1 ? "planeRunwayOne" : "planeRunwayNone");
+            GUILayout.Label(runway, styles.MutedLabel, GUILayout.Width(width));
         }
 
         private static string T(string key)

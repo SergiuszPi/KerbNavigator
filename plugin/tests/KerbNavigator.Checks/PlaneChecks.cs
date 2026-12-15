@@ -27,6 +27,12 @@ namespace KerbNavigator.Checks
             CheckFlight("слабая тяга", new Plane { Control = 2.0, Stiff = 3.0, Damp = 2.0, Thrust = 3.0, Top = 200.0 });
             CheckPull("тянет влево", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0, Pull = -0.035 });
             CheckPull("тянет вправо, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0, Pull = 0.03 });
+            CheckLanding("посадка прямо, лёгкий", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 }, -14000.0, 0.0, 800.0, 90.0);
+            CheckLanding("посадка сбоку, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 }, -12000.0, 1500.0, 600.0, 90.0);
+            CheckLanding("посадка под углом, вертлявый", new Plane { Control = 8.0, Stiff = 10.0, Damp = 4.0, Thrust = 12.0, Top = 400.0 }, -10000.0, -800.0, 500.0, 60.0);
+            CheckLanding("посадка с пролётом полосы, слабая тяга", new Plane { Control = 2.0, Stiff = 3.0, Damp = 2.0, Thrust = 3.0, Top = 200.0 }, 3000.0, 400.0, 500.0, 90.0);
+            CheckLanding("посадка сверху, лёгкий", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 }, -9000.0, 300.0, 1500.0, 90.0);
+            CheckLanding("уход со второго круга, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 }, -3200.0, 1500.0, 250.0, 90.0, true);
             CheckAbort();
             CheckTurn();
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -48,7 +54,24 @@ namespace KerbNavigator.Checks
             public double Speed, Altitude, Heading = 90.0, Bank, Climb, Attack, Slip;
             public double P, Q, R, Spool, Ground = 70.0;
             public bool Landed = true;
+
+            /// <summary>
+            /// Положение на местности от порога полосы, м (восток, север), и курс полосы: посадка. Касание земли - когда центр масс
+            /// ниже 2 м над ней, а скорость вниз; <see cref="Sink"/> - с какой вертикальной скоростью коснулись, м/с.
+            /// </summary>
+            public double East, North, Runway = 90.0, Sink, TouchAlong, TouchAcross;
+            public bool Touched;
             private double _roll, _pitch, _yaw;
+
+            public double Along
+            {
+                get { return East * Math.Sin(Runway * Deg) + North * Math.Cos(Runway * Deg); }
+            }
+
+            public double Across
+            {
+                get { return East * Math.Cos(Runway * Deg) - North * Math.Sin(Runway * Deg); }
+            }
 
             private double Pressure
             {
@@ -77,6 +100,9 @@ namespace KerbNavigator.Checks
                     YawAccel = authority * 0.5,
                     Landed = Landed,
                     Gravity = G,
+                    RunwayAlong = Along,
+                    RunwayAcross = Across,
+                    RunwayHeight = Altitude - Ground,
                 };
             }
 
@@ -114,8 +140,10 @@ namespace KerbNavigator.Checks
                         Q = Math.Max(Q, 0.0);
                     }
                     Climb = 0.0;
-                    Speed = Math.Max(0.0, Speed + (Thrust * Spool - drag - (command.Throttle > 0.0 ? 0.2 : 3.0)) * dt);
+                    Speed = Math.Max(0.0, Speed + (Thrust * Spool - drag - (command.Brake ? 5.0 : command.Throttle > 0.0 ? 0.2 : 1.0)) * dt);
                     Heading = (Heading + R / Deg * dt + 360.0) % 360.0;
+                    East += Speed * Math.Sin(Heading * Deg) * dt;
+                    North += Speed * Math.Cos(Heading * Deg) * dt;
                     Landed = !(load > 1.02);
                     return;
                 }
@@ -130,6 +158,24 @@ namespace KerbNavigator.Checks
                 Heading = (Heading + turnRate / Deg * dt + 360.0) % 360.0;
                 Speed += (Thrust * Spool - drag - G * Math.Sin(climb)) * dt;
                 Altitude += Speed * Math.Sin(climb) * dt;
+                East += Speed * Math.Cos(climb) * Math.Sin(Heading * Deg) * dt;
+                North += Speed * Math.Cos(climb) * Math.Cos(Heading * Deg) * dt;
+                if (Altitude - Ground <= 2.0 && Climb < 0.0)
+                {
+                    // Касание: колёса на земле, вертикальная скорость гасится.
+                    if (!Touched)
+                    {
+                        Touched = true;
+                        Sink = -Speed * Math.Sin(climb);
+                        TouchAlong = Along;
+                        TouchAcross = Across;
+                    }
+                    Altitude = Ground + 2.0;
+                    Climb = 0.0;
+                    Landed = true;
+                    Bank = 0.0;
+                    P = 0.0;
+                }
             }
         }
 
@@ -221,6 +267,59 @@ namespace KerbNavigator.Checks
         }
 
         /// <summary>Нос увело с полосы - разбег прекращён, а не продолжен по траве.</summary>
+        /// <summary>
+        /// Посадка (2026-12-15): откуда ни начать в воздухе, самолёт выходит на ось полосы, идёт по глиссаде, выравнивается и
+        /// останавливается на полосе. Полоса - на восток от порога, земля на 70 м.
+        /// </summary>
+        private static void CheckLanding(string name, Plane plane, double along, double across, double height, double heading,
+            bool wantGoAround = false)
+        {
+            plane.Landed = false;
+            plane.Runway = 90.0;
+            plane.East = along;
+            plane.North = -across;
+            plane.Altitude = plane.Ground + height;
+            plane.Speed = 150.0;
+            plane.Heading = heading;
+            plane.Attack = 1.8;
+            plane.Spool = 0.5;
+            PlaneFlight flight = PlaneFlight.Land(90.0, 90.0, 0.5);
+            double maxAttack = 0.0, offAxis = 0.0, lowest = double.MaxValue, gearAt = double.NaN;
+            bool goAround = false;
+            double t = 0.0;
+            for (; t < 900.0 && flight.Stage == PlaneStage.Land; t += Step)
+            {
+                PlaneState state = plane.State();
+                PlaneCommand command = flight.Step(state, Step);
+                plane.Move(command, Step);
+                maxAttack = Math.Max(maxAttack, plane.Attack);
+                goAround = goAround || flight.Phase == LandPhase.GoAround;
+                if (command.GearDown && double.IsNaN(gearAt))
+                {
+                    gearAt = plane.Along;
+                }
+                if (plane.Touched)
+                {
+                    offAxis = Math.Max(offAxis, Math.Abs(plane.Across));
+                }
+                else
+                {
+                    lowest = Math.Min(lowest, plane.Altitude - plane.Ground);
+                }
+            }
+            True(name + ": сел и остановился за " + t.ToString("0") + " с", flight.Stage == PlaneStage.Landed && plane.Landed);
+            True(name + ": касание не жёстче 3 м/с (было " + plane.Sink.ToString("0.0") + ")", plane.Touched && plane.Sink < 3.0);
+            True(name + ": коснулся в " + plane.TouchAlong.ToString("0") + " м за порогом, а надо 0-1500",
+                plane.TouchAlong > 0.0 && plane.TouchAlong < 1500.0);
+            True(name + ": на касании не дальше 15 м от оси (было " + plane.TouchAcross.ToString("0.0") + ")",
+                Math.Abs(plane.TouchAcross) < 15.0);
+            True(name + ": на пробеге не дальше 20 м от оси (было " + offAxis.ToString("0.0") + ")", offAxis < 20.0);
+            True(name + ": остановился в " + plane.Along.ToString("0") + " м за порогом, до 2500", plane.Along < 2500.0);
+            True(name + ": угол атаки до 16° (был " + maxAttack.ToString("0.0") + ")", maxAttack < 16.0);
+            True(name + ": шасси выпущены до порога за " + (-gearAt).ToString("0") + " м", gearAt < -1000.0);
+            True(name + (wantGoAround ? ": ушёл на второй круг" : ": обошёлся без второго круга"), goAround == wantGoAround);
+        }
+
         private static void CheckAbort()
         {
             PlaneFlight flight = PlaneFlight.TakeOff(1000.0, 90.0, 150.0);

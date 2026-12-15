@@ -14,6 +14,12 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Разбег не вышел: автопилот прекращён.</summary>
         Aborted,
+
+        /// <summary>Посадка (2026-12-15): заход на полосу, выравнивание и пробег, см. <see cref="PlaneFlight.Phase"/>.</summary>
+        Land,
+
+        /// <summary>Сел и остановился: автопилот своё сделал.</summary>
+        Landed,
     }
 
     /// <summary>Что мост знает о самолёте на этом шаге. Углы - градусы, скорости вращения - рад/с.</summary>
@@ -44,6 +50,12 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Тяжесть здесь, м/с².</summary>
         public double Gravity;
+
+        /// <summary>
+        /// Место относительно полосы (только при посадке): вдоль неё от порога (до порога «-»), вправо от оси (вправо «+») и
+        /// высота над уровнем порога, м.
+        /// </summary>
+        public double RunwayAlong, RunwayAcross, RunwayHeight;
     }
 
     /// <summary>Что отдать игре: входы -1…1 («+» - крен вправо, нос вверх, нос вправо), газ 0…1.</summary>
@@ -56,6 +68,12 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Шасси пора убрать.</summary>
         public bool GearUp;
+
+        /// <summary>Шасси пора выпустить (посадка).</summary>
+        public bool GearDown;
+
+        /// <summary>Тормоза колёс нужны (пробег).</summary>
+        public bool Brake;
     }
 
     /// <summary>
@@ -69,7 +87,7 @@ namespace KerbNavigator.Domain.Maneuvers
     /// поворот без скольжения и тангаж по перегрузке; воздух к тому же всё время возвращает нос к скорости.
     /// </para>
     /// </summary>
-    public sealed class PlaneFlight
+    public sealed partial class PlaneFlight
     {
         /// <summary>Нос поднимают с этой скорости, м/с.</summary>
         public const double RotateSpeed = 55.0;
@@ -189,6 +207,14 @@ namespace KerbNavigator.Domain.Maneuvers
             {
                 return command;
             }
+            if (Stage == PlaneStage.Land)
+            {
+                return Approach(s, dt);
+            }
+            if (Stage == PlaneStage.Landed)
+            {
+                return new PlaneCommand { Brake = true };
+            }
             return Stage == PlaneStage.Roll ? Roll(s, dt) : Fly(s, dt);
         }
 
@@ -232,15 +258,21 @@ namespace KerbNavigator.Domain.Maneuvers
             // прежний закон (доля ошибки курса, на скорости ещё и поделённая) давал колесу 0,1: самолёт съехал с полосы.
             // Теперь нужная скорость рыскания по ошибке курса, а недостачу и постоянный увод копит накопитель колеса;
             // руль - тем же регулятором скоростей вращения, что в воздухе.
+            Steer(ref command, s, off, dt);
+            return command;
+        }
+
+        /// <summary>Курс на земле: колесо и руль направления держат нос на оси полосы (разбег и пробег).</summary>
+        private void Steer(ref PlaneCommand command, PlaneState s, double off, double dt)
+        {
             double wantYaw = Clamp(off * Deg * 0.4, -0.15, 0.15);
             double yawError = wantYaw - s.YawRate;
             _steerTrim = Clamp(_steerTrim + yawError * SteerTrimGain * dt, -1.0, 1.0);
             command.Steer = Clamp(yawError * SteerGain + _steerTrim, -1.0, 1.0);
             command.Yaw = Axis(ref _yawTrim, wantYaw, s.YawRate, s.YawAccel, dt);
-            return command;
         }
 
-        private PlaneCommand Fly(PlaneState s, double dt)
+        private PlaneCommand Fly(PlaneState s, double dt, double? course = null)
         {
             double speed = Math.Max(s.Speed, 30.0);
             double g = s.Gravity > 0.0 ? s.Gravity : 9.81;
@@ -261,15 +293,36 @@ namespace KerbNavigator.Domain.Maneuvers
             {
                 climb = Math.Min(climb, Math.Max(3.0, MaxClimb - (TargetSpeed - s.Speed) * SpeedForClimb));
             }
-            climb = Clamp(climb, (double.IsNaN(_climbWas) ? s.Climb : _climbWas) - ClimbSlew * dt, (double.IsNaN(_climbWas) ? s.Climb : _climbWas) + ClimbSlew * dt);
-            _climbWas = climb;
-            WantClimb = climb;
+            climb = Slew(climb, s, dt, ClimbSlew);
 
-            double heading = s.Radar < SafeHeight && !double.IsNaN(_runway) ? _runway : TargetHeading;
+            double heading = course ?? (s.Radar < SafeHeight && !double.IsNaN(_runway) ? _runway : TargetHeading);
             if (s.Radar >= SafeHeight)
             {
                 _runway = double.NaN;
             }
+            PlaneCommand command = Control(s, dt, climb, heading);
+            _gearUp = _gearUp || _airborne && s.Radar > GearHeight && s.Climb > 0.0;
+            command.GearUp = _gearUp;
+            return command;
+        }
+
+        /// <summary>Нужный наклон траектории меняется не быстрее <paramref name="rate"/> °/с.</summary>
+        private double Slew(double climb, PlaneState s, double dt, double rate)
+        {
+            double was = double.IsNaN(_climbWas) ? s.Climb : _climbWas;
+            _climbWas = Clamp(climb, was - rate * dt, was + rate * dt);
+            return _climbWas;
+        }
+
+        /// <summary>
+        /// Рули и газ по нужным наклону траектории и курсу: общее для набора высоты и захода на посадку. Газ - по
+        /// <see cref="TargetSpeed"/>.
+        /// </summary>
+        private PlaneCommand Control(PlaneState s, double dt, double climb, double heading)
+        {
+            double speed = Math.Max(s.Speed, 30.0);
+            double g = s.Gravity > 0.0 ? s.Gravity : 9.81;
+            WantClimb = climb;
             double turn = Clamp(Turn(s.Heading, heading) * TurnGain, -MaxTurnRate, MaxTurnRate);
             double most = Clamp((s.Radar - 20.0) * 0.4, 5.0, MaxBank);
             WantBank = Clamp(Math.Atan(speed * turn * Deg / g) / Deg, -most, most);
@@ -294,8 +347,6 @@ namespace KerbNavigator.Domain.Maneuvers
                 Yaw = Axis(ref _yawTrim, yawRate, s.YawRate, s.YawAccel, dt),
                 Throttle = Throttle(s, dt),
             };
-            _gearUp = _gearUp || _airborne && s.Radar > GearHeight && s.Climb > 0.0;
-            command.GearUp = _gearUp;
             return command;
         }
 

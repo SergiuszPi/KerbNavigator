@@ -1,0 +1,172 @@
+using System;
+
+namespace KerbNavigator.Domain.Maneuvers
+{
+    /// <summary>Что самолёт делает на посадке (<see cref="PlaneStage.Land"/>).</summary>
+    public enum LandPhase
+    {
+        /// <summary>Выход на ось полосы: лететь к точке на её продолжении в <see cref="PlaneFlight.FinalDistance"/> до порога.</summary>
+        Join,
+
+        /// <summary>Глиссада: курс на ось, наклон траектории по глиссаде, у земли - выравнивание.</summary>
+        Final,
+
+        /// <summary>Уход на второй круг: набор вдоль полосы с убранными шасси, потом снова <see cref="Join"/>.</summary>
+        GoAround,
+
+        /// <summary>Колёса на полосе: газ в ноль, нос на землю, тормоза, ось полосы.</summary>
+        Rollout,
+    }
+
+    /// <summary>
+    /// Посадка самолёта (2026-12-15): заход по прямой на полосу, глиссада 4°, выравнивание у земли, пробег. Положение
+    /// относительно полосы приходит из моста в <see cref="PlaneState.RunwayAlong"/>, <see cref="PlaneState.RunwayAcross"/>
+    /// и <see cref="PlaneState.RunwayHeight"/>; курс полосы - <see cref="PlaneFlight.TargetHeading"/>, скорость захода -
+    /// <see cref="PlaneFlight.TargetSpeed"/> на глиссаде. Рули и газ - тот же регулятор, что и в полёте по высоте.
+    /// </summary>
+    public sealed partial class PlaneFlight
+    {
+        /// <summary>Угол глиссады, °.</summary>
+        public const double GlideAngle = 4.0;
+
+        /// <summary>Точка выхода на ось: столько метров до порога, м.</summary>
+        public const double FinalDistance = 8000.0;
+
+        /// <summary>Выход на ось: летим к точке на её продолжении за столько метров до порога, м. Дальше точки выхода разворот
+        /// на 180° (радиус около 2,3 км при 115 м/с) кончается уже на оси или рядом, и дальше ведёт глиссада.</summary>
+        public const double JoinDistance = 13000.0;
+
+        /// <summary>Куда целимся сесть: столько метров за порогом, м.</summary>
+        public const double AimPoint = 300.0;
+
+        /// <summary>Ниже этой высоты центра масс над землёй начинается выравнивание, м.</summary>
+        public const double FlareHeight = 25.0;
+
+        /// <summary>Шасси выпускают, когда до порога меньше стольких метров, м.</summary>
+        public const double GearDistance = 7000.0;
+
+        private double _approach;
+        private double _glideHeight;
+
+        public LandPhase Phase { get; private set; }
+
+        /// <summary>Высота глиссады над порогом в этом месте, м - для журнала.</summary>
+        public double GlideHeight
+        {
+            get { return _glideHeight; }
+        }
+
+        /// <summary>
+        /// Сесть на полосу с курсом <paramref name="runwayHeading"/>: начать в воздухе, откуда угодно; <paramref name="speed"/> -
+        /// скорость захода, <paramref name="throttle"/> - газ сейчас.
+        /// </summary>
+        public static PlaneFlight Land(double runwayHeading, double speed, double throttle)
+        {
+            var flight = new PlaneFlight(PlaneStage.Land, 0.0, runwayHeading, speed, throttle);
+            flight._approach = speed;
+            flight.Phase = LandPhase.Join;
+            return flight;
+        }
+
+        private PlaneCommand Approach(PlaneState s, double dt)
+        {
+            if (Phase == LandPhase.Rollout)
+            {
+                return Rollout(s, dt);
+            }
+            double x = s.RunwayAlong, y = s.RunwayAcross;
+            double field = s.Altitude - s.RunwayHeight;
+            double along = Turn(s.Heading, TargetHeading);
+            double tan = Math.Tan(GlideAngle * Deg);
+            _glideHeight = (AimPoint - x) * tan;
+
+            if (Phase == LandPhase.GoAround)
+            {
+                TargetAltitude = field + 500.0;
+                TargetSpeed = _approach + 30.0;
+                if (x > 5000.0)
+                {
+                    Phase = LandPhase.Join;
+                }
+                else
+                {
+                    PlaneCommand climb = Fly(s, dt, TargetHeading);
+                    climb.GearUp = s.Radar > GearHeight && s.Climb > 0.0;
+                    return climb;
+                }
+            }
+
+            if (Phase == LandPhase.Join)
+            {
+                // В конус вокруг оси, далеко от порога и носом вдоль полосы - на глиссаду; иначе к точке на оси.
+                double cone = Math.Max(1000.0, -x * 0.5);
+                // Слишком высоко для глиссады (больше 250 м над ней) - не пикировать, а уйти к точке выхода и зайти заново.
+                if (x < -2500.0 && Math.Abs(y) < cone && Math.Abs(along) < 60.0 && s.RunwayHeight < _glideHeight + 250.0)
+                {
+                    Phase = LandPhase.Final;
+                }
+                else
+                {
+                    TargetAltitude = field + (FinalDistance + AimPoint) * tan;
+                    TargetSpeed = _approach + 25.0;
+                    double bearing = Math.Atan2(-y, -JoinDistance - x) / Deg;
+                    return Fly(s, dt, TargetHeading + bearing);
+                }
+            }
+
+            // Глиссада.
+            if (s.Landed)
+            {
+                Phase = LandPhase.Rollout;
+                return Rollout(s, dt);
+            }
+            if (x > 900.0 && s.Radar > 25.0 || x > -400.0 && Math.Abs(y) > 120.0 && s.Radar > 20.0
+                || x > -1500.0 && Math.Abs(along) > 60.0 && s.Radar > 20.0)
+            {
+                Phase = LandPhase.GoAround;
+                return Approach(s, dt);
+            }
+            TargetSpeed = _approach;
+            double cap = Clamp(-x / 1500.0 * 45.0, 10.0, 45.0);
+            double lead = Math.Max(1200.0, Math.Max(s.Speed, 30.0) * 10.0);
+            double heading = TargetHeading + Clamp(Math.Atan2(-y, lead) / Deg, -cap, cap);
+            double excess = s.RunwayHeight - _glideHeight;
+            double path = -GlideAngle + Clamp(-excess * 0.03, -6.0, GlideAngle);
+            bool flare = s.Radar < FlareHeight;
+            if (flare)
+            {
+                double sink = Clamp(s.Radar * 0.2, 0.7, 3.0);
+                path = -Math.Asin(Clamp(sink / Math.Max(s.Speed, 30.0), 0.0, 1.0)) / Deg;
+            }
+            PlaneCommand command = Control(s, dt, Slew(path, s, dt, 3.0), heading);
+            if (s.Radar < 12.0)
+            {
+                command.Throttle = 0.0;
+            }
+            command.GearDown = x > -GearDistance;
+            return command;
+        }
+
+        private PlaneCommand Rollout(PlaneState s, double dt)
+        {
+            if (!s.Landed && s.Radar > 4.0)
+            {
+                // Подскок: снова в воздухе - на глиссаду, где у самой земли пойдёт выравнивание.
+                Phase = LandPhase.Final;
+                return Approach(s, dt);
+            }
+            var command = new PlaneCommand { Throttle = 0.0, GearDown = true };
+            double off = Turn(s.Heading, TargetHeading + Clamp(-s.RunwayAcross * 0.02, -4.0, 4.0));
+            double wantPitch = Clamp(-s.Pitch * Deg * 0.6, -0.3, 0.3);
+            command.Pitch = Axis(ref _pitchTrim, wantPitch, s.PitchRate, s.PitchAccel, dt);
+            command.Roll = Axis(ref _rollTrim, Clamp(-s.Bank * Deg * BankGain, -0.3, 0.3), s.RollRate, s.RollAccel, dt);
+            Steer(ref command, s, off, dt);
+            command.Brake = s.Speed < 75.0 && s.Pitch < 4.0;
+            if (s.Speed < 1.5)
+            {
+                Stage = PlaneStage.Landed;
+            }
+            return command;
+        }
+    }
+}
