@@ -66,9 +66,10 @@ namespace KerbNavigator.Domain.Maneuvers
         /// на линии <c>n × nₜ</c>; из двух точек (не раньше <paramref name="after"/> + <see cref="Gap"/>) берётся та, где
         /// Δv меньше - у вытянутой орбиты ближе к апоцентру. Радиальная скорость остаётся, горизонтальная той же величины
         /// ложится в нужную плоскость: форма орбиты не меняется. <paramref name="angle"/> - угол между плоскостями, °.
-        /// <c>false</c> - угол вне [<paramref name="minAngle"/>; <paramref name="maxAngle"/>] или точки нет.
+        /// <c>false</c> - угол вне [<paramref name="minAngle"/>; <paramref name="maxAngle"/>], точки нет или Δv меньше
+        /// <paramref name="minDeltaV"/> (2026-12-15: узлы в 2-5 м/с, около 0,05-0,12°, не стоили разворота и прогрева).
         /// </summary>
-        public static bool PlaneTurn(OrbitShape shape, double after, Vec3 target, double minAngle, double maxAngle,
+        public static bool PlaneTurn(OrbitShape shape, double after, Vec3 target, double minAngle, double maxAngle, double minDeltaV,
             out double at, out Vec3 position, out Vec3 velocity, out Vec3 deltaV, out double angle)
         {
             at = double.NaN;
@@ -113,7 +114,7 @@ namespace KerbNavigator.Domain.Maneuvers
                     deltaV = dv;
                 }
             }
-            return !double.IsNaN(at);
+            return !double.IsNaN(at) && deltaV.Length >= minDeltaV;
         }
     }
 }

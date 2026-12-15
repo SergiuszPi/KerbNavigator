@@ -7101,7 +7101,7 @@ namespace KerbNavigator.Checks
             Vec3 target = Elements(mu, rp, rp, 63.4, 96.6, 0.0).Normal;
             double angle;
             True("угол 2° - узел поворота есть",
-                AscentNodes.PlaneTurn(off, 0.0, target, 0.05, 30.0, out at, out r, out v, out dv, out angle));
+                AscentNodes.PlaneTurn(off, 0.0, target, 0.05, 30.0, 0.0, out at, out r, out v, out dv, out angle));
             Near("угол между плоскостями, ° (по нормалям ≈1,97)", angle, 1.97, 0.01);
             OrbitShape turned = OrbitShape.Of(r, v + dv, mu, at);
             Near("после поворота до плоскости, °", OrbitShape.Angle(turned.Normal, target), 0.0, 1e-6);
@@ -7115,8 +7115,9 @@ namespace KerbNavigator.Checks
             double speed = vv.Length;
             True(string.Format("выбрана дешёвая точка: Δv {0:0.0} м/с, скорость там {1:0} м/с (у перицентра {2:0})", dv.Length,
                 speed, Math.Sqrt(2.0 * mu * ra / (rp * (ra + rp)))), dv.Length < 40.0 && speed < 1500.0);
+            True("поворот дешевле порога по Δv - узла нет", !AscentNodes.PlaneTurn(off, 0.0, target, 0.05, 30.0, dv.Length + 1.0, out at, out r, out v, out dv, out angle));
             True("угол меньше 0,05° - узла нет",
-                !AscentNodes.PlaneTurn(off, 0.0, off.Normal, 0.05, 30.0, out at, out r, out v, out dv, out angle));
+                !AscentNodes.PlaneTurn(off, 0.0, off.Normal, 0.05, 30.0, 0.0, out at, out r, out v, out dv, out angle));
         }
 
         private static void Near(string title, double actual, double expected, double tolerance)

@@ -1066,6 +1066,12 @@ namespace KerbNavigator.Maneuvers
         private const double PlaneTurnMin = 0.05;
 
         /// <summary>
+        /// Поворот плоскости дешевле этого, м/с, не ставим (2026-12-15: узлы в 2-5 м/с не стоили разворота и прогрева). И для заданной плоскости,
+        /// и для плоскости цели: мелкую ошибку для сближения выберет сам <c>RendezvousPilot</c>, он совмещает плоскости первым шагом.
+        /// </summary>
+        private const double PlaneTurnMinDeltaV = 20.0;
+
+        /// <summary>
         /// Третий узел (2026-12-09): поворот в заданную плоскость после всех узлов взлёта. Повернуть плоскость можно только
         /// там, где она пересекает нужную, - на линии <c>n × nₜ</c>; из двух точек берётся та, где Δv меньше (у вытянутой
         /// орбиты - ближе к апоцентру). Радиальная скорость остаётся, горизонтальная той же величины ложится в нужную
@@ -1084,11 +1090,11 @@ namespace KerbNavigator.Maneuvers
             OrbitShape shape = OrbitShape.Of(position, velocity, mu, after);
             double at, angle;
             Vec3 r, v, dv;
-            if (!AscentNodes.PlaneTurn(shape, after, Vec3.Cross(rt, vt), PlaneTurnMin, MaxCircularizeTurn,
+            if (!AscentNodes.PlaneTurn(shape, after, Vec3.Cross(rt, vt), PlaneTurnMin, MaxCircularizeTurn, PlaneTurnMinDeltaV,
                     out at, out r, out v, out dv, out angle))
             {
                 Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                    "[KerbNavigator] взлёт: до плоскости {0:0.00}° - поворот плоскости не ставлю", angle));
+                    "[KerbNavigator] взлёт: до плоскости {0:0.00}° - поворот плоскости не ставлю (угол вне границ или Δv меньше порога)", angle));
                 return null;
             }
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
