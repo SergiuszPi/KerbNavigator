@@ -27,7 +27,7 @@ namespace KerbNavigator.Checks
         public double Radius = 2.2;
 
         /// <summary>Разгон мотором при полном моменте и торможение без мотора, об/мин в секунду.</summary>
-        public double Accel = 100.0, Brake = 60.0;
+        public double Accel = 100.0, Brake = 60.0, BrakePerPercent = 10.0;
 
         /// <summary>До какой доли предела оборотов дотягивает мотор.</summary>
         public double Reach = 1.0;
@@ -198,7 +198,7 @@ namespace KerbNavigator.Checks
         public bool Legacy;
 
         /// <summary>Наибольший уход носа за остановку винтов, рад.</summary>
-        public double SpinHeading;
+        public double SpinHeading, SpinTime;
         private double _brakeMoment;
         private bool _inSpin;
 
@@ -347,7 +347,15 @@ namespace KerbNavigator.Checks
                 }
                 // 2026-12-15: тормоз несущего даёт реакцию на корпус (Bell: около 15 кН·м, почти весь момент гироскопов),
                 // а его доля приходит от автопилота; прежний автопилот давал полный.
-                double share = flight.Stage == HeliStage.SpinDown && !Legacy ? output.SpinBrake : 1.0;
+                double share = 1.0;
+                if (flight.Stage == HeliStage.SpinDown && !Legacy)
+                {
+                    // HeliRotor.StopTo: тормоз растёт с превышением над целью оборотов, не сильнее MainBrakeCap; на процент
+                    // приходится BrakePerPercent об/мин в секунду (по журналу 9 при 5 %, у прежней остановки 49: берём большее).
+                    double excess = (RpmNow - output.SpinTarget * Rpm) / (0.1 * Rpm);
+                    double percent = excess <= 0.0 ? 0.0 : Math.Max(1.0, Math.Min(30.0, 100.0 * excess));
+                    share = percent * BrakePerPercent / Brake;
+                }
                 double spun = RpmNow;
                 _inSpin = flight.Stage == HeliStage.SpinDown;
                 RpmNow = _torque > 0.0
@@ -365,10 +373,10 @@ namespace KerbNavigator.Checks
                     {
                         if (flight.Stage == HeliStage.SpinDown)
                         {
-                            // Legacy - как было: Stop(hard), на посадке тормоз на полную силу. Иначе HeliRotor.Follow:
-                            // тормоз растёт с превышением над долей оборотов несущего, у неё снят.
-                            double excess = (TailOwnRpm - output.TailShare * TailRpm) / (0.1 * TailRpm);
-                            TailBrakePercent = Legacy ? 100.0 : excess <= 0.0 ? 0.0 : Math.Max(1.0, Math.Min(100.0, 100.0 * excess));
+                            // Legacy - как было: Stop(hard), на посадке тормоз на полную силу. Иначе HeliRotor.Drive: мотор ведёт
+                            // хвостовой по доле оборотов несущего (воздух и мотор не дают ему быть выше), ниже 3 % - тормоз.
+                            double goal = output.TailShare < 0.03 ? 0.0 : output.TailShare * TailRpm;
+                            TailBrakePercent = Legacy || goal <= 0.0 ? 100.0 : Math.Min(100.0, 100.0 * Math.Max(0.0, TailOwnRpm - goal) / (TailStopRate * Dt));
                         }
                         double slowed = TailStopRate * TailBrakePercent / 100.0 * Dt;
                         slowed = Math.Min(slowed, TailOwnRpm);
@@ -463,6 +471,7 @@ namespace KerbNavigator.Checks
             if (_inSpin)
             {
                 SpinHeading = Math.Max(SpinHeading, Math.Abs(Heading));
+                SpinTime += Dt;
             }
             // Боковая сила хвостового.
             double side = TailMoment / Arm / Mass;

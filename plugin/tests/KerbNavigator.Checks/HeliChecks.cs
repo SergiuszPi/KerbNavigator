@@ -174,6 +174,9 @@ namespace KerbNavigator.Checks
                 oldStop.SpinHeading * degrees, gentle.SpinHeading * degrees));
             True("прежний полный тормоз уводил нос больше чем на 45° (по журналу Bell 114°)", oldStop.SpinHeading * degrees > 45.0);
             True("нынешний держит нос в пределах 15°", gentle.SpinHeading * degrees < 15.0);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "    остановка несущего {0:0.0} с (цель {1:0} с)", gentle.SpinTime, HeliFlight.StopTime));
+            True("несущий встаёт за 12-30 с, а не за 43 (замечание автора 2026-12-15)", gentle.SpinTime > 12.0 && gentle.SpinTime < 30.0);
             True("и винты встают к «Готово»: несущий и хвостовой", gentleEnded == HeliStage.Done && gentleFlight.StoppedQuietly
                 && gentle.TailOwnRpm < 10.0);
         }

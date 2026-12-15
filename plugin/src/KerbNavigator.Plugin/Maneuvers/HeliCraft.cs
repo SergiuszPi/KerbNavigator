@@ -294,30 +294,67 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Хвостовой сбавляет обороты вместе с несущим (2026-12-15): <paramref name="share"/> - доля оборотов несущего к
-        /// пределу. Тормоз растёт с превышением над этой долей и снимается у неё, полный - при превышении на десятую
-        /// предела. Прежний полный тормоз сразу останавливал хвостовой за секунду и рывком разворачивал нос на 32°.
-        /// Без замера оборотов тормоз сохранённый: после «Готово» <see cref="Park"/> доведёт.
+        /// Не сильнее этого процента тормоза на несущем в остановке, а при большем сохранённом - сохранённый (2026-12-15).
         /// </summary>
-        public void Follow(double share)
+        private const double MainBrakeCap = 30.0;
+
+        /// <summary>
+        /// Несущий ведут к целевой доле оборотов <paramref name="target"/> (<see cref="HeliOutput.SpinTarget"/>, падает по
+        /// прямой за <see cref="HeliFlight.StopTime"/>): тормоз растёт с превышением оборотов над целью и снят под ней,
+        /// полный на десятой предела превышения. Прежняя доля сохранённого тормоза (5 % у Bell) давала то 9, то 49
+        /// об/мин в секунду и останавливала винт за 43 с (замечание автора 2026-12-15); цель не зависит от тормоза.
+        /// Без замера оборотов - прежний мягкий тормоз <see cref="StopGently"/>.
+        /// </summary>
+        public void StopTo(double target, double fallback)
         {
-            Disengage();
             double rpm;
             if (Module == null || !TrySpin(out rpm))
             {
-                Stop(false);
+                StopGently(fallback);
                 return;
             }
+            Disengage();
             double limit = Module.rpmLimit > 1f ? Module.rpmLimit : 1f;
-            double excess = (Math.Abs(rpm) - share * limit) / (0.1 * limit);
+            double excess = (Math.Abs(rpm) - target * limit) / (0.1 * limit);
             if (excess <= 0.0)
             {
                 SetBrake(false);
                 return;
             }
-            Module.brakePercentage = (float)Math.Max(1.0, Math.Min(100.0, 100.0 * excess));
+            Module.brakePercentage = (float)Math.Max(1.0, Math.Min(Math.Max(MainBrakeCap, _brakePercent), 100.0 * excess));
             SetBrake(true);
         }
+
+        /// <summary>
+        /// Хвостовой в остановке ведёт мотор, а не катится (2026-12-15, журнал: с отключённым мотором он за секунду терял
+        /// ход об воздух, со 160 до 22 об/мин, при отпущенном тормозе, и несущий ещё крутился на 313): мотор включён, предел
+        /// оборотов - доля <paramref name="share"/> сохранённого. Ниже <see cref="DriveFloor"/> хвостовой тормозится.
+        /// Мотор, замок и предел возвращают <see cref="Park"/> и <see cref="RestoreMotor"/>.
+        /// </summary>
+        public void Drive(double share)
+        {
+            double rpm;
+            if (Module == null || !TrySpin(out rpm) || share < DriveFloor)
+            {
+                Stop(true);
+                return;
+            }
+            SetBrake(false);
+            if (Module.servoIsLocked)
+            {
+                Module.DisengageServoLock();
+            }
+            if (!Module.servoMotorIsEngaged)
+            {
+                Module.servoMotorLimit = 0f;
+                Module.EngageMotor();
+            }
+            Module.rpmLimit = (float)Math.Max(1.0, Math.Min(_rpmLimit, share * _rpmLimit));
+            Module.servoMotorLimit = 100f;
+            Apply();
+        }
+
+        private const double DriveFloor = 0.03;
 
         private void Disengage()
         {
