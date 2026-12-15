@@ -325,22 +325,31 @@ namespace KerbNavigator
             NavballPatch.Apply();
 
             Debug.Log(Tag + " загружен, " + BuildStamp());
+
+            // 2026-12-15: отладка живёт до конца запуска игры. Настройка общая для всех сохранений и переживает
+            // перезапуск, поэтому её забывали включённой после поиска ошибки (журнал рос, игра тормозила).
+            // 2026-12-11 для этого было окно-напоминание; теперь отладку при запуске просто выключают, без окон.
+            if (DebugMode.On)
+            {
+                DebugMode.On = false;
+                Debug.Log(Tag + " отладка была включена в прошлый раз: выключена при запуске игры");
+            }
+
             StartCoroutine(WarnIfDebug());
         }
 
         /// <summary>
-        /// Предупреждение о включённой отладке (2026-12-11). Диалогу нужен готовый интерфейс главного
-        /// меню, а в Awake его ещё нет, поэтому ждём пару секунд после загрузки. Дальше раз в 5 секунд
-        /// смотрим, не продержалась ли отладка, включённая самим игроком, 15 минут (<see cref="DebugWarning"/>).
+        /// Напоминание об отладке, включённой самим игроком (2026-12-11, <see cref="DebugWarning"/>): раз в 5
+        /// секунд смотрим, не продержалась ли она 15 минут. Диалогу нужен готовый интерфейс, а в Awake главного
+        /// меню его ещё нет, поэтому первый вызов - через пару секунд.
         /// </summary>
         private System.Collections.IEnumerator WarnIfDebug()
         {
             yield return new WaitForSecondsRealtime(2f);
-            DebugWarning.Tick(true);
             while (true)
             {
+                DebugWarning.Tick();
                 yield return new WaitForSecondsRealtime(5f);
-                DebugWarning.Tick(false);
             }
         }
 
@@ -520,6 +529,26 @@ namespace KerbNavigator
         /// OnGUI, поэтому вкладка может пересобрать своё сразу.
         /// </summary>
         private void OpenWindow()
+        {
+            // 2026-12-15: первый раз после смены версии сначала окно «Что нового», и только после его кнопки
+            // «Закрыть» - окно плагина. Кнопка на панели пока остаётся нажатой.
+            if (StartNotices.Pending)
+            {
+                StartNotices.Run(delegate
+                {
+                    if (_button != null)
+                    {
+                        _button.SetTrue(false);
+                    }
+                    OpenWindowNow();
+                });
+                return;
+            }
+
+            OpenWindowNow();
+        }
+
+        private void OpenWindowNow()
         {
             // Вкладка выбирается до открытия: в ангаре список аппаратов
             // недоступен, и показ ему не нужен даже на мгновение.
