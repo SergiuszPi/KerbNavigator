@@ -946,6 +946,14 @@ namespace KerbNavigator.Launch
             {
                 return T("noWindow");
             }
+            // 2026-12-15: торможение у цели от окна к окну расходится на сотни м/с (Мохо → Кербин 1 585 и 2 377), а у
+            // следующего окна была видна одна сумма, и дешёвое по торможению не отличить. У пары с цепочкой через
+            // другие тела торможение отдельным числом не выделить - там строка прежняя.
+            if (Chain(_formPair, next.Window) == null)
+            {
+                return string.Format(T("nextOpensBraking"), Duration(next.Window.OpensAt - now), Total(next.Window),
+                    Dv(next.Window.ArrivalDv));
+            }
             return string.Format(T("nextOpens"), Duration(next.Window.OpensAt - now), Total(next.Window));
         }
 
