@@ -325,6 +325,23 @@ namespace KerbNavigator
             NavballPatch.Apply();
 
             Debug.Log(Tag + " загружен, " + BuildStamp());
+            StartCoroutine(WarnIfDebug());
+        }
+
+        /// <summary>
+        /// Предупреждение о включённой отладке (2026-12-11). Диалогу нужен готовый интерфейс главного
+        /// меню, а в Awake его ещё нет, поэтому ждём пару секунд после загрузки. Дальше раз в 5 секунд
+        /// смотрим, не продержалась ли отладка, включённая самим игроком, 15 минут (<see cref="DebugWarning"/>).
+        /// </summary>
+        private System.Collections.IEnumerator WarnIfDebug()
+        {
+            yield return new WaitForSecondsRealtime(2f);
+            DebugWarning.Tick(true);
+            while (true)
+            {
+                yield return new WaitForSecondsRealtime(5f);
+                DebugWarning.Tick(false);
+            }
         }
 
         /// <summary>

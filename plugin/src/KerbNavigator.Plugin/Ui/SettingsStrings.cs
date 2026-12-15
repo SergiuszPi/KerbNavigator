@@ -52,6 +52,10 @@ namespace KerbNavigator.Ui
                 { "homeToursCount", "Withdrawn since the game started: {0}" },
                 { "homeToursUnavailable", "Available in career mode: at the Space Center, in flight "
                                           + "and in the Tracking Station." },
+                { "debugWarnTitle", "Debugging is on" },
+                { "debugWarnText", "Kerb Navigator debugging is enabled: autopilots write to the game log every second and a jitter measurement runs in flight. This slows the game down and makes KSP.log grow fast. Turn it off unless you are chasing a bug." },
+                { "debugWarnOff", "Turn off" },
+                { "debugWarnKeep", "Keep on" },
                 { "debug", "Enable debugging" },
                 { "debugHint", "Autopilots write to the game log once a second what they were told and what they got; in "
                                + "flight it also gets a measurement of camera and vessel jitter. The setting is shared by all saves." },
@@ -85,6 +89,10 @@ namespace KerbNavigator.Ui
                 { "homeToursCount", "Снято с запуска игры: {0}" },
                 { "homeToursUnavailable", "Доступно в карьере: в космическом центре, в полёте "
                                           + "и в центре отслеживания." },
+                { "debugWarnTitle", "Отладка включена" },
+                { "debugWarnText", "В Kerb Navigator включена отладка: автопилоты каждую секунду пишут в журнал игры, а в полёте идёт замер дрожания картинки. Это замедляет игру и быстро раздувает KSP.log. Выключите её, если не ищете ошибку." },
+                { "debugWarnOff", "Выключить" },
+                { "debugWarnKeep", "Оставить" },
                 { "debug", "Включить отладку" },
                 { "debugHint", "Автопилоты раз в секунду пишут в журнал игры, что задано и что вышло; в полёте туда же идёт "
                                + "замер дрожания камеры и аппарата. Настройка общая для всех сохранений." },
@@ -118,6 +126,10 @@ namespace KerbNavigator.Ui
                 { "homeToursCount", "Wycofano od uruchomienia gry: {0}" },
                 { "homeToursUnavailable", "Dostępne w karierze: w centrum kosmicznym, w locie "
                                           + "i w stacji śledzenia." },
+                { "debugWarnTitle", "Debugowanie jest włączone" },
+                { "debugWarnText", "W Kerb Navigator włączono debugowanie: autopiloty co sekundę zapisują dane w dzienniku gry, a w locie trwa pomiar drgań obrazu. To spowalnia grę i szybko powiększa KSP.log. Wyłącz je, jeśli nie szukasz błędu." },
+                { "debugWarnOff", "Wyłącz" },
+                { "debugWarnKeep", "Zostaw włączone" },
                 { "debug", "Włącz debugowanie" },
                 { "debugHint", "Autopiloty co sekundę zapisują w dzienniku gry, co zadano i co wyszło; w locie trafia tam też "
                                + "pomiar drgań kamery i statku. Ustawienie jest wspólne dla wszystkich zapisów." },
@@ -152,6 +164,10 @@ namespace KerbNavigator.Ui
                 { "homeToursCount", "Seit Spielstart zurückgezogen: {0}" },
                 { "homeToursUnavailable", "Im Karrieremodus verfügbar: im Raumfahrtzentrum, im Flug "
                                           + "und in der Verfolgungsstation." },
+                { "debugWarnTitle", "Debugging ist aktiviert" },
+                { "debugWarnText", "Das Debugging von Kerb Navigator ist aktiviert: Die Autopiloten schreiben jede Sekunde ins Spielprotokoll, und im Flug läuft eine Messung des Bildzitterns. Das bremst das Spiel und lässt KSP.log schnell wachsen. Schalten Sie es aus, wenn Sie keinen Fehler suchen." },
+                { "debugWarnOff", "Ausschalten" },
+                { "debugWarnKeep", "Eingeschaltet lassen" },
                 { "debug", "Debugging aktivieren" },
                 { "debugHint", "Die Autopiloten schreiben einmal pro Sekunde ins Spielprotokoll, was vorgegeben war und was "
                                + "herauskam; im Flug kommt eine Messung des Zitterns von Kamera und Schiff hinzu. Die Einstellung gilt für alle Spielstände." },
@@ -186,6 +202,10 @@ namespace KerbNavigator.Ui
                 { "homeToursCount", "Retirés depuis le lancement du jeu : {0}" },
                 { "homeToursUnavailable", "Disponible en mode carrière : au centre spatial, en vol "
                                           + "et à la station de pistage." },
+                { "debugWarnTitle", "Le débogage est activé" },
+                { "debugWarnText", "Le débogage de Kerb Navigator est activé : les pilotes automatiques écrivent chaque seconde dans le journal du jeu et une mesure du tremblement de l'image tourne en vol. Cela ralentit le jeu et fait grossir vite KSP.log. Désactivez-le si vous ne cherchez pas un bogue." },
+                { "debugWarnOff", "Désactiver" },
+                { "debugWarnKeep", "Laisser activé" },
                 { "debug", "Activer le débogage" },
                 { "debugHint", "Les pilotes automatiques écrivent chaque seconde dans le journal du jeu ce qui était demandé et "
                                + "ce qu'ils ont obtenu ; en vol s'y ajoute une mesure du tremblement de la caméra et du vaisseau. Le réglage vaut pour toutes les sauvegardes." },
@@ -220,6 +240,10 @@ namespace KerbNavigator.Ui
                 { "homeToursCount", "Retirados desde que se inició el juego: {0}" },
                 { "homeToursUnavailable", "Disponible en modo carrera: en el centro espacial, en vuelo "
                                           + "y en la estación de seguimiento." },
+                { "debugWarnTitle", "La depuración está activada" },
+                { "debugWarnText", "La depuración de Kerb Navigator está activada: los pilotos automáticos escriben cada segundo en el registro del juego y en vuelo se mide el temblor de la imagen. Esto ralentiza el juego y hace crecer rápido KSP.log. Desactívala si no estás buscando un error." },
+                { "debugWarnOff", "Desactivar" },
+                { "debugWarnKeep", "Dejar activada" },
                 { "debug", "Activar depuración" },
                 { "debugHint", "Los pilotos automáticos escriben cada segundo en el registro del juego lo pedido y lo obtenido; "
                                + "en vuelo se añade una medición de la vibración de la cámara y de la nave. El ajuste vale para todas las partidas." },
@@ -254,6 +278,10 @@ namespace KerbNavigator.Ui
                 { "homeToursCount", "Ritirati dall'avvio del gioco: {0}" },
                 { "homeToursUnavailable", "Disponibile in modalità carriera: al centro spaziale, in volo "
                                           + "e nella stazione di tracciamento." },
+                { "debugWarnTitle", "Il debug è attivo" },
+                { "debugWarnText", "Il debug di Kerb Navigator è attivo: i piloti automatici scrivono ogni secondo nel log del gioco e in volo viene misurato il tremolio dell'immagine. Questo rallenta il gioco e fa crescere in fretta KSP.log. Disattivalo se non stai cercando un errore." },
+                { "debugWarnOff", "Disattiva" },
+                { "debugWarnKeep", "Lascia attivo" },
                 { "debug", "Attiva il debug" },
                 { "debugHint", "I piloti automatici scrivono ogni secondo nel log del gioco ciò che è stato chiesto e ciò che hanno "
                                + "ottenuto; in volo si aggiunge una misura del tremolio della telecamera e della nave. L'impostazione vale per tutti i salvataggi." },
@@ -288,6 +316,10 @@ namespace KerbNavigator.Ui
                 { "homeToursCount", "Retirados desde o início do jogo: {0}" },
                 { "homeToursUnavailable", "Disponível no modo carreira: no centro espacial, em voo "
                                           + "e na estação de rastreamento." },
+                { "debugWarnTitle", "A depuração está ativada" },
+                { "debugWarnText", "A depuração do Kerb Navigator está ativada: os pilotos automáticos escrevem a cada segundo no log do jogo e em voo é feita a medição da tremulação da imagem. Isso deixa o jogo mais lento e faz o KSP.log crescer rápido. Desative-a se não estiver procurando um erro." },
+                { "debugWarnOff", "Desativar" },
+                { "debugWarnKeep", "Manter ativada" },
                 { "debug", "Ativar depuração" },
                 { "debugHint", "Os pilotos automáticos escrevem a cada segundo no log do jogo o que foi pedido e o que obtiveram; "
                                + "em voo há também uma medição da vibração da câmera e da nave. A opção vale para todos os salvamentos." },
@@ -320,6 +352,10 @@ namespace KerbNavigator.Ui
                                         + "受諾済みの契約はそのままです。" },
                 { "homeToursCount", "ゲーム起動後に取り下げた数：{0}" },
                 { "homeToursUnavailable", "キャリアモードで、スペースセンター・飛行中・追跡ステーションにて設定できます。" },
+                { "debugWarnTitle", "デバッグが有効です" },
+                { "debugWarnText", "Kerb Navigator のデバッグが有効です。オートパイロットが毎秒ゲームのログに書き込み、飛行中は画面の振動も測定します。ゲームが重くなり、KSP.log が急速に大きくなります。不具合を調べていないときは無効にしてください。" },
+                { "debugWarnOff", "無効にする" },
+                { "debugWarnKeep", "有効のまま" },
                 { "debug", "デバッグを有効にする" },
                 { "debugHint", "オートパイロットが指示と結果を毎秒ゲームのログに書き込みます。飛行中はカメラと機体の振動の測定も記録します。設定はすべてのセーブで共通です。" },
                 { "logsDownload", "ログをダウンロード" },
@@ -349,6 +385,10 @@ namespace KerbNavigator.Ui
                                         + "已接受的合同不受影响。" },
                 { "homeToursCount", "自游戏启动以来撤下：{0}" },
                 { "homeToursUnavailable", "仅在生涯模式中可用：航天中心、飞行中和追踪站。" },
+                { "debugWarnTitle", "调试已开启" },
+                { "debugWarnText", "Kerb Navigator 的调试已开启：自动驾驶每秒写入游戏日志，飞行中还会测量画面抖动。这会拖慢游戏，并使 KSP.log 迅速变大。如果不是在排查问题，请将其关闭。" },
+                { "debugWarnOff", "关闭" },
+                { "debugWarnKeep", "保持开启" },
                 { "debug", "启用调试" },
                 { "debugHint", "自动驾驶每秒把指令和结果写入游戏日志；飞行中还会记录相机和飞行器的抖动测量。此设置对所有存档通用。" },
                 { "logsDownload", "下载日志" },
