@@ -29,7 +29,7 @@ namespace KerbNavigator.Maneuvers
         private double _logAt, _engineAt;
         private float _throttle;
 
-        /// <summary>Идёт набор после взлёта: «Держать» тогда прерывает его и фиксирует текущую высоту (2026-12-15, просьба автора).</summary>
+        /// <summary>Идёт набор после взлёта: «Удерживать» тогда прерывает его и фиксирует текущую высоту (2026-12-15, просьба автора).</summary>
         private bool _takeoff;
 
         /// <summary>Дальше этого от порога, лицом от него, на взлёт может не хватить полосы, м.</summary>
@@ -37,6 +37,9 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>Ближе к цели набора, чем это, набор считается законченным, м.</summary>
         private const double ClimbDone = 30.0;
+
+        /// <summary>Ниже этой высоты над землёй при посадке физическое ускорение времени выключается, м.</summary>
+        private const double WarpOffHeight = 200.0;
 
         public bool Running
         {
@@ -163,7 +166,7 @@ namespace KerbNavigator.Maneuvers
             }
             else if (_flight.Stage == PlaneStage.Land)
             {
-                // «Держать» во время посадки - отказ от неё: уход вверх на заданные значения.
+                // «Удерживать» во время посадки - отказ от неё: уход вверх на заданные значения.
                 _flight = PlaneFlight.Hold(toAltitude, toHeading, toSpeed, _throttle);
             }
             else
@@ -404,6 +407,14 @@ namespace KerbNavigator.Maneuvers
             {
                 Release("planeLanded", "сел и остановился");
             }
+            else if (_flight != null && _flight.Stage == PlaneStage.Land && TimeWarp.CurrentRateIndex > 0
+                && TimeWarp.WarpMode == TimeWarp.Modes.LOW && _vessel.radarAltitude < WarpOffHeight)
+            {
+                // 2026-12-15: заход шёл при физическом ускорении 4x (шаг физики 0,08 с), самолёт разбился на касании; связана ли
+                // авария с ускорением, журнал не говорит, но грубый шаг физики на скорости 87 м/с ей не помогает.
+                TimeWarp.SetRate(0, true, true);
+                Log("ускорение времени выключено перед посадкой");
+            }
         }
 
         private void Release(string outcome, string log)
@@ -641,8 +652,8 @@ namespace KerbNavigator.Maneuvers
                 _flight.WantBank, s.Heading, s.RollRate, s.PitchRate, s.YawRate, s.RollAccel, s.PitchAccel, s.YawAccel,
                 c.Roll, c.Pitch, c.Yaw, c.Throttle, c.Steer, Describe(Jets(_vessel)))
                 + (_flight.Stage == PlaneStage.Land
-                    ? string.Format(CultureInfo.InvariantCulture, "; посадка {0}: от порога {1:0} вбок {2:0} над порогом {3:0}, глиссада {4:0}",
-                        _flight.Phase, s.RunwayAlong, s.RunwayAcross, s.RunwayHeight, _flight.GlideHeight)
+                    ? string.Format(CultureInfo.InvariantCulture, "; посадка {0}: от порога {1:0} вбок {2:0} над порогом {3:0}, глиссада {4:0}, снижение {5:0.0} м/с",
+                        _flight.Phase, s.RunwayAlong, s.RunwayAcross, s.RunwayHeight, _flight.GlideHeight, -_vessel.verticalSpeed)
                     : string.Empty));
         }
 

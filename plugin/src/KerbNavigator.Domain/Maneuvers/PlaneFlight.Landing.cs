@@ -40,7 +40,7 @@ namespace KerbNavigator.Domain.Maneuvers
         public const double AimPoint = 300.0;
 
         /// <summary>Ниже этой высоты центра масс над землёй начинается выравнивание, м.</summary>
-        public const double FlareHeight = 25.0;
+        public const double FlareHeight = 36.0;
 
         /// <summary>Шасси выпускают, когда до порога меньше стольких метров, м.</summary>
         public const double GearDistance = 7000.0;
@@ -135,7 +135,9 @@ namespace KerbNavigator.Domain.Maneuvers
             bool flare = s.Radar < FlareHeight;
             if (flare)
             {
-                double sink = Clamp(s.Radar * 0.2, 0.7, 3.0);
+                // 2026-12-15: был скачок со 6 м/с на 3 при 25 м, самолёт за ним не успел (в журнале касание на 3-4 м/с, разбит).
+                // Теперь снижение плавно убывает с высотой: на 36 м оно равно глиссадному, у земли 0,8 м/с.
+                double sink = Clamp(s.Radar * 0.18, 0.8, 6.5);
                 path = -Math.Asin(Clamp(sink / Math.Max(s.Speed, 30.0), 0.0, 1.0)) / Deg;
             }
             PlaneCommand command = Control(s, dt, Slew(path, s, dt, 3.0), heading);
