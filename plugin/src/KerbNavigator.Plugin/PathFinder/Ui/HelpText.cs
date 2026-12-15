@@ -154,7 +154,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "Правильного числа тут не существует: оно зависит от ракеты, "
                     + "тяговооружённости и профиля выведения.\n\n"
                     + "Аэроторможение считается бесплатным. На практике нужны несколько "
-                    + "проходов и коррекции - закладывайте запас.\n\n"
+                    + "проходов и коррекции - закладывайте запас. Если рядом написано «двигателем N», скорость входа велика: одного прохода мало, орбита остаётся вытянутой, и N м/с на довод двигателем лучше иметь в запасе.\n\n"
                     + "Числа предполагают манёвр в правильной точке: захват и отлёт - в перицентре, подъём - с ранним наклоном. Выполненный иначе манёвр обходится дороже, иногда в полтора раза: торможение у границы сферы влияния вместо перицентра стоит примерно вдвое.\n\nПодъём с безатмосферного тела вдобавок недостижим в принципе. Указана Δv идеального горизонтального старта у самой поверхности - лететь так пришлось бы сквозь грунт. Хороший профиль тратит на 5–10% больше, а вертикальный подъём с последующим довыведением - примерно на треть."),
                 new Section("Журнал полётов",
                     "Каждый завершённый этап дописывается в файл\n"
@@ -283,7 +283,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "correct number here: it depends on the rocket, its thrust-to-weight and "
                     + "the ascent profile.\n\n"
                     + "Aerobraking is treated as free. In practice it takes several passes and "
-                    + "corrections - leave margin.\n\n"
+                    + "corrections - leave margin. When a line also shows “engine N”, the entry speed is high: one pass will not be enough and the orbit stays elongated, so keep N m/s for a burn.\n\n"
                     + "The figures assume the burn is made at the right point: capture and ejection at periapsis, ascent with an early pitch-over. Done elsewhere a burn costs more, sometimes half again: braking at the edge of the sphere of influence instead of at periapsis costs about twice as much.\n\nAscent from an airless body is on top of that unreachable by nature. The figure is the Δv of an ideal horizontal launch at the surface - flying that would mean flying through the ground. A good profile spends 5–10% more, and a vertical climb followed by circularization about a third more."),
                 new Section("Flight log",
                     "Every finished step is appended to\n"
@@ -402,7 +402,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "Start z powierzchni - do 10% błędu przy małych ciałach o nieregularnym "
                     + "kształcie. Poprawnej liczby tu nie ma: zależy od rakiety i profilu lotu.\n\n"
                     + "Hamowanie aerodynamiczne liczone jest jako darmowe. W praktyce wymaga "
-                    + "kilku przelotów i korekt - zostaw zapas.\n\n"
+                    + "kilku przelotów i korekt - zostaw zapas. Jeśli obok jest „silnik N”, prędkość wejścia jest duża: jeden przelot nie wystarczy, a orbita pozostanie wydłużona - miej w zapasie N m/s na silnik.\n\n"
                     + "Liczby zakładają manewr wykonany we właściwym punkcie: przechwycenie i odlot w perycentrum, start z wczesnym pochyleniem. Wykonany gdzie indziej kosztuje więcej, czasem półtora raza.\n\nStart z ciała bez atmosfery jest w dodatku nieosiągalny z zasady: podana jest Δv idealnego poziomego startu przy samej powierzchni. Dobry profil wydaje o 5–10% więcej, pionowy wznios z późniejszym dokołowieniem - mniej więcej o jedną trzecią."),
                 new Section("Dziennik lotów",
                     "Każdy ukończony etap dopisywany jest do pliku\n"
@@ -527,7 +527,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "unregelmäßigen Körpern. Eine richtige Zahl gibt es hier nicht: sie hängt "
                     + "von Rakete und Aufstiegsprofil ab.\n\n"
                     + "Aerobremsung gilt als kostenlos. In der Praxis braucht es mehrere "
-                    + "Durchgänge und Korrekturen - Reserve einplanen.\n\n"
+                    + "Durchgänge und Korrekturen - Reserve einplanen. Steht daneben „Triebwerk N“, ist die Eintrittsgeschwindigkeit hoch: ein Durchgang reicht nicht, die Bahn bleibt lang gestreckt - halte N m/s fürs Triebwerk bereit.\n\n"
                     + "Die Zahlen setzen ein Manöver am richtigen Punkt voraus: Einbremsen und Abflug im Periapsis, Start mit frühem Neigen. Anderswo ausgeführt kostet ein Manöver mehr, manchmal das Anderthalbfache.\n\nDer Start von einem luftlosen Körper ist zudem grundsätzlich unerreichbar: angegeben ist das Δv eines idealen waagerechten Starts direkt an der Oberfläche. Ein gutes Profil braucht 5–10% mehr, ein senkrechter Aufstieg mit anschließendem Zirkularisieren rund ein Drittel mehr."),
                 new Section("Flugbuch",
                     "Jede abgeschlossene Etappe wird an\n"
@@ -655,7 +655,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "irréguliers. Il n'y a pas de chiffre correct ici : cela dépend de la "
                     + "fusée et du profil d'ascension.\n\n"
                     + "L'aérofreinage est compté comme gratuit. En pratique il faut plusieurs "
-                    + "passages et corrections - prévoyez une marge.\n\n"
+                    + "passages et corrections - prévoyez une marge. Si « moteur N » figure à côté, la vitesse d'entrée est élevée : un passage ne suffit pas et l'orbite reste allongée - gardez N m/s pour le moteur.\n\n"
                     + "Les chiffres supposent une manœuvre au bon endroit : capture et départ au périapside, ascension avec basculement précoce. Ailleurs, la même manœuvre coûte plus cher, parfois une fois et demie.\n\nL ascension depuis un corps sans atmosphère est de plus inatteignable par nature : le chiffre est le Δv d un lancement horizontal idéal au ras du sol. Un bon profil dépense 5–10% de plus, une montée verticale suivie d une circularisation environ un tiers de plus."),
                 new Section("Journal de vol",
                     "Chaque étape terminée est ajoutée au fichier\n"
@@ -775,7 +775,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "pequeños e irregulares. Aquí no existe un número correcto: depende del "
                     + "cohete y del perfil de ascenso.\n\n"
                     + "El aerofrenado se cuenta como gratuito. En la práctica requiere varias "
-                    + "pasadas y correcciones - deje margen.\n\n"
+                    + "pasadas y correcciones - deje margen. Si al lado figura «motor N», la velocidad de entrada es alta: una pasada no basta y la órbita sigue alargada - reserve N m/s para el motor.\n\n"
                     + "Las cifras suponen la maniobra en el punto correcto: captura y salida en el periapsis, ascenso con inclinación temprana. Hecha en otro sitio cuesta más, a veces vez y media.\n\nEl ascenso desde un cuerpo sin atmósfera es además inalcanzable por naturaleza: la cifra es el Δv de un lanzamiento horizontal ideal a ras de superficie. Un buen perfil gasta un 5–10% más, y una subida vertical con circularización posterior alrededor de un tercio más."),
                 new Section("Registro de vuelos",
                     "Cada etapa terminada se añade al archivo\n"
@@ -896,7 +896,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "irregolari. Qui non esiste un numero corretto: dipende dal razzo e dal "
                     + "profilo di salita.\n\n"
                     + "L'aerofrenata è contata come gratuita. In pratica servono più passaggi "
-                    + "e correzioni - lascia margine.\n\n"
+                    + "e correzioni - lascia margine. Se accanto c'è «motore N», la velocità d'ingresso è alta: un passaggio non basta e l'orbita resta allungata - tieni N m/s per il motore.\n\n"
                     + "I numeri presuppongono la manovra nel punto giusto: cattura e partenza al periasse, salita con inclinazione precoce. Fatta altrove costa di più, a volte una volta e mezza.\n\nLa salita da un corpo senza atmosfera è inoltre irraggiungibile per natura: la cifra è il Δv di un lancio orizzontale ideale a filo di superficie. Un buon profilo spende il 5–10% in più, una salita verticale con successiva circolarizzazione circa un terzo in più."),
                 new Section("Registro dei voli",
                     "Ogni tappa conclusa viene aggiunta al file\n"
@@ -1015,7 +1015,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "irregulares. Aqui não existe número correto: depende do foguete e do "
                     + "perfil de subida.\n\n"
                     + "A aerofrenagem é contada como gratuita. Na prática exige várias "
-                    + "passagens e correções - deixe margem.\n\n"
+                    + "passagens e correções - deixe margem. Se ao lado aparecer «motor N», a velocidade de entrada é alta: uma passagem não basta e a órbita continua alongada - reserve N m/s para o motor.\n\n"
                     + "Os números pressupõem a manobra no ponto certo: captura e saída no periapsis, subida com inclinação cedo. Feita em outro lugar custa mais, às vezes uma vez e meia.\n\nA subida de um corpo sem atmosfera é ainda inalcançável por natureza: o número é o Δv de um lançamento horizontal ideal rente à superfície. Um bom perfil gasta 5–10% a mais, e uma subida vertical com circularização depois cerca de um terço a mais."),
                 new Section("Registro de voos",
                     "Cada etapa concluída é acrescentada ao arquivo\n"
@@ -1118,7 +1118,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "地表からの上昇 - 小さく不規則な天体では最大 10% ずれます。ここに正解の数値は"
                     + "存在しません。機体と上昇プロファイル次第です。\n\n"
                     + "大気ブレーキは無料として計算しています。実際には複数回の通過と補正が必要です。"
-                    + "余裕を持たせてください。\n\n"
+                    + "余裕を持たせてください。表示に「エンジン N」が併記されている場合は進入速度が高く、1回の通過では足りず軌道は長く伸びたままになります。N m/s をエンジン用に確保してください。\n\n"
                     + "数値は噴射を正しい地点で行うことを前提にしています。捕獲と出発は近点で、上昇は早めの傾斜で。別の地点で行えば費用は増え、ときに一・五倍になります。影響圏の縁で減速すると近点での減速の約二倍かかります。\n\n大気のない天体からの上昇は、そもそも到達できない値です。示してあるのは地表すれすれを水平に発進する理想値で、実際にそう飛べば地面を突き抜けます。良い飛び方でも 5〜10% 多くかかり、垂直に上げてから円軌道化する方式では三割ほど多くかかります。"),
                 new Section("飛行記録",
                     "完了した段階はそのつど\n"
@@ -1211,7 +1211,7 @@ namespace KerbNavigator.PathFinder.Ui
                     "转移、捕获与修正 - 约 1.5%: 纯粹的轨道力学。\n\n"
                     + "地表上升 - 在小而不规则的天体上偏差可达 10%。这里不存在正确数值: "
                     + "它取决于火箭、推重比和上升方式。\n\n"
-                    + "大气制动按免费计算。实际需要多次通过和修正，请留出余量。\n\n"
+                    + "大气制动按免费计算。实际需要多次通过和修正，请留出余量。如果旁边标有“发动机 N”，说明进入速度很高，一次通过不够，轨道仍会很扁长，请为发动机预留 N m/s。\n\n"
                     + "这些数值假定点火发生在正确的位置: 捕获和出发在近点，上升要尽早转弯。在别处点火花费更多，有时会多出一半 - 在影响球边缘减速大约是近点减速的两倍。\n\n而从无大气天体起飞的数值本身就无法达到: 给出的是贴着地面水平发射的理想 Δv，真那样飞会撞进地里。好的爬升方案要多花 5～10%，先垂直上升再圆化的方式则要多花约三分之一。"),
                 new Section("飞行日志",
                     "每个完成的阶段都会追加写入\n"

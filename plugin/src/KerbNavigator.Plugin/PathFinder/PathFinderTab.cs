@@ -2404,6 +2404,12 @@ namespace KerbNavigator.PathFinder
             return width;
         }
 
+        /// <summary>
+        /// Цена торможения двигателем, м/с, с которой рядом с «0 (аэро)» показывается и она.
+        /// У автора 2026-12-15: Дюна → Кербин 1 100 - аэроторможения хватило, Мохо → Кербин 2 700 - нет.
+        /// </summary>
+        private const double HardAerobrake = 1500.0;
+
         private static string FormatDv(Step step)
         {
             return FormatDv(step, null);
@@ -2424,6 +2430,17 @@ namespace KerbNavigator.PathFinder
             // до 840 м/с, хотя «Итого» их учитывало (2026-10-29).
             if (step.Aerobraked)
             {
+                // Один проход атмосферы гасит сотни м/с, а не километры: при входе на 3,4 км/с
+                // (Дюна → Кербин, v∞ 1 000) хватает, при 5 км/с (Мохо → Кербин, v∞ 3 800) нет, и
+                // орбита остаётся вытянутой, а строка «0 (аэро)» не давала закладывать топливо
+                // на довод двигателем (автор, 2026-12-15). Поэтому при цене торможения двигателем
+                // от HardAerobrake рядом показана и она.
+                if (step.DvBeforeAerobraking >= HardAerobrake)
+                {
+                    return max > 0.0
+                        ? string.Format(Strings.T("aeroHardRange"), min, max, step.DvBeforeAerobraking)
+                        : string.Format(Strings.T("aeroHardZero"), step.DvBeforeAerobraking);
+                }
                 return max > 0.0
                     ? string.Format(Strings.T("aeroRange"), min, max)
                     : Strings.T("aeroZero");
