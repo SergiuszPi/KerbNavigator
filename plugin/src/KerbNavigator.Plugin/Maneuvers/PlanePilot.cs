@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 using KerbNavigator.Domain.Launch;
 using KerbNavigator.Domain.Maneuvers;
 using KerbNavigator.Ui;
@@ -28,8 +29,14 @@ namespace KerbNavigator.Maneuvers
         private double _logAt, _engineAt;
         private float _throttle;
 
+        /// <summary>Идёт набор после взлёта: «Держать» тогда прерывает его и фиксирует текущую высоту (2026-12-15, просьба автора).</summary>
+        private bool _takeoff;
+
         /// <summary>Дальше этого от порога, лицом от него, на взлёт может не хватить полосы, м.</summary>
         private const double RunwayLeft = 1500.0;
+
+        /// <summary>Ближе к цели набора, чем это, набор считается законченным, м.</summary>
+        private const double ClimbDone = 30.0;
 
         public bool Running
         {
@@ -116,6 +123,7 @@ namespace KerbNavigator.Maneuvers
                         body.Radius + body.TerrainAltitude(vessel.latitude, vessel.longitude, !body.ocean), state.Heading)
                     : null;
             Begin(vessel, PlaneFlight.TakeOff(altitude, heading ?? state.Heading, speed, _axis != null ? _axis.Heading : (double?)null));
+            _takeoff = true;
             if (_axis != null)
             {
                 double along, across, height;
@@ -143,7 +151,10 @@ namespace KerbNavigator.Maneuvers
                 return "planeNoJets";
             }
             PlaneState state = Read(vessel);
-            double toAltitude = altitude ?? (_flight != null ? _flight.TargetAltitude : state.Altitude);
+            bool climbing = _takeoff && _flight != null && _flight.Stage == PlaneStage.Fly
+                && state.Altitude < _flight.TargetAltitude - ClimbDone;
+            double toAltitude = climbing ? state.Altitude : altitude ?? (_flight != null ? _flight.TargetAltitude : state.Altitude);
+            _takeoff = false;
             double toHeading = heading ?? (_flight != null ? _flight.TargetHeading : state.Heading);
             double toSpeed = speed ?? (_flight != null ? _flight.TargetSpeed : state.Speed);
             if (_flight == null)
@@ -221,59 +232,84 @@ namespace KerbNavigator.Maneuvers
             }
             Vector3d here = vessel.CoMD;
             double nearest = 3000.0;
-            double diagNear = 10000.0;
-            where = "точек появления в 10 км нет";
             PlaneRunway found = null;
+            var seen = new StringBuilder();
             foreach (LaunchSite site in setup.LaunchSites)
             {
-                if (site == null || site.Body != body || site.spawnPoints == null)
+                if (site == null || site.spawnPoints == null)
                 {
                     continue;
                 }
+                // 2026-12-15: в полёте у точек появления нет объектов сцены, а у площадки бывает пустое Body: журнал автора
+                // показал «точек в 10 км нет» на самом космодроме. Положение берём по широте и долготе точки, а Body - по
+                // имени площадки, направление - у объекта, если он есть, иначе по имени полосы.
+                CelestialBody siteBody = site.Body ?? setup.GetLaunchSiteBody(site.name);
                 foreach (LaunchSite.SpawnPoint spawn in site.spawnPoints)
                 {
-                    Transform transform = spawn != null ? spawn.GetSpawnPointTransform() : null;
-                    if (transform == null)
+                    if (spawn == null)
                     {
                         continue;
                     }
-                    Vector3d at = transform.position;
+                    Transform transform = spawn.GetSpawnPointTransform();
+                    Vector3d at;
+                    if (transform != null)
+                    {
+                        at = transform.position;
+                    }
+                    else if (spawn.latlonaltSet)
+                    {
+                        at = body.GetWorldSurfacePosition(spawn.latitude, spawn.longitude, spawn.altitude);
+                    }
+                    else
+                    {
+                        seen.Append(site.name).Append('/').Append(spawn.name).Append(": ни объекта, ни координат; ");
+                        continue;
+                    }
                     double distance = (at - here).magnitude;
+                    if (seen.Length < 600)
+                    {
+                        seen.Append(site.name).Append('/').Append(spawn.name)
+                            .Append(siteBody == body ? "" : " (другое тело)")
+                            .Append(transform != null ? " объект" : " координаты")
+                            .Append(' ').Append(distance.ToString("0", CultureInfo.InvariantCulture)).Append(" м; ");
+                    }
+                    if (siteBody != body || distance >= nearest)
+                    {
+                        continue;
+                    }
                     Vector3d up = (at - body.position).normalized;
                     Vector3d north = Vector3d.Exclude(up, (Vector3d)body.transform.up).normalized;
                     Vector3d east = Vector3d.Cross(up, north);
-                    if (distance < diagNear && found == null)
-                    {
-                        // 2026-12-15: ось не нашлась (журнал автора, строки «ось полосы» нет), а почему - из кода не видно.
-                        // Пишем направления ближайшей точки, чтобы следующий журнал ответил.
-                        diagNear = distance;
-                        where = string.Format(CultureInfo.InvariantCulture,
-                            "{0}/{1}, {2:0} м, вперёд {3}, вправо {4}, вверх {5}, нос {6:0.0}°", site.name, spawn.name, distance,
-                            DirectionText(transform.forward, up, east, north), DirectionText(transform.right, up, east, north),
-                            DirectionText(transform.up, up, east, north), nose);
-                    }
-                    if (distance >= nearest)
-                    {
-                        continue;
-                    }
                     double best = 25.0, axis = double.NaN;
-                    foreach (Vector3 direction in new[] { transform.forward, transform.right, transform.up })
+                    if (transform != null)
                     {
-                        Vector3d flat = Vector3d.Exclude(up, (Vector3d)direction);
-                        if (flat.magnitude < 0.5)
+                        foreach (Vector3 direction in new[] { transform.forward, transform.right })
                         {
-                            continue;
+                            Vector3d flat = Vector3d.Exclude(up, (Vector3d)direction);
+                            if (flat.magnitude < 0.5)
+                            {
+                                continue;
+                            }
+                            double course = (Degrees(Math.Atan2(Vector3d.Dot(flat, east), Vector3d.Dot(flat, north))) + 360.0) % 360.0;
+                            if (Math.Abs(PlaneFlight.Turn(nose, course)) > 90.0)
+                            {
+                                course = (course + 180.0) % 360.0;
+                            }
+                            double off = Math.Abs(PlaneFlight.Turn(nose, course));
+                            if (off < best)
+                            {
+                                best = off;
+                                axis = course;
+                            }
                         }
-                        double course = (Degrees(Math.Atan2(Vector3d.Dot(flat, east), Vector3d.Dot(flat, north))) + 360.0) % 360.0;
-                        if (Math.Abs(PlaneFlight.Turn(nose, course)) > 90.0)
+                    }
+                    else if (Runwayish(site.name) || Runwayish(spawn.name))
+                    {
+                        // Объекта нет, а полоса космодрома идёт с востока на запад (09/27): ось - ближайший к носу из 90° и 270°.
+                        double east90 = Math.Abs(PlaneFlight.Turn(nose, 90.0)), west270 = Math.Abs(PlaneFlight.Turn(nose, 270.0));
+                        if (Math.Min(east90, west270) < best)
                         {
-                            course = (course + 180.0) % 360.0;
-                        }
-                        double off = Math.Abs(PlaneFlight.Turn(nose, course));
-                        if (off < best)
-                        {
-                            best = off;
-                            axis = course;
+                            axis = east90 <= west270 ? 90.0 : 270.0;
                         }
                     }
                     if (double.IsNaN(axis))
@@ -283,19 +319,23 @@ namespace KerbNavigator.Maneuvers
                     double latitude, longitude, altitude;
                     body.GetLatLonAlt(at, out latitude, out longitude, out altitude);
                     nearest = distance;
-                    where = site.name + "/" + spawn.name + ", " + distance.ToString("0", CultureInfo.InvariantCulture) + " м";
+                    where = site.name + "/" + spawn.name + ", " + distance.ToString("0", CultureInfo.InvariantCulture) + " м"
+                        + (transform != null ? "" : ", по координатам");
                     found = new PlaneRunway(body, latitude, longitude, (at - body.position).magnitude, axis);
                 }
+            }
+            if (found == null)
+            {
+                where = string.Format(CultureInfo.InvariantCulture, "{0}нос {1:0.0}°", seen.Length > 0 ? seen.ToString() : "площадок нет; ", nose);
             }
             return found;
         }
 
-        /// <summary>Для журнала: курс горизонтальной части направления и доля горизонтальной части (1 - лежит плашмя).</summary>
-        private static string DirectionText(Vector3 direction, Vector3d up, Vector3d east, Vector3d north)
+        private static bool Runwayish(string name)
         {
-            Vector3d flat = Vector3d.Exclude(up, (Vector3d)direction);
-            double course = (Degrees(Math.Atan2(Vector3d.Dot(flat, east), Vector3d.Dot(flat, north))) + 360.0) % 360.0;
-            return string.Format(CultureInfo.InvariantCulture, "{0:0.0}° ({1:0.00})", course, flat.magnitude);
+            return name != null && (name.IndexOf("runway", StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("airfield", StringComparison.OrdinalIgnoreCase) >= 0
+                || name.IndexOf("island", StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
         /// <summary>Полоса, с которой взлетел автопилот в этой игре; <c>null</c> - не взлетал.</summary>
