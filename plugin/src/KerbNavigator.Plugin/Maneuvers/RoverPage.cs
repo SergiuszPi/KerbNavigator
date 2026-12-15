@@ -57,6 +57,8 @@ namespace KerbNavigator.Maneuvers
         private const string PickLockId = "KerbNavigatorRoverPick";
         private readonly MapPick _pick = new MapPick();
         private bool _pendingPick;
+        private readonly GroundPicker _ground = new GroundPicker("ровер");
+        private bool _pendingGround, _canGround;
         private bool _pickLocked;
         private CelestialBody _pickBody;
         private string _pickBodyName;
@@ -158,6 +160,8 @@ namespace KerbNavigator.Maneuvers
             _pick.Cancel();
             HoldPause(false);
             _pendingPick = false;
+            _ground.Reset();
+            _pendingGround = false;
             _picked = null;
             _pickBody = null;
             _hoverShown = false;
@@ -171,6 +175,7 @@ namespace KerbNavigator.Maneuvers
         /// </summary>
         public void Pick(bool shown, bool overWindow)
         {
+            _ground.Step(shown && !_pilot.Running, overWindow);
             if (!_pick.Active && !_pickLocked)
             {
                 return;
@@ -386,6 +391,22 @@ namespace KerbNavigator.Maneuvers
                 }
             }
             _canPick = PickBody() != null;
+            _canGround = GroundPicker.CanPick;
+            if (_pendingGround)
+            {
+                _pendingGround = false;
+                _ground.Toggle();
+            }
+            List<SurfaceHit> clicked = _ground.Take();
+            if (clicked != null)
+            {
+                // 2026-12-15: каждый щелчок по земле сразу точка маршрута, как «Добавить точку» с полей.
+                foreach (SurfaceHit hit in clicked)
+                {
+                    _route.Add(new RoverPoint(hit.Latitude, hit.Longitude));
+                }
+                _message = null;
+            }
             if (_pendingPick)
             {
                 _pendingPick = false;
@@ -750,6 +771,14 @@ namespace KerbNavigator.Maneuvers
             GUILayout.Label(_targetName ?? T("lndNoLandedTarget"), styles.MutedLabel);
             GUILayout.EndHorizontal();
 
+            // 2026-12-15: точки щелчком по земле в виде полёта: отдалить вид, щёлкать, приблизить; каждый щелчок - точка.
+            GUI.enabled = could && (_canGround || _ground.Active);
+            if (GUILayout.Button(_ground.Active ? T("rvrGroundDone") : T("rvrFromGround"), styles.Button))
+            {
+                _pendingGround = true;
+            }
+            GUI.enabled = could;
+
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             if (GUILayout.Button(T("rvrAddPoint"), styles.Button))
             {
@@ -829,6 +858,7 @@ namespace KerbNavigator.Maneuvers
         /// </summary>
         public void DrawOverlay(WindowStyles styles, float tipWidth)
         {
+            _ground.DrawOverlay(styles, tipWidth, _route);
             if (Event.current.type != EventType.Repaint || !MapView.MapIsEnabled)
             {
                 return;

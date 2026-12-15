@@ -33,6 +33,8 @@ namespace KerbNavigator.Maneuvers
         private readonly PilotButtons _buttons = new PilotButtons();
         private readonly Action _collapse;
         private readonly SurfacePicker _picker = new SurfacePicker("вертолёт");
+        private readonly GroundPicker _ground = new GroundPicker("вертолёт");
+        private bool _pendingGround, _canGround;
         private readonly List<RoverPoint> _route = new List<RoverPoint>();
         private readonly List<string> _routeLines = new List<string>();
 
@@ -202,6 +204,8 @@ namespace KerbNavigator.Maneuvers
             _buttons.Forget();
             _message = null;
             _picker.Reset();
+            _ground.Reset();
+            _pendingGround = false;
             _pendingPick = _pendingFromTarget = _pendingFly = _pendingStop = _pendingAdd = _pendingClear = false;
             _pendingRemove = -1;
         }
@@ -210,6 +214,7 @@ namespace KerbNavigator.Maneuvers
         public void Pick(bool shown, bool overWindow)
         {
             _picker.Step(shown, overWindow);
+            _ground.Step(shown, overWindow);
         }
 
         /// <summary>
@@ -219,6 +224,7 @@ namespace KerbNavigator.Maneuvers
         public void DrawOverlay(WindowStyles styles, float tipWidth)
         {
             _picker.DrawTip(styles, tipWidth);
+            _ground.DrawOverlay(styles, tipWidth, _route);
             if (Event.current.type != EventType.Repaint || !MapView.MapIsEnabled)
             {
                 return;
@@ -268,6 +274,24 @@ namespace KerbNavigator.Maneuvers
             Vessel target = LandingPage.LandedTarget();
             _targetName = target != null ? target.GetDisplayName() : null;
             _canPick = SurfacePicker.CanPick;
+            _canGround = GroundPicker.CanPick;
+            if (_pendingGround)
+            {
+                _pendingGround = false;
+                _ground.Toggle();
+            }
+            List<SurfaceHit> clicked = _ground.Take();
+            if (clicked != null)
+            {
+                // 2026-12-15: каждый щелчок по земле сразу точка маршрута, как «Добавить точку» с полей.
+                foreach (SurfaceHit hit in clicked)
+                {
+                    var point = new RoverPoint(hit.Latitude, hit.Longitude);
+                    _route.Add(point);
+                    _pilot.Add(point);
+                }
+                _message = null;
+            }
             if (_pendingPick)
             {
                 _pendingPick = false;
@@ -520,6 +544,14 @@ namespace KerbNavigator.Maneuvers
             GUI.enabled = was;
             GUILayout.Label(_targetName ?? T("lndNoLandedTarget"), styles.MutedLabel);
             GUILayout.EndHorizontal();
+
+            // 2026-12-15: точки щелчком по земле в виде полёта: отдалить вид, щёлкать, приблизить; каждый щелчок - точка.
+            GUI.enabled = was && (_canGround || _ground.Active);
+            if (GUILayout.Button(_ground.Active ? T("rvrGroundDone") : T("rvrFromGround"), styles.Button))
+            {
+                _pendingGround = true;
+            }
+            GUI.enabled = was;
 
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             // Пустые поля - добавлять нечего (замечание автора, 2026-12-11); точка с карты их заполняет.

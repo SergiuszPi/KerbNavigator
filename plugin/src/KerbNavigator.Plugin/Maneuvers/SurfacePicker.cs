@@ -227,7 +227,7 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>Вектор мира - в оси тела: так же, как <c>CelestialBody.GetLatitude</c> (сверено инспектором).</summary>
-        private static Vec3 Axes(CelestialBody body, Vector3d v)
+        internal static Vec3 Axes(CelestialBody body, Vector3d v)
         {
             Vector3d local = body.BodyFrame.WorldToLocal(v.xzy);
             return new Vec3(local.x, local.y, local.z);
