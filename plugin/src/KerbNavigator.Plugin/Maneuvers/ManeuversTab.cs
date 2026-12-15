@@ -581,7 +581,9 @@ namespace KerbNavigator.Maneuvers
             RunCompact();
             // Свои напоминания - за исполнителем и узлами при любом состоянии окна (2026-11-10).
             NodeReminder.Watch(_executor, _rendezvousPage.Underway);
-            JitterProbe.Pilot = DebugMode.On ? PilotName() : null;
+            // 2026-12-15: у самолёта замер дрожания только засорял журнал (сотни строк «ш»/«к» между строками автопилота), а
+            // картинка у него не дрожит: он без ракетных двигателей и гибких стыков. Остальным пилотам замер нужен по-прежнему.
+            JitterProbe.Pilot = DebugMode.On && PilotPage() != _planePage ? PilotName() : null;
 
             if (Host == null || !Host.WindowVisible || !HighLogic.LoadedSceneIsFlight || !LaunchScan.Ready)
             {

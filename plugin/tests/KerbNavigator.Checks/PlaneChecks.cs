@@ -135,18 +135,25 @@ namespace KerbNavigator.Checks
 
         private sealed class Outcome
         {
-            public double Attack, Bank, Lowest = double.MaxValue, Off;
+            public double Attack, Bank, Lowest = double.MaxValue, Off, Path, Dip;
         }
 
         private static Outcome Fly(Plane plane, PlaneFlight flight, double seconds)
         {
             var seen = new Outcome();
+            double topSpeed = 0.0;
             for (double t = 0.0; t < seconds; t += Step)
             {
                 PlaneState state = plane.State();
                 plane.Move(flight.Step(state, Step), Step);
                 seen.Attack = Math.Max(seen.Attack, Math.Abs(plane.Attack));
                 seen.Bank = Math.Max(seen.Bank, Math.Abs(plane.Bank));
+                if (flight.Stage == PlaneStage.Fly && t < 40.0)
+                {
+                    seen.Path = Math.Max(seen.Path, plane.Climb);
+                    seen.Dip = Math.Max(seen.Dip, Math.Max(0.0, topSpeed - plane.Speed));
+                    topSpeed = Math.Max(topSpeed, plane.Speed);
+                }
                 if (flight.Stage == PlaneStage.Roll)
                 {
                     seen.Off = Math.Max(seen.Off, Math.Abs(PlaneFlight.Turn(90.0, plane.Heading)));
@@ -169,6 +176,9 @@ namespace KerbNavigator.Checks
             Near(name + ": скорость", plane.Speed, 150.0, 5.0);
             Near(name + ": курс полосы", PlaneFlight.Turn(90.0, plane.Heading), 0.0, 2.0);
             True(name + ": угол атаки при взлёте до 20° (был " + seen.Attack.ToString("0") + ")", seen.Attack < 20.0);
+            // 2026-12-15: наклон траектории после отрыва не выше заданного потолка и скорость не проседает при наборе.
+            True(name + ": наклон траектории после отрыва до 21° (был " + seen.Path.ToString("0.0") + ")", seen.Path < 21.0);
+            True(name + ": скорость при наборе не проседает больше чем на 12 м/с (было " + seen.Dip.ToString("0.0") + ")", seen.Dip < 12.0);
 
             flight.Set(2500.0, 250.0, 180.0);
             seen = Fly(plane, flight, 240.0);

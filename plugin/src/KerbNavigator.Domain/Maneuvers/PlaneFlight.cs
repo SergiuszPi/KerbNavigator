@@ -104,6 +104,9 @@ namespace KerbNavigator.Domain.Maneuvers
         private const double MaxRollRate = 0.6;
         private const double SlipGain = 1.5;
 
+        /// <summary>Нужный наклон траектории меняется не быстрее этого, °/с, и не больше, чем позволяет запас скорости.</summary>
+        private const double ClimbSlew = 4.0, SpeedForClimb = 0.2;
+
         /// <summary>Постоянная времени регулятора скоростей вращения и накопителя, с.</summary>
         private const double RateTime = 0.4;
 
@@ -126,7 +129,7 @@ namespace KerbNavigator.Domain.Maneuvers
 
         private double _rollTrim, _pitchTrim, _yawTrim, _steerTrim;
         private double _throttle;
-        private double _runway, _ground, _rotate, _field, _speedWas = double.NaN;
+        private double _runway, _ground, _rotate, _field, _speedWas = double.NaN, _climbWas = double.NaN;
         private bool _airborne, _gearUp;
 
         /// <summary>Взлёт с полосы: курс разбега и стояночный тангаж берутся из первого шага.</summary>
@@ -251,6 +254,15 @@ namespace KerbNavigator.Domain.Maneuvers
             {
                 climb = Math.Max(climb, Math.Min((SafeHeight - s.Radar) * 0.1, 8.0));
             }
+            // 2026-12-15, журнал автора: после отрыва нужный наклон сразу прыгал от 0 до 17,5°, траектория перелетала до 23°,
+            // тангаж доходил до 28°, а скорость при полном газе падала со 110 до 105 м/с. Теперь запас скорости над
+            // целевой ограничивает набор (нехватка 45 м/с оставляет 11°), а сам наклон нарастает не быстрее 4°/с.
+            if (climb > 0.0 && s.Speed < TargetSpeed)
+            {
+                climb = Math.Min(climb, Math.Max(3.0, MaxClimb - (TargetSpeed - s.Speed) * SpeedForClimb));
+            }
+            climb = Clamp(climb, (double.IsNaN(_climbWas) ? s.Climb : _climbWas) - ClimbSlew * dt, (double.IsNaN(_climbWas) ? s.Climb : _climbWas) + ClimbSlew * dt);
+            _climbWas = climb;
             WantClimb = climb;
 
             double heading = s.Radar < SafeHeight && !double.IsNaN(_runway) ? _runway : TargetHeading;
