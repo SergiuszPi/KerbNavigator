@@ -126,8 +126,20 @@ namespace KerbNavigator.ContractList
             };
 
             // Как в Центре управления: награда с поправками действующих стратегий.
+            // 2026-12-15: у туристических контрактов награда лежит в параметрах (по одной на туриста), а
+            // в самом контракте 0, поэтому карточка показывала пустую стоимость. Суммируем и параметры:
+            // AllParameters обходит дерево целиком.
+            double funds = contract.FundsCompletion;
+            float science = contract.ScienceCompletion;
+            float reputation = contract.ReputationCompletion;
+            foreach (ContractParameter parameter in contract.AllParameters)
+            {
+                funds += parameter.FundsCompletion;
+                science += parameter.ScienceCompletion;
+                reputation += parameter.ReputationCompletion;
+            }
             CurrencyModifierQuery reward = CurrencyModifierQuery.RunQuery(TransactionReasons.ContractReward,
-                (float)contract.FundsCompletion, contract.ScienceCompletion, contract.ReputationCompletion);
+                (float)funds, science, reputation);
             card.Funds = reward.GetTotal(Currency.Funds);
             card.Science = reward.GetTotal(Currency.Science);
             card.Reputation = reward.GetTotal(Currency.Reputation);
