@@ -25,6 +25,8 @@ namespace KerbNavigator.Checks
             CheckFlight("тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 });
             CheckFlight("вертлявый", new Plane { Control = 8.0, Stiff = 10.0, Damp = 4.0, Thrust = 12.0, Top = 400.0 });
             CheckFlight("слабая тяга", new Plane { Control = 2.0, Stiff = 3.0, Damp = 2.0, Thrust = 3.0, Top = 200.0 });
+            CheckPull("тянет влево", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0, Pull = -0.035 });
+            CheckPull("тянет вправо, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0, Pull = 0.03 });
             CheckAbort();
             CheckTurn();
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -39,6 +41,9 @@ namespace KerbNavigator.Checks
         {
             public double Control, Stiff, Damp, Thrust, Top;
             public double Trim = 1.0;
+
+            /// <summary>Рыскание на земле от неравной тяги при полном газе, рад/с: «+» - вправо.</summary>
+            public double Pull;
 
             public double Speed, Altitude, Heading = 90.0, Bank, Climb, Attack, Slip;
             public double P, Q, R, Spool, Ground = 70.0;
@@ -98,7 +103,9 @@ namespace KerbNavigator.Checks
                     // На колёсах: крена нет, нос не ниже стоянки (она 0°), курс ведёт носовое колесо.
                     Bank = 0.0;
                     P = 0.0;
-                    R = command.Steer * Math.Min(Speed, 40.0) / 40.0;
+                    // Колесо слабеет со скоростью, руль растёт с напором, а недостающий двигатель тянет нос в сторону Pull.
+                    R = command.Steer * 0.2 * Math.Min(Speed, 25.0) / 25.0 / (1.0 + Speed / 60.0) + command.Yaw * 0.08 * Pressure
+                        + Pull * Spool;
                     Slip = 0.0;
                     Attack += Q / Deg * dt;
                     if (Attack < 0.0)
@@ -128,7 +135,7 @@ namespace KerbNavigator.Checks
 
         private sealed class Outcome
         {
-            public double Attack, Bank, Lowest = double.MaxValue;
+            public double Attack, Bank, Lowest = double.MaxValue, Off;
         }
 
         private static Outcome Fly(Plane plane, PlaneFlight flight, double seconds)
@@ -140,6 +147,10 @@ namespace KerbNavigator.Checks
                 plane.Move(flight.Step(state, Step), Step);
                 seen.Attack = Math.Max(seen.Attack, Math.Abs(plane.Attack));
                 seen.Bank = Math.Max(seen.Bank, Math.Abs(plane.Bank));
+                if (flight.Stage == PlaneStage.Roll)
+                {
+                    seen.Off = Math.Max(seen.Off, Math.Abs(PlaneFlight.Turn(90.0, plane.Heading)));
+                }
                 if (flight.Stage == PlaneStage.Fly && t > 20.0)
                 {
                     seen.Lowest = Math.Min(seen.Lowest, plane.Altitude - plane.Ground);
@@ -184,6 +195,19 @@ namespace KerbNavigator.Checks
             }
             True(name + ": без раскачки по высоте (" + (high - low).ToString("0.0") + " м)", high - low < 5.0);
             True(name + ": без раскачки по тангажу", wobble < 0.02);
+        }
+
+        /// <summary>
+        /// 2026-12-15: у самолёта автора из двух двигателей тянул один, нос уходил с полосы на градус в секунду и самолёт
+        /// съехал на траву. Разбег с постоянным уводом: курс не дальше 8° от полосы и взлёт без отказа.
+        /// </summary>
+        private static void CheckPull(string name, Plane plane)
+        {
+            plane.Altitude = plane.Ground + 2.0;
+            PlaneFlight flight = PlaneFlight.TakeOff(1000.0, 90.0, 150.0);
+            Outcome seen = Fly(plane, flight, 120.0);
+            True(name + ": взлетел, а не прекращён", flight.Stage == PlaneStage.Fly && !plane.Landed);
+            True(name + ": на разбеге не дальше 8° от курса полосы (был " + seen.Off.ToString("0.0") + "°)", seen.Off < 8.0);
         }
 
         /// <summary>Нос увело с полосы - разбег прекращён, а не продолжен по траве.</summary>

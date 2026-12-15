@@ -24,7 +24,7 @@ namespace KerbNavigator.Maneuvers
         private PlaneFlight _flight;
         private Vessel _vessel;
         private bool _sas, _gearUp;
-        private double _logAt;
+        private double _logAt, _engineAt;
         private float _throttle;
 
         public bool Running
@@ -86,8 +86,8 @@ namespace KerbNavigator.Maneuvers
             Begin(vessel, PlaneFlight.TakeOff(altitude, heading ?? state.Heading, speed));
             vessel.ActionGroups.SetGroup(KSPActionGroup.Brakes, false);
             Log(string.Format(CultureInfo.InvariantCulture,
-                "взлёт: высота {0:0} м, курс {1:0}°, скорость {2:0} м/с; двигателей {3}, масса {4:0.00} т",
-                altitude, _flight.TargetHeading, speed, jets.Count, vessel.totalMass));
+                "взлёт: высота {0:0} м, курс {1:0}°, скорость {2:0} м/с; двигателей {3}, масса {4:0.00} т{5}",
+                altitude, _flight.TargetHeading, speed, jets.Count, vessel.totalMass, Describe(jets)));
             return null;
         }
 
@@ -126,7 +126,7 @@ namespace KerbNavigator.Maneuvers
             _vessel = vessel;
             _torque.Reset();
             _gearUp = false;
-            _logAt = double.NegativeInfinity;
+            _logAt = _engineAt = double.NegativeInfinity;
             _throttle = vessel.ctrlState.mainThrottle;
             _sas = vessel.ActionGroups[KSPActionGroup.SAS];
             vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, false);
@@ -193,6 +193,10 @@ namespace KerbNavigator.Maneuvers
             bool roll = Manual(state.roll, state.rollTrim), pitch = Manual(state.pitch, state.pitchTrim),
                 yaw = Manual(state.yaw, state.yawTrim);
             _flight.Forget(roll, pitch, yaw);
+            if (_flight.Stage == PlaneStage.Roll)
+            {
+                Relight();
+            }
             PlaneCommand command = _flight.Step(plane, TimeWarp.fixedDeltaTime);
             if (_flight.Stage == PlaneStage.Aborted)
             {
@@ -228,16 +232,64 @@ namespace KerbNavigator.Maneuvers
             Write(plane, command);
         }
 
+        /// <summary>
+        /// На разбеге раз в секунду включает выключившийся двигатель (2026-12-15: у самолёта автора из двух двигателей горел
+        /// один, второй зажёгся только на скорости, и нос уходил с полосы).
+        /// </summary>
+        private void Relight()
+        {
+            double time = Planetarium.GetUniversalTime();
+            if (time < _engineAt)
+            {
+                return;
+            }
+            _engineAt = time + 1.0;
+            foreach (ModuleEngines engine in Jets(_vessel))
+            {
+                if (!engine.EngineIgnited)
+                {
+                    engine.Activate();
+                    Log("двигатель включён снова:" + Describe(new List<ModuleEngines> { engine }));
+                }
+            }
+        }
+
         private static bool Manual(float input, float trim)
         {
             return Mathf.Abs(input - trim) >= ManualInput;
         }
 
+        /// <summary>
+        /// Реактивные двигатели в нынешнем режиме. 2026-12-15: у `turboJet` (Whiplash) два модуля `ModuleEnginesFX`, «Dry» и
+        /// «Wet», под `MultiModeEngine`; на самолёте автора с двумя такими считалось «двигателей 4», и включались оба режима
+        /// каждого сразу. Берём только тот, что выбран (`runningPrimary`).
+        /// </summary>
         private static List<ModuleEngines> Jets(Vessel vessel)
         {
             List<ModuleEngines> engines = vessel.FindPartModulesImplementing<ModuleEngines>();
-            engines.RemoveAll(e => e.engineType != EngineType.Turbine);
+            engines.RemoveAll(e =>
+            {
+                if (e.engineType != EngineType.Turbine)
+                {
+                    return true;
+                }
+                MultiModeEngine mode = e.part.FindModuleImplementing<MultiModeEngine>();
+                return mode != null && e != (mode.runningPrimary ? mode.PrimaryEngine : mode.SecondaryEngine);
+            });
             return engines;
+        }
+
+        /// <summary>Строка журнала о двигателях: у каждого часть, режим, включён ли, горит ли, тяга и срыв.</summary>
+        private static string Describe(List<ModuleEngines> jets)
+        {
+            var text = new System.Text.StringBuilder();
+            foreach (ModuleEngines engine in jets)
+            {
+                text.Append(string.Format(CultureInfo.InvariantCulture, " [{0} {1}: {2}, тяга {3:0.0} из {4:0.0} кН{5}]",
+                    engine.part.partInfo.name, engine.engineID, engine.EngineIgnited ? "включён" : "выключен",
+                    engine.finalThrust, engine.maxThrust, engine.flameout ? ", срыв пламени" : string.Empty));
+            }
+            return text.ToString();
         }
 
         private PlaneState Read(Vessel vessel)
@@ -298,10 +350,10 @@ namespace KerbNavigator.Maneuvers
             Log(string.Format(CultureInfo.InvariantCulture,
                 "{0}: v {1:0.0} h {2:0} над землёй {3:0}, наклон {4:0.0} (нужен {5:0.0}), атака {6:0.0}, скольжение {7:0.0}, "
                 + "тангаж {8:0.0}, крен {9:0.0} (нужен {10:0.0}), курс {11:0.0}; вращение {12:0.00} {13:0.00} {14:0.00}, "
-                + "по силам {15:0.00} {16:0.00} {17:0.00}; рули {18:0.00} {19:0.00} {20:0.00}, газ {21:0.00}, колесо {22:0.00}",
+                + "по силам {15:0.00} {16:0.00} {17:0.00}; рули {18:0.00} {19:0.00} {20:0.00}, газ {21:0.00}, колесо {22:0.00}; двигатели{23}",
                 _flight.Stage, s.Speed, s.Altitude, s.Radar, s.Climb, _flight.WantClimb, s.Attack, s.Slip, s.Pitch, s.Bank,
                 _flight.WantBank, s.Heading, s.RollRate, s.PitchRate, s.YawRate, s.RollAccel, s.PitchAccel, s.YawAccel,
-                c.Roll, c.Pitch, c.Yaw, c.Throttle, c.Steer));
+                c.Roll, c.Pitch, c.Yaw, c.Throttle, c.Steer, Describe(Jets(_vessel))));
         }
 
         private static void Log(string message)

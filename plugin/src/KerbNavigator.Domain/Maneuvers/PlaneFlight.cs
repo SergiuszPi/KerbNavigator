@@ -117,11 +117,14 @@ namespace KerbNavigator.Domain.Maneuvers
 
         private const double TrimAccel = 2.0;
 
+        /// <summary>Колесо на разбеге: доля хода на рад/с недостачи рыскания и накопление, 1/с на рад/с.</summary>
+        private const double SteerGain = 6.0, SteerTrimGain = 4.0;
+
         private const double ThrottleGain = 0.08;
         private const double ThrottleTrim = 0.015;
         private const double ThrottleDamp = 0.08;
 
-        private double _rollTrim, _pitchTrim, _yawTrim;
+        private double _rollTrim, _pitchTrim, _yawTrim, _steerTrim;
         private double _throttle;
         private double _runway, _ground, _rotate, _field, _speedWas = double.NaN;
         private bool _airborne, _gearUp;
@@ -222,9 +225,15 @@ namespace KerbNavigator.Domain.Maneuvers
             }
             command.Pitch = s.Speed > RotateSpeed ? Axis(ref _pitchTrim, wantPitch, s.PitchRate, s.PitchAccel, dt) : 0.0;
             command.Roll = Axis(ref _rollTrim, Clamp(-s.Bank * Deg * BankGain, -0.3, 0.3), s.RollRate, s.RollAccel, dt);
-            double steer = off * 0.08 - s.YawRate * 1.0;
-            command.Steer = Clamp(steer / (1.0 + s.Speed / 25.0), -1.0, 1.0);
-            command.Yaw = Clamp(off * 0.05 - s.YawRate * 1.0, -1.0, 1.0);
+            // 2026-12-15: у самолёта автора тянул один двигатель из двух, нос уходил с курса полосы на градус в секунду, а
+            // прежний закон (доля ошибки курса, на скорости ещё и поделённая) давал колесу 0,1: самолёт съехал с полосы.
+            // Теперь нужная скорость рыскания по ошибке курса, а недостачу и постоянный увод копит накопитель колеса;
+            // руль - тем же регулятором скоростей вращения, что в воздухе.
+            double wantYaw = Clamp(off * Deg * 0.4, -0.15, 0.15);
+            double yawError = wantYaw - s.YawRate;
+            _steerTrim = Clamp(_steerTrim + yawError * SteerTrimGain * dt, -1.0, 1.0);
+            command.Steer = Clamp(yawError * SteerGain + _steerTrim, -1.0, 1.0);
+            command.Yaw = Axis(ref _yawTrim, wantYaw, s.YawRate, s.YawAccel, dt);
             return command;
         }
 
