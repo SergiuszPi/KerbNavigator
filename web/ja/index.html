@@ -82,6 +82,7 @@
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">概要</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">新機能</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">インストール</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">AI に聞く</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">ヘルプ</label>
@@ -165,6 +166,26 @@
 
       </div>
 
+      <div class="p p-news">
+    <section id="news">
+      <h2>バージョン 0.7.1 の更新内容</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Path Finder の「実績」列</h3>
+          <p>数値が違う行に入っていました（上昇が 0、着陸が軌道離脱の燃焼中に計上されるなど）。現在は次の区間が始まるまでその区間として数えます。複数回の燃焼による捕捉は 1 行にまとまり、着陸は接地したときだけ数えます。すでに飛行中の機体では、通過した区間は数値なしで「完了」と表示されます。</p>
+        </div>
+        <div class="card">
+          <h3>AI に聞く</h3>
+          <p>天体は質問そのものから取られ（最大 4 つ）、機体は常に添付されます。ドロップダウンとチェックボックスはなくなり、質問の下の行に送信内容が表示されます。回答後は、質問が回答の上に表示されます。</p>
+        </div>
+        <div class="card">
+          <h3>Maneuvers</h3>
+          <p>サブタブの文字が大きくなりました。1 行に収まらない場合は 2 行になります。</p>
+        </div>
+      </div>
+    </section>
+      </div>
+
       <div class="p p-install">
     <section id="install">
       <h2>インストール</h2>
@@ -174,7 +195,7 @@
           <ol class="steps">
             <li><a href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Releases</a> から <code>KerbNavigator-&lt;バージョン&gt;.zip</code> をダウンロードします。</li>
             <li>アーカイブの <code>GameData/KerbNavigator</code> フォルダを、ゲームの <code>GameData</code> フォルダにコピーします。</li>
-            <li>推奨: <a href="https://github.com/KSPModdingLibs/HarmonyKSP">HarmonyKSP</a> (<code>GameData/000_Harmony</code>) を入れてください。なくても MOD は動作しますが、任意の修正をひとつ省きます。遠方のツアーが提案されなくなるだけです。</li>
+            <li>必須: <a href="https://github.com/KSPModdingLibs/HarmonyKSP">HarmonyKSP</a> (<code>GameData/000_Harmony</code>) を入れてください。Kerb Navigator はこれを必要とするので、初回起動の前に <code>GameData</code> に置いてください。</li>
             <li>任意: 拡張版 Breaking Ground。必要なのはヘリコプターのオートパイロットだけです（ローターはその部品）。ローバー、飛行機、その他は不要です。</li>
           </ol>
         </div>
@@ -243,7 +264,7 @@
             <div><dt>ソースコード</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>対応言語数</dt><dd>10</dd></div>
             <div><dt>MOD を応援</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> コーヒーをごちそうする</a></dd></div>
-            <div><dt>依存関係</dt><dd>なし (Harmony、Breaking Ground は任意)</dd></div>
+            <div><dt>依存関係</dt><dd>HarmonyKSP (Breaking Ground は任意)</dd></div>
           </dl>
         </section>
       </div>

@@ -7,9 +7,9 @@ tags:
   - plugin
   - control
   - information
-suggests:
+depends:
   - name: Harmony2
+suggests:
   - name: BreakingGround-DLC
 resources:
   homepage: https://sergiuszpi.github.io/KerbNavigator/
-  repository: https://github.com/SergiuszPi/KerbNavigator

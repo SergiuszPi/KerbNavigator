@@ -51,8 +51,8 @@
 | Нет блока `install` | Идентификатор совпадает с единственной папкой `GameData/KerbNavigator`, установка по умолчанию подходит |
 | Нет `license`, `author`, `abstract` | GitHub даёт их сам (ревьюеры не любят повторы) |
 | `tags: plugin, control, information` | Из принятого списка: есть DLL, автопилоты, справочные вкладки |
-| `suggests: Harmony2` | Не `depends` и не `recommends`: без Harmony мод работает целиком, только не правит выбор тел для туров (`HarmonyCheck.cs`). Идентификатор в каталоге есть, запись помечена `frozen` (не обновляется), для зависимости это допустимо |
-| `homepage`, `repository` | Темы на форуме KSP нет, поэтому домашняя страница - страница мода на GitHub Pages (с 2026-12-04), а `repository` указан явно: иначе CKAN взял бы страницу репозитория как homepage |
+| `depends: Harmony2` | Сначала было `suggests`, потому что без Harmony мод работает (`HarmonyCheck.cs`). 2026-12-09 модератор Phantomical в заявке #11968 сделал его `depends`: Harmony есть почти в любой установке KSP, а пользователь не знает, нужен ли он, и геймплея Harmony не добавляет. Страница мода и README с 2026-12-15 тоже говорят «обязательно» |
+| `homepage` | Темы на форуме KSP нет, поэтому домашняя страница - страница мода на GitHub Pages (с 2026-12-04). Поле `repository` модератор убрал как лишнее (адрес репозитория CKAN берёт из GitHub) |
 
 Проверить `netkan.exe` у себя я не смог: его надо скачивать, а запускается он под Mono. Проверку сделает CI в самой
 заявке (проверка Inflate).
@@ -97,8 +97,8 @@ Interface and help are in 10 languages.
 
 Notes for review:
 
-- `suggests: Harmony2` and not `depends`: the plugin has a guard (`HarmonyCheck.cs`) and works fully without Harmony.
-  Without it only the optional patch to the tour body choice is skipped: far tours are simply not offered.
+- `depends: Harmony2` (made `depends` by the moderator in this request): the plugin has a guard (`HarmonyCheck.cs`), but
+  Harmony is on nearly every KSP install and adds no gameplay, so it is a hard dependency.
 - The main DLL references `0Harmony`, but only inside methods that run when Harmony is present.
 - No `install` stanza: the identifier equals the only GameData folder.
 - Tags: `plugin` (ships a DLL), `control` (autopilots), `information` (finder, planner, atlas).

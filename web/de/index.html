@@ -82,6 +82,7 @@
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Übersicht</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Neu</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Installation</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">KI fragen</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Hilfe</label>
@@ -165,6 +166,26 @@
 
       </div>
 
+      <div class="p p-news">
+    <section id="news">
+      <h2>Neu in Version 0.7.1</h2>
+      <div class="cols">
+        <div class="card">
+          <h3>Path Finder, Spalte „Ist“</h3>
+          <p>Die Zahlen landeten in den falschen Zeilen (der Aufstieg zeigte 0, die Landung wurde schon beim Abbremsen aus dem Orbit gezählt). Eine Etappe zählt jetzt, bis die nächste beginnt: ein Einfang mit mehreren Zündungen ergibt eine Zeile, eine Landung gilt erst bei der Bodenberührung. Fahrzeuge, die schon fliegen, zeigen für bereits absolvierte Etappen „erledigt“ ohne Zahl.</p>
+        </div>
+        <div class="card">
+          <h3>KI fragen</h3>
+          <p>Die Himmelskörper werden aus der Frage selbst übernommen (bis zu vier), das Schiff wird immer angehängt. Die Auswahlliste und die Häkchen entfallen; eine Zeile unter der Frage zeigt, was gesendet wird. Nach der Antwort steht die Frage darüber.</p>
+        </div>
+        <div class="card">
+          <h3>Maneuvers</h3>
+          <p>Größere Schrift bei den Unterreitern; passen sie nicht in eine Zeile, belegen sie zwei.</p>
+        </div>
+      </div>
+    </section>
+      </div>
+
       <div class="p p-install">
     <section id="install">
       <h2>Installation</h2>
@@ -174,7 +195,7 @@
           <ol class="steps">
             <li>Lade <code>KerbNavigator-&lt;Version&gt;.zip</code> von <a href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Releases</a> herunter.</li>
             <li>Kopiere den Ordner <code>GameData/KerbNavigator</code> aus dem Archiv in den Ordner <code>GameData</code> deines Spiels.</li>
-            <li>Empfohlen: Installiere <a href="https://github.com/KSPModdingLibs/HarmonyKSP">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Ohne es funktioniert die Mod weiter, überspringt aber einen optionalen Eingriff: weite Touren werden einfach nicht angeboten.</li>
+            <li>Erforderlich: Installiere <a href="https://github.com/KSPModdingLibs/HarmonyKSP">HarmonyKSP</a> (<code>GameData/000_Harmony</code>). Kerb Navigator braucht es, lege es also vor dem ersten Start in <code>GameData</code>.</li>
             <li>Optional: die Erweiterung Breaking Ground. Nur der Hubschrauber-Autopilot braucht sie (die Rotoren sind ihre Bauteile); Rover, Flugzeug und alles andere funktionieren ohne.</li>
           </ol>
         </div>
@@ -243,7 +264,7 @@
             <div><dt>Quellcode</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Sprachen</dt><dd>10</dd></div>
             <div><dt>Mod unterstützen</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Einen Kaffee spendieren</a></dd></div>
-            <div><dt>Abhängigkeiten</dt><dd>keine (Harmony, Breaking Ground optional)</dd></div>
+            <div><dt>Abhängigkeiten</dt><dd>HarmonyKSP (Breaking Ground optional)</dd></div>
           </dl>
         </section>
       </div>

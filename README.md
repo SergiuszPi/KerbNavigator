@@ -45,9 +45,8 @@ save before complex maneuvers.
 1. Download `KerbNavigator-<version>.zip` from the Assets list on the [Releases](https://github.com/SergiuszPi/KerbNavigator/releases) page.
    GitHub adds "Source code (zip)" and "Source code (tar.gz)" by itself: those are the sources and contain no DLLs.
 2. Copy the `GameData/KerbNavigator` folder from the archive into your game's `GameData`.
-3. Installing [HarmonyKSP](https://github.com/KSPModdingLibs/HarmonyKSP) (the `GameData/000_Harmony` folder) is
-   recommended. Without it the mod works, but it does not patch the choice of bodies for tourist contracts: distant
-   tours are simply withdrawn from the offer.
+3. Required: install [HarmonyKSP](https://github.com/KSPModdingLibs/HarmonyKSP) (the `GameData/000_Harmony` folder).
+   Put it into `GameData` before the first start.
 4. Optional: the Breaking Ground expansion (Squad's official DLC, not a mod). Only the helicopter autopilot needs it,
    because the rotors are its parts; without it the helicopter page says so. The rover, plane and the other tabs
    work without it. The rover's dodging of rocks and other surface objects also needs it.
