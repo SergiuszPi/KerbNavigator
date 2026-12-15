@@ -33,6 +33,8 @@ namespace KerbNavigator.Checks
             CheckLanding("посадка с пролётом полосы, слабая тяга", new Plane { Control = 2.0, Stiff = 3.0, Damp = 2.0, Thrust = 3.0, Top = 200.0 }, 3000.0, 400.0, 500.0, 90.0);
             CheckLanding("посадка сверху, лёгкий", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 }, -9000.0, 300.0, 1500.0, 90.0);
             CheckLanding("уход со второго круга, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 }, -3200.0, 1500.0, 250.0, 90.0, true);
+            CheckAxis("стоянка под углом 3,5°, ось известна", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 }, 93.5, 0.0, true);
+            CheckAxis("стоянка под углом -4° и снос на 10 м, ось известна", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 }, 86.0, 10.0, true);
             CheckAbort();
             CheckTurn();
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -181,7 +183,7 @@ namespace KerbNavigator.Checks
 
         private sealed class Outcome
         {
-            public double Attack, Bank, Lowest = double.MaxValue, Off, Path, Dip;
+            public double Attack, Bank, Lowest = double.MaxValue, Off, Path, Dip, OffAxis;
         }
 
         private static Outcome Fly(Plane plane, PlaneFlight flight, double seconds)
@@ -203,6 +205,7 @@ namespace KerbNavigator.Checks
                 if (flight.Stage == PlaneStage.Roll)
                 {
                     seen.Off = Math.Max(seen.Off, Math.Abs(PlaneFlight.Turn(90.0, plane.Heading)));
+                    seen.OffAxis = Math.Max(seen.OffAxis, Math.Abs(plane.Across));
                 }
                 if (flight.Stage == PlaneStage.Fly && t > 20.0)
                 {
@@ -318,6 +321,23 @@ namespace KerbNavigator.Checks
             True(name + ": угол атаки до 16° (был " + maxAttack.ToString("0.0") + ")", maxAttack < 16.0);
             True(name + ": шасси выпущены до порога за " + (-gearAt).ToString("0") + " м", gearAt < -1000.0);
             True(name + (wantGoAround ? ": ушёл на второй круг" : ": обошёлся без второго круга"), goAround == wantGoAround);
+        }
+
+        /// <summary>
+        /// 2026-12-15, журнал автора: самолёт стоял носом на 93,5° при оси полосы 90°, автопилот держал курс стоянки, ушёл
+        /// вправо на траву и ударился о насыпь. Если ось известна (мост берёт её у космодрома), разбег идёт по ней и тянется
+        /// к её середине: стоянка под углом 3,5° и снос на 10 м вбок не выводят за 12 м от оси (без оси на той же стоянке модель уходила на 38,6 м).
+        /// </summary>
+        private static void CheckAxis(string name, Plane plane, double heading, double across, bool knownAxis)
+        {
+            plane.Altitude = plane.Ground + 2.0;
+            plane.Heading = heading;
+            plane.Runway = 90.0;
+            plane.North = -across;
+            PlaneFlight flight = PlaneFlight.TakeOff(1000.0, 90.0, 150.0, knownAxis ? 90.0 : (double?)null);
+            Outcome seen = Fly(plane, flight, 100.0);
+            True(name + ": взлетел", flight.Stage == PlaneStage.Fly && !plane.Landed);
+            True(name + ": на разбеге не дальше 12 м от оси (было " + seen.OffAxis.ToString("0.0") + ")", seen.OffAxis < 12.0);
         }
 
         private static void CheckAbort()

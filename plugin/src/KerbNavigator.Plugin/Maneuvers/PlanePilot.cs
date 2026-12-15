@@ -24,7 +24,7 @@ namespace KerbNavigator.Maneuvers
         private PlaneFlight _flight;
         private Vessel _vessel;
         private bool _sas, _gearUp, _gearDown, _brakes;
-        private PlaneRunway _runway;
+        private PlaneRunway _runway, _axis;
         private double _logAt, _engineAt;
         private float _throttle;
 
@@ -85,12 +85,24 @@ namespace KerbNavigator.Maneuvers
             // Курс до отрыва - полосы, его пилот берёт сам; заданный - после набора безопасной высоты.
             PlaneState state = Read(vessel);
             // Полоса, на которую «Сесть» вернёт без щелчков (2026-12-15): порог - где стоял самолёт, курс - куда смотрел нос.
+            // Если рядом полоса космодрома, ось берём у неё: самолёт мог стоять под углом, и держать надо ось (2026-12-15,
+            // журнал автора: стоял на 93,5° при оси 90°, ушёл на траву).
             CelestialBody body = vessel.mainBody;
-            Home = body.pqsController != null
-                ? new PlaneRunway(body, vessel.latitude, vessel.longitude,
-                    body.Radius + body.TerrainAltitude(vessel.latitude, vessel.longitude, !body.ocean), state.Heading)
-                : null;
-            Begin(vessel, PlaneFlight.TakeOff(altitude, heading ?? state.Heading, speed));
+            string where;
+            _axis = FindRunway(vessel, state.Heading, out where);
+            Home = _axis != null ? _axis
+                : body.pqsController != null
+                    ? new PlaneRunway(body, vessel.latitude, vessel.longitude,
+                        body.Radius + body.TerrainAltitude(vessel.latitude, vessel.longitude, !body.ocean), state.Heading)
+                    : null;
+            Begin(vessel, PlaneFlight.TakeOff(altitude, heading ?? state.Heading, speed, _axis != null ? _axis.Heading : (double?)null));
+            if (_axis != null)
+            {
+                double along, across, height;
+                _axis.Locate(vessel, out along, out across, out height);
+                Log(string.Format(CultureInfo.InvariantCulture,
+                    "ось полосы {0}: курс {1:0.0}°, нос {2:0.0}°, от оси вбок {3:0.0} м", where, _axis.Heading, state.Heading, across));
+            }
             vessel.ActionGroups.SetGroup(KSPActionGroup.Brakes, false);
             Log(string.Format(CultureInfo.InvariantCulture,
                 "взлёт: высота {0:0} м, курс {1:0}°, скорость {2:0} м/с; двигателей {3}, масса {4:0.00} т{5}",
@@ -171,6 +183,79 @@ namespace KerbNavigator.Maneuvers
                 "посадка: полоса курс {0:0.0}°, длина {1:0} м, порог {2:0.0000}° {3:0.0000}°; скорость захода {4:0} м/с; сейчас {5:0} м от порога, {6:0} м вбок, {7:0} м над ним",
                 runway.Heading, runway.Length, runway.ThresholdLatitude, runway.ThresholdLongitude, speed, along, across, height));
             return null;
+        }
+
+        /// <summary>
+        /// Ось полосы космодрома под самолётом: у ближней точки появления (в пределах 3 км) берутся горизонтальные
+        /// направления её вперёд и вправо, какое из них вдоль полосы, а какое поперёк, не известно (соглашения игры по
+        /// файлам не проверить), поэтому берётся то, что ближе к носу самолёта и не дальше 25° от него, в сторону носа.
+        /// </summary>
+        private static PlaneRunway FindRunway(Vessel vessel, double nose, out string where)
+        {
+            where = null;
+            CelestialBody body = vessel.mainBody;
+            PSystemSetup setup = PSystemSetup.Instance;
+            if (setup == null || body.pqsController == null)
+            {
+                return null;
+            }
+            Vector3d here = vessel.CoMD;
+            double nearest = 3000.0;
+            PlaneRunway found = null;
+            foreach (LaunchSite site in setup.LaunchSites)
+            {
+                if (site == null || site.Body != body || site.spawnPoints == null)
+                {
+                    continue;
+                }
+                foreach (LaunchSite.SpawnPoint spawn in site.spawnPoints)
+                {
+                    Transform transform = spawn != null ? spawn.GetSpawnPointTransform() : null;
+                    if (transform == null)
+                    {
+                        continue;
+                    }
+                    Vector3d at = transform.position;
+                    double distance = (at - here).magnitude;
+                    if (distance >= nearest)
+                    {
+                        continue;
+                    }
+                    Vector3d up = (at - body.position).normalized;
+                    Vector3d north = Vector3d.Exclude(up, (Vector3d)body.transform.up).normalized;
+                    Vector3d east = Vector3d.Cross(up, north);
+                    double best = 25.0, axis = double.NaN;
+                    foreach (Vector3 direction in new[] { transform.forward, transform.right })
+                    {
+                        Vector3d flat = Vector3d.Exclude(up, (Vector3d)direction);
+                        if (flat.magnitude < 0.5)
+                        {
+                            continue;
+                        }
+                        double course = (Degrees(Math.Atan2(Vector3d.Dot(flat, east), Vector3d.Dot(flat, north))) + 360.0) % 360.0;
+                        if (Math.Abs(PlaneFlight.Turn(nose, course)) > 90.0)
+                        {
+                            course = (course + 180.0) % 360.0;
+                        }
+                        double off = Math.Abs(PlaneFlight.Turn(nose, course));
+                        if (off < best)
+                        {
+                            best = off;
+                            axis = course;
+                        }
+                    }
+                    if (double.IsNaN(axis))
+                    {
+                        continue;
+                    }
+                    double latitude, longitude, altitude;
+                    body.GetLatLonAlt(at, out latitude, out longitude, out altitude);
+                    nearest = distance;
+                    where = site.name + "/" + spawn.name + ", " + distance.ToString("0", CultureInfo.InvariantCulture) + " м";
+                    found = new PlaneRunway(body, latitude, longitude, (at - body.position).magnitude, axis);
+                }
+            }
+            return found;
         }
 
         /// <summary>Полоса, с которой взлетел автопилот в этой игре; <c>null</c> - не взлетал.</summary>
@@ -285,6 +370,12 @@ namespace KerbNavigator.Maneuvers
             if (_flight.Stage == PlaneStage.Roll)
             {
                 Relight();
+            }
+            if (_flight.Stage == PlaneStage.Roll && _axis != null)
+            {
+                double along, across, height;
+                _axis.Locate(_vessel, out along, out across, out height);
+                plane.RunwayAcross = across;
             }
             if (_flight.Stage == PlaneStage.Land && _runway != null)
             {

@@ -32,7 +32,7 @@ namespace KerbNavigator.Maneuvers
         private readonly List<SurfaceHit> _marks = new List<SurfaceHit>();
         private readonly List<RoverPoint> _markPoints = new List<RoverPoint>();
         private PlaneRunway _runway;
-        private bool _pendingPick, _pendingLand, _canGround;
+        private bool _pendingPick, _pendingReset, _pendingLand, _canGround;
         private bool _pendingHold;
         private string _message;
         private string _status;
@@ -113,7 +113,7 @@ namespace KerbNavigator.Maneuvers
         {
             _pilot.Stop();
             _buttons.Forget();
-            _pendingHold = _pendingPick = _pendingLand = false;
+            _pendingHold = _pendingPick = _pendingReset = _pendingLand = false;
             _message = null;
             _ground.Reset();
             _marks.Clear();
@@ -161,13 +161,31 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
+        /// <summary>Забыть метки полосы; режим выбора, если он был включён, остаётся.</summary>
+        private void ClearMarks()
+        {
+            _marks.Clear();
+            _markPoints.Clear();
+            _runway = null;
+        }
+
         /// <summary>Окно на экране: намерения; <paramref name="busy"/> - ключ «сначала остановите».</summary>
         public void Update(string busy)
         {
             _canGround = GroundPicker.CanPick;
+            if (_pendingReset)
+            {
+                _pendingReset = false;
+                ClearMarks();
+            }
             if (_pendingPick)
             {
                 _pendingPick = false;
+                if (_ground.Active && _marks.Count < 2)
+                {
+                    // 2026-12-15: отмена выбора бросает и одну поставленную метку, иначе полоса остаётся «наполовину».
+                    ClearMarks();
+                }
                 _ground.Toggle();
             }
             TakeMarks();
@@ -321,11 +339,21 @@ namespace KerbNavigator.Maneuvers
             _approach = ManeuversTab.DrawField(styles, "planeApproach", T("planeApproach"), _approach, unit, width);
             bool was = GUI.enabled;
             GUILayout.BeginHorizontal(GUILayout.Width(width));
-            GUI.enabled = was && (_canGround || _ground.Active);
-            if (GUILayout.Button(_ground.Active ? T("rvrGroundDone") : T("planeRunwayPick"), styles.Button))
+            // 2026-12-15: «Указать полосу» только включала режим, и после двух щелчков кнопка выглядела так же, как
+            // до них. Теперь: в режиме выбора кнопка «Отменить выбор» и подсказка, куда щёлкать; когда полоса задана,
+            // кнопка выбора неактивна, а «Сбросить полосу» очищает метки.
+            GUI.enabled = was && (_ground.Active || (_canGround && _marks.Count < 2));
+            if (GUILayout.Button(_ground.Active ? T("planeRunwayCancel") : T("planeRunwayPick"), styles.Button))
             {
                 _pendingPick = true;
             }
+            GUI.enabled = was && _marks.Count > 0;
+            if (GUILayout.Button(T("planeRunwayReset"), styles.Button))
+            {
+                _pendingReset = true;
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was;
             if (GUILayout.Button(T("planeLand"), styles.Button))
             {
@@ -333,7 +361,9 @@ namespace KerbNavigator.Maneuvers
             }
             GUILayout.EndHorizontal();
             PlaneRunway shown = Runway();
-            string runway = shown != null && _runway == null
+            string runway = _ground.Active
+                ? T(_marks.Count == 1 ? "planeRunwayOne" : "planeRunwayClick1")
+                : shown != null && _runway == null
                 ? string.Format(CultureInfo.InvariantCulture, T("planeRunwayHome"), shown.Heading)
                 : _runway != null
                 ? string.Format(CultureInfo.InvariantCulture, T("planeRunwaySet"), _runway.Heading, _runway.Length)

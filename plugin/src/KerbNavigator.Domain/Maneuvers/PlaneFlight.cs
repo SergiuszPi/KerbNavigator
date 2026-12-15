@@ -147,13 +147,20 @@ namespace KerbNavigator.Domain.Maneuvers
 
         private double _rollTrim, _pitchTrim, _yawTrim, _steerTrim;
         private double _throttle;
-        private double _runway, _ground, _rotate, _field, _speedWas = double.NaN, _climbWas = double.NaN;
-        private bool _airborne, _gearUp;
+        private double _runway, _ground, _rotate, _field = double.NaN, _speedWas = double.NaN, _climbWas = double.NaN;
+        private bool _airborne, _gearUp, _line;
 
         /// <summary>Взлёт с полосы: курс разбега и стояночный тангаж берутся из первого шага.</summary>
-        public static PlaneFlight TakeOff(double altitude, double heading, double speed)
+        public static PlaneFlight TakeOff(double altitude, double heading, double speed, double? runway = null)
         {
-            return new PlaneFlight(PlaneStage.Roll, altitude, heading, speed, 1.0);
+            var flight = new PlaneFlight(PlaneStage.Roll, altitude, heading, speed, 1.0);
+            if (runway != null)
+            {
+                // 2026-12-15: ось полосы известна (мост нашёл её у космодрома): держим её, а не курс, с каким самолёт стоит.
+                flight._runway = ((runway.Value % 360.0) + 360.0) % 360.0;
+                flight._line = true;
+            }
+            return flight;
         }
 
         /// <summary>Взять управление в воздухе; <paramref name="throttle"/> - газ сейчас, с него и начнём.</summary>
@@ -220,14 +227,18 @@ namespace KerbNavigator.Domain.Maneuvers
 
         private PlaneCommand Roll(PlaneState s, double dt)
         {
-            if (double.IsNaN(_runway))
+            if (double.IsNaN(_field))
             {
-                _runway = s.Heading;
+                if (double.IsNaN(_runway))
+                {
+                    _runway = s.Heading;
+                }
                 _ground = s.Pitch;
                 _rotate = s.Pitch;
                 _field = s.Altitude;
             }
-            double off = Turn(s.Heading, _runway);
+            // Знаем ось полосы - ещё и тянемся к её середине: 3° на каждые 100 м бокового сноса, но не больше 3°.
+            double off = Turn(s.Heading, _runway + (_line ? Clamp(-s.RunwayAcross * 0.03, -3.0, 3.0) : 0.0));
             if (Math.Abs(off) > RunwayDrift)
             {
                 Stage = PlaneStage.Aborted;
