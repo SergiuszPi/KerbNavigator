@@ -110,7 +110,11 @@ namespace KerbNavigator.Maneuvers
             {
                 foreach (ModuleEngines engine in part.FindModulesImplementing<ModuleEngines>())
                 {
-                    if (engine.EngineIgnited && engine.flameout)
+                    // 2026-12-15: раньше требовалось ещё и EngineIgnited, и твердотопливные ускорители
+                    // не сбрасывались до следующей ступени: у них нет перезапуска (allowRestart ложно),
+                    // и при выгорании Flameout вызывает Shutdown(), который гасит EngineIgnited.
+                    // Выгоревший ускоритель - это flameout при выключенном двигателе.
+                    if (engine.flameout)
                     {
                         spent = true;
                     }
@@ -180,7 +184,7 @@ namespace KerbNavigator.Maneuvers
                 foreach (ModuleEngines engine in part.FindModulesImplementing<ModuleEngines>())
                 {
                     bool running = engine.EngineIgnited && !engine.flameout;
-                    bool later = !engine.EngineIgnited && part.inverseStage < next;
+                    bool later = !engine.EngineIgnited && !engine.flameout && part.inverseStage < next;
                     if (running || later)
                     {
                         return true;
