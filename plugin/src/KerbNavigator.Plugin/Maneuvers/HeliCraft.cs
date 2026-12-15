@@ -166,6 +166,12 @@ namespace KerbNavigator.Maneuvers
             return mass > 0.0 ? axis * (float)(inertia * spin / mass) : Vector3.zero;
         }
 
+        /// <summary>Предел оборотов, сохранённый при чтении: <c>Module.rpmLimit</c> в остановке занижен (<see cref="StopTo"/>), а доля оборотов считается от этого.</summary>
+        public double FullLimit
+        {
+            get { return _rpmLimit; }
+        }
+
         public double Spin()
         {
             double rpm;

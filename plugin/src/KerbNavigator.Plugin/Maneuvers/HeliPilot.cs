@@ -625,7 +625,7 @@ namespace KerbNavigator.Maneuvers
                 {
                     Lift = lift,
                     Rpm = Math.Abs(rotor.Spin()),
-                    RpmLimit = rotor.Module.rpmLimit,
+                    RpmLimit = rotor.FullLimit,
                     Torque = rotor.Torque,
                     Radius = rotor.Radius(),
                 };
@@ -752,7 +752,8 @@ namespace KerbNavigator.Maneuvers
                 {
                     if (_all[i] == _tail)
                     {
-                        _all[i].Drive(output.TailShare);
+                        // 2026-12-15: в первый кадр SpinDown выход домена ещё пуст (доля 0), и хвостовой падал со 160 до 81 об/мин; берём замер.
+                        _all[i].Drive(output.TailShare > 0.0 || RpmLimit <= 1.0 ? output.TailShare : Math.Min(1.0, Rpm / RpmLimit));
                     }
                     else
                     {
@@ -999,7 +1000,7 @@ namespace KerbNavigator.Maneuvers
             {
                 Lift = moment,
                 Rpm = Math.Abs(_tail.Spin()),
-                RpmLimit = _tail.Module.rpmLimit,
+                RpmLimit = _tail.FullLimit,
                 Torque = _tail.Torque,
                 Radius = _tail.Radius(),
             };
