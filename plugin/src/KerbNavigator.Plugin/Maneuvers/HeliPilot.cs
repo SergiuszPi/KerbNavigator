@@ -1043,6 +1043,17 @@ namespace KerbNavigator.Maneuvers
                     now.Tail.Rpm, now.Tail.RpmLimit, _flight.TailAngle, now.Tail.Lift, now.Heading * 180.0 / Math.PI,
                     now.YawInertia, output.HeadingCommand, now.WheelTorque);
             }
+            // 2026-12-15: в остановке винтов хвостовой падал со 160 до 22 об/мин за секунды при 313 у несущего, а почему,
+            // журнал не говорил: тут доля, которую просим, и что на деле у тормоза каждого винта.
+            if (Stage == HeliStage.SpinDown)
+            {
+                rotors += string.Format(CultureInfo.InvariantCulture, " | остановка: доля хвостового {0:0.00}, тормоз несущего {1:0.00}",
+                    output.TailShare, output.SpinBrake);
+                for (int i = 0; i < _all.Count; i++)
+                {
+                    rotors += (_all[i] == _tail ? " | хвостовой: " : " | несущий " + (i + 1) + ": ") + _all[i].Describe();
+                }
+            }
             // Что видит регулятор ориентации: момент по осям управляющей детали x, y, z, наибольшее ускорение и команда.
             rotors += string.Format(CultureInfo.InvariantCulture,
                 " | держание: момент {0:0.0} {1:0.0} {2:0.0} кН·м, ускорение {3:0.00} {4:0.00} {5:0.00} рад/с², команда {6:0.00} {7:0.00} {8:0.00}, угловая скорость {9:0.00} {10:0.00} {11:0.00} рад/с",

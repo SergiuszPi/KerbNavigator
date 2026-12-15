@@ -33,7 +33,7 @@ namespace KerbNavigator.Maneuvers
         private readonly PilotButtons _buttons = new PilotButtons();
         private readonly Action _collapse;
         private readonly SurfacePicker _picker = new SurfacePicker("вертолёт");
-        private readonly GroundPicker _ground = new GroundPicker("вертолёт");
+        private readonly GroundPicker _ground = new GroundPicker("вертолёт", true);
         private bool _pendingGround, _canGround;
         private readonly List<RoverPoint> _route = new List<RoverPoint>();
         private readonly List<string> _routeLines = new List<string>();

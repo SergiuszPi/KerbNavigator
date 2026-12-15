@@ -27,6 +27,7 @@ namespace KerbNavigator.Maneuvers
         private const float ClickPixels = 5f;
 
         private readonly string _who;
+        private readonly bool _solids;
         private readonly string _lockId;
         private readonly List<SurfaceHit> _picked = new List<SurfaceHit>();
         private bool _locked;
@@ -37,9 +38,15 @@ namespace KerbNavigator.Maneuvers
         private Vector2 _down;
         private bool _downValid;
 
-        public GroundPicker(string who)
+        /// <param name="solids">
+        /// Щелчок по крыше или стене садится на неё, а не на рельеф за ней (2026-12-15, замечание автора про вертолёт:
+        /// рельеф ищется по поверхности тела, а луч, пройдя сквозь здание, ложился на землю позади него, и вертолёт
+        /// не останавливался над крышей). Нужно вертолёту; ровер на крышу не въедет.
+        /// </param>
+        public GroundPicker(string who, bool solids = false)
         {
             _who = who;
+            _solids = solids;
             _lockId = "KerbNavigatorGround:" + who;
         }
 
@@ -190,9 +197,49 @@ namespace KerbNavigator.Maneuvers
                 SurfacePicker.Axes(body, direction), max, min, _surfaceRadius);
             if (hit.Found && hit.Along <= back)
             {
-                return new SurfaceHit();
+                hit = new SurfaceHit();
             }
-            return hit;
+            return _solids ? Solid(ray, body, hit, back) : hit;
+        }
+
+        /// <summary>
+        /// Первое твёрдое на луче ближе рельефа: здание, камень, чужой аппарат. Коллайдеры есть только вблизи, дальше
+        /// остаётся рельеф. Свой аппарат и кербонавты пропускаются, как в <see cref="HeliGround.Altitude"/>.
+        /// </summary>
+        private static SurfaceHit Solid(Ray ray, CelestialBody body, SurfaceHit terrain, double back)
+        {
+            float reach = terrain.Found ? (float)(terrain.Along - back) + 1f : 100000f;
+            Vessel own = FlightGlobals.ActiveVessel;
+            RaycastHit[] hits = Physics.RaycastAll(ray, reach, HeliGround.Layers, QueryTriggerInteraction.Ignore);
+            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (RaycastHit near in hits)
+            {
+                Part part = near.collider.GetComponentInParent<Part>();
+                if (part != null && (part.vessel == own || part.vessel.isEVA))
+                {
+                    continue;
+                }
+                double latitude, longitude, altitude;
+                body.GetLatLonAlt(near.point, out latitude, out longitude, out altitude);
+                while (longitude > 180.0)
+                {
+                    longitude -= 360.0;
+                }
+                while (longitude < -180.0)
+                {
+                    longitude += 360.0;
+                }
+                return new SurfaceHit
+                {
+                    Found = true,
+                    Latitude = latitude,
+                    Longitude = longitude,
+                    Along = back + near.distance,
+                    Radius = body.Radius + altitude,
+                    Steps = terrain.Steps
+                };
+            }
+            return terrain;
         }
 
         private void Hold(bool hold)

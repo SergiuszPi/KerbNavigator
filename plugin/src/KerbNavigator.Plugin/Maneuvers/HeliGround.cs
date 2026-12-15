@@ -40,7 +40,7 @@ namespace KerbNavigator.Maneuvers
         /// Слои - те же, по которым игра сама ищет поверхность под аппаратом (<c>Vessel.GetHeightFromSurface</c>): детали,
         /// местность с постройками и 19-й. Луч по всем слоям задел бы и служебные коллайдеры.
         /// </summary>
-        private static int Layers
+        internal static int Layers
         {
             get { return LayerUtil.DefaultEquivalent | (1 << 15) | (1 << 19); }
         }
