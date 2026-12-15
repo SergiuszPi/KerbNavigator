@@ -303,7 +303,14 @@ namespace KerbNavigator.Maneuvers
         private const double MotorBrakePercent = 50.0;
 
         /// <summary>Ниже этой доли предела оборотов несущий добивают тормозом: инерции там мало.</summary>
-        private const double FinishShare = 0.1;
+        private const double FinishShare = 0.02;
+
+        /// <summary>
+        /// Тормоз добивания, %. 2026-12-15, журнал `90a83c0`: ниже 10 % предела (36 об/мин) включался полный тормоз 30 %, и последние
+        /// секунды нос рывком уходил с -4,2° на -42,6°: импульс момента ротора на 36 об/мин гасился за долю секунды, а гироскопы
+        /// (15 кН·м) его не держат. Теперь мотор ведёт до 2 % предела (7 об/мин, впятеро меньше импульс), а тормоз слабый.
+        /// </summary>
+        private const double FinishBrake = 10.0;
 
         /// <summary>
         /// Несущий в остановке ведёт мотор к целевой доле оборотов <paramref name="target"/>
@@ -327,7 +334,7 @@ namespace KerbNavigator.Maneuvers
             if (Math.Abs(rpm) < FinishShare * full)
             {
                 Disengage();
-                Module.brakePercentage = (float)Math.Max(1.0, Math.Max(_brakePercent, 30.0));
+                Module.brakePercentage = (float)Math.Max(1.0, Math.Min(_brakePercent, FinishBrake));
                 SetBrake(true);
                 return;
             }

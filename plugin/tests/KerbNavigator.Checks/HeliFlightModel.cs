@@ -357,7 +357,7 @@ namespace KerbNavigator.Checks
                     double err = RpmNow - output.SpinTarget * Rpm;
                     double cap = MotorDecel * scale * 0.5 * output.SpinBrake;
                     double push = Math.Max(-cap, Math.Min(cap, 3.0 * err));
-                    double rate = RpmNow < 0.1 * Rpm ? 9.0 * scale : SpinDrag * scale + push;
+                    double rate = RpmNow < 0.02 * Rpm ? 9.0 * scale : SpinDrag * scale + push;
                     share = Math.Max(0.0, rate) / Brake;
                 }
                 double spun = RpmNow;
