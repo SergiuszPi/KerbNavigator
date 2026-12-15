@@ -278,6 +278,47 @@ namespace KerbNavigator.Maneuvers
             SetBrake(true);
         }
 
+        /// <summary>
+        /// Остановка несущего с долей <paramref name="share"/> сохранённого тормоза (2026-12-15): полный тормоз Bell давал
+        /// реакцию около 15 кН·м, больше, чем держат гироскопы, и нос уходил на 114°. Доля приходит из
+        /// <see cref="HeliOutput.SpinBrake"/>, ниже 1 % не опускаем: игра округляет и ниже винт не встанет.
+        /// </summary>
+        public void StopGently(double share)
+        {
+            Disengage();
+            if (Module != null)
+            {
+                Module.brakePercentage = (float)Math.Max(1.0, _brakePercent * share);
+            }
+            SetBrake(true);
+        }
+
+        /// <summary>
+        /// Хвостовой сбавляет обороты вместе с несущим (2026-12-15): <paramref name="share"/> - доля оборотов несущего к
+        /// пределу. Тормоз растёт с превышением над этой долей и снимается у неё, полный - при превышении на десятую
+        /// предела. Прежний полный тормоз сразу останавливал хвостовой за секунду и рывком разворачивал нос на 32°.
+        /// Без замера оборотов тормоз сохранённый: после «Готово» <see cref="Park"/> доведёт.
+        /// </summary>
+        public void Follow(double share)
+        {
+            Disengage();
+            double rpm;
+            if (Module == null || !TrySpin(out rpm))
+            {
+                Stop(false);
+                return;
+            }
+            double limit = Module.rpmLimit > 1f ? Module.rpmLimit : 1f;
+            double excess = (Math.Abs(rpm) - share * limit) / (0.1 * limit);
+            if (excess <= 0.0)
+            {
+                SetBrake(false);
+                return;
+            }
+            Module.brakePercentage = (float)Math.Max(1.0, Math.Min(100.0, 100.0 * excess));
+            SetBrake(true);
+        }
+
         private void Disengage()
         {
             if (Module != null && Module.servoMotorIsEngaged)

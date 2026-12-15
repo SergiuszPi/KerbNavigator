@@ -9,6 +9,7 @@ tags:
   - information
 suggests:
   - name: Harmony2
+  - name: BreakingGround-DLC
 resources:
   homepage: https://sergiuszpi.github.io/KerbNavigator/
   repository: https://github.com/SergiuszPi/KerbNavigator

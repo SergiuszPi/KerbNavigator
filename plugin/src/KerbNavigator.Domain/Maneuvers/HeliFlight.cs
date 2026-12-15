@@ -145,6 +145,12 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Команда гироскопам по курсу, доля их момента: плюс - в сторону роста <see cref="HeliState.Heading"/>.</summary>
         public double HeadingCommand;
+
+        /// <summary>
+        /// Только в <see cref="HeliStage.SpinDown"/> (2026-12-15): какую долю сохранённого тормоза давать несущим (0..1) и
+        /// какую долю своих оборотов должен иметь хвостовой (обороты несущего к их пределу). 0 вне остановки.
+        /// </summary>
+        public double SpinBrake, TailShare;
     }
 
     /// <summary>
@@ -421,8 +427,46 @@ namespace KerbNavigator.Domain.Maneuvers
                 _tail.Share(dt, state.Landed);
                 output.HeadingCommand = _tail.Gyro(dt, state);
                 output.HeadingHelp = _tail.Help;
+                _gyroLoad = Math.Abs(output.HeadingCommand);
             }
             return output;
+        }
+
+        /// <summary>Нагрузка гироскопов по курсу на прошлом шаге: доля их момента.</summary>
+        private double _gyroLoad;
+        private double _spinBrake = 1.0;
+
+        /// <summary>Тормоз несущего не слабее этой доли: иначе он не встанет за <c>StopTimeout</c>.</summary>
+        public const double MinSpinBrake = 0.2;
+
+        private const double BrakeHigh = 0.5, BrakeLow = 0.3, BrakeFall = 0.5, BrakeRise = 0.2;
+
+        /// <summary>
+        /// Остановка винтов по курсу (2026-12-15, журнал Bell): хвостовой тормозился со 160 об/мин до нуля за секунду, нос
+        /// рывком ушёл на 32°, а потом тормоз несущего (его реакция около 15 кН·м, как весь момент гироскопов) за семь секунд
+        /// увёл нос на 114°; когда винт встал, гироскопы вернули 54°. Теперь хвостовой сбавляет обороты вместе с несущим, а
+        /// тормоз несущего слабеет, пока гироскопы нагружены больше <see cref="BrakeHigh"/>, и крепнет, когда они свободны:
+        /// держим только то, что гироскопы удержат. У соосного (без хвостового) нагрузки нет, и тормоз полный.
+        /// </summary>
+        private HeliOutput Spinning(double dt, HeliRotorState[] rotors)
+        {
+            if (_gyroLoad > BrakeHigh)
+            {
+                _spinBrake = Math.Max(MinSpinBrake, _spinBrake - BrakeFall * dt);
+            }
+            else if (_gyroLoad < BrakeLow)
+            {
+                _spinBrake = Math.Min(1.0, _spinBrake + BrakeRise * dt);
+            }
+            double share = 0.0;
+            foreach (HeliRotorState r in rotors)
+            {
+                if (r.RpmLimit > 0.0)
+                {
+                    share = Math.Max(share, r.Rpm / r.RpmLimit);
+                }
+            }
+            return new HeliOutput { SpinBrake = _spinBrake, TailShare = Math.Min(1.0, share) };
         }
 
         private double _slewX, _slewZ;
@@ -526,7 +570,7 @@ namespace KerbNavigator.Domain.Maneuvers
                         StoppedQuietly = _still >= HoldTime;
                         Enter(_failed ? HeliStage.Failed : HeliStage.Done);
                     }
-                    return new HeliOutput();
+                    return Spinning(dt, rotors);
 
                 default:
                     return new HeliOutput();

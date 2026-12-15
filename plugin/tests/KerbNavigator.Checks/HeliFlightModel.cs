@@ -185,7 +185,22 @@ namespace KerbNavigator.Checks
         /// 2026-12-15: хвостовой крутится сам, у него свой тормоз (в сохранении 1 %), а обороты бывают не измерены.
         /// </summary>
         public bool TailOwn, TailBlind;
-        public double TailBrakePercent = 1.0, TailOwnRpm, TailStopRate = 6.4;
+        public double TailBrakePercent = 1.0, TailOwnRpm, TailStopRate = 200.0;
+
+        /// <summary>
+        /// 2026-12-15, журнал Bell: полный тормоз гасит хвостовой со 160 об/мин за секунду (200 об/мин в секунду), нос при
+        /// этом ушёл на 32°, что даёт момент инерции хвостового около 0,74 т·м²; несущий при 49 об/мин в секунду давал
+        /// реакцию около 15 кН·м, то есть 2,5 т·м² (15,7 против 15 у гироскопов). Модель на прежнем тормозе уводит нос дальше журнала (сотни градусов против 114°): суть в том, что гироскопы не держат.
+        /// </summary>
+        public double RotorInertia = 2.5, TailInertia = 0.74;
+
+        /// <summary>Остановка винтов как до 2026-12-15: полный тормоз несущему и хвостовому сразу.</summary>
+        public bool Legacy;
+
+        /// <summary>Наибольший уход носа за остановку винтов, рад.</summary>
+        public double SpinHeading;
+        private double _brakeMoment;
+        private bool _inSpin;
 
         /// <summary>
         /// Что делает <c>HeliRotor.Park</c> после «Готово»: <paramref name="guarded"/> - держит тормоз, пока винт не встал или не
@@ -330,9 +345,15 @@ namespace KerbNavigator.Checks
                 {
                     _torque = 0.0;
                 }
+                // 2026-12-15: тормоз несущего даёт реакцию на корпус (Bell: около 15 кН·м, почти весь момент гироскопов),
+                // а его доля приходит от автопилота; прежний автопилот давал полный.
+                double share = flight.Stage == HeliStage.SpinDown && !Legacy ? output.SpinBrake : 1.0;
+                double spun = RpmNow;
+                _inSpin = flight.Stage == HeliStage.SpinDown;
                 RpmNow = _torque > 0.0
                     ? RpmNow + Math.Min(Rpm * Reach - RpmNow, Accel * _torque * Dt)
-                    : Math.Max(0.0, RpmNow - Brake * Dt);
+                    : Math.Max(0.0, RpmNow - Brake * share * Dt);
+                _brakeMoment = TailOwn && _torque <= 0.0 && Dt > 0.0 ? -RotorInertia * (spun - RpmNow) / Dt * Math.PI / 30.0 : 0.0;
 
                 if (TailOwn)
                 {
@@ -342,12 +363,17 @@ namespace KerbNavigator.Checks
                     }
                     else
                     {
-                        // Как Stop(hard) в игре: на посадке хвостовому тормоз на полную силу.
                         if (flight.Stage == HeliStage.SpinDown)
                         {
-                            TailBrakePercent = 100.0;
+                            // Legacy - как было: Stop(hard), на посадке тормоз на полную силу. Иначе HeliRotor.Follow:
+                            // тормоз растёт с превышением над долей оборотов несущего, у неё снят.
+                            double excess = (TailOwnRpm - output.TailShare * TailRpm) / (0.1 * TailRpm);
+                            TailBrakePercent = Legacy ? 100.0 : excess <= 0.0 ? 0.0 : Math.Max(1.0, Math.Min(100.0, 100.0 * excess));
                         }
-                        TailOwnRpm = Math.Max(0.0, TailOwnRpm - TailStopRate * TailBrakePercent / 100.0 * Dt);
+                        double slowed = TailStopRate * TailBrakePercent / 100.0 * Dt;
+                        slowed = Math.Min(slowed, TailOwnRpm);
+                        TailOwnRpm -= slowed;
+                        _brakeMoment += Dt > 0.0 ? -TailInertia * slowed / Dt * Math.PI / 30.0 : 0.0;
                     }
                 }
 
@@ -430,9 +456,14 @@ namespace KerbNavigator.Checks
             {
                 return;
             }
+            moment += _brakeMoment;
             YawRate += (moment + _help * _command * WheelTorque) / YawInertia * Dt;
             Heading += YawRate * Dt;
             MaxHeading = Math.Max(MaxHeading, Math.Abs(Heading));
+            if (_inSpin)
+            {
+                SpinHeading = Math.Max(SpinHeading, Math.Abs(Heading));
+            }
             // Боковая сила хвостового.
             double side = TailMoment / Arm / Mass;
             if (Height > Ground)

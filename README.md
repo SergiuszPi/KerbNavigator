@@ -48,6 +48,9 @@ save before complex maneuvers.
 3. Installing [HarmonyKSP](https://github.com/KSPModdingLibs/HarmonyKSP) (the `GameData/000_Harmony` folder) is
    recommended. Without it the mod works, but it does not patch the choice of bodies for tourist contracts: distant
    tours are simply withdrawn from the offer.
+4. Optional: the Breaking Ground expansion (Squad's official DLC, not a mod). Only the helicopter autopilot needs it,
+   because the rotors are its parts; without it the helicopter page says so. The rover, plane and the other tabs
+   work without it. The rover's dodging of rocks and other surface objects also needs it.
 
 Installation through [CKAN](https://github.com/KSP-CKAN/CKAN) will be possible once the mod is added to its catalog.
 

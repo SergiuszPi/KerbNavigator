@@ -156,6 +156,26 @@ namespace KerbNavigator.Checks
                 kept.ParkTail(true, 0.0) < 10.0);
             True("IsStopped: не измерено - не встал; измерено и мало - встал",
                 !HeliFlight.IsStopped(0.0, false) && HeliFlight.IsStopped(9.9, true) && !HeliFlight.IsStopped(10.0, true));
+
+            // 2026-12-15, журнал Bell: на остановке винтов нос ушёл на 114° и потом вернулся на 54°. Хвостовой гасили полным
+            // тормозом за секунду (рывок 32°), а тормоз несущего давал реакцию больше, чем держат гироскопы.
+            Console.WriteLine("  курс при остановке винтов");
+            double degrees = 180.0 / Math.PI;
+            var oldStop = new HeliFlightModel { HasTail = true, TailOwn = true, Legacy = true };
+            var oldStopFlight = new HeliFlight(2, 10.0, true);
+            oldStop.Run(oldStopFlight, 40.0, double.MaxValue);
+            oldStop.Run(oldStopFlight, 200.0, 0.0);
+            var gentle = new HeliFlightModel { HasTail = true, TailOwn = true };
+            var gentleFlight = new HeliFlight(2, 10.0, true);
+            gentle.Run(gentleFlight, 40.0, double.MaxValue);
+            HeliStage gentleEnded = gentle.Run(gentleFlight, 200.0, 0.0);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "    нос за остановку винтов: прежний тормоз {0:0}°, нынешний {1:0}°",
+                oldStop.SpinHeading * degrees, gentle.SpinHeading * degrees));
+            True("прежний полный тормоз уводил нос больше чем на 45° (по журналу Bell 114°)", oldStop.SpinHeading * degrees > 45.0);
+            True("нынешний держит нос в пределах 15°", gentle.SpinHeading * degrees < 15.0);
+            True("и винты встают к «Готово»: несущий и хвостовой", gentleEnded == HeliStage.Done && gentleFlight.StoppedQuietly
+                && gentle.TailOwnRpm < 10.0);
         }
 
         /// <summary>В перелёте нос поворачивается за целью (2026-12-11): хвостовой ведёт курс, а не держит взлётный.</summary>

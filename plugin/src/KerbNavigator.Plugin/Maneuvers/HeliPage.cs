@@ -470,8 +470,29 @@ namespace KerbNavigator.Maneuvers
             _longitude = ManeuversTab.Number(longitude, "0.0000");
         }
 
+        private static bool? _dlc;
+
+        /// <summary>
+        /// Дополнение Breaking Ground стоит (внутреннее имя Serenity). 2026-12-15: роторы вертолёта - детали этого
+        /// дополнения, а типы лежат в Assembly-CSharp и без него, поэтому плагин грузится и так, но вертолёту нечем
+        /// лететь. Ровер и самолёт дополнения не требуют, поэтому вкладку «Транспорт» не прячем, а пишем это здесь.
+        /// </summary>
+        private static bool HasDlc()
+        {
+            if (_dlc == null)
+            {
+                _dlc = Expansions.ExpansionsLoader.IsExpansionInstalled("Serenity");
+            }
+            return _dlc.Value;
+        }
+
         public void Draw(float width, WindowStyles styles, KerbNavigatorLauncher host)
         {
+            if (!HasDlc())
+            {
+                GUILayout.Label(T("heliNeedDlc"), styles.MutedLabel, GUILayout.Width(width));
+                return;
+            }
             GUILayout.Label(T("heliNote"), styles.MutedLabel, GUILayout.Width(width));
             GUILayout.Space(4f);
 

@@ -749,7 +749,14 @@ namespace KerbNavigator.Maneuvers
                 }
                 else if (Stage == HeliStage.SpinDown)
                 {
-                    _all[i].Stop(_all[i] == _tail);
+                    if (_all[i] == _tail)
+                    {
+                        _all[i].Follow(output.TailShare);
+                    }
+                    else
+                    {
+                        _all[i].StopGently(output.SpinBrake);
+                    }
                 }
                 else
                 {
