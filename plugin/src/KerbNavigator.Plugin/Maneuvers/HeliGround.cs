@@ -30,8 +30,11 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Выше аппарата, откуда луч: здания космодрома выше сотни метров.</summary>
         private const double Over = 150.0;
 
-        /// <summary>Не меньше этого пути вперёд, м, и секунд полёта на крейсерской скорости.</summary>
-        private const double LeastAhead = 80.0, SecondsAhead = 20.0;
+        /// <summary>
+        /// Не меньше этого пути вперёд, м, и секунд полёта на крейсерской скорости. 2026-12-15: было 20 с; на 50 м/с тормозной
+        /// путь 1,8 км, а обзор кончался на 1 км, и гору замечали, когда уже не успеть сбросить ход.
+        /// </summary>
+        private const double LeastAhead = 80.0, SecondsAhead = 40.0;
 
         /// <summary>
         /// Слои - те же, по которым игра сама ищет поверхность под аппаратом (<c>Vessel.GetHeightFromSurface</c>): детали,

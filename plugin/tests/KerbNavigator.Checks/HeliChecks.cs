@@ -21,6 +21,7 @@ namespace KerbNavigator.Checks
             CheckProbe(-1.1, true);
             CheckFlights();
             CheckTail();
+            HeliChecksSteer.Run(True);
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
             return _failed;
         }
@@ -102,13 +103,16 @@ namespace KerbNavigator.Checks
             Tail("реактивный момент в другую сторону", m => { m.Torque = 0.13; m.Drag0 = 1.2; });
             Tail("хвостовой вдвое круче", m => m.TailSlope = 7.8e-5);
             Tail("хвостовой вдвое положе", m => m.TailSlope = 2.0e-5);
-            Tail("инерция вчетверо меньше", m => m.YawInertia = 2.0);
+            Tail("инерция вчетверо меньше, разгонный момент во столько же раз меньше", m => { m.YawInertia = 2.0; m.SpinDrive = 3.2; });
             Tail("лопасть хвостового 1 м, как у соосного", m => m.TailRadius = 1.0);
             Tail("инерция втрое больше", m => m.YawInertia = 24.0);
             Tail("лопасти запаздывают на 0,5 с", m => m.LiftLag = 0.5);
             Sideways("боком на 20 м/с", 0.0, 1500.0, 20.0);
             Sideways("боком в другую сторону", 0.0, -1500.0, 20.0);
             Sideways("наискось на 30 м/с", 1800.0, 1800.0, 30.0);
+
+            Turned("разворот носа на 115° по ходу", 2.0);
+            Turned("разворот носа на -170° по ходу", -2.97);
 
             // 2026-12-11: в первом полёте вертолёт крутился, а ошибка курса перескакивала через 180°.
             var spun = new HeliFlightModel { HasTail = true };
@@ -125,6 +129,49 @@ namespace KerbNavigator.Checks
             var none = new HeliFlight(2, 10.0, true);
             True("хвостовой не отвечает - не взлетает", dead.Run(none, 120.0, double.MaxValue) == HeliStage.Failed
                 && dead.MaxHeight < 0.01);
+
+            // 2026-12-15: после посадки хвостовой не остановился, и автор нажимал тормоз сам. Причина не найдена (журнала нет);
+            // версии: обороты хвостового не измерены и читались как ноль, а тормоз после «Готово» отпускали сразу.
+            Console.WriteLine("  хвостовой после посадки");
+            var own = new HeliFlightModel { HasTail = true, TailOwn = true };
+            var ownFlight = new HeliFlight(2, 10.0, true);
+            own.Run(ownFlight, 40.0, double.MaxValue);
+            HeliStage ended = own.Run(ownFlight, 200.0, 0.0);
+            True("хвостовой сам по себе: к «Готово» стоит", ended == HeliStage.Done && own.TailOwnRpm < 10.0
+                && ownFlight.StoppedQuietly);
+
+            var blind = new HeliFlightModel { HasTail = true, TailOwn = true, TailBlind = true };
+            var blindFlight = new HeliFlight(2, 10.0, true);
+            blind.Run(blindFlight, 40.0, double.MaxValue);
+            ended = blind.Run(blindFlight, 200.0, 0.0);
+            True("обороты хвостового не измерены: «встал» не засчитан, ждём до таймаута, к «Готово» он стоит",
+                ended == HeliStage.Done && !blindFlight.StoppedQuietly && blind.TailOwnRpm < 10.0);
+
+            // Конец SpinDown раньше остановки (таймаут, замер врёт): что делает Park с тормозом.
+            var early = new HeliFlightModel { HasTail = true, TailOwn = true, TailOwnRpm = 160.0, TailBrakePercent = 100.0 };
+            True("Park сразу отпускает тормоз на 1 %: через 20 с хвостовой ещё крутится (так было)",
+                early.ParkTail(false, 20.0) > 100.0);
+            var kept = new HeliFlightModel { HasTail = true, TailOwn = true, TailBlind = true, TailOwnRpm = 160.0, TailBrakePercent = 100.0 };
+            True("Park держит тормоз, пока не встал, а не измеренное «встал» не считает: через 0 с он стоит",
+                kept.ParkTail(true, 0.0) < 10.0);
+            True("IsStopped: не измерено - не встал; измерено и мало - встал",
+                !HeliFlight.IsStopped(0.0, false) && HeliFlight.IsStopped(9.9, true) && !HeliFlight.IsStopped(10.0, true));
+        }
+
+        /// <summary>В перелёте нос поворачивается за целью (2026-12-11): хвостовой ведёт курс, а не держит взлётный.</summary>
+        private static void Turned(string name, double goal)
+        {
+            var model = new HeliFlightModel { HasTail = true, FaceGoal = goal };
+            var flight = new HeliFlight(2, 10.0, true);
+            model.Run(flight, 60.0, double.MaxValue);
+            double degrees = 180.0 / Math.PI;
+            double heading = model.Heading * degrees, height = model.Height, miss = heading - goal * degrees, worst = model.MaxHeading * degrees;
+            HeliStage stage = model.Run(flight, 90.0, 0.0);
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "    {0}: на 60-й с курс {1:0.0}° при цели {2:0.0}°, высота {3:0.00} м",
+                name, heading, goal * degrees, height));
+            True(name + ": нос встал на цель, не дальше 3°", Math.Abs(miss) < 3.0);
+            True(name + ": на 10 м, сел мягко", Math.Abs(height - 10.0) < 0.5 && stage == HeliStage.Done && model.TouchSpeed < 1.0 && worst < 360.0);
         }
 
         private static void Tail(string name, Action<HeliFlightModel> change)
@@ -177,6 +224,7 @@ namespace KerbNavigator.Checks
             Flight("сказывается втрое слабее, и тяга запаздывает на 0,5 с", new HeliFlightModel { Inflow = 0.3, LiftLag = 0.5 });
             Flight("тяга косит на 2°", new HeliFlightModel { Bias = 0.035 });
 
+
             // 2026-12-11: в первом полёте вертолёт крутился, а ошибка курса перескакивала через 180°.
             var spun = new HeliFlightModel { HasTail = true };
             var arrest = new HeliFlight(2, 10.0, true);
@@ -215,6 +263,8 @@ namespace KerbNavigator.Checks
             Trip("квадратичное сопротивление, 20 м/с", With(To(600.0, 0.0, 20.0), m => m.Drag2 = 0.006));
             Trip("без сопротивления", With(To(300.0, 0.0, 10.0), m => m.Drag = 0.0));
             Trip("тяжелее в 1,3 раза, 380 об/мин", With(To(300.0, 0.0, 10.0), m => { m.Mass = 1.81; m.Rpm = 380.0; }));
+            Trip("одиночный несущий: наклон медленный, 0,06 рад/с", With(To(600.0, 0.0, 15.0), m => { m.TiltLag = 1.0; m.TiltLimit = 0.06; }), 6.0);
+            Trip("одиночный несущий, наискось", With(To(400.0, 300.0, 10.0), m => { m.TiltLag = 1.0; m.TiltLimit = 0.06; }), 6.0);
             Trip("поток отнимает тягу втрое сильнее", With(To(300.0, 0.0, 10.0), m => m.Inflow = 3.0));
             // Постоянную помеху у точки выбирает медленный накопитель сноса, поэтому заход за неё чуть дальше.
             Trip("тяга косит на 2°", With(To(300.0, 0.0, 10.0), m => m.Bias = 0.035), 4.0);
@@ -348,6 +398,47 @@ namespace KerbNavigator.Checks
             again.Run(resumed, 60.0, double.MaxValue);
             True("новая точка во время посадки: летит дальше",
                 resumed.Stage == HeliStage.Fly && again.Away < 1.0 && Math.Abs(again.Height - 10.0) < 0.5);
+
+            // 2026-12-15: высоту меняют в полёте (просьба автора): висение вверх и вниз, и на ходу с ходом не сбиваясь.
+            var level = new HeliFlightModel();
+            var levelFlight = new HeliFlight(2, 10.0);
+            level.Run(levelFlight, 40.0, double.MaxValue);
+            levelFlight.SetHeight(40.0);
+            level.Run(levelFlight, 40.0, double.MaxValue);
+            True("новая высота на висении: 10 -> 40 м", levelFlight.TargetHeight == 40.0 && Math.Abs(level.Height - 40.0) < 0.5
+                && Math.Abs(level.Speed) < 0.1);
+            levelFlight.SetHeight(15.0);
+            level.Run(levelFlight, 40.0, double.MaxValue);
+            True("и вниз: 40 -> 15 м", Math.Abs(level.Height - 15.0) < 0.5 && Math.Abs(level.Speed) < 0.1);
+
+            var cruise = To(3000.0, 0.0, 30.0);
+            var cruiseFlight = new HeliFlight(2, 10.0);
+            cruise.Run(cruiseFlight, 60.0, double.MaxValue);
+            double beforeX = cruise.X;
+            cruiseFlight.SetHeight(30.0);
+            cruise.Run(cruiseFlight, 25.0, double.MaxValue);
+            True("новая высота на ходу: набрал 30 м и летит дальше", Math.Abs(cruise.Height - 30.0) < 1.0
+                && cruise.X > beforeX + 300.0);
+
+            // 2026-12-15: предел скорости поднят с 30 до 50 м/с. Модель без сопротивления воздуха, так что это проверка
+            // тормозного пути и подхода к точке, а не наклона в игре.
+            var fast = To(5000.0, 0.0, 50.0);
+            var fastFlight = new HeliFlight(2, 10.0);
+            double top = 0.0;
+            for (int i = 0; i < 12; i++)
+            {
+                fast.Run(fastFlight, 10.0, double.MaxValue);
+                top = Math.Max(top, fast.VelocityX);
+            }
+            Console.WriteLine("    50 м/с: максимум " + top.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " м/с");
+            True("50 м/с: разгоняется до 50", top > 48.0 && top < 52.0 && !fast.Crashed);
+            fast.Run(fastFlight, 150.0, double.MaxValue);
+            True("50 м/с: встаёт в точке и висит на 10 м", fast.Away < 1.0 && !fast.Crashed
+                && Math.Abs(fast.Height - 10.0) < 0.5 && Math.Abs(fast.VelocityX) < 0.3);
+
+            levelFlight.Land();
+            levelFlight.SetHeight(25.0);
+            True("«Сесть» не сбивает смену высоты в посадке: цель обновилась", levelFlight.TargetHeight == 25.0);
         }
 
         private static HeliFlightModel To(double x, double z, double cruise)

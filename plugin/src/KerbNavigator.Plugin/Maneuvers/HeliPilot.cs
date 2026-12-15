@@ -30,6 +30,9 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Хвостовой винт; <c>null</c> у соосного.</summary>
         private HeliRotor _tail;
 
+        /// <summary>Гироскопы, включённые на время полёта: у `Bell` кабина записана с выключенным.</summary>
+        private readonly List<ModuleReactionWheel> _woken = new List<ModuleReactionWheel>();
+
         /// <summary>Несущие и хвостовой: их раскручивают, тормозят и возвращают, как были.</summary>
         private readonly List<HeliRotor> _all = new List<HeliRotor>();
 
@@ -41,6 +44,20 @@ namespace KerbNavigator.Maneuvers
 
         // Всё направленное - в осях тела: за полёт тело повернётся.
         private Vector3 _nose, _belly, _x, _z, _up;
+
+        /// <summary>
+        /// На сколько градусов нос повёрнут от курса взлёта: в перелёте он смотрит на точку (замечание автора 2026-12-11:
+        /// вертолёт летел боком и хвостом вперёд, а у соосного нет выраженного носа, но есть направление управляющей детали).
+        /// </summary>
+        private float _face;
+
+        /// <summary>Одиночный несущий с моментом вращения (<see cref="ReadSteer"/>): наклон ведёт <see cref="Steer"/>.</summary>
+        private bool _steer;
+        private Vector3 _momentum, _steerTorque;
+        private double _limit, _horizontal;
+
+        /// <summary>Поворот носа не быстрее этого, °/с, и не ближе этого к точке, м: у самой точки нос стоит.</summary>
+        private const float FaceRate = 20f, FaceDistance = 25f;
         private double _latitude, _longitude, _altitude;
         private bool _sas, _holding;
         private double _logAt;
@@ -114,6 +131,7 @@ namespace KerbNavigator.Maneuvers
                 return "heliOnlyCoaxial";
             }
             _tail = scheme == HeliScheme.TailRotor ? tails[0] : null;
+            FinishParking(true);
             _all.Clear();
             _all.AddRange(_lifts);
             if (_tail != null)
@@ -127,13 +145,23 @@ namespace KerbNavigator.Maneuvers
             float torque = 0f;
             foreach (ModuleReactionWheel wheel in vessel.FindPartModulesImplementing<ModuleReactionWheel>())
             {
-                torque += wheel.PitchTorque;
+                if (wheel.wheelState != ModuleReactionWheel.WheelState.Broken)
+                {
+                    torque += wheel.PitchTorque;
+                }
             }
             if (torque <= 0f)
             {
                 return "heliNoWheels";
             }
 
+            WakeWheels(vessel);
+            // Лопасти хвостового с реакцией на управление отклонялись бы от команд гироскопам сверх угла автопилота.
+            if (_tail != null)
+            {
+                _tail.IgnoreControls();
+                _lifts.ForEach(r => r.IgnoreYaw());
+            }
             Aim(vessel);
             _vessel = vessel;
             _cruise = _rest = 0.0;
@@ -160,6 +188,7 @@ namespace KerbNavigator.Maneuvers
             _holding = false;
             _logAt = double.NegativeInfinity;
             Outcome = null;
+            _face = 0f;
             vessel.OnFlyByWire += Drive;
             Log(string.Format(CultureInfo.InvariantCulture, "взлёт на {0:0} м, на {1}, винтов {2}, вес {3:0.00} кН",
                 height, vessel.mainBody.bodyName, _lifts.Count, vessel.totalMass * vessel.graviticAcceleration.magnitude));
@@ -169,6 +198,18 @@ namespace KerbNavigator.Maneuvers
                     rotor.Radius()));
             }
             return null;
+        }
+
+        /// <summary>Сменить высоту в полёте: ход, точки и скорость те же.</summary>
+        public void SetHeight(double height)
+        {
+            if (!CanFly)
+            {
+                return;
+            }
+            _flight.SetHeight(height);
+            TargetHeight = height;
+            Log(string.Format(CultureInfo.InvariantCulture, "новая высота {0:0} м", height));
         }
 
         /// <summary>Лететь по цепочке точек: из висения, с полдороги или из посадки.</summary>
@@ -435,6 +476,38 @@ namespace KerbNavigator.Maneuvers
             {
                 Abandon();
             }
+            FinishParking(false);
+        }
+
+        /// <summary>
+        /// Тормоз ротора, который после посадки ещё крутился, отпускаем, когда он встал (2026-12-15: хвостовой не
+        /// останавливался, а тормоз ему возвращали сразу). <paramref name="force"/> - новый взлёт: ждать некогда.
+        /// </summary>
+        private void FinishParking(bool force)
+        {
+            for (int i = 0; i < _all.Count; i++)
+            {
+                if (!_all[i].Holding)
+                {
+                    continue;
+                }
+                bool forced;
+                if (_all[i].Finish(force, out forced))
+                {
+                    Log((_all[i] == _tail ? "хвостовой" : "несущий " + (i + 1)) + ": тормоз отпущен, "
+                        + (forced ? "по времени, не встал" : "встал"));
+                }
+            }
+        }
+
+        /// <summary>Выход из спуска оборотов: чем кончилось и что с каждым ротором.</summary>
+        private void LogStopped()
+        {
+            Log("остановка винтов: " + (Stage == HeliStage.Failed ? "отказ" : _flight.StoppedQuietly ? "встали" : "таймаут, не встали"));
+            for (int i = 0; i < _all.Count; i++)
+            {
+                Log((_all[i] == _tail ? "хвостовой" : "несущий " + (i + 1)) + ": " + _all[i].Describe());
+            }
         }
 
         /// <summary>
@@ -458,7 +531,7 @@ namespace KerbNavigator.Maneuvers
                     rotor.Restore();
                     if (landed)
                     {
-                        rotor.Park();
+                        rotor.Park(rotor == _tail);
                     }
                     else
                     {
@@ -474,12 +547,46 @@ namespace KerbNavigator.Maneuvers
             Log("брошен" + (flying ? " в воздухе" : string.Empty));
         }
 
+        private void WakeWheels(Vessel vessel)
+        {
+            _woken.Clear();
+            foreach (ModuleReactionWheel wheel in vessel.FindPartModulesImplementing<ModuleReactionWheel>())
+            {
+                if (wheel.wheelState == ModuleReactionWheel.WheelState.Disabled)
+                {
+                    wheel.OnToggle();
+                    _woken.Add(wheel);
+                }
+            }
+            if (_woken.Count > 0)
+            {
+                Log("включены выключенные гироскопы: " + _woken.Count);
+            }
+        }
+
+        /// <summary>Вернуть гироскопы, как были. В воздухе они остаются: SAS без них не удержит.</summary>
+        private void RestWheels()
+        {
+            if (_vessel.LandedOrSplashed)
+            {
+                foreach (ModuleReactionWheel wheel in _woken)
+                {
+                    if (wheel != null && wheel.wheelState == ModuleReactionWheel.WheelState.Active)
+                    {
+                        wheel.OnToggle();
+                    }
+                }
+            }
+            _woken.Clear();
+        }
+
         private void Detach(bool sas)
         {
             _flight = null;
             if (_vessel != null)
             {
                 _vessel.OnFlyByWire -= Drive;
+                RestWheels();
                 _vessel.ActionGroups.SetGroup(KSPActionGroup.SAS, sas);
             }
             _vessel = null;
@@ -547,6 +654,10 @@ namespace KerbNavigator.Maneuvers
                     (Vector3)(body.GetWorldSurfacePosition(to.Latitude, to.Longitude, _vessel.altitude) - _vessel.CoMD), up);
                 double leg = Distance(to);
                 offset = -chord.normalized * (float)leg;
+                if (Stage == HeliStage.Fly && !_stopped && leg > FaceDistance)
+                {
+                    Face(chord, up, body);
+                }
                 _rest = HeliRoute.Rest(_route, _index, body.Radius);
                 Away = leg + _rest;
                 if (Stage == HeliStage.Fly && !_stopped && _index == _route.Count - 1 && Away < 3.0 && Speed < 1.0)
@@ -592,6 +703,7 @@ namespace KerbNavigator.Maneuvers
             if (_tail != null)
             {
                 ReadTail(ref now, x, up, velocity);
+                ReadSteer(ref now, up);
             }
             HeliOutput output = _flight.Step(TimeWarp.fixedDeltaTime, now, _states);
 
@@ -611,14 +723,15 @@ namespace KerbNavigator.Maneuvers
             {
                 Outcome = Stage == HeliStage.Done
                     ? (_flight.Airborne ? "heliLanded" : "heliCancelled")
-                    : (_flight.NoSpin ? "heliNoSpin" : "heliNoResponse");
+                    : (_flight.NoSpin ? "heliNoSpin" : _flight.Turned ? "heliTurning" : "heliNoResponse");
                 Log("конец: " + Outcome);
+                LogStopped();
                 Vessel parked = _vessel;
                 Detach(_sas);
                 foreach (HeliRotor rotor in _all)
                 {
                     rotor.Restore();
-                    rotor.Park();
+                    rotor.Park(rotor == _tail);
                 }
                 SetBrakes(parked);
                 return;
@@ -636,7 +749,7 @@ namespace KerbNavigator.Maneuvers
                 }
                 else if (Stage == HeliStage.SpinDown)
                 {
-                    _all[i].Stop();
+                    _all[i].Stop(_all[i] == _tail);
                 }
                 else
                 {
@@ -653,7 +766,7 @@ namespace KerbNavigator.Maneuvers
                 _holding = false;
                 if (_tail != null)
                 {
-                    HoldHeading(state, body, up, output.HeadingHelp);
+                    SetHeading(state, up, state.pitch, state.roll, state.yaw, output);
                 }
                 return;
             }
@@ -664,34 +777,177 @@ namespace KerbNavigator.Maneuvers
             }
             Vector3 wanted = (up + x * (float)output.TiltX + z * (float)output.TiltZ).normalized;
             // Нос и низ запомнены ровными над стартом, а за километры перелёта «вверх» поворачивается.
+            Quaternion turn = Quaternion.AngleAxis(AimYaw(x, up), up);
             Quaternion lean = Quaternion.FromToRotation(up, wanted)
                 * Quaternion.FromToRotation(body.bodyTransform.TransformDirection(_up), up);
             float pitch = state.pitch, roll = state.roll, yaw = state.yaw;
-            _hold.Drive(_vessel, V(lean * body.bodyTransform.TransformDirection(_nose)),
-                V(lean * body.bodyTransform.TransformDirection(_belly)), state);
+            if (_tail != null && _steer)
+            {
+                Steer(state, up, wanted);
+            }
+            else
+            {
+                _hold.Drive(_vessel, V(lean * turn * body.bodyTransform.TransformDirection(_nose)),
+                    V(lean * turn * body.bodyTransform.TransformDirection(_belly)), state);
+            }
             if (_tail != null)
             {
-                LeaveHeading(state, up, pitch, roll, yaw, (float)output.HeadingHelp);
+                SetHeading(state, up, pitch, roll, yaw, output);
             }
         }
 
         /// <summary>
-        /// На земле: гироскопам только ось, что смотрит вверх, - курс взлёта. Наклон держат опоры, а выравнивание на склоне
-        /// качало бы аппарат.
+        /// Канал управления, чья ось смотрит вверх: курс. На земле гироскопам идёт <paramref name="command"/>, после
+        /// отрыва за несколько секунд она сменяется командой пилота - курс берёт хвостовой винт, иначе гироскопы забрали
+        /// бы реактивный момент себе. Остальные каналы - как пришли.
         /// </summary>
-        private void HoldHeading(FlightCtrlState state, CelestialBody body, Vector3 up, double help)
+        private void SetHeading(FlightCtrlState state, Vector3 up, float pitch, float roll, float yaw, HeliOutput output)
         {
-            float pitch = state.pitch, roll = state.roll, yaw = state.yaw;
-            _hold.Reset();
-            _hold.Drive(_vessel, V(body.bodyTransform.TransformDirection(_nose)),
-                V(body.bodyTransform.TransformDirection(_belly)), state);
+            Transform reference = _vessel.ReferenceTransform;
+            float right = Vector3.Dot(reference.right, up), along = Vector3.Dot(reference.up, up);
+            float forward = Vector3.Dot(reference.forward, up);
+            float command = (float)output.HeadingCommand, help = (float)output.HeadingHelp;
+            // Ввод игры крутит против своей оси.
+            if (Mathf.Abs(forward) >= Mathf.Abs(right) && Mathf.Abs(forward) >= Mathf.Abs(along))
+            {
+                state.yaw = Mathf.Lerp(yaw, -Mathf.Sign(forward) * command, help);
+            }
+            else if (Mathf.Abs(along) >= Mathf.Abs(right))
+            {
+                state.roll = Mathf.Lerp(roll, -Mathf.Sign(along) * command, help);
+            }
+            else
+            {
+                state.pitch = Mathf.Lerp(pitch, -Mathf.Sign(right) * command, help);
+            }
+        }
+
+        /// <summary>
+        /// Вести нос к направлению на точку: цель курса - не курс взлёта, а он, повёрнутый на <see cref="_face"/>.
+        /// Нос берётся такой, какой был при взлёте, поэтому поворот отсчитывается от него.
+        /// </summary>
+        private void Face(Vector3 chord, Vector3 up, CelestialBody body)
+        {
+            Vector3 start = Vector3.ProjectOnPlane(body.bodyTransform.TransformDirection(_nose), up);
+            if (start.magnitude < 0.3f || chord.sqrMagnitude < 1f)
+            {
+                return;
+            }
+            float goal = Vector3.SignedAngle(start, chord, up);
+            float step = FaceRate * TimeWarp.fixedDeltaTime;
+            _face += Mathf.Clamp(Mathf.DeltaAngle(_face, goal), -step, step);
+        }
+
+        /// <summary>
+        /// Поворот цели наклона вокруг вертикали. Регулятор ориентации (`AttitudeRegulator`) пока нос отклонён от цели
+        /// больше чем на 5° управляет только носом, а наклон вокруг него лишь гасит. Третий полёт хвостатого (2026-12-11):
+        /// курс качался на ±12°, цель носа уходила на десятки градусов, и один из наклонов не управлялся - вертолёт
+        /// раскачивало зигзагами, а при посадке он падал листом. Поэтому у хвостатого цель всегда следует за настоящим
+        /// курсом (его ведёт один хвостовой винт), у соосного опережает не больше чем на 4°.
+        /// </summary>
+        private float AimYaw(Vector3 x, Vector3 up)
+        {
+            // Курс взлёта - горизонтальная ось, что у управляющей детали была "вправо": её нынешнее положение и есть курс.
+            Vector3 right = Vector3.ProjectOnPlane(_vessel.ReferenceTransform.TransformDirection(_heading), up);
+            if (right.sqrMagnitude < 0.01f)
+            {
+                return _face;
+            }
+            float now = Vector3.SignedAngle(x, right, up);
+            return _tail != null ? now : now + Mathf.Clamp(Mathf.DeltaAngle(now, _face), -4f, 4f);
+        }
+
+        /// <summary>
+        /// Наклон одиночного несущего (2026-12-11): момент вращения ротора больше момента гироскопов, и тот прецессирует
+        /// аппарат вбок, а не туда, куда приложен (<see cref="RotorSteer"/>). Считает, есть ли такой ротор, и сообщает
+        /// домену, как быстро наклон может идти.
+        /// </summary>
+        private void ReadSteer(ref HeliState now, Vector3 up)
+        {
+            Vector3 momentum = Vector3.zero;
+            foreach (HeliRotor lift in _lifts)
+            {
+                momentum += lift.Momentum();
+            }
+            Vector3 wheels = WheelAxes();
             Transform reference = _vessel.ReferenceTransform;
             float right = Mathf.Abs(Vector3.Dot(reference.right, up)), along = Mathf.Abs(Vector3.Dot(reference.up, up));
             float forward = Mathf.Abs(Vector3.Dot(reference.forward, up));
             bool onYaw = forward >= right && forward >= along, onRoll = !onYaw && along >= right;
-            state.yaw = onYaw ? Mathf.Lerp(yaw, state.yaw, (float)help) : yaw;
-            state.roll = onRoll ? Mathf.Lerp(roll, state.roll, (float)help) : roll;
-            state.pitch = !onYaw && !onRoll ? Mathf.Lerp(pitch, state.pitch, (float)help) : pitch;
+            // Наибольший момент по двум осям, что не смотрят вверх: по ним и наклоняем.
+            double limit = onYaw ? Math.Min(wheels.x, wheels.y) : onRoll ? Math.Min(wheels.x, wheels.z) : Math.Min(wheels.y, wheels.z);
+            Vector3 inertia = _vessel.MOI;
+            _horizontal = 0.5 * (inertia.x + inertia.y + inertia.z - now.YawInertia);
+            _momentum = momentum;
+            _limit = limit;
+            _steer = momentum.magnitude > 1f && limit > 0.0 && _horizontal > 0.0;
+            if (_steer)
+            {
+                now.TiltRate = RotorSteer.TiltRate(momentum.magnitude, limit);
+            }
+        }
+
+        /// <summary>Наклон оси винтов к <paramref name="wanted"/> гироскопами; ось, что смотрит вверх, - курс, её не трогаем.</summary>
+        private void Steer(FlightCtrlState state, Vector3 up, Vector3 wanted)
+        {
+            Transform reference = _vessel.ReferenceTransform;
+            Vector3 axis = AxisOf(_lifts, up).normalized;
+            Vector3 error = Vector3.Cross(axis, wanted);
+            Rigidbody rb = _lifts[0].Module.part.rb;
+            Vector3 omega = rb != null ? rb.angularVelocity : reference.TransformDirection(_vessel.angularVelocity);
+            Vec3 torque = RotorSteer.Torque(new Vec3(error.x, error.y, error.z), new Vec3(omega.x, omega.y, omega.z),
+                new Vec3(_momentum.x, _momentum.y, _momentum.z), new Vec3(up.x, up.y, up.z), _horizontal, _limit);
+            _steerTorque = new Vector3((float)torque.X, (float)torque.Y, (float)torque.Z);
+            Vector3 wheels = WheelAxes();
+            float right = Mathf.Abs(Vector3.Dot(reference.right, up)), along = Mathf.Abs(Vector3.Dot(reference.up, up));
+            float forward = Mathf.Abs(Vector3.Dot(reference.forward, up));
+            bool onYaw = forward >= right && forward >= along, onRoll = !onYaw && along >= right;
+            // Ввод игры крутит против своей оси.
+            if (!(!onYaw && !onRoll) && wheels.x > 0f)
+            {
+                state.pitch = -Mathf.Clamp(Vector3.Dot(_steerTorque, reference.right) / wheels.x, -1f, 1f);
+            }
+            if (!onRoll && wheels.y > 0f)
+            {
+                state.roll = -Mathf.Clamp(Vector3.Dot(_steerTorque, reference.up) / wheels.y, -1f, 1f);
+            }
+            if (!onYaw && wheels.z > 0f)
+            {
+                state.yaw = -Mathf.Clamp(Vector3.Dot(_steerTorque, reference.forward) / wheels.z, -1f, 1f);
+            }
+        }
+
+        /// <summary>Паспортный момент гироскопов по осям управляющей детали: по x (тангаж), y (крен), z (рыскание), кН·м.</summary>
+        private Vector3 WheelAxes()
+        {
+            Vector3 sum = Vector3.zero;
+            foreach (ModuleReactionWheel wheel in _vessel.FindPartModulesImplementing<ModuleReactionWheel>())
+            {
+                if (wheel.wheelState == ModuleReactionWheel.WheelState.Active)
+                {
+                    sum += new Vector3(wheel.PitchTorque, wheel.RollTorque, wheel.YawTorque) * (wheel.authorityLimiter / 100f);
+                }
+            }
+            return sum;
+        }
+
+        /// <summary>Паспортный момент гироскопов вокруг вертикали, кН·м.</summary>
+        private double WheelTorque(Vector3 up)
+        {
+            Transform reference = _vessel.ReferenceTransform;
+            float right = Mathf.Abs(Vector3.Dot(reference.right, up)), along = Mathf.Abs(Vector3.Dot(reference.up, up));
+            float forward = Mathf.Abs(Vector3.Dot(reference.forward, up));
+            double torque = 0.0;
+            foreach (ModuleReactionWheel wheel in _vessel.FindPartModulesImplementing<ModuleReactionWheel>())
+            {
+                if (wheel.wheelState == ModuleReactionWheel.WheelState.Active)
+                {
+                    float axis = forward >= right && forward >= along ? wheel.YawTorque
+                        : along >= right ? wheel.RollTorque : wheel.PitchTorque;
+                    torque += axis * wheel.authorityLimiter / 100.0;
+                }
+            }
+            return torque;
         }
 
         /// <summary>
@@ -741,7 +997,7 @@ namespace KerbNavigator.Maneuvers
             };
             Transform reference = _vessel.ReferenceTransform;
             Vector3 nose = Vector3.ProjectOnPlane(reference.TransformDirection(_heading), up);
-            now.Heading = Vector3.SignedAngle(x, nose, up) * Math.PI / 180.0;
+            now.Heading = Vector3.SignedAngle(Quaternion.AngleAxis(_face, up) * x, nose, up) * Math.PI / 180.0;
             Vector3 inertia = _vessel.MOI;
             double right = Vector3.Dot(reference.right, up), forward = Vector3.Dot(reference.forward, up);
             double along = Vector3.Dot(reference.up, up);
@@ -749,30 +1005,7 @@ namespace KerbNavigator.Maneuvers
             // Тяга хвостового с положительным моментом смотрит вдоль up × плечо.
             Vector3 push = Vector3.Cross(up, _tail.Module.part.transform.position - com).normalized;
             now.TailThrough = Vector3.Dot(velocity, push);
-        }
-
-        /// <summary>
-        /// Курс в полёте держит хвостовой винт: гироскопам по той оси, что смотрит вверх, после отрыва оставляется доля
-        /// <paramref name="help"/>, а затем команда, какой была.
-        /// Иначе они забрали бы реактивный момент себе, и хвостовой так и не узнал бы о нём.
-        /// </summary>
-        private void LeaveHeading(FlightCtrlState state, Vector3 up, float pitch, float roll, float yaw, float help)
-        {
-            Transform reference = _vessel.ReferenceTransform;
-            float right = Mathf.Abs(Vector3.Dot(reference.right, up)), along = Mathf.Abs(Vector3.Dot(reference.up, up));
-            float forward = Mathf.Abs(Vector3.Dot(reference.forward, up));
-            if (forward >= right && forward >= along)
-            {
-                state.yaw = Mathf.Lerp(yaw, state.yaw, help);
-            }
-            else if (along >= right)
-            {
-                state.roll = Mathf.Lerp(roll, state.roll, help);
-            }
-            else
-            {
-                state.pitch = Mathf.Lerp(pitch, state.pitch, help);
-            }
+            now.WheelTorque = WheelTorque(up);
         }
 
         private void Report(HeliState now, HeliOutput output, Vector3 x, Vector3 z, Vector3 up)
@@ -799,9 +1032,22 @@ namespace KerbNavigator.Maneuvers
             if (_tail != null)
             {
                 rotors += string.Format(CultureInfo.InvariantCulture,
-                    " | хвостовой: {0:0} из {1:0} об/мин, угол {2:0.00}, момент {3:0.00} кН·м, курс {4:0.0}°, инерция {5:0.0}",
+                    " | хвостовой: {0:0} из {1:0} об/мин, угол {2:0.00}, момент {3:0.00} кН·м, курс {4:0.0}°, инерция {5:0.0}, гироскоп {6:0.00} из {7:0} кН·м",
                     now.Tail.Rpm, now.Tail.RpmLimit, _flight.TailAngle, now.Tail.Lift, now.Heading * 180.0 / Math.PI,
-                    now.YawInertia);
+                    now.YawInertia, output.HeadingCommand, now.WheelTorque);
+            }
+            // Что видит регулятор ориентации: момент по осям управляющей детали x, y, z, наибольшее ускорение и команда.
+            rotors += string.Format(CultureInfo.InvariantCulture,
+                " | держание: момент {0:0.0} {1:0.0} {2:0.0} кН·м, ускорение {3:0.00} {4:0.00} {5:0.00} рад/с², команда {6:0.00} {7:0.00} {8:0.00}, угловая скорость {9:0.00} {10:0.00} {11:0.00} рад/с",
+                _hold.Available.X, _hold.Available.Y, _hold.Available.Z, _hold.Accel.X, _hold.Accel.Y, _hold.Accel.Z,
+                _hold.Demand.X, _hold.Demand.Y, _hold.Demand.Z,
+                _vessel.angularVelocityD.x, _vessel.angularVelocityD.y, _vessel.angularVelocityD.z);
+            if (_steer)
+            {
+                rotors += string.Format(CultureInfo.InvariantCulture,
+                    " | наклон: момент вращения {0:0} кН·м·с, предел хода {1:0.0}°/с, гироскопы {2:0.0} кН·м, инерция {3:0.0}, момент {4:0.0} {5:0.0} {6:0.0} кН·м",
+                    _momentum.magnitude, RotorSteer.TiltRate(_momentum.magnitude, _limit) * 180.0 / Math.PI, _limit, _horizontal,
+                    _steerTorque.x, _steerTorque.y, _steerTorque.z);
             }
             Vector3 axis = AxisOf(_lifts, up);
             Log(string.Format(CultureInfo.InvariantCulture,

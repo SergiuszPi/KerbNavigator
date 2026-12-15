@@ -21,7 +21,10 @@ namespace KerbNavigator.Maneuvers
         private const double LowestHeight = 2.0;
         private const double HighestHeight = 500.0;
         private const double LowestSpeed = 1.0;
-        private const double HighestSpeed = 30.0;
+        private const double HighestSpeed = 50.0;
+
+        /// <summary>Сколько секунд высота в поле не меняется, прежде чем её применить в полёте: пока набирают «150», «1» не нужна.</summary>
+        private const float HeightDelay = 1.0f;
 
         /// <summary>Не долетая до цели-аппарата, м: сесть на него - сломать обоих.</summary>
         private const double ShortOfTarget = 20.0;
@@ -39,7 +42,8 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Сколько пройденных точек этого полёта уже разобрано.</summary>
         private int _dropped;
 
-        private string _speed = "10";
+        private const string DefaultSpeed = "30";
+        private string _speed = DefaultSpeed;
         private string _latitude = string.Empty;
         private string _longitude = string.Empty;
         private string _targetName;
@@ -51,10 +55,19 @@ namespace KerbNavigator.Maneuvers
         private string _status;
         private string _settings;
         private string _heightSettings;
+        private string _heightTyped;
+        private float _heightAt;
+        private bool _heightDone;
 
         public HeliPage(Action collapse)
         {
             _collapse = collapse;
+        }
+
+        /// <summary>Окно плагина открыли: в поле скорости снова 30, что бы там ни ввели.</summary>
+        public void ResetSpeed()
+        {
+            _speed = DefaultSpeed;
         }
 
         public bool Running
@@ -143,7 +156,44 @@ namespace KerbNavigator.Maneuvers
                 _pilot.Land();
             }
             _pilot.Run();
+            ApplyHeight();
             _status = _pilot.Running ? Status() : null;
+        }
+
+        /// <summary>Высота из поля - в полёте: применяется, когда её перестали набирать.</summary>
+        private void ApplyHeight()
+        {
+            double height;
+            if (!_pilot.CanFly || _pilot.NoSignal)
+            {
+                _heightTyped = null;
+                return;
+            }
+            if (_height != _heightTyped)
+            {
+                _heightTyped = _height;
+                _heightAt = Time.realtimeSinceStartup;
+                _heightDone = false;
+                return;
+            }
+            if (_heightDone || Time.realtimeSinceStartup - _heightAt < HeightDelay)
+            {
+                return;
+            }
+            _heightDone = true;
+            if (!ManeuversTab.Parse(_height, out height) || height < LowestHeight || height > HighestHeight)
+            {
+                _message = "heliBadHeight";
+                return;
+            }
+            if (Math.Abs(height - _pilot.TargetHeight) < 0.05)
+            {
+                return;
+            }
+            _pilot.SetHeight(height);
+            _heightSettings = string.Format(CultureInfo.InvariantCulture, "{0}: {1:0}", T("heliHeight"), height);
+            _settings = _heightSettings;
+            _message = null;
         }
 
         public void OnSceneChange()
@@ -426,7 +476,8 @@ namespace KerbNavigator.Maneuvers
             GUILayout.Space(4f);
 
             bool was = GUI.enabled;
-            GUI.enabled = was && !Underway;
+            // В полёте высоту можно менять: применится, когда перестанут набирать (ApplyHeight).
+            GUI.enabled = was && (!Underway || _pilot.CanFly && !_pilot.NoSignal);
             _height = ManeuversTab.DrawField(styles, "heliHeight", T("heliHeight"), _height, "", width);
             GUI.enabled = was;
             string unit = T("speed").Replace("{0:N1}", string.Empty).Trim();

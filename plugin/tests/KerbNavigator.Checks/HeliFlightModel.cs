@@ -21,6 +21,9 @@ namespace KerbNavigator.Checks
         public double Slope = 5.3e-5;
         public double LiftLag = 0.25;
         public double TiltLag = 0.5;
+
+        /// <summary>Наибольшая скорость наклона, рад/с (одиночный несущий: гироскопы прецессируют, 2026-12-11); 0 - без предела.</summary>
+        public double TiltLimit;
         public double Radius = 2.2;
 
         /// <summary>Разгон мотором при полном моменте и торможение без мотора, об/мин в секунду.</summary>
@@ -163,12 +166,45 @@ namespace KerbNavigator.Checks
         public double Torque = -0.13, Drag0 = -1.2, YawInertia = 9.2, Arm = 4.5, Grip = 0.2;
         public double Heading, MaxHeading, TailBlade;
 
+        /// <summary>Куда вести нос от курса взлёта, рад: в полёте он движется к цели не быстрее 20°/с, как у автопилота.</summary>
+        public double FaceGoal, Face;
+        public double WheelTorque = 15.0;
+        /// <summary>Пока винт разгоняется, привод разворачивает аппарат: по журналу 2026-12-11 около 13 кН·м.</summary>
+        public double SpinDrive = 12.7;
+        private double _command;
+
         public double YawRate;
         private double _help;
 
         private double TailSpeed
         {
-            get { return TailRpm * RpmNow / Rpm; }
+            get { return TailOwn ? TailOwnRpm : TailRpm * RpmNow / Rpm; }
+        }
+
+        /// <summary>
+        /// 2026-12-15: хвостовой крутится сам, у него свой тормоз (в сохранении 1 %), а обороты бывают не измерены.
+        /// </summary>
+        public bool TailOwn, TailBlind;
+        public double TailBrakePercent = 1.0, TailOwnRpm, TailStopRate = 6.4;
+
+        /// <summary>
+        /// Что делает <c>HeliRotor.Park</c> после «Готово»: <paramref name="guarded"/> - держит тормоз, пока винт не встал или не
+        /// прошло <c>ParkTimeout</c>; иначе (как было) отпускает сразу. Возвращает обороты хвостового через <paramref name="after"/> с.
+        /// </summary>
+        public double ParkTail(bool guarded, double after)
+        {
+            double time = 0.0;
+            while (guarded && time < HeliFlight.ParkTimeout && !HeliFlight.IsStopped(TailBlind ? 0.0 : TailOwnRpm, !TailBlind))
+            {
+                TailOwnRpm = Math.Max(0.0, TailOwnRpm - TailStopRate * TailBrakePercent / 100.0 * Dt);
+                time += Dt;
+            }
+            TailBrakePercent = 1.0;
+            for (double t = 0.0; t < after; t += Dt)
+            {
+                TailOwnRpm = Math.Max(0.0, TailOwnRpm - TailStopRate * TailBrakePercent / 100.0 * Dt);
+            }
+            return TailOwnRpm;
         }
 
         private double TailThrough
@@ -241,7 +277,8 @@ namespace KerbNavigator.Checks
                     _state = new HeliRotorState
                     {
                         Lift = TailMoment,
-                        Rpm = TailSpeed,
+                        Rpm = TailBlind && flight.Stage == HeliStage.SpinDown ? 0.0 : TailSpeed,
+                        Blind = TailBlind && flight.Stage == HeliStage.SpinDown,
                         RpmLimit = TailRpm,
                         Torque = _torque,
                         Radius = TailRadius,
@@ -256,6 +293,7 @@ namespace KerbNavigator.Checks
                     Height = Math.Max(Ground, Height),
                     VerticalSpeed = Speed,
                     Weight = Mass * Gravity,
+                    TiltRate = TiltLimit,
                     TiltCos = 1.0 / Math.Sqrt(1.0 + TiltX * TiltX + TiltZ * TiltZ),
                     Landed = Landed,
                     X = X - TargetX,
@@ -267,16 +305,22 @@ namespace KerbNavigator.Checks
                     Unfit = Unfit,
                     Through = (VelocityX * TiltX + VelocityZ * TiltZ) / Math.Sqrt(1.0 + TiltX * TiltX + TiltZ * TiltZ),
                     Tail = _state,
-                    Heading = Heading,
+                    Heading = Heading - Face,
                     YawInertia = YawInertia,
+                    WheelTorque = HasTail ? WheelTorque : 0.0,
                     TailThrough = TailThrough,
                 };
                 if (Cruise > 0.0 && Away > 1e-3)
                 {
                     Way(ref state);
                 }
+                if (flight.Stage == HeliStage.Fly && FaceGoal != 0.0)
+                {
+                    Face += Math.Max(-0.35 * Dt, Math.Min(0.35 * Dt, FaceGoal - Face));
+                }
                 HeliOutput output = flight.Step(Dt, state, rotors);
                 _help = output.HeadingHelp;
+                _command = output.HeadingCommand;
 
                 if (flight.Stage == HeliStage.SpinUp)
                 {
@@ -290,10 +334,37 @@ namespace KerbNavigator.Checks
                     ? RpmNow + Math.Min(Rpm * Reach - RpmNow, Accel * _torque * Dt)
                     : Math.Max(0.0, RpmNow - Brake * Dt);
 
+                if (TailOwn)
+                {
+                    if (_torque > 0.0)
+                    {
+                        TailOwnRpm = TailRpm * RpmNow / Rpm;
+                    }
+                    else
+                    {
+                        // Как Stop(hard) в игре: на посадке хвостовому тормоз на полную силу.
+                        if (flight.Stage == HeliStage.SpinDown)
+                        {
+                            TailBrakePercent = 100.0;
+                        }
+                        TailOwnRpm = Math.Max(0.0, TailOwnRpm - TailStopRate * TailBrakePercent / 100.0 * Dt);
+                    }
+                }
+
                 double angle = (flight.Angle(0) + flight.Angle(1)) / 2.0;
                 _blade += (angle - _blade) * Dt / LiftLag;
-                TiltX += (output.TiltX - TiltX) * Dt / TiltLag;
-                TiltZ += (output.TiltZ - TiltZ) * Dt / TiltLag;
+                double stepX = (output.TiltX - TiltX) * Dt / TiltLag, stepZ = (output.TiltZ - TiltZ) * Dt / TiltLag;
+                if (TiltLimit > 0.0)
+                {
+                    double size = Math.Sqrt(stepX * stepX + stepZ * stepZ), cap = TiltLimit * Dt;
+                    if (size > cap)
+                    {
+                        stepX *= cap / size;
+                        stepZ *= cap / size;
+                    }
+                }
+                TiltX += stepX;
+                TiltZ += stepZ;
 
                 if (HasTail)
                 {
@@ -351,16 +422,15 @@ namespace KerbNavigator.Checks
         {
             TailBlade += (wanted - TailBlade) * Dt / LiftLag;
             double moment = TailMoment - Torque * Math.Abs(thrust) - Drag0 * Math.Pow(RpmNow / Rpm, 2.0);
-            if (_help >= 1.0)
+            if (_torque > 0.0 && RpmNow < 0.98 * Rpm)
             {
-                YawRate = 0.0;
-                return;
+                moment += SpinDrive;
             }
             if (Height <= Ground && YawRate == 0.0 && Math.Abs(moment) < Grip)
             {
                 return;
             }
-            YawRate += (1.0 - _help) * moment / YawInertia * Dt;
+            YawRate += (moment + _help * _command * WheelTorque) / YawInertia * Dt;
             Heading += YawRate * Dt;
             MaxHeading = Math.Max(MaxHeading, Math.Abs(Heading));
             // Боковая сила хвостового.

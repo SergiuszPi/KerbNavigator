@@ -26,18 +26,28 @@ namespace KerbNavigator.Domain.Maneuvers
         private const double Weak = 0.01;
 
         /// <summary>Быстрее этого при замере, рад/с, - замер не годится.</summary>
-        private const double Still = 0.05;
+        private const double Still = 0.1;
 
         /// <summary>За сколько секунд после отрыва гироскопы отдают курс: накопитель успевает набрать момент.</summary>
         private const double HelpFade = 4.0;
+
+        /// <summary>Нос стоит: ошибка, рад, скорость, рад/с, и сколько секунд подряд.</summary>
+        private const double QuietHeading = 0.1, QuietRate = 0.03, QuietTime = 1.0;
+
+        /// <summary>Скорость возврата на ошибку курса у гироскопов, 1/с, и ускорение на ошибку скорости, 1/с.</summary>
+        private const double GyroHeading = 2.0, GyroRate = 5.0;
 
         /// <summary>Скорость возврата на ошибку курса, 1/с, и её предел, рад/с; ускорение на ошибку скорости, 1/с, и
         /// накопление, 1/с².</summary>
         private const double HeadingGain = 0.6, MaxRate = 0.5, RateGain = 2.4, Integral = 1.0, IntegralLimit = 3.0;
 
         private double _zeroMoment, _stepMoment, _zero, _slope;
-        private double _integral, _previous = double.NaN;
-        private bool _calibrated, _turned;
+        private double _integral, _previous = double.NaN, _gyroPrevious = double.NaN;
+        private bool _calibrated, _pinned;
+        private double _quiet;
+
+        /// <summary>При замере аппарат вращался.</summary>
+        public bool Turned { get; private set; }
 
         /// <summary>Доля помощи гироскопов по курсу.</summary>
         public double Help { get; private set; } = 1.0;
@@ -48,7 +58,7 @@ namespace KerbNavigator.Domain.Maneuvers
         public void Calibrate(double dt, HeliState state, bool step, int samples)
         {
             HeliRotorState rotor = state.Tail;
-            _turned |= samples > 0 && Math.Abs(Rate(dt, state.Heading)) > Still;
+            Turned |= samples > 0 && Math.Abs(Rate(dt, state.Heading)) > Still;
             _previous = state.Heading;
             Turn(step ? StepAngle : 0.0, dt);
             if (samples <= 0)
@@ -70,7 +80,7 @@ namespace KerbNavigator.Domain.Maneuvers
         {
             double step = _stepMoment - _zeroMoment;
             double square = rotor.Rpm * rotor.Rpm;
-            if (_turned || Math.Abs(step) < Weak || square <= 0.0)
+            if (Turned || Math.Abs(step) < Weak || square <= 0.0)
             {
                 return false;
             }
@@ -109,6 +119,7 @@ namespace KerbNavigator.Domain.Maneuvers
 
             // На земле курс держат стойки; упёрлись в предел - в ту же сторону не копим.
             bool pinned = (angle - allowed) * slope * miss > 0.0;
+            _pinned = pinned;
             if (!state.Landed && !pinned)
             {
                 _integral = Math.Max(-IntegralLimit, Math.Min(IntegralLimit, _integral + Integral * miss * dt));
@@ -118,7 +129,39 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Сколько курса ещё держать гироскопам.</summary>
         public void Share(double dt, bool landed)
         {
-            Help = landed ? 1.0 : Math.Max(0.0, Help - dt / HelpFade);
+            // Хвостовой упёрся в предел - гироскопы помогают дальше: иначе нос ушёл бы.
+            Help = landed || _pinned ? Math.Min(1.0, Help + dt) : Math.Max(0.0, Help - dt / HelpFade);
+        }
+
+        /// <summary>
+        /// Команда гироскопам: вернуть курс взлёта. Своя, а не общего регулятора (2026-12-11): тот делит нужный момент на
+        /// все возможные, и у крутящихся лопастей несущего он огромен на бумаге - команда пропадала, вертолёт вращался,
+        /// хотя по курсу лопасти не дают ничего.
+        /// </summary>
+        public double Gyro(double dt, HeliState state)
+        {
+            double heading = Wrap(state.Heading);
+            double rate = double.IsNaN(_gyroPrevious) ? 0.0 : Wrap(state.Heading - _gyroPrevious) / dt;
+            _gyroPrevious = state.Heading;
+            if (state.WheelTorque <= 0.0)
+            {
+                return 0.0;
+            }
+            double miss = Math.Max(-MaxRate, Math.Min(MaxRate, -GyroHeading * heading)) - rate;
+            return Math.Max(-1.0, Math.Min(1.0, GyroRate * miss * state.YawInertia / state.WheelTorque));
+        }
+
+        /// <summary>
+        /// Нос стоит: ошибка курса и скорость малы дольше секунды. Пока винт разгоняется, привод держит нос в стороне
+        /// (по журналу 2026-12-11 на 20°, 13 кН·м), а когда разгон кончается, нос рывком возвращается - замер в это время
+        /// ничего не стоит.
+        /// </summary>
+        public bool Quiet(double dt, HeliState state)
+        {
+            double rate = Rate(dt, state.Heading);
+            _quiet = Math.Abs(Wrap(state.Heading)) < QuietHeading && Math.Abs(rate) < QuietRate ? _quiet + dt : 0.0;
+            _previous = state.Heading;
+            return _quiet >= QuietTime;
         }
 
         private double Rate(double dt, double heading)
