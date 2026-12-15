@@ -150,7 +150,7 @@ namespace KerbNavigator.Domain.Maneuvers
         /// Только в <see cref="HeliStage.SpinDown"/> (2026-12-15): какую долю сохранённого тормоза давать несущим (0..1) и
         /// какую долю своих оборотов должен иметь хвостовой (обороты несущего к их пределу). 0 вне остановки.
         /// </summary>
-        public double SpinBrake, TailShare;
+        public double SpinBrake, TailShare, SpinTarget;
     }
 
     /// <summary>
@@ -434,7 +434,14 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Нагрузка гироскопов по курсу на прошлом шаге: доля их момента.</summary>
         private double _gyroLoad;
-        private double _spinBrake = 1.0;
+        private double _spinBrake = 1.0, _ramp = -1.0;
+
+        /// <summary>
+        /// За сколько секунд несущий останавливается при свободных гироскопах (2026-12-15, замечание автора: 43 с долго).
+        /// Цель оборотов падает по прямой за это время, а тормоз ротора ведёт обороты к ней сам, поэтому не зависит от
+        /// того, сколько процентов тормоза в сохранении.
+        /// </summary>
+        public const double StopTime = 18.0;
 
         /// <summary>Тормоз несущего не слабее этой доли: иначе он не встанет за <c>StopTimeout</c>.</summary>
         public const double MinSpinBrake = 0.2;
@@ -466,7 +473,9 @@ namespace KerbNavigator.Domain.Maneuvers
                     share = Math.Max(share, r.Rpm / r.RpmLimit);
                 }
             }
-            return new HeliOutput { SpinBrake = _spinBrake, TailShare = Math.Min(1.0, share) };
+            _ramp = _ramp < 0.0 ? Math.Min(1.0, share) : _ramp;
+            _ramp = Math.Min(Math.Max(0.0, _ramp - dt / StopTime * _spinBrake), share + 0.05);
+            return new HeliOutput { SpinBrake = _spinBrake, TailShare = Math.Min(1.0, share), SpinTarget = _ramp };
         }
 
         private double _slewX, _slewZ;
@@ -617,6 +626,8 @@ namespace KerbNavigator.Domain.Maneuvers
         private void Enter(HeliStage stage)
         {
             Stage = stage;
+            _ramp = -1.0;
+            _spinBrake = 1.0;
             _time = 0.0;
             _samples = 0;
         }

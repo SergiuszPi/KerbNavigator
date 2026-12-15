@@ -751,11 +751,11 @@ namespace KerbNavigator.Maneuvers
                 {
                     if (_all[i] == _tail)
                     {
-                        _all[i].Follow(output.TailShare);
+                        _all[i].Drive(output.TailShare);
                     }
                     else
                     {
-                        _all[i].StopGently(output.SpinBrake);
+                        _all[i].StopTo(output.SpinTarget, output.SpinBrake);
                     }
                 }
                 else
@@ -1047,8 +1047,8 @@ namespace KerbNavigator.Maneuvers
             // журнал не говорил: тут доля, которую просим, и что на деле у тормоза каждого винта.
             if (Stage == HeliStage.SpinDown)
             {
-                rotors += string.Format(CultureInfo.InvariantCulture, " | остановка: доля хвостового {0:0.00}, тормоз несущего {1:0.00}",
-                    output.TailShare, output.SpinBrake);
+                rotors += string.Format(CultureInfo.InvariantCulture, " | остановка: доля хвостового {0:0.00}, цель несущего {2:0.00}, замедление {1:0.00}",
+                    output.TailShare, output.SpinBrake, output.SpinTarget);
                 for (int i = 0; i < _all.Count; i++)
                 {
                     rotors += (_all[i] == _tail ? " | хвостовой: " : " | несущий " + (i + 1) + ": ") + _all[i].Describe();
