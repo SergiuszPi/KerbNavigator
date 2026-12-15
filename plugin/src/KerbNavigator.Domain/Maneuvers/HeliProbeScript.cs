@@ -62,6 +62,13 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Тангаж, крен, курс, в обе стороны, с паузой после каждой.</summary>
         private const int Sticks = 6;
 
+        /// <summary>
+        /// Величина команды руля, 2026-12-15: было 1,0 - в журнале 22:09 тангаж +1 и -1 по очереди качали вертолёт на стойках, он
+        /// стучал то хвостом, то носом, середина «подпрыгивала» на 0,17 м при скорости вверх 0,83 м/с, и проба обрывалась. Момент
+        /// от руля линеен, поэтому 0,3 даёт те же передаточные числа, но втрое слабее раскачивает.
+        /// </summary>
+        public const double StickValue = 0.3;
+
         private readonly bool _side;
         private HeliProbeStage _stage = HeliProbeStage.LiftUp;
         private double _since = double.NaN;
@@ -173,7 +180,7 @@ namespace KerbNavigator.Domain.Maneuvers
                 if (_step % 2 == 0)
                 {
                     int stick = _step / 2;
-                    double value = stick % 2 == 0 ? 1.0 : -1.0;
+                    double value = stick % 2 == 0 ? StickValue : -StickValue;
                     if (stick / 2 == 0)
                     {
                         command.Pitch = value;
