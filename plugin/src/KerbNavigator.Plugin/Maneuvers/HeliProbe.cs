@@ -25,7 +25,8 @@ namespace KerbNavigator.Maneuvers
         private const double SpinFloor = 50.0;
 
         /// <summary>Поднялся выше или быстрее этого - прервать.</summary>
-        private const double LiftOffHeight = 0.5;
+        /// <summary>2026-12-15: 0,5 м обрывало пробу, когда вертолёт на стойках наклонялся (середина поднималась на 0,3 м); взлёт - выше 0,8 м.</summary>
+        private const double LiftOffHeight = 0.8;
         private const double LiftOffSpeed = 0.7, LiftOffRise = 0.1;
 
         /// <summary>Суммы сил и моментов винта за окно строки журнала.</summary>

@@ -27,7 +27,7 @@ namespace KerbNavigator.Checks
         public double Radius = 2.2;
 
         /// <summary>Разгон мотором при полном моменте и торможение без мотора, об/мин в секунду.</summary>
-        public double Accel = 100.0, Brake = 60.0, BrakePerPercent = 0.35, SpinDrag = 8.0;
+        public double Accel = 100.0, Brake = 60.0, MotorDecel = 24.0, SpinDrag = 8.0;
 
         /// <summary>До какой доли предела оборотов дотягивает мотор.</summary>
         public double Reach = 1.0;
@@ -350,11 +350,15 @@ namespace KerbNavigator.Checks
                 double share = 1.0;
                 if (flight.Stage == HeliStage.SpinDown && !Legacy)
                 {
-                    // HeliRotor.StopTo: тормоз растёт с превышением над целью оборотов, не сильнее 100 % × SpinBrake; по журналу
-                    // 2026-12-15 замедление - воздух SpinDrag (около 8 об/мин в секунду) плюс BrakePerPercent (0,35) на процент.
-                    double excess = (RpmNow - output.SpinTarget * Rpm) / (0.1 * Rpm);
-                    double percent = excess <= 0.0 ? 0.0 : Math.Max(1.0, Math.Min(Math.Max(10.0, 100.0 * output.SpinBrake), 100.0 * excess));
-                    share = (SpinDrag + percent * BrakePerPercent) / Brake * Rpm / 360.0;
+                    // HeliRotor.StopTo (2026-12-15): мотор с пониженным пределом оборотов тянет обороты к цели моментом не больше
+                    // MotorDecel (раскрутка, об/мин в секунду) × 0,5 × SpinBrake, плюс воздух SpinDrag; ниже 10 % предела - тормоз,
+                    // по журналу около 9 об/мин в секунду при любом проценте.
+                    double scale = Rpm / 360.0;
+                    double err = RpmNow - output.SpinTarget * Rpm;
+                    double cap = MotorDecel * scale * 0.5 * output.SpinBrake;
+                    double push = Math.Max(-cap, Math.Min(cap, 3.0 * err));
+                    double rate = RpmNow < 0.1 * Rpm ? 9.0 * scale : SpinDrag * scale + push;
+                    share = Math.Max(0.0, rate) / Brake;
                 }
                 double spun = RpmNow;
                 _inSpin = flight.Stage == HeliStage.SpinDown;
