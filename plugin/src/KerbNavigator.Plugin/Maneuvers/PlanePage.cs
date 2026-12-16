@@ -46,6 +46,12 @@ namespace KerbNavigator.Maneuvers
         private string _status;
         private string _settings;
 
+        /// <summary>
+        /// Как сменить скорость и высоту прямо сейчас (2026-12-16, замечание автора: справку никто не читает). Ключ строки
+        /// под кнопками; считается в <see cref="Update"/>, чтобы разметка не менялась между проходами.
+        /// </summary>
+        private string _hint;
+
         // 2026-12-16: полёт по точкам, устроен как маршрут вертолёта: щелчки по земле, карта или координаты.
         private readonly GroundPicker _groundRoute = new GroundPicker("самолёт: точки", true);
         private readonly SurfacePicker _picker = new SurfacePicker("самолёт");
@@ -119,10 +125,15 @@ namespace KerbNavigator.Maneuvers
             }
             if (!_pilot.Running)
             {
-                _status = null;
+                _status = _hint = null;
                 return;
             }
             LandPhase? phase = _pilot.Phase;
+            _hint = phase != null ? "planeHintLanding"
+                : _pilot.Stage == PlaneStage.Roll ? null
+                : _pilot.Routing ? "planeHintRoute"
+                : _pilot.Climbing ? "planeHintClimb"
+                : "planeHintHold";
             if (phase != null)
             {
                 _settings = string.Format(CultureInfo.InvariantCulture, T("planeLandSettings"), _pilot.RunwayHeading, _pilot.ApproachSpeed);
@@ -669,6 +680,11 @@ namespace KerbNavigator.Maneuvers
             GUILayout.FlexibleSpace();
             ManeuversTab.DrawClose(styles, host);
             GUILayout.EndHorizontal();
+
+            if (_hint != null)
+            {
+                GUILayout.Label(T(_hint), styles.MutedLabel, GUILayout.Width(width));
+            }
 
             DrawRoute(width, styles);
             DrawLanding(width, styles, unit);

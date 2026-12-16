@@ -221,6 +221,16 @@ namespace KerbNavigator.Maneuvers
             get { return _flight != null && _flight.Stage != PlaneStage.Land && _flight.Routing; }
         }
 
+        /// <summary>Набор после взлёта ещё идёт: «Удерживать» сейчас зафиксирует нынешнюю высоту.</summary>
+        public bool Climbing
+        {
+            get
+            {
+                return _takeoff && _flight != null && _flight.Stage == PlaneStage.Fly
+                    && _vessel.altitude < _flight.TargetAltitude - ClimbDone;
+            }
+        }
+
         public bool Circling
         {
             get { return Routing && _flight.Circling; }
