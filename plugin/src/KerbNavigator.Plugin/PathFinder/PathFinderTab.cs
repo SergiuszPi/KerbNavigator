@@ -211,6 +211,7 @@ namespace KerbNavigator.PathFinder
 
         private int _windowVersion = -1;
         private bool _pendingAeroInfo;
+        private bool _aeroInfo;
 
         /// <summary>Планы отлёта со спутника - те же расчёты, что у Kerb Window Finder.</summary>
         private readonly MoonPriceCache _moonPrices = new MoonPriceCache();
@@ -1005,7 +1006,7 @@ namespace KerbNavigator.PathFinder
             if (_pendingAeroInfo)
             {
                 _pendingAeroInfo = false;
-                ShowAeroInfo();
+                _aeroInfo = !_aeroInfo;
             }
 
             if (Shown)
@@ -1194,6 +1195,10 @@ namespace KerbNavigator.PathFinder
             DrawWaypoint();
             GUILayout.Space(4f);
             DrawOptions();
+            if (_aeroInfo)
+            {
+                GUILayout.Label(Strings.T("aeroInfo"), _styles.MutedLabel);
+            }
 
             _styles.DrawSeparator();
             _stepsDrawn = 0f;
@@ -1388,14 +1393,7 @@ namespace KerbNavigator.PathFinder
                 GUILayout.Width(95f));
             _landing = GUILayout.Toggle(_landing, Strings.T("optLanding"), _styles.Toggle,
                 GUILayout.Width(115f));
-            _aerobraking = GUILayout.Toggle(_aerobraking, Strings.T("optAerobrake"), _styles.Toggle,
-                GUILayout.Width(185f));
-            // 2026-12-16: у Дюны три нуля подряд читались как обещание - что в них допущено, говорит окно.
-            if (GUILayout.Button("?", _styles.Button, GUILayout.Width(24f)))
-            {
-                _pendingAeroInfo = true;
-            }
-            GUILayout.Space(8f);
+            DrawAerobrakeToggle();
             _returnTrip = GUILayout.Toggle(_returnTrip, Strings.T("optReturn"), _styles.Toggle,
                 GUILayout.Width(115f));
             GUILayout.FlexibleSpace();
@@ -1423,6 +1421,25 @@ namespace KerbNavigator.PathFinder
             // Пересчёт не здесь: _passedSteps меняет разметку строк, а менять
             // её посреди кадра нельзя - Unity сверяет проходы между собой.
             // Update подхватит на следующем кадре, задержки не видно.
+        }
+
+        /// <summary>
+        /// «Аэроторможение» и «?» сразу за подписью, одним прямоугольником, как «Безопасный разворот» в Kerb
+        /// Maneuvers: в раскладке кнопка отстаёт от подписи на ширину и отступы переключателя (2026-12-16).
+        /// </summary>
+        private void DrawAerobrakeToggle()
+        {
+            var content = new GUIContent(Strings.T("optAerobrake"));
+            float textStart = _styles.Toggle.padding.left + _styles.Toggle.contentOffset.x;
+            float textWidth = _styles.Label.CalcSize(content).x - _styles.Label.padding.horizontal;
+            float checkWidth = Mathf.Ceil(textStart + textWidth + _styles.Toggle.padding.right);
+            Rect row = GUILayoutUtility.GetRect(content, _styles.Toggle, GUILayout.Width(checkWidth + 24f));
+            _aerobraking = GUI.Toggle(new Rect(row.x, row.y, checkWidth, row.height), _aerobraking, content,
+                _styles.Toggle);
+            if (GUI.Button(new Rect(row.x + checkWidth + 2f, row.y + 1f, 22f, row.height - 2f), "?", _styles.InfoButton))
+            {
+                _pendingAeroInfo = true;
+            }
         }
 
         private int BodyColumn(string title, int selected, ref Vector2 scroll)
@@ -1567,17 +1584,6 @@ namespace KerbNavigator.PathFinder
             // Прогресс считался для прежнего маршрута - в новом столько шагов
             // может и не быть. Иначе кадр рисуется с чужой отметкой.
             UpdateProgress();
-        }
-
-        private static void ShowAeroInfo()
-        {
-            const string name = "KerbNavigatorAeroInfo";
-            PopupDialog.DismissPopup(name);
-            PopupDialog.SpawnPopupDialog(
-                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
-                new MultiOptionDialog(name, Strings.T("aeroInfo"), Strings.T("aeroInfoTitle"), UISkinManager.defaultSkin,
-                    460f, new DialogGUIButton(Strings.T("close"), delegate { })),
-                false, UISkinManager.defaultSkin, false, string.Empty);
         }
 
         /// <summary>

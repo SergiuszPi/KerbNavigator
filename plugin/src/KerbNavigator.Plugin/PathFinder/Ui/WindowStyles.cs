@@ -66,6 +66,8 @@ namespace KerbNavigator.PathFinder.Ui
         public GUIStyle PassedLabel { get; private set; }
         public GUIStyle PassedNote { get; private set; }
         public GUIStyle WindowNote { get; private set; }
+        public GUIStyle MutedLabel { get; private set; }
+        public GUIStyle InfoButton { get; private set; }
         public GUIStyle Toggle { get; private set; }
         public GUIStyle Radio { get; private set; }
         public GUIStyle ListLabel { get; private set; }
@@ -155,6 +157,10 @@ namespace KerbNavigator.PathFinder.Ui
             WindowNote = new GUIStyle(Label);
             WindowNote.fontSize = SmallSize;
             WindowNote.wordWrap = true;
+
+            // Раскрытое по «?» - как в Kerb Maneuvers: мелко и приглушённо.
+            MutedLabel = new GUIStyle(WindowNote);
+            MutedLabel.normal.textColor = new Color(0.62f, 0.64f, 0.68f, 1f);
 
             // У скина игры переключатель узкий, и без явных отступов подписи
             // наезжают друг на друга.
@@ -270,6 +276,10 @@ namespace KerbNavigator.PathFinder.Ui
             ListItemButton.hover.textColor = Value;
             ListItemButton.alignment = TextAnchor.MiddleLeft;
             ListItemButton.padding = new RectOffset(10, 6, 0, 0);
+
+            InfoButton = new GUIStyle(Button);
+            InfoButton.padding = new RectOffset(0, 0, 0, 0);
+            InfoButton.alignment = TextAnchor.MiddleCenter;
 
             CloseButton = new GUIStyle(HighLogic.Skin.button);
             CloseButton.padding = new RectOffset(0, 0, 0, 0);
