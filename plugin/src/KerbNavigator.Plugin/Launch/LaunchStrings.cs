@@ -61,6 +61,12 @@ namespace KerbNavigator.Launch
         {
             { Lang.English, new Dictionary<string, string>
             {
+                { "pickLabel", "Show:" },
+                { "pickCheapest", "Cheapest" },
+                { "pickNearest", "Nearest" },
+                { "pickBraking", "Least braking" },
+                { "dPicked", "Chosen window" },
+                { "pickedOf", "{0} of the nearest {1}" },
                 { "listTitle", "Launch windows" },
                 { "fromHome", "Show windows from {0}" },
                 { "start", "Start: {0}, circular orbit at {1}, inclination 0°. Cost: ejection together with the plane change, then braking into low orbit at the target." },
@@ -123,6 +129,12 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Russian, new Dictionary<string, string>
             {
+                { "pickLabel", "Окно:" },
+                { "pickCheapest", "Самое дешёвое" },
+                { "pickNearest", "Ближайшее" },
+                { "pickBraking", "Меньше торможения" },
+                { "dPicked", "Выбрано окно" },
+                { "pickedOf", "{0}-е из {1} ближайших" },
                 { "listTitle", "Окна запуска" },
                 { "fromHome", "Показать окна от тела {0}" },
                 { "fromHome:Кербин", "Показать окна от Кербина" },
@@ -186,6 +198,12 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Polish, new Dictionary<string, string>
             {
+                { "pickLabel", "Okno:" },
+                { "pickCheapest", "Najtańsze" },
+                { "pickNearest", "Najbliższe" },
+                { "pickBraking", "Najmniej hamowania" },
+                { "dPicked", "Wybrane okno" },
+                { "pickedOf", "{0}. z {1} najbliższych" },
                 { "listTitle", "Okna startowe" },
                 { "fromHome", "Pokaż okna od ciała {0}" },
                 { "fromHome:Kerbin", "Pokaż okna z Kerbinu" },
@@ -249,6 +267,12 @@ namespace KerbNavigator.Launch
             } },
             { Lang.German, new Dictionary<string, string>
             {
+                { "pickLabel", "Fenster:" },
+                { "pickCheapest", "Günstigstes" },
+                { "pickNearest", "Nächstes" },
+                { "pickBraking", "Wenigstes Bremsen" },
+                { "dPicked", "Gewähltes Fenster" },
+                { "pickedOf", "{0}. der nächsten {1}" },
                 { "listTitle", "Startfenster" },
                 { "fromHome", "Fenster von {0} zeigen" },
                 { "start", "Start: {0}, Kreisbahn in {1}, Inklination 0°. Kosten: Fluchtmanöver samt Ebenenwechsel, dann Bremsen in einen niedrigen Orbit am Ziel." },
@@ -311,6 +335,12 @@ namespace KerbNavigator.Launch
             } },
             { Lang.French, new Dictionary<string, string>
             {
+                { "pickLabel", "Fenêtre :" },
+                { "pickCheapest", "La moins chère" },
+                { "pickNearest", "La plus proche" },
+                { "pickBraking", "Moins de freinage" },
+                { "dPicked", "Fenêtre choisie" },
+                { "pickedOf", "n° {0} des {1} prochaines" },
                 { "listTitle", "Fenêtres de lancement" },
                 { "fromHome", "Afficher les fenêtres depuis {0}" },
                 { "start", "Départ : {0}, orbite circulaire à {1}, inclinaison 0°. Coût : éjection avec changement de plan, puis freinage en orbite basse autour de la cible." },
@@ -373,6 +403,12 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Spanish, new Dictionary<string, string>
             {
+                { "pickLabel", "Ventana:" },
+                { "pickCheapest", "La más barata" },
+                { "pickNearest", "La más cercana" },
+                { "pickBraking", "Menos frenado" },
+                { "dPicked", "Ventana elegida" },
+                { "pickedOf", "n.º {0} de las {1} próximas" },
                 { "listTitle", "Ventanas de lanzamiento" },
                 { "fromHome", "Mostrar ventanas desde {0}" },
                 { "start", "Salida: {0}, órbita circular a {1}, inclinación 0°. Coste: eyección junto con el cambio de plano y frenado a órbita baja del destino." },
@@ -435,6 +471,12 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Italian, new Dictionary<string, string>
             {
+                { "pickLabel", "Finestra:" },
+                { "pickCheapest", "La più economica" },
+                { "pickNearest", "La più vicina" },
+                { "pickBraking", "Meno frenata" },
+                { "dPicked", "Finestra scelta" },
+                { "pickedOf", "n. {0} delle prossime {1}" },
                 { "listTitle", "Finestre di lancio" },
                 { "fromHome", "Mostra le finestre da {0}" },
                 { "start", "Partenza: {0}, orbita circolare a {1}, inclinazione 0°. Costo: eiezione insieme al cambio di piano, poi frenata in orbita bassa attorno alla destinazione." },
@@ -497,6 +539,12 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Portuguese, new Dictionary<string, string>
             {
+                { "pickLabel", "Janela:" },
+                { "pickCheapest", "A mais barata" },
+                { "pickNearest", "A mais próxima" },
+                { "pickBraking", "Menos frenagem" },
+                { "dPicked", "Janela escolhida" },
+                { "pickedOf", "n.º {0} das {1} próximas" },
                 { "listTitle", "Janelas de lançamento" },
                 { "fromHome", "Mostrar janelas a partir de {0}" },
                 { "start", "Partida: {0}, órbita circular a {1}, inclinação 0°. Custo: ejeção junto com a mudança de plano e frenagem para órbita baixa do destino." },
@@ -559,6 +607,12 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Japanese, new Dictionary<string, string>
             {
+                { "pickLabel", "ウィンドウ:" },
+                { "pickCheapest", "最安" },
+                { "pickNearest", "直近" },
+                { "pickBraking", "減速が最小" },
+                { "dPicked", "選んだウィンドウ" },
+                { "pickedOf", "直近{1}件中の{0}番目" },
                 { "listTitle", "打ち上げウィンドウ" },
                 { "fromHome", "{0}からのウィンドウを表示" },
                 { "start", "出発：{0}、高度{1}の円軌道、軌道傾斜角0°。コスト：軌道面変更を含む離脱噴射と、目的地の低軌道への減速。" },
@@ -621,6 +675,12 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Chinese, new Dictionary<string, string>
             {
+                { "pickLabel", "窗口：" },
+                { "pickCheapest", "最省" },
+                { "pickNearest", "最近" },
+                { "pickBraking", "减速最少" },
+                { "dPicked", "所选窗口" },
+                { "pickedOf", "最近{1}个中的第{0}个" },
                 { "listTitle", "发射窗口" },
                 { "fromHome", "显示从{0}出发的窗口" },
                 { "start", "出发：{0}，高度{1}的圆轨道，倾角0°。代价：含轨道面变更的逃逸点火，加上在目标低轨道的减速。" },

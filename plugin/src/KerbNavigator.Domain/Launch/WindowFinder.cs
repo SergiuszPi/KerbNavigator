@@ -157,6 +157,22 @@ namespace KerbNavigator.Domain.Launch
         }
 
         /// <summary>
+        /// Окно с отлётом не раньше <paramref name="notBefore"/>, найденное в момент <paramref name="now"/>. Поиск
+        /// пишет в <see cref="LaunchWindow.ComputedAt"/> свой момент начала, будущий, и такое окно выглядело бы
+        /// устаревшим (<see cref="LaunchClock.Stale"/>: «время пошло назад»): переключатель не смог бы показать
+        /// второе и дальше окна (2026-12-16).
+        /// </summary>
+        public static LaunchWindow Later(TransferLeg leg, double now, double notBefore, WindowCost cost)
+        {
+            LaunchWindow window = Next(leg, notBefore, cost);
+            if (window != null)
+            {
+                window.ComputedAt = now;
+            }
+            return window;
+        }
+
+        /// <summary>
         /// С какого момента искать окно, следующее за <paramref name="window"/>:
         /// чуть позже его закрытия. Не ровно с закрытия - граница, найденная
         /// заново, ложится на секунды иначе, и ближайшим снова оказалось бы

@@ -32,6 +32,7 @@ namespace KerbNavigator.Checks
             CheckOrbit();
             CheckLambert();
             CheckWindow();
+            CheckChoice();
             CheckRoute();
             CheckClock();
             CheckHomeWindows();
@@ -120,6 +121,68 @@ namespace KerbNavigator.Checks
                 FromMu = KerbinMu, FromParkingRadius = 680000.0,
                 ToMu = DunaMu, ToParkingRadius = 380000.0,
             };
+        }
+
+        /// <summary>Переключатель «какое окно»: выбор из пяти ближайших и сами эти пять.</summary>
+        private static void CheckChoice()
+        {
+            Console.WriteLine("Переключатель: дешёвое, ближайшее, меньше торможения:");
+
+            // Придуманные окна: сумма 2500, 2400, 2400, 2600; торможение 900, 1100, 800, 500.
+            var made = new[]
+            {
+                Priced(1600, 900), Priced(1300, 1100), Priced(1600, 800), Priced(2100, 500),
+            };
+            Same("ближайшее - первое", WindowChoice.Index(WindowPick.Nearest, made), 0);
+            Same("дешёвое - по сумме, из равных раннее", WindowChoice.Index(WindowPick.Cheapest, made), 1);
+            Same("торможение - по захвату, хоть сумма и дороже", WindowChoice.Index(WindowPick.LeastBraking, made), 3);
+            Same("окон нет", WindowChoice.Index(WindowPick.Cheapest, new LaunchWindow[0]), -1);
+
+            // Настоящие пять окон к наклонённой и вытянутой цели: от окна к окну они разные.
+            var moho = new KeplerOrbit
+            {
+                Mu = SunMu, SemiMajorAxis = 5263138304.0, Eccentricity = 0.2,
+                Inclination = 7.0, Lan = 70.0, ArgumentOfPeriapsis = 15.0, MeanAnomalyAtEpoch = 3.14,
+            };
+            TransferLeg leg = Leg(Circular(KerbinSma), moho);
+            var series = new List<LaunchWindow>();
+            double after = 0.0;
+            for (int i = 0; i < WindowChoice.Count; i++)
+            {
+                LaunchWindow next = WindowFinder.Later(leg, 0.0, after, WindowCost.Total);
+                if (next == null)
+                {
+                    break;
+                }
+                series.Add(next);
+                after = WindowFinder.After(next);
+            }
+            Same("к Мохо окон пять", series.Count, WindowChoice.Count);
+            bool ordered = true, fresh = true;
+            for (int i = 0; i < series.Count; i++)
+            {
+                ordered &= i == 0 || series[i].Departure > series[i - 1].Departure;
+                fresh &= !LaunchClock.Stale(series[i], 0.0);
+            }
+            True("идут по порядку", ordered);
+            True("дальние не считаются устаревшими", fresh);
+
+            int cheap = WindowChoice.Index(WindowPick.Cheapest, series);
+            int soft = WindowChoice.Index(WindowPick.LeastBraking, series);
+            bool cheapest = true, softest = true;
+            foreach (LaunchWindow w in series)
+            {
+                cheapest &= series[cheap].Cost <= w.Cost;
+                softest &= series[soft].ArrivalDv <= w.ArrivalDv;
+            }
+            True("дешёвое не дороже остальных", cheapest);
+            True("с меньшим торможением не тормозит сильнее остальных", softest);
+            Console.WriteLine();
+        }
+
+        private static LaunchWindow Priced(double eject, double brake)
+        {
+            return new LaunchWindow { DepartureDv = eject, ArrivalDv = brake };
         }
 
         private static void CheckWindow()

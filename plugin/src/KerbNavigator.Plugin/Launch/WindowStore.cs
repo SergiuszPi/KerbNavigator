@@ -65,7 +65,7 @@ namespace KerbNavigator.Launch
             {
                 try
                 {
-                    Result = WindowFinder.Next(Leg, Start, Cost);
+                    Result = WindowFinder.Later(Leg, Clock, Start, Cost);
                 }
                 catch (Exception e)
                 {

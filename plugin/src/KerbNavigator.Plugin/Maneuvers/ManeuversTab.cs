@@ -333,6 +333,12 @@ namespace KerbNavigator.Maneuvers
         private TransferRoute _route;
         private string _routeKey;
         private string _routeFor;
+
+        // Окно, пришедшее из Window Finder не «ближайшим» (2026-12-16): его ключ в хранилище и для какой пары.
+        // Без этого «Построить манёвр» у дешёвого окна ставил бы узел в ближайшее. Действует, пока пара та же и
+        // окно не закрылось; дальше - снова ближайшее.
+        private string _pickedKey;
+        private string _pickedFor;
         private int _storeVersion = -1;
 
         // --- Цепочка отлёта (2026-10-30): после каждого её узла остальные строятся
@@ -478,8 +484,10 @@ namespace KerbNavigator.Maneuvers
         /// той же парой тел и построить узел. Зовёт Update той вкладки, поэтому
         /// состояние меняется сразу; узел строит наш Update - в том же кадре.
         /// </summary>
-        public void OpenTransfer(string origin, string target)
+        public void OpenTransfer(string origin, string target, string windowKey = null)
         {
+            _pickedKey = windowKey;
+            _pickedFor = origin + "|" + target;
             _page = Page.Build;
             _op = Operation.Transfer;
             _form.Choose(origin, target);
@@ -554,6 +562,7 @@ namespace KerbNavigator.Maneuvers
             _route = null;
             _routeKey = null;
             _routeFor = null;
+            _pickedKey = null;
             _moonPlaced = null;
         }
 
@@ -623,6 +632,18 @@ namespace KerbNavigator.Maneuvers
             {
                 _storeVersion = WindowStore.Version;
                 _dirty = true;
+            }
+            // Выбранное окно закрылось или время пошло назад - дальше ближайшее. До просьбы ниже: она посчитала
+            // бы ближайшее под ключом выбранного.
+            if (_pickedKey != null && _routeKey == _pickedKey)
+            {
+                Entry picked = WindowStore.Find(_pickedKey);
+                if (picked == null || picked.Window != null && LaunchClock.Stale(picked.Window, now))
+                {
+                    _pickedKey = null;
+                    _routeFor = null;
+                    PrepareRoute();
+                }
             }
             if (_routeKey != null && _page == Page.Build && _op == Operation.Transfer)
             {
@@ -1012,6 +1033,14 @@ namespace KerbNavigator.Maneuvers
                 ? TransferRoute.Resolve(_bodies, _form.Origin, _form.Target)
                 : null;
             _routeKey = _route != null && _route.Kind == RouteKind.Transfer ? _route.From.Id + ">" + _route.To.Id : null;
+            if (key != _pickedFor)
+            {
+                _pickedKey = null;
+            }
+            else if (_routeKey != null && _pickedKey != null)
+            {
+                _routeKey = _pickedKey;
+            }
             if (_built != null && (_built.Plan != null || _built.Moon != null))
             {
                 _built = null;
