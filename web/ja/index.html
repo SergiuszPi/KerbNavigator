@@ -82,7 +82,7 @@
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">概要</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">新機能</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">バージョン 0.8.0 の新機能は？</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">インストール</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">AI に聞く</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">ヘルプ</label>
@@ -104,7 +104,7 @@
         <article class="tab" id="mod-maneuvers">
           <div>
             <h3>Maneuvers</h3>
-            <p>マニューバノードとその実行、そして上昇、着陸、ローバー走行、ランデブー、ドッキングのオートパイロット。キャリアモードとサイエンスモードでは、技術ツリーに合わせて機能が解放されます。</p>
+            <p>マニューバノードとその実行、さらに上昇、着陸、ローバー、ヘリコプター、飛行機、ランデブー、ドッキングのオートパイロット。キャリアとサイエンスモードでは技術ツリーに合わせて機能が解放されます。</p>
           </div>
           <figure class="shot"><img src="../img/ja/maneuvers.png" alt="Maneuvers タブ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -168,19 +168,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>バージョン 0.7.1 の更新内容</h2>
+      <h2>バージョン 0.8.0 の更新内容</h2>
       <div class="cols">
         <div class="card">
-          <h3>Path Finder の「実績」列</h3>
-          <p>数値が違う行に入っていました（上昇が 0、着陸が軌道離脱の燃焼中に計上されるなど）。現在は次の区間が始まるまでその区間として数えます。複数回の燃焼による捕捉は 1 行にまとまり、着陸は接地したときだけ数えます。すでに飛行中の機体では、通過した区間は数値なしで「完了」と表示されます。</p>
+          <h3>飛行機のオートパイロット</h3>
+          <p>ジェット機用です。離陸、高度・方位・速度の保持、ルート飛行、滑走路への着陸ができ、進入がうまくいかなければ着陸をやり直します。「乗り物」→「飛行機」。</p>
         </div>
         <div class="card">
-          <h3>AI に聞く</h3>
-          <p>天体は質問そのものから取られ（最大 4 つ）、機体は常に添付されます。ドロップダウンとチェックボックスはなくなり、質問の下の行に送信内容が表示されます。回答後は、質問が回答の上に表示されます。</p>
+          <h3>ヘリコプターのオートパイロット</h3>
+          <p>同軸反転式と、主ローター＋テールローター式に対応します。ローターの始動、離陸、ホバリング、最大 50 m/s のルート飛行、着陸。通信が途切れると減速して着陸し、傾斜と水面も確認します。Breaking Ground が必要です。</p>
         </div>
         <div class="card">
-          <h3>Maneuvers</h3>
-          <p>サブタブの文字が大きくなりました。1 行に収まらない場合は 2 行になります。</p>
+          <h3>地面でルートを指定</h3>
+          <p>ローバー、ヘリコプター、飛行機で使えます。「地面で選択」を押すと、地面をクリックするたびに地点が追加されます。ヘリコプターは屋根も指定できます。</p>
+        </div>
+        <div class="card">
+          <h3>Window Finder</h3>
+          <p>表示するウィンドウを選べます: 最安、直近、減速が最小。次のウィンドウの行には減速が表示され、衛星からの出発はノードを置くのと同じ計画で計算します。</p>
+        </div>
+        <div class="card">
+          <h3>Path Finder と上昇</h3>
+          <p>衛星から衛星への直接移動でも空力ブレーキを考慮し、突入速度が高いときは横にエンジンでのコストを表示します。上昇では燃え尽きた固体ブースターを分離し、20 m/s 未満の面変更は行いません。</p>
+        </div>
+        <div class="card">
+          <h3>不具合の修正</h3>
+          <p>衛星からの出発がその衛星に向かって噴射しなくなりました。観光客の依頼に報酬が表示されます。押せないままの回収ボタンが直ります。デバッグはゲーム起動時にオフになります。</p>
         </div>
       </div>
     </section>
@@ -260,7 +272,7 @@
             <div><dt>ライセンス</dt><dd>GPL-3.0</dd></div>
             <div><dt>ゲームのバージョン</dt><dd>1.12.5</dd></div>
             <div><dt>作者</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>MOD のバージョン</dt><dd>0.7.1</dd></div>
+            <div><dt>MOD のバージョン</dt><dd>0.8.0</dd></div>
             <div><dt>ソースコード</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>対応言語数</dt><dd>10</dd></div>
             <div><dt>MOD を応援</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> コーヒーをごちそうする</a></dd></div>

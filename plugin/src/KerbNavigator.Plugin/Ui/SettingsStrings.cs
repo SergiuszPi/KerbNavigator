@@ -58,7 +58,7 @@ namespace KerbNavigator.Ui
                 { "debugWarnKeep", "Keep on" },
                 { "newsTitle", "What's new in version {0}" },
                 { "newsClose", "Close" },
-                { "newsText", "- Path Finder, \"spent\" column: a stage is counted until the next one begins. A capture in several burns is one line, a landing counts on touchdown.\n- Ask AI: bodies are taken from your question (up to four), the ship is always attached, and a line under the question shows what will be sent.\n- Maneuvers: larger font on the sub-tabs, in two rows when they do not fit." },
+                { "newsText", "- Airplane autopilot (jets): takeoff, altitude, heading and speed, a route of points, landing on a runway.\n- Helicopter autopilot (needs Breaking Ground): takeoff, hover, flight along points, landing.\n- Both are under \"Transport\" next to the rover; route points can be picked on the ground.\n- Window Finder: cheapest, nearest or least-braking window; departures from moons priced by the real plan.\n- Path Finder: aerobraking between moons; engine cost shown at high entry speed.\n- Fixed: spent solid boosters are dropped on ascent, moon departures no longer burn into the moon, tourist contract rewards, a stuck \"Recover Vessel\" button." },
                 { "debug", "Enable debugging" },
                 { "debugHint", "Autopilots write to the game log once a second what they were told and what they got; in "
                                + "flight it also gets a measurement of camera and vessel jitter. The setting is shared by all saves and turns itself off when the game starts." },
@@ -98,7 +98,7 @@ namespace KerbNavigator.Ui
                 { "debugWarnKeep", "Оставить" },
                 { "newsTitle", "Что нового в версии {0}" },
                 { "newsClose", "Закрыть" },
-                { "newsText", "- Path Finder, столбец «факт»: этап считается, пока не начался следующий. Захват в несколько прожигов - одна строка, посадка засчитывается по касанию.\n- Спросить ИИ: тела берутся из самого вопроса (до четырёх), корабль прикладывается всегда, а под вопросом видно, что уйдёт.\n- Maneuvers: крупнее шрифт подвкладок; если они не помещаются в строку, их две." },
+                { "newsText", "- Автопилот самолёта (реактивные): взлёт, высота, курс и скорость, маршрут по точкам, посадка на полосу.\n- Автопилот вертолёта (нужен Breaking Ground): взлёт, висение, полёт по точкам, посадка.\n- Оба в разделе «Транспорт» рядом с ровером; точки маршрута можно ставить кликом по местности.\n- Window Finder: самое дешёвое окно, ближайшее или с меньшим торможением; вылет от спутников считается по настоящему плану.\n- Path Finder: аэроторможение между спутниками; при большой скорости входа видна цена двигателем.\n- Исправлено: выгоревшие твердотопливные ускорители сбрасываются на взлёте, вылет от спутника не уходит в него, награда туристических контрактов, зависшая кнопка возврата аппарата." },
                 { "debug", "Включить отладку" },
                 { "debugHint", "Автопилоты раз в секунду пишут в журнал игры, что задано и что вышло; в полёте туда же идёт "
                                + "замер дрожания камеры и аппарата. Настройка общая для всех сохранений и сама выключается при запуске игры." },
@@ -138,7 +138,7 @@ namespace KerbNavigator.Ui
                 { "debugWarnKeep", "Zostaw włączone" },
                 { "newsTitle", "Co nowego w wersji {0}" },
                 { "newsClose", "Zamknij" },
-                { "newsText", "- Path Finder, kolumna „faktycznie”: etap jest liczony do rozpoczęcia następnego. Przechwycenie w kilku odpaliach to jeden wiersz, lądowanie liczy się po dotknięciu gruntu.\n- Zapytaj AI: ciała są brane z samego pytania (do czterech), statek jest zawsze dołączany, a wiersz pod pytaniem pokazuje, co zostanie wysłane.\n- Maneuvers: większa czcionka podzakładek; jeśli nie mieszczą się w wierszu, zajmują dwa." },
+                { "newsText", "- Autopilot samolotu (odrzutowego): start, wysokość, kurs i prędkość, trasa po punktach, lądowanie na pasie.\n- Autopilot śmigłowca (wymaga Breaking Ground): start, zawis, lot po punktach, lądowanie.\n- Oba są w zakładce „Transport” obok łazika; punkty trasy można wskazywać na terenie.\n- Window Finder: najtańsze, najbliższe lub z najmniejszym hamowaniem okno; odloty z księżyców wyceniane według planu.\n- Path Finder: hamowanie w atmosferze między księżycami; przy dużej prędkości wejścia widać koszt silnikiem.\n- Poprawione: wypalone silniki na paliwo stałe są odrzucane, odlot z księżyca nie wbija się w niego, nagrody kontraktów turystycznych, zablokowany przycisk odzyskania pojazdu." },
                 { "debug", "Włącz debugowanie" },
                 { "debugHint", "Autopiloty co sekundę zapisują w dzienniku gry, co zadano i co wyszło; w locie trafia tam też "
                                + "pomiar drgań kamery i statku. Ustawienie jest wspólne dla wszystkich zapisów i samo wyłącza się przy uruchomieniu gry." },
@@ -179,7 +179,7 @@ namespace KerbNavigator.Ui
                 { "debugWarnKeep", "Eingeschaltet lassen" },
                 { "newsTitle", "Neu in Version {0}" },
                 { "newsClose", "Schließen" },
-                { "newsText", "- Path Finder, Spalte „Ist“: Eine Etappe zählt, bis die nächste beginnt. Ein Einfang mit mehreren Zündungen ist eine Zeile, eine Landung gilt bei der Bodenberührung.\n- KI fragen: Die Himmelskörper werden aus der Frage übernommen (bis zu vier), das Schiff wird immer angehängt, und eine Zeile unter der Frage zeigt, was gesendet wird.\n- Maneuvers: größere Schrift bei den Unterreitern; passen sie nicht in eine Zeile, belegen sie zwei." },
+                { "newsText", "- Flugzeug-Autopilot (Jets): Start, Höhe, Kurs und Geschwindigkeit, Route über Punkte, Landung auf einer Piste.\n- Hubschrauber-Autopilot (braucht Breaking Ground): Start, Schweben, Flug über Punkte, Landung.\n- Beide unter „Transport“ neben dem Rover; Routenpunkte lassen sich im Gelände anklicken.\n- Window Finder: günstigstes, nächstes oder bremsärmstes Fenster; Abflüge von Monden nach dem echten Plan berechnet.\n- Path Finder: Aerobremsen zwischen Monden; bei hoher Eintrittsgeschwindigkeit stehen die Triebwerkskosten dabei.\n- Behoben: leere Feststoffbooster werden abgeworfen, Abflüge brennen nicht mehr in den Mond, Belohnung von Touristenaufträgen, hängende Bergungstaste." },
                 { "debug", "Debugging aktivieren" },
                 { "debugHint", "Die Autopiloten schreiben einmal pro Sekunde ins Spielprotokoll, was vorgegeben war und was "
                                + "herauskam; im Flug kommt eine Messung des Zitterns von Kamera und Schiff hinzu. Die Einstellung gilt für alle Spielstände und schaltet sich beim Spielstart von selbst aus." },
@@ -220,7 +220,7 @@ namespace KerbNavigator.Ui
                 { "debugWarnKeep", "Laisser activé" },
                 { "newsTitle", "Nouveautés de la version {0}" },
                 { "newsClose", "Fermer" },
-                { "newsText", "- Path Finder, colonne « réel » : une étape est comptée jusqu'au début de la suivante. Une capture en plusieurs poussées tient sur une ligne, un atterrissage compte au toucher du sol.\n- Demander à l'IA : les corps sont tirés de la question (jusqu'à quatre), le vaisseau est toujours joint, et une ligne sous la question montre ce qui sera envoyé.\n- Maneuvers : police plus grande pour les sous-onglets, sur deux lignes s'ils ne tiennent pas sur une." },
+                { "newsText", "- Pilote automatique d'avion (à réaction) : décollage, altitude, cap et vitesse, route par points, atterrissage sur piste.\n- Pilote automatique d'hélicoptère (Breaking Ground requis) : décollage, stationnaire, vol par points, atterrissage.\n- Les deux sont sous « Transport », à côté du rover ; les points se choisissent aussi sur le terrain.\n- Window Finder : fenêtre la moins chère, la plus proche ou avec le moins de freinage ; départs des lunes chiffrés selon le vrai plan.\n- Path Finder : aérofreinage entre lunes ; à grande vitesse d'entrée, le coût au moteur est indiqué.\n- Corrigé : les boosters à poudre vides sont largués, un départ ne pousse plus vers la lune, récompense des contrats touristiques, bouton de récupération bloqué." },
                 { "debug", "Activer le débogage" },
                 { "debugHint", "Les pilotes automatiques écrivent chaque seconde dans le journal du jeu ce qui était demandé et "
                                + "ce qu'ils ont obtenu ; en vol s'y ajoute une mesure du tremblement de la caméra et du vaisseau. Le réglage vaut pour toutes les sauvegardes et se désactive tout seul au lancement du jeu." },
@@ -261,7 +261,7 @@ namespace KerbNavigator.Ui
                 { "debugWarnKeep", "Dejar activada" },
                 { "newsTitle", "Novedades de la versión {0}" },
                 { "newsClose", "Cerrar" },
-                { "newsText", "- Path Finder, columna «real»: una etapa se cuenta hasta que empieza la siguiente. Una captura en varias quemas es una sola fila, el aterrizaje cuenta al tocar suelo.\n- Preguntar a la IA: los cuerpos se toman de la propia pregunta (hasta cuatro), la nave se adjunta siempre y una línea bajo la pregunta muestra qué se enviará.\n- Maneuvers: fuente más grande en las subpestañas, en dos filas si no caben en una." },
+                { "newsText", "- Piloto automático de avión (a reacción): despegue, altitud, rumbo y velocidad, ruta por puntos, aterrizaje en pista.\n- Piloto automático de helicóptero (requiere Breaking Ground): despegue, vuelo estacionario, ruta, aterrizaje.\n- Ambos están en «Transporte» junto al róver; los puntos se pueden marcar sobre el terreno.\n- Window Finder: ventana más barata, más cercana o con menos frenado; salidas desde lunas según el plan real.\n- Path Finder: aerofrenado entre lunas; a gran velocidad de entrada se muestra el coste con motor.\n- Corregido: se sueltan los propulsores sólidos agotados, la salida ya no empuja contra la luna, recompensa de contratos turísticos, botón de recuperación bloqueado." },
                 { "debug", "Activar depuración" },
                 { "debugHint", "Los pilotos automáticos escriben cada segundo en el registro del juego lo pedido y lo obtenido; "
                                + "en vuelo se añade una medición de la vibración de la cámara y de la nave. El ajuste vale para todas las partidas y se desactiva solo al iniciar el juego." },
@@ -302,7 +302,7 @@ namespace KerbNavigator.Ui
                 { "debugWarnKeep", "Lascia attivo" },
                 { "newsTitle", "Novità della versione {0}" },
                 { "newsClose", "Chiudi" },
-                { "newsText", "- Path Finder, colonna «effettivo»: una tappa viene contata finché non inizia la successiva. Una cattura in più accensioni è una sola riga, l'atterraggio conta al contatto col suolo.\n- Chiedi all'IA: i corpi sono presi dalla domanda stessa (fino a quattro), la nave è sempre allegata e una riga sotto la domanda mostra cosa verrà inviato.\n- Maneuvers: carattere più grande nelle sottoschede, su due righe se non stanno in una." },
+                { "newsText", "- Autopilota dell'aereo (a reazione): decollo, quota, rotta e velocità, percorso a punti, atterraggio in pista.\n- Autopilota dell'elicottero (richiede Breaking Ground): decollo, volo a punto fisso, percorso, atterraggio.\n- Entrambi sono in «Trasporto» accanto al rover; i punti si possono scegliere sul terreno.\n- Window Finder: finestra più economica, più vicina o con meno frenata; partenze dalle lune calcolate sul piano vero.\n- Path Finder: aerofrenata tra lune; ad alta velocità d'ingresso si vede il costo col motore.\n- Corretto: i booster solidi esauriti vengono sganciati, la partenza non spinge più dentro la luna, ricompensa dei contratti turistici, pulsante di recupero bloccato." },
                 { "debug", "Attiva il debug" },
                 { "debugHint", "I piloti automatici scrivono ogni secondo nel log del gioco ciò che è stato chiesto e ciò che hanno "
                                + "ottenuto; in volo si aggiunge una misura del tremolio della telecamera e della nave. L'impostazione vale per tutti i salvataggi e si disattiva da sola all'avvio del gioco." },
@@ -343,7 +343,7 @@ namespace KerbNavigator.Ui
                 { "debugWarnKeep", "Manter ativada" },
                 { "newsTitle", "Novidades da versão {0}" },
                 { "newsClose", "Fechar" },
-                { "newsText", "- Path Finder, coluna «real»: uma etapa é contada até a próxima começar. Uma captura em várias queimas é uma só linha, o pouso conta ao tocar o solo.\n- Perguntar à IA: os corpos são tirados da própria pergunta (até quatro), a nave é sempre anexada e uma linha abaixo da pergunta mostra o que será enviado.\n- Maneuvers: fonte maior nas subabas, em duas linhas se não couberem em uma." },
+                { "newsText", "- Piloto automático de avião (a jato): decolagem, altitude, rumo e velocidade, rota por pontos, pouso na pista.\n- Piloto automático de helicóptero (requer Breaking Ground): decolagem, pairado, rota, pouso.\n- Os dois ficam em «Transporte», ao lado do rover; os pontos podem ser marcados no terreno.\n- Window Finder: janela mais barata, mais próxima ou com menos frenagem; saídas de luas calculadas pelo plano real.\n- Path Finder: aerofrenagem entre luas; em alta velocidade de entrada aparece o custo com motor.\n- Corrigido: propulsores sólidos esgotados são soltos, a saída não empurra mais contra a lua, recompensa de contratos turísticos, botão de recuperação travado." },
                 { "debug", "Ativar depuração" },
                 { "debugHint", "Os pilotos automáticos escrevem a cada segundo no log do jogo o que foi pedido e o que obtiveram; "
                                + "em voo há também uma medição da vibração da câmera e da nave. A opção vale para todos os salvamentos e se desativa sozinha ao iniciar o jogo." },
@@ -382,7 +382,7 @@ namespace KerbNavigator.Ui
                 { "debugWarnKeep", "有効のまま" },
                 { "newsTitle", "バージョン {0} の更新内容" },
                 { "newsClose", "閉じる" },
-                { "newsText", "- Path Finder の「実績」列: 次の区間が始まるまでその区間として数えます。複数回の燃焼による捕捉は 1 行にまとまり、着陸は接地したときに数えます。\n- AI に聞く: 天体は質問そのものから取られ（最大 4 つ）、機体は常に添付され、質問の下の行に送信内容が表示されます。\n- Maneuvers: サブタブの文字が大きくなり、1 行に収まらない場合は 2 行になります。" },
+                { "newsText", "- 飛行機のオートパイロット（ジェット機）: 離陸、高度・方位・速度の保持、ルート飛行、滑走路への着陸。\n- ヘリコプターのオートパイロット（Breaking Ground が必要）: 離陸、ホバリング、ルート飛行、着陸。\n- どちらも「乗り物」のローバーの隣にあります。ルートの地点は地面のクリックで指定できます。\n- Window Finder: 最安、直近、減速が最小のウィンドウを選択。衛星からの出発は実際の計画で計算します。\n- Path Finder: 衛星間の空力ブレーキ。突入速度が高いときはエンジンでのコストも表示。\n- 修正: 燃え尽きた固体ブースターを分離、衛星からの出発がその衛星へ向かわない、観光客の依頼の報酬、押せないままの回収ボタン。" },
                 { "debug", "デバッグを有効にする" },
                 { "debugHint", "オートパイロットが指示と結果を毎秒ゲームのログに書き込みます。飛行中はカメラと機体の振動の測定も記録します。設定はすべてのセーブで共通です。ゲーム起動時に自動でオフになります。" },
                 { "logsDownload", "ログをダウンロード" },
@@ -418,7 +418,7 @@ namespace KerbNavigator.Ui
                 { "debugWarnKeep", "保持开启" },
                 { "newsTitle", "版本 {0} 更新内容" },
                 { "newsClose", "关闭" },
-                { "newsText", "- Path Finder 的“实际”列：一个阶段会一直计到下一个阶段开始。分多次点火的捕获合并为一行，着陆在触地时计入。\n- 询问 AI：天体取自问题本身（最多四个），飞行器始终附带，问题下方的一行会显示将要发送的内容。\n- Maneuvers：子标签的字体更大，一行放不下时分成两行。" },
+                { "newsText", "- 飞机自动驾驶（喷气机）：起飞，保持高度、航向和速度，按航点飞行，在跑道着陆。\n- 直升机自动驾驶（需要 Breaking Ground）：起飞、悬停、按航点飞行、着陆。\n- 两者都在“载具”里，位于漫游车旁边；航点可以直接点击地面选取。\n- Window Finder：最省、最近或减速最少的窗口；从卫星出发按实际方案计价。\n- Path Finder：卫星之间的大气制动；进入速度很高时显示发动机代价。\n- 修复：起飞时抛掉燃尽的固体助推器，从卫星出发不再朝它点火，观光合同的报酬，卡住的回收按钮。" },
                 { "debug", "启用调试" },
                 { "debugHint", "自动驾驶每秒把指令和结果写入游戏日志；飞行中还会记录相机和飞行器的抖动测量。此设置对所有存档通用，并会在游戏启动时自动关闭。" },
                 { "logsDownload", "下载日志" },

@@ -715,7 +715,8 @@ namespace KerbNavigator.Maneuvers
                 Aim(_vessel);
             }
             double time = Planetarium.GetUniversalTime();
-            if (changed || time - _logAt >= (DebugMode.On ? 0.5 : 5.0))
+            // Без отладки - только смена этапа: строка раз в 5 с писалась всё висение (2026-12-16, замечание автора).
+            if (changed || (DebugMode.On && time - _logAt >= 0.5))
             {
                 _logAt = time;
                 Report(now, output, x, z, up);

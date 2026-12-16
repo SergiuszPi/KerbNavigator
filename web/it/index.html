@@ -82,7 +82,7 @@
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Panoramica</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Novità</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Cosa c'è di nuovo nella versione 0.8.0?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Installazione</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Chiedi all'IA</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Aiuto</label>
@@ -104,7 +104,7 @@
         <article class="tab" id="mod-maneuvers">
           <div>
             <h3>Maneuvers</h3>
-            <p>Nodi di manovra e la loro esecuzione, più autopiloti per la salita, l'atterraggio, la guida del rover, il rendez-vous e l'attracco. In modalità carriera e scienza le funzioni si sbloccano con l'albero tecnologico.</p>
+            <p>Nodi di manovra e la loro esecuzione, più autopiloti per ascesa, atterraggio, rover, elicottero, aereo, rendezvous e attracco. In carriera e in modalità scienza le funzioni si sbloccano con l'albero tecnologico.</p>
           </div>
           <figure class="shot"><img src="../img/it/maneuvers.png" alt="Scheda Maneuvers" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -168,19 +168,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Novità della versione 0.7.1</h2>
+      <h2>Novità della versione 0.8.0</h2>
       <div class="cols">
         <div class="card">
-          <h3>Path Finder, colonna «effettivo»</h3>
-          <p>I numeri finivano nelle righe sbagliate (il decollo mostrava 0, l'atterraggio veniva contato già durante la frenata di deorbita). Ora una tappa viene contata finché non inizia la successiva: una cattura in più accensioni si somma in una sola riga, l'atterraggio conta solo al contatto col suolo. I veicoli già in volo mostrano «fatto» senza numero per le tappe superate.</p>
+          <h3>Autopilota dell'aereo</h3>
+          <p>Per aerei a reazione: decollo, mantenimento di quota, rotta e velocità, volo su un percorso e atterraggio in pista con riattaccata se l'avvicinamento non riesce. «Trasporto» → «Aereo».</p>
         </div>
         <div class="card">
-          <h3>Chiedi all'IA</h3>
-          <p>I corpi vengono presi dalla domanda stessa (fino a quattro) e la nave è sempre allegata. L'elenco a discesa e le caselle non ci sono più; una riga sotto la domanda mostra cosa verrà inviato. Dopo la risposta, la domanda è mostrata sopra.</p>
+          <h3>Autopilota dell'elicottero</h3>
+          <p>Per elicotteri coassiali e con rotore principale e di coda: avvio dei rotori, decollo, punto fisso, percorso fino a 50 m/s e atterraggio. Se perde il segnale frena e atterra; controlla pendenza e acqua. Richiede Breaking Ground.</p>
         </div>
         <div class="card">
-          <h3>Maneuvers</h3>
-          <p>Carattere più grande nelle sottoschede; se non stanno in una riga, ne occupano due.</p>
+          <h3>Punti del percorso sul terreno</h3>
+          <p>Per rover, elicottero e aereo: premi «Sul terreno» e ogni clic al suolo aggiunge un punto. L'elicottero accetta anche i tetti.</p>
+        </div>
+        <div class="card">
+          <h3>Window Finder</h3>
+          <p>Si sceglie cosa mostrare: la finestra più economica, la più vicina o quella con meno frenata. La riga della finestra successiva mostra la frenata, e le partenze dalle lune usano lo stesso piano che crea il nodo.</p>
+        </div>
+        <div class="card">
+          <h3>Path Finder e ascesa</h3>
+          <p>L'aerofrenata conta ora nei trasferimenti diretti da luna a luna, e ad alta velocità d'ingresso si vede accanto il costo col motore. L'ascesa sgancia i booster solidi esauriti e salta le rotazioni di piano sotto i 20 m/s.</p>
+        </div>
+        <div class="card">
+          <h3>Correzioni</h3>
+          <p>La partenza da una luna non spinge più dentro di essa. I contratti turistici mostrano la ricompensa. Un pulsante di recupero bloccato torna a funzionare. Il debug si spegne all'avvio del gioco.</p>
         </div>
       </div>
     </section>
@@ -260,7 +272,7 @@
             <div><dt>Licenza</dt><dd>GPL-3.0</dd></div>
             <div><dt>Versione del gioco</dt><dd>1.12.5</dd></div>
             <div><dt>Autore</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Versione della mod</dt><dd>0.7.1</dd></div>
+            <div><dt>Versione della mod</dt><dd>0.8.0</dd></div>
             <div><dt>Codice sorgente</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Lingue</dt><dd>10</dd></div>
             <div><dt>Sostieni la mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Offri un caffè</a></dd></div>

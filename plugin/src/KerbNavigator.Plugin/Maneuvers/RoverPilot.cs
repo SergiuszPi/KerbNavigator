@@ -58,9 +58,6 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Столько секунд не на земле - это уже не ровер.</summary>
         private const double FlownTime = 60.0;
 
-        /// <summary>Строка в журнал - раз в столько секунд, с отладкой - раз в секунду.</summary>
-        private const double LogEvery = 10.0;
-
         /// <summary>
         /// Объекты поверхности (камни, кратеры) искать раз в столько секунд игры (2026-11-11): поиск - по физике игры
         /// в радиусе 200 м, а новый обмеряется лучами, дороже высот рельефа.
@@ -372,7 +369,8 @@ namespace KerbNavigator.Maneuvers
                 _lastFlips = _driver.Flips;
                 Log(now, "состояние");
             }
-            else if (now - _logAt >= (DebugMode.On ? 1.0 : LogEvery))
+            // Без отладки - только смена состояния: строка раз в 10 с писалась всю поездку (2026-12-16, замечание автора).
+            else if (DebugMode.On && now - _logAt >= 1.0)
             {
                 Log(now, "едет");
             }

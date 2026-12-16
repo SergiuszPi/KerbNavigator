@@ -21,7 +21,7 @@ namespace KerbNavigator.Ui
         private const string SeenKey = "newsSeen";
 
         /// <summary>Версия, о которой написан текст новостей, в виде 10000*мажорная + 100*минорная + патч (0.7.1 - 701).</summary>
-        public const int NewsVersion = 701;
+        public const int NewsVersion = 800;
 
         /// <summary>Номер версии загруженной сборки в том же виде.</summary>
         public static int CurrentVersion

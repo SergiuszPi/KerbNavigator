@@ -66,10 +66,30 @@ namespace KerbNavigator.Checks
             Places();
             GameButtons();
             RecoveryButtonStuck();
+            Repeats();
 
             Console.WriteLine(new string('=', 70));
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
             return _failed == 0 ? 0 : 1;
+        }
+
+        /// <summary>Ошибка из Update идёт каждый кадр: в журнал - раз в минуту и с числом пропущенных.</summary>
+        private static void Repeats()
+        {
+            var throttle = new LogThrottle();
+            int written = 0, skipped, told = 0;
+            // Три минуты по 60 кадров в секунду.
+            for (int frame = 0; frame < 180 * 60; frame++)
+            {
+                if (throttle.Allow("вкладка", frame / 60.0, out skipped))
+                {
+                    written++;
+                    told += skipped;
+                }
+            }
+            True(string.Format("за три минуты ошибки каждый кадр - {0} записи", written), written == 3);
+            True(string.Format("пропущенные посчитаны: {0}", told), told == 2 * 3599);
+            True("другая ошибка пишется сразу", throttle.Allow("настройки", 1.0, out skipped) && skipped == 0);
         }
 
         /// <summary>Место окон из настроек: экран 1920x1080, окно 340x200, поля 12, 68 справа, 54 сверху.</summary>

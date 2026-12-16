@@ -82,7 +82,7 @@
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Informacje</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Nowości</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Co nowego w wersji 0.8.0?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Instalacja</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Zapytaj AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Pomoc</label>
@@ -104,7 +104,7 @@
         <article class="tab" id="mod-maneuvers">
           <div>
             <h3>Maneuvers</h3>
-            <p>Węzły manewrów i ich wykonanie oraz autopiloty startu, lądowania, łazika, spotkania i dokowania. W trybie kariery i naukowym funkcje odblokowują się razem z węzłami drzewka technologii.</p>
+            <p>Węzły manewrów i ich wykonanie oraz autopiloty startu, lądowania, łazika, śmigłowca, samolotu, spotkania i dokowania. W karierze i trybie naukowym funkcje odblokowują się wraz z drzewem technologii.</p>
           </div>
           <figure class="shot"><img src="../img/pl/maneuvers.png" alt="Zakładka Maneuvers" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -168,19 +168,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Co nowego w wersji 0.7.1</h2>
+      <h2>Co nowego w wersji 0.8.0</h2>
       <div class="cols">
         <div class="card">
-          <h3>Path Finder, kolumna „faktycznie”</h3>
-          <p>Liczby trafiały do niewłaściwych wierszy (start pokazywał 0, lądowanie zaliczano już przy hamowaniu z orbity). Etap jest teraz liczony do rozpoczęcia następnego: przechwycenie w kilku odpaliach sumuje się w jednym wierszu, lądowanie liczy się dopiero po dotknięciu gruntu. Pojazdy już w locie pokazują dla minionych etapów „zaliczono” bez liczby.</p>
+          <h3>Autopilot samolotu</h3>
+          <p>Dla samolotów odrzutowych: start, utrzymanie wysokości, kursu i prędkości, lot po trasie i lądowanie na pasie z odejściem na drugi krąg, gdy podejście się nie uda. „Transport” → „Samolot”.</p>
         </div>
         <div class="card">
-          <h3>Zapytaj AI</h3>
-          <p>Ciała są brane z samego pytania (do czterech), a statek jest zawsze dołączany. Listy rozwijanej i pól wyboru już nie ma; wiersz pod pytaniem pokazuje, co zostanie wysłane. Po odpowiedzi pytanie widać nad nią.</p>
+          <h3>Autopilot śmigłowca</h3>
+          <p>Dla śmigłowców z wirnikami współosiowymi oraz z wirnikiem głównym i ogonowym: rozpędzenie, start, zawis, lot po punktach do 50 m/s i lądowanie. Po utracie łączności hamuje i ląduje, sprawdza nachylenie i wodę. Wymaga Breaking Ground.</p>
         </div>
         <div class="card">
-          <h3>Maneuvers</h3>
-          <p>Większa czcionka podzakładek; jeśli nie mieszczą się w jednym wierszu, zajmują dwa.</p>
+          <h3>Punkty trasy na terenie</h3>
+          <p>Dla łazika, śmigłowca i samolotu: przycisk „Na terenie” i każde kliknięcie w grunt dodaje punkt. Śmigłowiec przyjmuje też dachy.</p>
+        </div>
+        <div class="card">
+          <h3>Window Finder</h3>
+          <p>Można wybrać, co pokazać: okno najtańsze, najbliższe lub z najmniejszym hamowaniem. Wiersz następnego okna pokazuje hamowanie, a odloty z księżyców są liczone według tego samego planu, który stawia węzeł.</p>
+        </div>
+        <div class="card">
+          <h3>Path Finder i start</h3>
+          <p>Hamowanie w atmosferze liczy się też w bezpośrednich przelotach między księżycami, a przy dużej prędkości wejścia obok widać koszt silnikiem. Autopilot startu odrzuca wypalone silniki na paliwo stałe i pomija zmiany płaszczyzny poniżej 20 m/s.</p>
+        </div>
+        <div class="card">
+          <h3>Poprawki</h3>
+          <p>Odlot z księżyca nie wbija się już w niego. Kontrakty turystyczne pokazują nagrodę. Zablokowany przycisk odzyskania pojazdu znów działa. Tryb debugowania wyłącza się przy starcie gry.</p>
         </div>
       </div>
     </section>
@@ -260,7 +272,7 @@
             <div><dt>Licencja</dt><dd>GPL-3.0</dd></div>
             <div><dt>Wersja gry</dt><dd>1.12.5</dd></div>
             <div><dt>Autor</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Wersja moda</dt><dd>0.7.1</dd></div>
+            <div><dt>Wersja moda</dt><dd>0.8.0</dd></div>
             <div><dt>Kod źródłowy</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Języki</dt><dd>10</dd></div>
             <div><dt>Wesprzyj moda</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Postaw autorowi kawę</a></dd></div>

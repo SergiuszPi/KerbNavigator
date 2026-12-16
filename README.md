@@ -11,7 +11,7 @@ German, French, Spanish, Italian, Portuguese, Japanese and Chinese.
 | Tab | What it does |
 |---|---|
 | Spacecrafts Finder | A list of your vessels: search, jump to a vessel, cleanup of debris and old saves |
-| Maneuvers | Maneuver nodes and their execution; autopilots for ascent, landing, rover, rendezvous and docking; helicopter and airplane autopilots are in development |
+| Maneuvers | Maneuver nodes and their execution; autopilots for ascent, landing, rover, helicopter, airplane (jets), rendezvous and docking |
 | Window Finder | Launch windows with a countdown |
 | Path Finder | A delta-v planner: a route between bodies with launch windows taken into account |
 | Contracts | Your accepted contracts in one list: reward, full text on click, search and archive |
@@ -36,7 +36,7 @@ that. Install mods you trust, make a separate key with a spending limit just for
 
 ## Status
 
-Version 0.7.1, early. The calculations are checked automatically (a console run of the model without the game).
+Version 0.8.0, early. The calculations are checked automatically (a console run of the model without the game).
 Autopilots do not replace the player's attention: watch the vessel and
 save before complex maneuvers.
 
@@ -51,7 +51,7 @@ save before complex maneuvers.
    because the rotors are its parts; without it the helicopter page says so. The rover, plane and the other tabs
    work without it. The rover's dodging of rocks and other surface objects also needs it.
 
-Installation through [CKAN](https://github.com/KSP-CKAN/CKAN) will be possible once the mod is added to its catalog.
+The mod is also in [CKAN](https://github.com/KSP-CKAN/CKAN): find it by name, install it and get updates there.
 
 ## Building from source
 

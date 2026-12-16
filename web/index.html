@@ -82,7 +82,7 @@
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Information</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">What's new</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">What's new in version 0.8.0?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Install</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Ask AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Help</label>
@@ -104,7 +104,7 @@
         <article class="tab" id="mod-maneuvers">
           <div>
             <h3>Maneuvers</h3>
-            <p>Maneuver nodes and their execution, plus autopilots for ascent, landing, rover driving, rendezvous and docking. Features unlock with the tech tree in career and science modes.</p>
+            <p>Maneuver nodes and their execution, plus autopilots for ascent, landing, rover, helicopter, airplane, rendezvous and docking. Features unlock with the tech tree in career and science modes.</p>
           </div>
           <figure class="shot"><img src="img/en/maneuvers.png" alt="Maneuvers tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -168,19 +168,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>What's new in version 0.7.1</h2>
+      <h2>What's new in version 0.8.0</h2>
       <div class="cols">
         <div class="card">
-          <h3>Path Finder: the "spent" column</h3>
-          <p>Numbers fell into the wrong rows (ascent showed 0, the landing was counted during the deorbit burn). A stage is now counted until the next one begins: a capture in several burns adds up in one line, a landing is passed only on touchdown. Vessels already in flight show "done" without a number for the stages they have passed.</p>
+          <h3>Airplane autopilot</h3>
+          <p>For jet aircraft: takeoff, holding altitude, heading and speed, flying a route of points and landing on a runway with a go-around if the approach is bad. It is under "Transport" → "Airplane".</p>
         </div>
         <div class="card">
-          <h3>Ask AI</h3>
-          <p>The bodies are taken from your question (up to four) and the ship is always attached. The drop-down and checkboxes are gone; a line under the question shows what will be sent. After the answer, the question is shown above it.</p>
+          <h3>Helicopter autopilot</h3>
+          <p>For coaxial helicopters and for a main rotor with a tail rotor: spin-up, takeoff, hover, flight along points at up to 50 m/s and landing. It brakes and lands on signal loss and checks the slope and water below. Needs Breaking Ground.</p>
         </div>
         <div class="card">
-          <h3>Maneuvers</h3>
-          <p>Larger font on the sub-tabs; if they do not fit in one row, they take two.</p>
+          <h3>Route points on the ground</h3>
+          <p>For the rover, helicopter and airplane: press "On the ground" and click the terrain, every click adds a point. The helicopter also takes roofs.</p>
+        </div>
+        <div class="card">
+          <h3>Window Finder</h3>
+          <p>Choose what to show: the cheapest, the nearest or the least-braking window. The next window line shows braking, and departures from moons are priced by the same plan that places the node.</p>
+        </div>
+        <div class="card">
+          <h3>Path Finder and ascent</h3>
+          <p>Aerobraking now counts on direct moon-to-moon transfers, and at high entry speed the engine cost is shown next to it. Ascent drops spent solid boosters and skips plane turns under 20 m/s.</p>
+        </div>
+        <div class="card">
+          <h3>Fixes</h3>
+          <p>Departures from a moon no longer burn into it. Tourist contracts show their reward. A stuck "Recover Vessel" button is released. Debug mode is turned off at game start.</p>
         </div>
       </div>
     </section>
@@ -260,7 +272,7 @@
             <div><dt>License</dt><dd>GPL-3.0</dd></div>
             <div><dt>Game version</dt><dd>1.12.5</dd></div>
             <div><dt>Author</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Mod version</dt><dd>0.7.1</dd></div>
+            <div><dt>Mod version</dt><dd>0.8.0</dd></div>
             <div><dt>Source code</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Languages</dt><dd>10</dd></div>
             <div><dt>Support this mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Buy me a coffee</a></dd></div>

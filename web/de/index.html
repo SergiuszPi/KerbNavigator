@@ -82,7 +82,7 @@
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Übersicht</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Neu</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Was ist neu in Version 0.8.0?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Installation</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">KI fragen</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Hilfe</label>
@@ -104,7 +104,7 @@
         <article class="tab" id="mod-maneuvers">
           <div>
             <h3>Maneuvers</h3>
-            <p>Manöverknoten und ihre Ausführung sowie Autopiloten für Aufstieg, Landung, Rover, Rendezvous und Andocken. Im Karriere- und Wissenschaftsmodus werden die Funktionen mit dem Technologiebaum freigeschaltet.</p>
+            <p>Manöverknoten und ihre Ausführung sowie Autopiloten für Aufstieg, Landung, Rover, Hubschrauber, Flugzeug, Rendezvous und Andocken. In Karriere und Forschungsmodus werden die Funktionen mit dem Technologiebaum freigeschaltet.</p>
           </div>
           <figure class="shot"><img src="../img/de/maneuvers.png" alt="Reiter Maneuvers" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -168,19 +168,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Neu in Version 0.7.1</h2>
+      <h2>Neu in Version 0.8.0</h2>
       <div class="cols">
         <div class="card">
-          <h3>Path Finder, Spalte „Ist“</h3>
-          <p>Die Zahlen landeten in den falschen Zeilen (der Aufstieg zeigte 0, die Landung wurde schon beim Abbremsen aus dem Orbit gezählt). Eine Etappe zählt jetzt, bis die nächste beginnt: ein Einfang mit mehreren Zündungen ergibt eine Zeile, eine Landung gilt erst bei der Bodenberührung. Fahrzeuge, die schon fliegen, zeigen für bereits absolvierte Etappen „erledigt“ ohne Zahl.</p>
+          <h3>Flugzeug-Autopilot</h3>
+          <p>Für Düsenflugzeuge: Start, Halten von Höhe, Kurs und Geschwindigkeit, Flug über eine Route und Landung auf einer Piste mit Durchstarten, wenn der Anflug misslingt. „Transport“ → „Flugzeug“.</p>
         </div>
         <div class="card">
-          <h3>KI fragen</h3>
-          <p>Die Himmelskörper werden aus der Frage selbst übernommen (bis zu vier), das Schiff wird immer angehängt. Die Auswahlliste und die Häkchen entfallen; eine Zeile unter der Frage zeigt, was gesendet wird. Nach der Antwort steht die Frage darüber.</p>
+          <h3>Hubschrauber-Autopilot</h3>
+          <p>Für koaxiale Hubschrauber und für Haupt- mit Heckrotor: Hochdrehen, Start, Schweben, Flug über Punkte mit bis zu 50 m/s und Landung. Bei Funkverlust bremst er und landet, Hang und Wasser werden geprüft. Braucht Breaking Ground.</p>
         </div>
         <div class="card">
-          <h3>Maneuvers</h3>
-          <p>Größere Schrift bei den Unterreitern; passen sie nicht in eine Zeile, belegen sie zwei.</p>
+          <h3>Routenpunkte im Gelände</h3>
+          <p>Für Rover, Hubschrauber und Flugzeug: „Im Gelände“ drücken, jeder Klick auf den Boden setzt einen Punkt. Der Hubschrauber nimmt auch Dächer.</p>
+        </div>
+        <div class="card">
+          <h3>Window Finder</h3>
+          <p>Wählbar ist, was angezeigt wird: das günstigste, das nächste oder das bremsärmste Fenster. Die Zeile zum nächsten Fenster zeigt das Bremsen, und Abflüge von Monden folgen demselben Plan, der den Knoten setzt.</p>
+        </div>
+        <div class="card">
+          <h3>Path Finder und Aufstieg</h3>
+          <p>Aerobremsen zählt nun auch bei direkten Flügen von Mond zu Mond, und bei hoher Eintrittsgeschwindigkeit stehen die Triebwerkskosten daneben. Der Aufstieg wirft leere Feststoffbooster ab und lässt Ebenendrehungen unter 20 m/s aus.</p>
+        </div>
+        <div class="card">
+          <h3>Fehlerbehebungen</h3>
+          <p>Abflüge von einem Mond brennen nicht mehr in ihn hinein. Touristenaufträge zeigen ihre Belohnung. Eine hängende Bergungstaste wird wieder frei. Der Debugmodus wird beim Spielstart abgeschaltet.</p>
         </div>
       </div>
     </section>
@@ -260,7 +272,7 @@
             <div><dt>Lizenz</dt><dd>GPL-3.0</dd></div>
             <div><dt>Spielversion</dt><dd>1.12.5</dd></div>
             <div><dt>Autor</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Mod-Version</dt><dd>0.7.1</dd></div>
+            <div><dt>Mod-Version</dt><dd>0.8.0</dd></div>
             <div><dt>Quellcode</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Sprachen</dt><dd>10</dd></div>
             <div><dt>Mod unterstützen</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Einen Kaffee spendieren</a></dd></div>

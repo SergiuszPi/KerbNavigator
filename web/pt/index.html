@@ -82,7 +82,7 @@
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Informações</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Novidades</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">O que há de novo na versão 0.8.0?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Instalação</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Perguntar à IA</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Ajuda</label>
@@ -104,7 +104,7 @@
         <article class="tab" id="mod-maneuvers">
           <div>
             <h3>Maneuvers</h3>
-            <p>Nós de manobra e sua execução, além de autopilotos para subida, pouso, direção do rover, encontro e acoplagem. Nos modos carreira e ciência, os recursos são liberados com a árvore tecnológica.</p>
+            <p>Nós de manobra e sua execução, além de pilotos automáticos de subida, pouso, rover, helicóptero, avião, encontro e acoplagem. Nos modos carreira e ciência as funções são liberadas pela árvore tecnológica.</p>
           </div>
           <figure class="shot"><img src="../img/pt/maneuvers.png" alt="Aba Maneuvers" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -168,19 +168,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Novidades da versão 0.7.1</h2>
+      <h2>Novidades da versão 0.8.0</h2>
       <div class="cols">
         <div class="card">
-          <h3>Path Finder, coluna «real»</h3>
-          <p>Os números caíam nas linhas erradas (a subida mostrava 0, o pouso era contado já na queima de desorbitação). Agora uma etapa é contada até a próxima começar: uma captura em várias queimas soma-se numa só linha e o pouso só conta ao tocar o solo. Naves que já estão em voo mostram «feito» sem número nas etapas já passadas.</p>
+          <h3>Piloto automático de avião</h3>
+          <p>Para aviões a jato: decolagem, manutenção de altitude, rumo e velocidade, voo por uma rota e pouso na pista com arremetida se a aproximação falhar. «Transporte» → «Avião».</p>
         </div>
         <div class="card">
-          <h3>Perguntar à IA</h3>
-          <p>Os corpos são tirados da própria pergunta (até quatro) e a nave é sempre anexada. A lista suspensa e as caixas de seleção acabaram; uma linha abaixo da pergunta mostra o que será enviado. Depois da resposta, a pergunta aparece acima dela.</p>
+          <h3>Piloto automático de helicóptero</h3>
+          <p>Para helicópteros coaxiais e de rotor principal com rotor de cauda: giro dos rotores, decolagem, pairado, rota a até 50 m/s e pouso. Sem sinal, freia e pousa; confere a inclinação e a água. Requer Breaking Ground.</p>
         </div>
         <div class="card">
-          <h3>Maneuvers</h3>
-          <p>Fonte maior nas subabas; se não couberem em uma linha, ocupam duas.</p>
+          <h3>Pontos de rota no terreno</h3>
+          <p>Para rover, helicóptero e avião: aperte «No terreno» e cada clique no chão adiciona um ponto. O helicóptero aceita também telhados.</p>
+        </div>
+        <div class="card">
+          <h3>Window Finder</h3>
+          <p>Escolha o que mostrar: a janela mais barata, a mais próxima ou a com menos frenagem. A linha da próxima janela mostra a frenagem, e as saídas de luas usam o mesmo plano que cria o nó.</p>
+        </div>
+        <div class="card">
+          <h3>Path Finder e subida</h3>
+          <p>A aerofrenagem agora conta em viagens diretas de lua a lua, e em alta velocidade de entrada aparece ao lado o custo com motor. A subida solta os propulsores sólidos esgotados e pula giros de plano abaixo de 20 m/s.</p>
+        </div>
+        <div class="card">
+          <h3>Correções</h3>
+          <p>A saída de uma lua não empurra mais contra ela. Contratos turísticos mostram a recompensa. Um botão de recuperação travado volta a funcionar. A depuração é desligada ao iniciar o jogo.</p>
         </div>
       </div>
     </section>
@@ -260,7 +272,7 @@
             <div><dt>Licença</dt><dd>GPL-3.0</dd></div>
             <div><dt>Versão do jogo</dt><dd>1.12.5</dd></div>
             <div><dt>Autor</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Versão do mod</dt><dd>0.7.1</dd></div>
+            <div><dt>Versão do mod</dt><dd>0.8.0</dd></div>
             <div><dt>Código-fonte</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Idiomas</dt><dd>10</dd></div>
             <div><dt>Apoiar o mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Oferecer um café</a></dd></div>

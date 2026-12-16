@@ -82,7 +82,7 @@
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">介绍</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">更新内容</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">版本 0.8.0 有什么新内容？</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">安装</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">询问 AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">帮助</label>
@@ -104,7 +104,7 @@
         <article class="tab" id="mod-maneuvers">
           <div>
             <h3>Maneuvers</h3>
-            <p>机动节点及其执行，以及上升、着陆、漫游车驾驶、交会和对接的自动驾驶。在生涯和科学模式中，功能随科技树解锁。</p>
+            <p>机动节点及其执行，以及起飞、着陆、漫游车、直升机、飞机、交会和对接的自动驾驶。在生涯和科学模式中，功能随科技树解锁。</p>
           </div>
           <figure class="shot"><img src="../img/zh/maneuvers.png" alt="Maneuvers 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -168,19 +168,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>版本 0.7.1 更新内容</h2>
+      <h2>版本 0.8.0 更新内容</h2>
       <div class="cols">
         <div class="card">
-          <h3>Path Finder 的“实际”列</h3>
-          <p>数字曾落在错误的行里（起飞显示 0，着陆在离轨燃烧时就被计入）。现在一个阶段会一直计到下一个阶段开始：分多次点火的捕获合并为一行，着陆只在触地时才算。已在飞行中的飞行器，对已经过的阶段显示“已完成”而不带数字。</p>
+          <h3>飞机自动驾驶</h3>
+          <p>适用于喷气机：起飞，保持高度、航向和速度，按航线飞行，在跑道着陆，进近不理想时复飞。“载具”→“飞机”。</p>
         </div>
         <div class="card">
-          <h3>询问 AI</h3>
-          <p>天体取自问题本身（最多四个），飞行器始终附带。下拉列表和复选框已取消；问题下方的一行会显示将要发送的内容。回答后，问题显示在回答上方。</p>
+          <h3>直升机自动驾驶</h3>
+          <p>适用于共轴直升机和主旋翼加尾桨的布局：起转、起飞、悬停、最高 50 m/s 的航点飞行和着陆。失去信号时减速并降落，还会检查坡度和水面。需要 Breaking Ground。</p>
         </div>
         <div class="card">
-          <h3>Maneuvers</h3>
-          <p>子标签的字体更大；一行放不下时会分成两行。</p>
+          <h3>在地面选航点</h3>
+          <p>漫游车、直升机和飞机都可用：按“在地面上选”，每点一次地面就增加一个航点。直升机也可以选屋顶。</p>
+        </div>
+        <div class="card">
+          <h3>Window Finder</h3>
+          <p>可以选择显示哪个窗口：最省、最近或减速最少。下一个窗口那一行显示减速量，从卫星出发按放置节点所用的同一方案计算。</p>
+        </div>
+        <div class="card">
+          <h3>Path Finder 与起飞</h3>
+          <p>卫星到卫星的直接转移现在计入大气制动，进入速度很高时旁边显示发动机代价。起飞会抛掉燃尽的固体助推器，低于 20 m/s 的变轨道面会跳过。</p>
+        </div>
+        <div class="card">
+          <h3>修复</h3>
+          <p>从卫星出发不再朝它本身点火。观光合同会显示报酬。卡住的回收按钮恢复可用。调试模式在游戏启动时关闭。</p>
         </div>
       </div>
     </section>
@@ -260,7 +272,7 @@
             <div><dt>许可证</dt><dd>GPL-3.0</dd></div>
             <div><dt>游戏版本</dt><dd>1.12.5</dd></div>
             <div><dt>作者</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>模组版本</dt><dd>0.7.1</dd></div>
+            <div><dt>模组版本</dt><dd>0.8.0</dd></div>
             <div><dt>源代码</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>语言数量</dt><dd>10</dd></div>
             <div><dt>支持模组</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 请作者喝杯咖啡</a></dd></div>

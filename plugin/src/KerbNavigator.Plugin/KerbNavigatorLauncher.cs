@@ -6,6 +6,7 @@ using System.Reflection;
 using KerbNavigator.Atlas;
 using KerbNavigator.ContractList;
 using KerbNavigator.Domain;
+using KerbNavigator.Domain.Diagnostics;
 using KerbNavigator.Launch;
 using KerbNavigator.Maneuvers;
 using KerbNavigator.PathFinder;
@@ -723,7 +724,7 @@ namespace KerbNavigator
             }
             catch (Exception e)
             {
-                Debug.LogError(Tag + " ИИ: " + e);
+                ReportError("ИИ", e);
             }
 
             // Каждой вкладке, а не только открытой: у них есть фоновая работа -
@@ -738,22 +739,39 @@ namespace KerbNavigator
                 {
                     // Упавшая вкладка не должна останавливать остальные:
                     // каждый кадр они независимы.
-                    Debug.LogError(Tag + " " + tab.Title + ": " + e);
+                    ReportError(tab.Title, e);
                 }
             }
 
             // Не вкладка, а правило карьеры - и при закрытом окне тоже.
+            // Каждое под своим именем: общий перехват подписывал любую из этих ошибок «фильтр туров» (2026-12-16).
+            string step = "настройки";
             try
             {
                 _settings.Update();
+                step = "ссылка поддержки";
                 SupportLink.Update();
+                step = "фильтр туров";
                 TourFilter.Update();
                 // Панель SAS игры с пустым списком режимов выключает SAS, и автопилоты стоят (SasModes, 2026-12-08).
+                step = "панель SAS";
                 SasPanel.Update();
             }
             catch (Exception e)
             {
-                Debug.LogError(Tag + " фильтр туров: " + e);
+                ReportError(step, e);
+            }
+        }
+
+        private readonly LogThrottle _errors = new LogThrottle();
+
+        /// <summary>Ошибка из <c>Update</c>: повторяется каждый кадр, поэтому пишется не чаще раза в минуту.</summary>
+        private void ReportError(string source, Exception e)
+        {
+            int skipped;
+            if (_errors.Allow(source + " " + e.GetType().Name, Time.realtimeSinceStartup, out skipped))
+            {
+                Debug.LogError(Tag + " " + source + ": " + (skipped > 0 ? "(повторов без записи: " + skipped + ") " : "") + e);
             }
         }
 
