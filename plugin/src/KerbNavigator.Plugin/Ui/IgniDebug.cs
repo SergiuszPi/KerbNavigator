@@ -57,6 +57,7 @@ namespace KerbNavigator.Ui
                 }
                 Add(found, settings, "AtmoPanel", "igniAtmo");
                 Add(found, settings, "SurfacePanel", "igniSurface");
+                Add(found, settings, "VolcanoPanel", "igniVolcano");
                 break;
             }
             return found.ToArray();

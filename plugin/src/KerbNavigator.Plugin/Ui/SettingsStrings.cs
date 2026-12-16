@@ -62,6 +62,7 @@ namespace KerbNavigator.Ui
                 { "debug", "Enable debugging" },
                 { "igniAtmo", "Igni: atmosphere glow panel" },
                 { "igniSurface", "Igni: surface colour panel" },
+                { "igniVolcano", "Igni: volcano panel" },
                 { "debugHint", "Autopilots write to the game log once a second what they were told and what they got; in "
                                + "flight it also gets a measurement of camera and vessel jitter. The setting is shared by all saves and turns itself off when the game starts." },
                 { "logsDownload", "Download logs" },
@@ -104,6 +105,7 @@ namespace KerbNavigator.Ui
                 { "debug", "Включить отладку" },
                 { "igniAtmo", "Игни: панель свечения атмосферы" },
                 { "igniSurface", "Игни: панель цвета поверхности" },
+                { "igniVolcano", "Игни: панель вулканов" },
                 { "debugHint", "Автопилоты раз в секунду пишут в журнал игры, что задано и что вышло; в полёте туда же идёт "
                                + "замер дрожания камеры и аппарата. Настройка общая для всех сохранений и сама выключается при запуске игры." },
                 { "logsDownload", "Скачать логи" },
@@ -146,6 +148,7 @@ namespace KerbNavigator.Ui
                 { "debug", "Włącz debugowanie" },
                 { "igniAtmo", "Igni: panel poświaty atmosfery" },
                 { "igniSurface", "Igni: panel koloru powierzchni" },
+                { "igniVolcano", "Igni: panel wulkanów" },
                 { "debugHint", "Autopiloty co sekundę zapisują w dzienniku gry, co zadano i co wyszło; w locie trafia tam też "
                                + "pomiar drgań kamery i statku. Ustawienie jest wspólne dla wszystkich zapisów i samo wyłącza się przy uruchomieniu gry." },
                 { "logsDownload", "Pobierz logi" },
@@ -189,6 +192,7 @@ namespace KerbNavigator.Ui
                 { "debug", "Debugging aktivieren" },
                 { "igniAtmo", "Igni: Panel für Atmosphärenleuchten" },
                 { "igniSurface", "Igni: Panel für Oberflächenfarbe" },
+                { "igniVolcano", "Igni: Vulkan-Panel" },
                 { "debugHint", "Die Autopiloten schreiben einmal pro Sekunde ins Spielprotokoll, was vorgegeben war und was "
                                + "herauskam; im Flug kommt eine Messung des Zitterns von Kamera und Schiff hinzu. Die Einstellung gilt für alle Spielstände und schaltet sich beim Spielstart von selbst aus." },
                 { "logsDownload", "Logs herunterladen" },
@@ -232,6 +236,7 @@ namespace KerbNavigator.Ui
                 { "debug", "Activer le débogage" },
                 { "igniAtmo", "Igni : panneau de lueur atmosphérique" },
                 { "igniSurface", "Igni : panneau des couleurs de surface" },
+                { "igniVolcano", "Igni : panneau des volcans" },
                 { "debugHint", "Les pilotes automatiques écrivent chaque seconde dans le journal du jeu ce qui était demandé et "
                                + "ce qu'ils ont obtenu ; en vol s'y ajoute une mesure du tremblement de la caméra et du vaisseau. Le réglage vaut pour toutes les sauvegardes et se désactive tout seul au lancement du jeu." },
                 { "logsDownload", "Télécharger les journaux" },
@@ -275,6 +280,7 @@ namespace KerbNavigator.Ui
                 { "debug", "Activar depuración" },
                 { "igniAtmo", "Igni: panel de brillo atmosférico" },
                 { "igniSurface", "Igni: panel de color de superficie" },
+                { "igniVolcano", "Igni: panel de volcanes" },
                 { "debugHint", "Los pilotos automáticos escriben cada segundo en el registro del juego lo pedido y lo obtenido; "
                                + "en vuelo se añade una medición de la vibración de la cámara y de la nave. El ajuste vale para todas las partidas y se desactiva solo al iniciar el juego." },
                 { "logsDownload", "Descargar registros" },
@@ -318,6 +324,7 @@ namespace KerbNavigator.Ui
                 { "debug", "Attiva il debug" },
                 { "igniAtmo", "Igni: pannello bagliore atmosferico" },
                 { "igniSurface", "Igni: pannello colore superficie" },
+                { "igniVolcano", "Igni: pannello vulcani" },
                 { "debugHint", "I piloti automatici scrivono ogni secondo nel log del gioco ciò che è stato chiesto e ciò che hanno "
                                + "ottenuto; in volo si aggiunge una misura del tremolio della telecamera e della nave. L'impostazione vale per tutti i salvataggi e si disattiva da sola all'avvio del gioco." },
                 { "logsDownload", "Scarica i log" },
@@ -361,6 +368,7 @@ namespace KerbNavigator.Ui
                 { "debug", "Ativar depuração" },
                 { "igniAtmo", "Igni: painel de brilho atmosférico" },
                 { "igniSurface", "Igni: painel de cor da superfície" },
+                { "igniVolcano", "Igni: painel de vulcões" },
                 { "debugHint", "Os pilotos automáticos escrevem a cada segundo no log do jogo o que foi pedido e o que obtiveram; "
                                + "em voo há também uma medição da vibração da câmera e da nave. A opção vale para todos os salvamentos e se desativa sozinha ao iniciar o jogo." },
                 { "logsDownload", "Baixar logs" },
@@ -402,6 +410,7 @@ namespace KerbNavigator.Ui
                 { "debug", "デバッグを有効にする" },
                 { "igniAtmo", "Igni: 大気の輝きパネル" },
                 { "igniSurface", "Igni: 地表の色パネル" },
+                { "igniVolcano", "Igni: 火山パネル" },
                 { "debugHint", "オートパイロットが指示と結果を毎秒ゲームのログに書き込みます。飛行中はカメラと機体の振動の測定も記録します。設定はすべてのセーブで共通です。ゲーム起動時に自動でオフになります。" },
                 { "logsDownload", "ログをダウンロード" },
                 { "logsWorking", "ログを収集中…" },
@@ -440,6 +449,7 @@ namespace KerbNavigator.Ui
                 { "debug", "启用调试" },
                 { "igniAtmo", "Igni：大气辉光面板" },
                 { "igniSurface", "Igni：地表颜色面板" },
+                { "igniVolcano", "Igni：火山面板" },
                 { "debugHint", "自动驾驶每秒把指令和结果写入游戏日志；飞行中还会记录相机和飞行器的抖动测量。此设置对所有存档通用，并会在游戏启动时自动关闭。" },
                 { "logsDownload", "下载日志" },
                 { "logsWorking", "正在收集日志…" },
