@@ -459,32 +459,31 @@ namespace KerbNavigator.Maneuvers
             bool was = GUI.enabled;
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && (_canMap || _picker.Active);
-            if (GUILayout.Button(_picker.Active ? T("rvrPickCancel") : T("rvrFromMap"), styles.SmallButton))
+            if (GUILayout.Button(_picker.Active ? T("rvrPickCancel") : T("rvrFromMap"), styles.RowButton))
             {
                 _pendingMap = true;
             }
             GUI.enabled = was && (_canGround || _groundRoute.Active);
-            if (GUILayout.Button(_groundRoute.Active ? T("rvrGroundDone") : T("rvrFromGround"), styles.SmallButton))
+            if (GUILayout.Button(_groundRoute.Active ? T("rvrGroundDone") : T("rvrFromGround"), styles.RowButton))
             {
                 _pendingGround = true;
             }
             GUI.enabled = was && (!string.IsNullOrEmpty(_latitude) || !string.IsNullOrEmpty(_longitude));
-            if (GUILayout.Button(T("rvrAddPoint"), styles.SmallButton))
+            if (GUILayout.Button(T("rvrAddPoint"), styles.RowButton))
             {
                 _pendingAdd = true;
             }
             GUI.enabled = was && !_groundRoute.Active && (_routeLines.Count > 0 || !string.IsNullOrEmpty(_latitude))
                 && !(_pilot.Routing && _flyKey == _altitude + "|" + _speed);
-            if (GUILayout.Button(T("planeRouteFly"), styles.SmallButton))
+            if (GUILayout.Button(T("planeRouteFly"), styles.RowButton))
             {
                 _pendingFly = true;
             }
             GUI.enabled = was;
-            if (_routeLines.Count > 0 && GUILayout.Button(T("rvrClear"), styles.SmallButton))
+            if (_routeLines.Count > 0 && GUILayout.Button(T("rvrClear"), styles.RowButton))
             {
                 _pendingClear = true;
             }
-            GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
 
             if (_routeLines.Count > 0)
@@ -678,21 +677,20 @@ namespace KerbNavigator.Maneuvers
             // до них. Теперь: в режиме выбора кнопка «Отменить выбор» и подсказка, куда щёлкать; когда полоса задана,
             // кнопка выбора неактивна, а «Сбросить полосу» очищает метки.
             GUI.enabled = was && (_ground.Active || (_canGround && _marks.Count < 2));
-            if (GUILayout.Button(_ground.Active ? T("planeRunwayCancel") : T("planeRunwayPick"), styles.SmallButton))
+            if (GUILayout.Button(_ground.Active ? T("planeRunwayCancel") : T("planeRunwayPick"), styles.RowButton))
             {
                 _pendingPick = true;
             }
             GUI.enabled = was && _marks.Count > 0;
-            if (GUILayout.Button(T("planeRunwayReset"), styles.SmallButton))
+            if (GUILayout.Button(T("planeRunwayReset"), styles.RowButton))
             {
                 _pendingReset = true;
             }
             GUI.enabled = was;
-            if (GUILayout.Button(T("planeLand"), styles.SmallButton))
+            if (GUILayout.Button(T("planeLand"), styles.RowButton))
             {
                 _pendingLand = true;
             }
-            GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             PlaneRunway shown = Runway();
             string runway = _ground.Active
