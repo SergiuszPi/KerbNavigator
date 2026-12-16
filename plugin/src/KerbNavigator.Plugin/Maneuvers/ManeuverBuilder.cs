@@ -227,7 +227,18 @@ namespace KerbNavigator.Maneuvers
         {
             trouble = EjectionTrouble.None;
             Vessel vessel = FlightGlobals.ActiveVessel;
-            CelestialBody moon = vessel != null ? vessel.mainBody : null;
+            return vessel != null ? MoonPlan(route, window, vessel.mainBody, vessel.orbit, out trouble) : null;
+        }
+
+        /// <summary>
+        /// То же для строки Kerb Window Finder (2026-12-16): спутник задан явно, а без аппарата на его
+        /// орбите (<paramref name="orbit"/> - <c>null</c>) старт - низкая круговая орбита 0° высотой
+        /// <paramref name="lowRadius"/> от центра. Положения тел игра знает и без аппарата.
+        /// </summary>
+        public static MoonDeparturePlan MoonPlan(TransferRoute route, LaunchWindow window, CelestialBody moon,
+            Orbit orbit, out EjectionTrouble trouble, double lowRadius = 0.0)
+        {
+            trouble = EjectionTrouble.None;
             CelestialBody planet = moon != null ? moon.referenceBody : null;
             CelestialBody center = planet != null ? planet.referenceBody : null;
             CelestialBody to = FlightGlobals.GetBodyByName(route.To.Id);
@@ -260,10 +271,11 @@ namespace KerbNavigator.Maneuvers
                 }
             }
 
+            var low = new KeplerOrbit { Mu = moon.gravParameter, SemiMajorAxis = lowRadius };
             var leg = new MoonDepartureLeg
             {
-                Parking = Frozen(vessel.orbit, moon.gravParameter, now),
-                ParkingPeriod = vessel.orbit.period,
+                Parking = orbit != null ? Frozen(orbit, moon.gravParameter, now) : low.StateAt,
+                ParkingPeriod = orbit != null ? orbit.period : low.Period,
                 MoonId = moon.bodyName,
                 MoonMu = moon.gravParameter,
                 MoonSphere = moon.sphereOfInfluence,

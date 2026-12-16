@@ -1643,6 +1643,12 @@ namespace KerbNavigator.PathFinder
                         break;
                 }
             }
+
+            // 2026-12-16: Window Finder со спутника считает по плану отлёта, а здесь маршрут по карте - числа расходятся.
+            if (_baseRoute != null && _baseRoute.From.BodyId != _windowLegs[0].FromId)
+            {
+                _windowNotes.Add(Strings.T("winMoon"));
+            }
         }
 
         /// <summary>Срок по календарю игры - как в Kerb Window Finder и справочнике.</summary>

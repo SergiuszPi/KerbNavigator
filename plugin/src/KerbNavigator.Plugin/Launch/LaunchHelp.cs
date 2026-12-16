@@ -64,8 +64,10 @@ namespace KerbNavigator.Launch
                     + "планете» - с той же парой тел и сразу ставит там узел разгона в это окно, если аппарат в полёте на "
                     + "орбите тела отлёта. Там же - «Исправить траекторию» после разгона и «Выполнить манёвр». Вне полёта "
                     + "кнопка бледная: узлы есть только у летящего аппарата. "
-                    + "С орбиты спутника кнопка ставит один узел или два, что дешевле: их цена - в подробностях Kerb "
-                    + "Maneuvers, а цена строки здесь идёт по карте Δv и может от неё отличаться."),
+                    + "С орбиты спутника кнопка ставит один узел или два, что дешевле. Цена в списке и подробностях - "
+                    + "по этому же плану. Нет аппарата на орбите спутника - план от низкой круговой орбиты 0°. Пока план "
+                    + "считается или не получился, у цены звёздочка: это оценка по карте Δv. Kerb Path Finder показывает "
+                    + "оценку по карте."),
                 new HelpSection("Почему игра называет другую дату",
                     "Игра ищет самый дешёвый разгон, а вкладка - самую дешёвую сумму разгона и торможения. Для "
                     + "большинства планет это одна дата, но у вытянутых и наклонённых орбит, как у Мохо, дешёвый "
@@ -127,8 +129,10 @@ namespace KerbNavigator.Launch
                     + "planet” - with the same pair of bodies and at once puts the ejection node for this window there, if "
                     + "the vessel is in flight in orbit around the departure body. “Fix trajectory” after the burn and "
                     + "“Execute maneuver” are there too. Outside flight the button is pale: only a flying vessel has nodes. "
-                    + "From a moon's orbit the button sets one node or two, whichever is cheaper: their price is in the "
-                    + "Kerb Maneuvers details, while the row price here follows the Δv map and may differ from it."),
+                    + "From a moon's orbit the button sets one node or two, whichever is cheaper. The price in the list and "
+                    + "the details follows that same plan. Without a vessel orbiting that moon, the plan starts from a low "
+                    + "circular orbit, inclination 0°. While it is being computed, or if none comes out, the price has an "
+                    + "asterisk: an estimate from the Δv map. Kerb Path Finder shows the map estimate."),
                 new HelpSection("Why the game gives another date",
                     "The game looks for the cheapest ejection, the tab for the cheapest sum of ejection and braking. "
                     + "For most planets it is the same date, but with stretched and inclined orbits like Moho's, a "
@@ -190,8 +194,10 @@ namespace KerbNavigator.Launch
                     + "tą samą parą ciał i od razu stawia tam węzeł ucieczki dla tego okna, jeśli statek jest w locie na "
                     + "orbicie ciała startowego. Tam też są „Popraw trajektorię” po impulsie i „Wykonaj manewr”. Poza lotem "
                     + "przycisk jest blady: węzły ma tylko lecący statek. "
-                    + "Z orbity księżyca przycisk ustawia jeden węzeł lub dwa, co taniej: ich cena jest w szczegółach "
-                    + "Kerb Maneuvers, a cena wiersza tutaj idzie według mapy Δv i może się od niej różnić."),
+                    + "Z orbity księżyca przycisk ustawia jeden węzeł lub dwa, co taniej. Cena na liście i w szczegółach "
+                    + "pochodzi z tego samego planu. Bez statku na orbicie księżyca plan startuje z niskiej orbity kołowej "
+                    + "0°. Gdy plan jest liczony albo nie wyszedł, przy cenie jest gwiazdka: to oszacowanie z mapy Δv. "
+                    + "Kerb Path Finder pokazuje oszacowanie z mapy."),
                 new HelpSection("Dlaczego gra podaje inną datę",
                     "Gra szuka najtańszej ucieczki, a karta najtańszej sumy ucieczki i hamowania. Dla większości "
                     + "planet to ta sama data, ale przy wydłużonych i nachylonych orbitach, jak u Moho, tania "
@@ -256,9 +262,10 @@ namespace KerbNavigator.Launch
                     + "wenn das Fahrzeug im Flug im Orbit um den Startkörper ist. Dort sind auch „Flugbahn korrigieren“ nach "
                     + "dem Manöver und „Manöver ausführen“. Außerhalb des Flugs ist der Knopf blass: nur ein fliegendes "
                     + "Fahrzeug hat Knoten. "
-                    + "Aus einem Mondorbit setzt der Knopf einen oder zwei Knoten, je nachdem, was günstiger ist: ihr "
-                    + "Preis steht in den Details von Kerb Maneuvers, der Zeilenpreis hier folgt der Δv-Karte und kann "
-                    + "davon abweichen."),
+                    + "Aus einem Mondorbit setzt der Knopf einen oder zwei Knoten, je nachdem, was günstiger ist. Der Preis "
+                    + "in Liste und Details stammt aus demselben Plan. Ohne Fahrzeug im Mondorbit beginnt der Plan in "
+                    + "einer niedrigen Kreisbahn mit 0° Neigung. Solange er berechnet wird oder keiner gelingt, steht ein "
+                    + "Stern am Preis: eine Schätzung nach der Δv-Karte. Kerb Path Finder zeigt die Kartenschätzung."),
                 new HelpSection("Warum das Spiel ein anderes Datum nennt",
                     "Das Spiel sucht das billigste Fluchtmanöver, der Reiter die billigste Summe aus Fluchtmanöver und "
                     + "Bremsen. Bei den meisten Planeten ist das dasselbe Datum, aber bei gestreckten und geneigten "
@@ -326,9 +333,10 @@ namespace KerbNavigator.Launch
                     + "fenêtre, si le véhicule est en vol en orbite autour du corps de départ. « Corriger la trajectoire » "
                     + "après la poussée et « Exécuter la manœuvre » s'y trouvent aussi. Hors vol, le bouton est grisé : seul "
                     + "un véhicule en vol a des nœuds. "
-                    + "Depuis l'orbite d'une lune, le bouton pose un ou deux nœuds, selon ce qui coûte le moins : leur "
-                    + "prix est dans les détails de Kerb Maneuvers, tandis que le prix de la ligne ici suit la carte Δv "
-                    + "et peut en différer."),
+                    + "Depuis l'orbite d'une lune, le bouton pose un ou deux nœuds, selon ce qui coûte le moins. Le prix "
+                    + "dans la liste et les détails vient de ce même plan. Sans vaisseau autour de cette lune, le plan part "
+                    + "d'une orbite circulaire basse, inclinaison 0°. Pendant le calcul, ou faute de plan, le prix porte "
+                    + "un astérisque : estimation d'après la carte Δv. Kerb Path Finder affiche l'estimation de la carte."),
                 new HelpSection("Pourquoi le jeu donne une autre date",
                     "Le jeu cherche l'éjection la moins chère, l'onglet la somme la moins chère de l'éjection et "
                     + "du freinage. Pour la plupart des planètes c'est la même date, mais avec des orbites "
@@ -393,8 +401,10 @@ namespace KerbNavigator.Launch
                     + "planeta»- con el mismo par de cuerpos y pone allí enseguida el nodo de eyección para esta ventana, si "
                     + "la nave está en vuelo en órbita del cuerpo de salida. Allí están también «Corregir trayectoria» tras el "
                     + "impulso y «Ejecutar maniobra». Fuera de vuelo el botón está atenuado: solo una nave en vuelo tiene nodos. "
-                    + "Desde la órbita de una luna el botón pone uno o dos nodos, lo que sea más barato: su precio está "
-                    + "en los detalles de Kerb Maneuvers, y el precio de la fila aquí sigue el mapa Δv y puede diferir."),
+                    + "Desde la órbita de una luna el botón pone uno o dos nodos, lo que sea más barato. El precio de la "
+                    + "lista y de los detalles sale de ese mismo plan. Sin una nave en órbita de esa luna, el plan parte "
+                    + "de una órbita circular baja, inclinación 0°. Mientras se calcula, o si no sale, el precio lleva un "
+                    + "asterisco: estimación del mapa Δv. Kerb Path Finder muestra la estimación del mapa."),
                 new HelpSection("Por qué el juego da otra fecha",
                     "El juego busca la eyección más barata; la pestaña, la suma más barata de eyección y frenado. Para la "
                     + "mayoría de los planetas es la misma fecha, pero con órbitas alargadas e inclinadas como la "
@@ -461,8 +471,10 @@ namespace KerbNavigator.Launch
                     + "finestra, se il veicolo è in volo in orbita attorno al corpo di partenza. Lì ci sono anche «Correggi "
                     + "traiettoria» dopo l'accensione ed «Esegui manovra». Fuori dal volo il pulsante è spento: solo un "
                     + "veicolo in volo ha nodi. "
-                    + "Dall'orbita di una luna il pulsante mette uno o due nodi, ciò che costa meno: il loro prezzo è nei "
-                    + "dettagli di Kerb Maneuvers, mentre il prezzo della riga qui segue la mappa Δv e può differire."),
+                    + "Dall'orbita di una luna il pulsante mette uno o due nodi, ciò che costa meno. Il prezzo in elenco e "
+                    + "nei dettagli viene da questo stesso piano. Senza un veicolo in orbita attorno a quella luna, il "
+                    + "piano parte da un'orbita circolare bassa, inclinazione 0°. Mentre è in calcolo, o se non riesce, il "
+                    + "prezzo ha un asterisco: stima dalla mappa Δv. Kerb Path Finder mostra la stima della mappa."),
                 new HelpSection("Perché il gioco dà un'altra data",
                     "Il gioco cerca l'eiezione più economica, la scheda la somma più economica di eiezione e frenata. Per "
                     + "la maggior parte dei pianeti è la stessa data, ma con orbite allungate e inclinate come "
@@ -524,8 +536,10 @@ namespace KerbNavigator.Launch
                     + "planeta” - com o mesmo par de corpos e põe lá na hora o nó de ejeção para esta janela, se a nave "
                     + "estiver em voo na órbita do corpo de partida. Lá também ficam “Corrigir trajetória” depois do impulso "
                     + "e “Executar manobra”. Fora do voo o botão fica apagado: só uma nave em voo tem nós. "
-                    + "Da órbita de uma lua o botão coloca um ou dois nós, o que for mais barato: o preço deles está nos "
-                    + "detalhes do Kerb Maneuvers, e o preço da linha aqui segue o mapa Δv e pode ser diferente."),
+                    + "Da órbita de uma lua o botão coloca um ou dois nós, o que for mais barato. O preço na lista e nos "
+                    + "detalhes vem desse mesmo plano. Sem uma nave em órbita dessa lua, o plano parte de uma órbita "
+                    + "circular baixa, inclinação 0°. Enquanto é calculado, ou se não sair, o preço tem um asterisco: "
+                    + "estimativa pelo mapa de Δv. O Kerb Path Finder mostra a estimativa do mapa."),
                 new HelpSection("Por que o jogo dá outra data",
                     "O jogo procura a ejeção mais barata; a aba, a soma mais barata de ejeção e frenagem. Para a "
                     + "maioria dos planetas é a mesma data, mas com órbitas alongadas e inclinadas como a de Moho, "
@@ -581,8 +595,9 @@ namespace KerbNavigator.Launch
                     + "機体が出発天体の周回軌道を飛行中なら、このウィンドウの離脱噴射ノードをすぐそこに置きます。噴射後の「軌道を"
                     + "修正」と「マニューバーを実行」もそこにあります。飛行中でなければボタンは淡色です：ノードは飛行中の機体に"
                     + "しかありません。 "
-                    + "衛星の軌道からは、ボタンはノードを1つか2つ、安いほうで置きます。その価格は Kerb Maneuvers "
-                    + "の詳細にあり、ここの行の価格は Δv マップによるもので、異なることがあります。"),
+                    + "衛星の軌道からは、ボタンはノードを1つか2つ、安いほうで置きます。一覧と詳細の値は同じプランによるものです。"
+                    + "その衛星の軌道に機体がない場合は、傾斜角0°の低い円軌道から計算します。計算中、またはプランが作れない場合は"
+                    + "値に * が付き、Δv マップによる目安になります。Kerb Path Finder はマップの目安を表示します。"),
                 new HelpSection("ゲームが別の日付を出す理由",
                     "ゲームは最も安い離脱噴射を探し、このタブは離脱噴射と減速の合計が最も安い日を"
                     + "探します。多くの惑星では同じ日になりますが、Mohoのように細長く傾いた軌道では、安い"
@@ -632,8 +647,9 @@ namespace KerbNavigator.Launch
                     "详情下方的按钮会用同一对天体打开 Kerb Maneuvers 标签页的“创建机动”→“前往其他行星”；如果载具正在出发天体的"
                     + "轨道上飞行，会立即在那里放置此窗口的逃逸点火节点。点火后的“修正轨道”和“执行机动”也在那里。不在飞行中时"
                     + "按钮为灰色：只有飞行中的载具才有节点。 "
-                    + "从卫星轨道出发时，按钮放置一个或两个节点，取较便宜者：其价格在 Kerb Maneuvers 的详情中，这里行中的价格按 "
-                    + "Δv 地图计算，可能不同。"),
+                    + "从卫星轨道出发时，按钮放置一个或两个节点，取较便宜者。列表和详情中的消耗来自同一方案。该卫星轨道上没有"
+                    + "飞行器时，方案从倾角0°的低圆轨道出发。正在计算或无法得出方案时，消耗带 * 号：这是按 Δv 地图的估算。"
+                    + "Kerb Path Finder 显示地图估算。"),
                 new HelpSection("为什么游戏给出不同的日期",
                     "游戏寻找最省的逃逸点火，本标签页寻找逃逸点火加减速之和最省的日期。对大多数行星来说日期"
                     + "相同，但像 Moho 这样又扁又斜的轨道，省的逃逸点火往往换来昂贵的减速。所以详情中同时显示"

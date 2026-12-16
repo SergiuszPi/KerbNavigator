@@ -225,6 +225,10 @@ namespace KerbNavigator.Launch
         /// <summary>Под списком: откуда цена со звёздочкой. Обычно <c>null</c>.</summary>
         private string _listNote;
 
+        // --- Цены со спутника по плану отлёта (2026-12-16, MoonPrice): считаются по одной за кадр.
+        private readonly MoonPriceCache _moonPrices = new MoonPriceCache();
+        private int _moonVersion;
+
         private string _formMessage;
         private string _headerNote;
         private bool _headerLit;
@@ -310,6 +314,7 @@ namespace KerbNavigator.Launch
             }
 
             WindowStore.Reset();
+            _moonPrices.Clear();
             _bodies = null;
             _form.Clear();
             _homeId = null;
@@ -373,6 +378,16 @@ namespace KerbNavigator.Launch
                 _dirty = true;
             }
             Schedule(now);
+
+            if (Shown && !_help.Open)
+            {
+                _moonPrices.Pump(now, Time.realtimeSinceStartup);
+            }
+            if (_moonPrices.Version != _moonVersion)
+            {
+                _moonVersion = _moonPrices.Version;
+                _dirty = true;
+            }
 
             if (_pendingBuild)
             {
@@ -710,10 +725,27 @@ namespace KerbNavigator.Launch
         /// </summary>
         private string RowDv(Pair pair, LaunchWindow window)
         {
-            Route chain = Chain(pair, window);
+            MoonDeparturePlan plan;
+            bool ship, waiting;
+            Route chain = Chain(pair, window, out plan, out ship, out waiting);
             if (chain != null)
             {
-                return Range(chain.TotalMin, chain.TotalMax);
+                string total = Range(chain.TotalMin, chain.TotalMax);
+                if (!FromMoon(pair))
+                {
+                    return total;
+                }
+                if (plan == null)
+                {
+                    _listNote = "* " + T(waiting ? "moonPriceWait" : "moonPriceNone");
+                    return total + " *";
+                }
+                // Без аппарата на спутнике орбиту называет строка старта; с аппаратом цена - с его орбиты.
+                if (ship && _listNote == null)
+                {
+                    _listNote = string.Format(T("moonPriceShip"), Name(_origin));
+                }
+                return total;
             }
             if (!TransferWindows.NeedsChain(pair.Route, _origin, pair.TargetId))
             {
@@ -735,6 +767,7 @@ namespace KerbNavigator.Launch
             _chained = false;
             _chainLeavesStretched = false;
             _chainArrivesStretched = false;
+            string moonNote = null;
 
             if (_formPair == null)
             {
@@ -776,12 +809,22 @@ namespace KerbNavigator.Launch
                 }
                 Add("dOpen", Span(w, now), lit);
                 Add("dFlight", Duration(w.FlightTime), false);
-                Route chain = Chain(_formPair, w);
+                MoonDeparturePlan plan;
+                bool ship, waiting;
+                Route chain = Chain(_formPair, w, out plan, out ship, out waiting);
                 if (chain != null)
                 {
-                    AddChain(chain, w, true);
+                    AddChain(chain, w, true, plan);
                     _chained = true;
                     Ends(chain);
+                    if (FromMoon(_formPair))
+                    {
+                        moonNote = plan != null
+                            ? string.Format(T(ship ? "moonPriceShip" : "moonPriceLow"), Name(_origin))
+                            : T(waiting ? "moonPriceWait" : "moonPriceNone");
+                        // Разгон по плану идёт с орбиты самого спутника: пометка о вытянутой орбите не о нём.
+                        _chainLeavesStretched &= plan == null;
+                    }
                 }
                 else
                 {
@@ -819,7 +862,7 @@ namespace KerbNavigator.Launch
             // сами планеты.
             if (_chained)
             {
-                _notes.Add(T("chainNote"));
+                _notes.Add(moonNote ?? T("chainNote"));
                 if (_chainLeavesStretched)
                 {
                     _notes.Add(string.Format(T("chainEjectNote"), Name(route.From.Id), Name(_origin)));
@@ -871,10 +914,12 @@ namespace KerbNavigator.Launch
             }
 
             LaunchWindow w = ejection.Window;
-            Route chain = Chain(_formPair, w);
+            MoonDeparturePlan plan;
+            bool ship, waiting;
+            Route chain = Chain(_formPair, w, out plan, out ship, out waiting);
             if (chain != null)
             {
-                AddChain(chain, w, false);
+                AddChain(chain, w, false, plan);
                 return;
             }
             Add("dEject", Dv(w.DepartureDv), false);
@@ -894,8 +939,76 @@ namespace KerbNavigator.Launch
         /// и её доля, скругление, вычитается. Пара планет, графа или
         /// маршрута нет, участков не один - <c>null</c>: строки по окну, как
         /// было.
+        /// <para>
+        /// Со спутника отлёт с 2026-12-16 - по плану (<see cref="MoonPrice"/>), тому же, по которому ставится
+        /// узел: карта расходилась с ним до тысячи м/с. Пока план не посчитан или его нет, <paramref name="plan"/>
+        /// пуст и остаётся маршрут по карте; <paramref name="waiting"/> - ещё считается.
+        /// <paramref name="ship"/> - план с орбиты аппарата, а не с низкой круговой.
+        /// </para>
         /// </summary>
-        private Route Chain(Pair pair, LaunchWindow window)
+        private Route Chain(Pair pair, LaunchWindow window, out MoonDeparturePlan plan, out bool ship,
+            out bool waiting)
+        {
+            plan = null;
+            ship = false;
+            waiting = false;
+            Route chain = MapChain(pair, window);
+            if (chain == null || !FromMoon(pair))
+            {
+                return chain;
+            }
+
+            LaunchBody origin = _bodies[_origin];
+            CelestialBody moon = FlightGlobals.GetBodyByName(_origin);
+            if (moon == null)
+            {
+                return chain;
+            }
+
+            Vessel vessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
+            Orbit orbit = vessel != null && vessel.mainBody == moon && vessel.situation == Vessel.Situations.ORBITING
+                ? vessel.orbit
+                : null;
+            ship = orbit != null;
+            string signature = orbit == null
+                ? "low"
+                : vessel.id + "|" + Math.Round(orbit.semiMajorAxis / 100.0) + "|" + Math.Round(orbit.eccentricity, 4)
+                  + "|" + Math.Round(orbit.inclination, 2);
+            string slot = _origin + "|" + pair.Route.To.Id + "|" + Math.Round(window.Departure);
+            TransferRoute route = pair.Route;
+
+            MoonDeparturePlan found;
+            bool done = _moonPrices.Find(slot, signature, LaunchScan.Now, Time.realtimeSinceStartup, () =>
+            {
+                EjectionTrouble trouble;
+                MoonDeparturePlan made = ManeuverBuilder.MoonPlan(route, window, moon, orbit, out trouble,
+                    origin.LowOrbitRadius);
+                if (DebugMode.On)
+                {
+                    Debug.Log(Tag + " цена со спутника " + slot + (orbit != null ? ", орбита аппарата: " : ", низкая орбита: ")
+                              + (made != null
+                                  ? made.Total.ToString("0", CultureInfo.InvariantCulture) + " м/с, узлов "
+                                    + (made.TwoNodes ? "2" : "1")
+                                  : "плана нет, " + trouble));
+                }
+                return made;
+            }, out found);
+
+            Route planned = MoonPrice.Apply(chain, found, window, route.To.Id);
+            plan = planned != null ? found : null;
+            waiting = !done;
+            return planned ?? chain;
+        }
+
+        /// <summary>«Откуда» - спутник той планеты, от которой идёт окно: цена - по плану отлёта.</summary>
+        private bool FromMoon(Pair pair)
+        {
+            LaunchBody origin;
+            return pair != null && _origin != null && _bodies.TryGetValue(_origin, out origin)
+                   && MoonDeparture.Applies(pair.Route, _origin, origin.ParentId);
+        }
+
+        private Route MapChain(Pair pair, LaunchWindow window)
         {
             if (pair == null || window == null
                 || !TransferWindows.NeedsChain(pair.Route, _origin, pair.TargetId))
@@ -930,7 +1043,7 @@ namespace KerbNavigator.Launch
         /// сворачивается в его строку: платится она там, и пока её не знают -
         /// диапазоном.
         /// </summary>
-        private void AddChain(Route route, LaunchWindow window, bool inclination)
+        private void AddChain(Route route, LaunchWindow window, bool inclination, MoonDeparturePlan plan)
         {
             IReadOnlyList<Step> steps = route.Steps;
             for (int i = 0; i < steps.Count; i++)
@@ -938,8 +1051,11 @@ namespace KerbNavigator.Launch
                 Step step = steps[i];
                 if (step.Kind == ManeuverKind.TransferBurn)
                 {
-                    Add("dEject", Dv(step.Dv), false);
-                    if (inclination)
+                    // Два узла - оба импульса; поворот плоскости окна к плану не относится.
+                    Add("dEject", plan != null && plan.TwoNodes
+                        ? string.Format(Numbers, "{0:N0}", plan.DeltaV.Length) + " + " + Dv(plan.SecondDv)
+                        : Dv(step.Dv), false);
+                    if (inclination && plan == null)
                     {
                         Add("dIncl", Inclination(window), false);
                     }
@@ -1047,7 +1163,9 @@ namespace KerbNavigator.Launch
         /// <summary>Всего за окно: у пары со спутником - сумма маршрута карты Δv, иначе - цена окна.</summary>
         private string Total(LaunchWindow window)
         {
-            Route chain = Chain(_formPair, window);
+            MoonDeparturePlan plan;
+            bool ship, waiting;
+            Route chain = Chain(_formPair, window, out plan, out ship, out waiting);
             return chain != null ? Range(chain.TotalMin, chain.TotalMax) : Dv(window.Cost);
         }
 
@@ -1071,7 +1189,7 @@ namespace KerbNavigator.Launch
             // 2026-12-15: торможение у цели от окна к окну расходится на сотни м/с (Мохо → Кербин 1 585 и 2 377), а у
             // следующего окна была видна одна сумма, и дешёвое по торможению не отличить. У пары с цепочкой через
             // другие тела торможение отдельным числом не выделить - там строка прежняя.
-            if (Chain(_formPair, next.Window) == null)
+            if (MapChain(_formPair, next.Window) == null)
             {
                 return string.Format(T("nextOpensBraking"), Duration(next.Window.OpensAt - now), Total(next.Window),
                     Dv(next.Window.ArrivalDv));

@@ -83,6 +83,7 @@ namespace KerbNavigator.Checks
             CheckMoonDeparture();
             CheckLongCorrection();
             CheckMoonForm();
+            CheckMoonPrice();
             CheckPlanetReturn();
             CheckCompactWindow();
             CheckPilotButtons();
