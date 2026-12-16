@@ -54,6 +54,7 @@ namespace KerbNavigator.Checks
             CheckPlaneChangeChoice();
             CheckSiblingAerobraking(vectors);
             CheckWindows(vectors);
+            CheckSiblingWindows(vectors);
             CheckMoonList(vectors);
             CheckDirectEdge(vectors);
             CheckNoThirdPlanet(vectors);
@@ -687,6 +688,71 @@ namespace KerbNavigator.Checks
         }
 
         /// <summary>
+        /// Прямой перелёт между спутниками одной планеты - по окну пары (2026-12-16). Карта стока: Муна → Минмус
+        /// 164 и 164, Лейт → Валл 588 и 588; подставные окна другие, чтобы было видно, откуда число.
+        /// </summary>
+        private static void CheckSiblingWindows(JObject vectors)
+        {
+            Console.WriteLine("Перелёт между спутниками по окну:");
+            var bodies = new FixtureBodySet((JArray)vectors["bodies"]["stock"], "kerbin");
+            Graph graph = GraphBuilder.Build(bodies,
+                new FixtureDeltaVSource((JArray)vectors["graphs"]["stock"]["edges"]));
+            var windows = new Dictionary<string, LaunchWindow>
+            {
+                { "mun>minmus", new LaunchWindow { Departure = 1000.0, FlightTime = 5000.0, DepartureDv = 221.0, ArrivalDv = 150.0 } },
+                { "minmus>mun", new LaunchWindow { Departure = 9000.0, FlightTime = 4000.0, DepartureDv = 130.0, ArrivalDv = 300.0 } },
+                { "laythe>vall", new LaunchWindow { Departure = 2000.0, FlightTime = 9000.0, DepartureDv = 800.0, ArrivalDv = 500.0 } },
+                { "vall>laythe", new LaunchWindow { Departure = 2000.0, FlightTime = 9000.0, DepartureDv = 700.0, ArrivalDv = 900.0 } },
+            };
+            var asked = new List<string>();
+            WindowLookup found = (string from, string to, double notBefore, out LaunchWindow window) =>
+            {
+                asked.Add(from + ">" + to + "@" + notBefore.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                windows.TryGetValue(from + ">" + to, out window);
+                return true;
+            };
+            WindowLookup searching = (string from, string to, double notBefore, out LaunchWindow window) =>
+            {
+                window = null;
+                return false;
+            };
+            var legs = new List<WindowLeg>();
+            var plain = new RouteOptions { Aerobraking = false, ReturnTrip = false };
+            var aero = new RouteOptions { Aerobraking = true, ReturnTrip = false };
+
+            Route toMinmus = RouteFinder.Find(graph, ParseNode("mun:low"), ParseNode("minmus:low"), plain);
+            ExpectSteps("Муна → Минмус по окну", TransferWindows.Apply(toMinmus, graph, 0.0, found, legs),
+                "TransferBurn mun 221", "PlaneChange minmus 0", "Capture minmus 150");
+            ExpectSteps("Муна → Минмус, окно ищется: числа карты", TransferWindows.Apply(toMinmus, graph, 0.0, searching, legs),
+                "TransferBurn mun 164", "PlaneChange minmus 0-72", "Capture minmus 164");
+
+            // Туда и обратно: обратное окно ищется после прилёта, 1 000 + 5 000.
+            asked.Clear();
+            Route round = RouteFinder.Find(graph, ParseNode("mun:low"), ParseNode("minmus:low"),
+                new RouteOptions { Aerobraking = false, ReturnTrip = true });
+            ExpectSteps("Муна → Минмус и обратно", TransferWindows.Apply(round, graph, 0.0, found, legs),
+                "TransferBurn mun 221", "PlaneChange minmus 0", "Capture minmus 150",
+                "TransferBurn minmus 130", "PlaneChange mun 0", "Capture mun 300");
+            Expect("  обратное окно - после прилёта", asked.Contains("minmus>mun@6000") ? 1.0 : 0.0, 1.0);
+
+            // У Лейта атмосфера: захват по окну берёт она.
+            ExpectSteps("Лейт → Валл по окну",
+                TransferWindows.Apply(RouteFinder.Find(graph, ParseNode("laythe:low"), ParseNode("vall:low"), aero), graph, 0.0, found, legs),
+                "TransferBurn laythe 800", "Capture vall 500");
+            ExpectSteps("Валл → Лейт по окну, аэроторможение",
+                TransferWindows.Apply(RouteFinder.Find(graph, ParseNode("vall:low"), ParseNode("laythe:low"), aero), graph, 0.0, found, legs),
+                "TransferBurn vall 700", "Capture laythe aero 900");
+            ExpectSteps("Валл → Лейт по окну без аэроторможения",
+                TransferWindows.Apply(RouteFinder.Find(graph, ParseNode("vall:low"), ParseNode("laythe:low"), plain), graph, 0.0, found, legs),
+                "TransferBurn vall 700", "Capture laythe 900");
+
+            // Мохо → Боп карта ведёт через низкую орбиту Пола: этот скачок игрок не заказывал, окна у него нет.
+            asked.Clear();
+            TransferWindows.Apply(RouteFinder.Find(graph, ParseNode("moho:low"), ParseNode("bop:low"), plain), graph, 0.0, found, legs);
+            Expect("Мохо → Боп: пролётный скачок Пол → Боп без окна", asked.Exists(a => a.StartsWith("pol>bop")) ? 0.0 : 1.0, 1.0);
+        }
+
+        /// <summary>
         /// Строки списка со спутника (2026-11-04). Автор на Айке: «нету окон… наверное
         /// окна главного тела системы». Строка старта говорит «Старт: Айк», значит и
         /// цена - от низкой орбиты Айка, тем же маршрутом, что «Всего» в форме, а не
@@ -765,9 +831,9 @@ namespace KerbNavigator.Checks
                 TransferWindows.ChainRoute(graph, "ike", "gael") == null ? 1.0 : 0.0, 1.0);
             Expect("нет маршрута - нет и цены по нему",
                 TransferWindows.ByWindow(null, graph, toMoho, window) == null ? 1.0 : 0.0, 1.0);
-            Expect("маршрут без перелёта между планетами - цены по окну нет",
+            Expect("прямой перелёт между спутниками - тоже по окну пары",
                 TransferWindows.ByWindow(TransferWindows.ChainRoute(graph, "mun", "minmus"), graph,
-                    TransferRoute.Resolve(system, "mun", "minmus"), window) == null ? 1.0 : 0.0, 1.0);
+                    TransferRoute.Resolve(system, "mun", "minmus"), window) != null ? 1.0 : 0.0, 1.0);
 
             // Сток: 9 спутников, у каждого 6 других планет. OPM: 21 спутник и 9 других
             // планет. У Tal - ещё две строки: соседи спутника Wal, вокруг которого он обращается.

@@ -1645,7 +1645,10 @@ namespace KerbNavigator.PathFinder
             }
 
             // 2026-12-16: Window Finder со спутника считает по плану отлёта, а здесь маршрут по карте - числа расходятся.
-            if (_baseRoute != null && _baseRoute.From.BodyId != _windowLegs[0].FromId)
+            // Только отлёт со спутника к другой планете: маршрут Кербин → Муна → Минмус тоже начинается не там,
+            // где первый участок по окну, но спутник в нём не точка старта.
+            IBodyData start = _baseRoute != null && _graph != null ? _graph.Bodies.ById(_baseRoute.From.BodyId) : null;
+            if (start != null && start.ParentId == _windowLegs[0].FromId)
             {
                 _windowNotes.Add(Strings.T("winMoon"));
             }

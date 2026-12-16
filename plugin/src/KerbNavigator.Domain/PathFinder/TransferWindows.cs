@@ -17,7 +17,7 @@ namespace KerbNavigator.Domain.PathFinder
         Window,
     }
 
-    /// <summary>Межпланетный участок маршрута: между какими планетами и по какому окну.</summary>
+    /// <summary>Участок маршрута по окну: между какими планетами или спутниками одной планеты и по какому окну.</summary>
     public sealed class WindowLeg
     {
         public string FromId { get; internal set; }
@@ -40,7 +40,7 @@ namespace KerbNavigator.Domain.PathFinder
     }
 
     /// <summary>
-    /// Окно перелёта между планетами <paramref name="fromId"/> → <paramref name="toId"/>
+    /// Окно перелёта между планетами или спутниками одной планеты <paramref name="fromId"/> → <paramref name="toId"/>
     /// с отлётом не раньше <paramref name="notBefore"/>. <c>false</c> - окно ещё
     /// ищется; <c>true</c> и <c>null</c> - окна нет.
     /// </summary>
@@ -48,6 +48,10 @@ namespace KerbNavigator.Domain.PathFinder
 
     /// <summary>
     /// Перелёт между планетами - по окну запуска (решено 2026-10-26).
+    /// <para>
+    /// Так же считается прямой перелёт между спутниками одной планеты (Муна → Минмус, Лейт → Тило):
+    /// окна для этих пар уже искал Kerb Window Finder, а маршрут брал число карты Δv (2026-12-16).
+    /// </para>
     /// <para>
     /// Карта Δv делит отлёт к другой планете на два шага: «отлётный манёвр»
     /// до края сферы влияния и «межпланетный перелёт» от него. На деле это один
@@ -344,8 +348,10 @@ namespace KerbNavigator.Domain.PathFinder
                     }
                 }
 
+                // Спутники одной планеты - только прямым ребром: своё окно есть и у них (2026-12-16).
                 if (seg.From == null || seg.To == null || seg.From == seg.To
-                    || !IsPlanet(bodies, seg.From) || !IsPlanet(bodies, seg.To))
+                    || !(IsPlanet(bodies, seg.From) && IsPlanet(bodies, seg.To)
+                         || seg.Composite && AreMoonSiblings(bodies, seg.From, seg.To) && !PassingBy(steps, k, legStarts)))
                 {
                     continue;
                 }
@@ -498,6 +504,25 @@ namespace KerbNavigator.Domain.PathFinder
         {
             IBodyData body = bodies.ById(id);
             return body != null && bodies.Root != null && body.ParentId == bodies.Root.Id;
+        }
+
+        private static bool AreMoonSiblings(IBodySet bodies, string from, string to)
+        {
+            IBodyData a = bodies.ById(from);
+            IBodyData b = bodies.ById(to);
+            return a != null && b != null && bodies.Root != null
+                && a.ParentId == b.ParentId && a.ParentId != bodies.Root.Id;
+        }
+
+        /// <summary>
+        /// Карта сама садит аппарат на низкую орбиту спутника по пути и тут же уводит дальше (Мохо → Боп идёт
+        /// через Пол). Это не перелёт, заказанный игроком, и своего окна у него нет: числа остаются картой.
+        /// </summary>
+        private static bool PassingBy(IReadOnlyList<Step> steps, int k, List<int> legStarts)
+        {
+            return k > 0 && !legStarts.Contains(k)
+                && steps[k - 1].Kind == ManeuverKind.Capture && steps[k - 1].BodyId == steps[k].BodyId
+                && steps[k - 1].IsReturn == steps[k].IsReturn;
         }
 
         private static bool TouchesHub(Step step)
