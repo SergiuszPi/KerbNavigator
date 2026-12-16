@@ -288,14 +288,31 @@ namespace KerbNavigator.Domain.Maneuvers
             command.Yaw = Axis(ref _yawTrim, wantYaw, s.YawRate, s.YawAccel, dt);
         }
 
-        private PlaneCommand Fly(PlaneState s, double dt, double? course = null)
+        private PlaneCommand Fly(PlaneState s, double dt, double? course = null, double reach = double.MaxValue)
         {
             double speed = Math.Max(s.Speed, 30.0);
             double g = s.Gravity > 0.0 ? s.Gravity : 9.81;
 
+            if (course == null && Routing && s.Radar >= SafeHeight)
+            {
+                TargetHeading = (RouteCourse(s) + 720.0) % 360.0;
+            }
+            double heading = course ?? (s.Radar < SafeHeight && !double.IsNaN(_runway) ? _runway : TargetHeading);
+            if (s.Radar >= SafeHeight)
+            {
+                _runway = double.NaN;
+            }
+            // Над последней точкой самолёт ходит по кругу и прямо дальше его радиуса не уйдёт.
+            Look(s, dt, heading, Circling ? Math.Min(reach, CircleRadius * TurnRadius(s.Speed, g)) : reach);
+
             double up = Math.Min(60.0, 0.3 * speed), down = Math.Min(30.0, 0.15 * speed);
-            double vertical = Clamp((TargetAltitude - s.Altitude) * ClimbGain, -down, up);
+            double vertical = Clamp((Math.Max(TargetAltitude, _floor) - s.Altitude) * ClimbGain, -down, up);
             double climb = Clamp(Math.Asin(Clamp(vertical / speed, -1.0, 1.0)) / Deg, -MaxDive, MaxClimb);
+            // Гора близко: наклон по ошибке высоты мал, а нужен тот, с которым над ней пройти.
+            if (_need > 0.0)
+            {
+                climb = Math.Max(climb, Math.Min(_need, MaxClimb));
+            }
             // На малой скорости набирать нечем: сначала разогнаться.
             climb = Math.Min(climb, Clamp((s.Speed - 50.0) * 0.5, 0.0, MaxClimb));
             if (s.Radar < SafeHeight)
@@ -309,17 +326,9 @@ namespace KerbNavigator.Domain.Maneuvers
             {
                 climb = Math.Min(climb, Math.Max(3.0, MaxClimb - (TargetSpeed - s.Speed) * SpeedForClimb));
             }
+            TerrainSteep = _need > 5.0 && _need > climb + 3.0;
             climb = Slew(climb, s, dt, ClimbSlew);
 
-            if (course == null && Routing && s.Radar >= SafeHeight)
-            {
-                TargetHeading = (RouteCourse(s) + 720.0) % 360.0;
-            }
-            double heading = course ?? (s.Radar < SafeHeight && !double.IsNaN(_runway) ? _runway : TargetHeading);
-            if (s.Radar >= SafeHeight)
-            {
-                _runway = double.NaN;
-            }
             PlaneCommand command = Control(s, dt, climb, heading);
             _gearUp = _gearUp || _airborne && s.Radar > GearHeight && s.Climb > 0.0;
             command.GearUp = _gearUp;

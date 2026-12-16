@@ -48,6 +48,10 @@ namespace KerbNavigator.Checks
             CheckRoute("по точкам, лёгкий", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 });
             CheckRoute("по точкам, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 });
             CheckGround();
+            CheckHill("гора впереди, лёгкий", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 });
+            CheckHill("гора впереди, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 });
+            CheckHill("гора впереди, слабая тяга", new Plane { Control = 2.0, Stiff = 3.0, Damp = 2.0, Thrust = 3.0, Top = 200.0 });
+            CheckWall();
             CheckAbort();
             CheckTurn();
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -464,6 +468,59 @@ namespace KerbNavigator.Checks
             double highest = PlaneRoute.Highest(0.0, 0.0, route, radius,
                 (latitude, longitude) => latitude > 4000 * metre && latitude < 6000 * metre ? 1800.0 : 70.0);
             Near("гора под маршрутом найдена", highest, 1800.0, 1.0);
+        }
+
+        /// <summary>
+        /// 2026-12-16: гор впереди автопилот не видел, только высоту под собой (не круче 8°). Впереди на высоте 800 м гора
+        /// 1500 м со склоном 10°: над ней надо пройти, а за ней вернуться на 800.
+        /// </summary>
+        private static void CheckHill(string name, Plane plane)
+        {
+            const double radius = 600000.0;
+            double metre = 180.0 / (Math.PI * radius);
+            double slope = Math.Tan(10.0 * Deg);
+            Func<double, double> hill = east => Math.Max(70.0,
+                Math.Min(1500.0, Math.Min(70.0 + (east - 15000.0) * slope, 70.0 + (38000.0 - east) * slope)));
+            plane.Landed = false;
+            plane.Altitude = 800.0;
+            plane.Speed = 150.0;
+            plane.Attack = 1.8;
+            plane.Spool = 0.5;
+            PlaneFlight flight = PlaneFlight.Hold(800.0, 90.0, 150.0, 0.5);
+            flight.Terrain = (latitude, longitude) => hill(longitude / metre);
+            double clearance = double.MaxValue, floor = 0.0;
+            for (double t = 0.0; t < 420.0; t += Step)
+            {
+                PlaneState state = plane.State();
+                state.Latitude = plane.North * metre;
+                state.Longitude = plane.East * metre;
+                state.BodyRadius = radius;
+                state.Radar = plane.Altitude - hill(plane.East);
+                plane.Move(flight.Step(state, Step), Step);
+                clearance = Math.Min(clearance, plane.Altitude - hill(plane.East));
+                floor = Math.Max(floor, flight.TerrainFloor);
+            }
+            True(name + ": прошли над горой не ниже 120 м (было " + clearance.ToString("0") + ")", clearance > 120.0);
+            Near(name + ": сообщает высоту над горой", floor, 1700.0, 1.0);
+            Near(name + ": за горой снова 800", plane.Altitude, 800.0, 30.0);
+            True(name + ": за горой просмотр высоту не держит", flight.TerrainFloor == 0.0);
+        }
+
+        /// <summary>Стена 3000 м в 3 км: набрать нечем, автопилот должен об этом сказать.</summary>
+        private static void CheckWall()
+        {
+            var plane = new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 };
+            plane.Landed = false;
+            plane.Altitude = 800.0;
+            plane.Speed = 150.0;
+            plane.Attack = 1.8;
+            PlaneFlight flight = PlaneFlight.Hold(800.0, 90.0, 150.0, 0.5);
+            double metre = 180.0 / (Math.PI * 600000.0);
+            flight.Terrain = (latitude, longitude) => longitude > 3000.0 * metre ? 3000.0 : 70.0;
+            PlaneState state = plane.State();
+            state.BodyRadius = 600000.0;
+            flight.Step(state, Step);
+            True("стена впереди: сказано, что набрать нечем", flight.TerrainSteep);
         }
 
         private static void CheckAbort()

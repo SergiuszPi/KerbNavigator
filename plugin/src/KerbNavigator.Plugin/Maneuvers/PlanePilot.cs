@@ -196,6 +196,8 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
+        private bool _raised, _steep;
+
         private void CheckGround(Vessel vessel, IList<RoverPoint> route)
         {
             CelestialBody body = vessel.mainBody;
@@ -233,6 +235,39 @@ namespace KerbNavigator.Maneuvers
         public double PointAway
         {
             get { return Routing ? _flight.PointAway : 0.0; }
+        }
+
+        /// <summary>Высота, до которой рельеф впереди поднял заданную, м; 0 - не поднял.</summary>
+        public double TerrainFloor
+        {
+            get { return _flight != null ? _flight.TerrainFloor : 0.0; }
+        }
+
+        public bool TerrainSteep
+        {
+            get { return _flight != null && _flight.TerrainSteep; }
+        }
+
+        /// <summary>В журнал - только когда просмотр вперёд начал или перестал вмешиваться.</summary>
+        private void LogTerrain()
+        {
+            bool raised = _flight.TerrainFloor > 0.0, steep = _flight.TerrainSteep;
+            if (raised != _raised)
+            {
+                _raised = raised;
+                Log(raised
+                    ? string.Format(CultureInfo.InvariantCulture, "впереди рельеф: держу {0:0} м вместо {1:0} м",
+                        _flight.TerrainFloor, _flight.TargetAltitude)
+                    : "впереди рельеф пройден: снова заданная высота");
+            }
+            if (steep != _steep)
+            {
+                _steep = steep;
+                if (steep)
+                {
+                    Log("впереди склон круче, чем самолёт сейчас набирает");
+                }
+            }
         }
 
         /// <summary>Высота рельефа под маршрутом, если она ближе запаса к высоте полёта; иначе <c>null</c>.</summary>
@@ -510,6 +545,7 @@ namespace KerbNavigator.Maneuvers
             _vessel = vessel;
             _torque.Reset();
             _gearUp = _gearDown = _brakes = false;
+            _raised = _steep = false;
             _logAt = _engineAt = double.NegativeInfinity;
             _throttle = vessel.ctrlState.mainThrottle;
             _sas = vessel.ActionGroups[KSPActionGroup.SAS];
@@ -610,7 +646,13 @@ namespace KerbNavigator.Maneuvers
                 Across = across;
                 Above = height;
             }
+            CelestialBody body = _vessel.mainBody;
+            if (_flight.Terrain == null && body.pqsController != null)
+            {
+                _flight.Terrain = (latitude, longitude) => body.TerrainAltitude(latitude, longitude, !body.ocean);
+            }
             PlaneCommand command = _flight.Step(plane, TimeWarp.fixedDeltaTime);
+            LogTerrain();
             if (Routing && _flight.Passed != _passed)
             {
                 _passed = _flight.Passed;

@@ -142,6 +142,15 @@ namespace KerbNavigator.Maneuvers
                     : string.Format(CultureInfo.InvariantCulture, T("planeRouteStatus"), RoverPage.Distance(_pilot.PointAway),
                         _pilot.Altitude, _pilot.Speed);
             }
+            // Той же строкой, чтобы было видно и в компактном окне: почему самолёт ушёл с заданной высоты.
+            if (_pilot.TerrainSteep)
+            {
+                _status += "\n" + T("planeTerrainSteep");
+            }
+            else if (_pilot.TerrainFloor > 0.0)
+            {
+                _status += "\n" + string.Format(CultureInfo.InvariantCulture, T("planeTerrain"), _pilot.TerrainFloor);
+            }
         }
 
         public void OnSceneChange()

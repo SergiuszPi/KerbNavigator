@@ -116,11 +116,15 @@ namespace KerbNavigator.Domain.Maneuvers
                     TargetAltitude = field + (FinalDistance + AimPoint) * tan;
                     TargetSpeed = _approach + 25.0;
                     double bearing = Math.Atan2(-y, -JoinDistance - x) / Deg;
-                    return Fly(s, dt, TargetHeading + bearing);
+                    // Дальше точки выхода самолёт развернётся: горы за ней ему не помеха (кроме радиуса самого разворота).
+                    double toJoin = Math.Sqrt((JoinDistance + x) * (JoinDistance + x) + y * y);
+                    return Fly(s, dt, TargetHeading + bearing, toJoin + TurnRadius(s.Speed, s.Gravity));
                 }
             }
 
-            // Глиссада.
+            // Глиссада: высоту диктует полоса, рельеф впереди не смотрим.
+            _floor = _need = _lookIn = 0.0;
+            TerrainSteep = false;
             if (s.Landed)
             {
                 Phase = LandPhase.Rollout;
