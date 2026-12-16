@@ -1629,13 +1629,15 @@ namespace KerbNavigator.PathFinder
             foreach (MoonStart start in MoonPrice.Starts(route, _windowLegs, _graph.Bodies))
             {
                 MoonDeparturePlan plan;
-                bool done = WindowStore.MoonPlan(_moonPrices, start.MoonId, start.Leg.ToId, start.Leg.Window, out plan);
+                bool ship;
+                bool done = WindowStore.MoonPlan(_moonPrices, start.MoonId, start.Leg.ToId, start.Leg.Window, out plan,
+                    out ship);
                 if (plan != null)
                 {
                     route = MoonPrice.InRows(route, start, plan);
                 }
                 _moonStates.Add(new KeyValuePair<string, string>(start.MoonId,
-                    plan != null ? "winMoonPlan" : done ? "winMoonNone" : "winMoonWait"));
+                    plan != null ? (ship ? "winMoonShip" : "winMoonLow") : done ? "winMoonNone" : "winMoonWait"));
             }
             return route;
         }

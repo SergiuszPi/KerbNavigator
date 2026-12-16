@@ -298,9 +298,10 @@ namespace KerbNavigator.Launch
 
         /// <summary>То же для Kerb Path Finder: тела именами в нижнем регистре, аргументы как у <see cref="Planets"/>.</summary>
         public static bool MoonPlan(MoonPriceCache cache, string moonId, string toId, LaunchWindow window,
-            out MoonDeparturePlan plan)
+            out MoonDeparturePlan plan, out bool ship)
         {
             plan = null;
+            ship = false;
             Dictionary<string, LaunchBody> bodies = Bodies();
             if (bodies == null)
             {
@@ -315,7 +316,6 @@ namespace KerbNavigator.Launch
 
             LaunchBody origin = bodies[from];
             TransferRoute route = TransferRoute.Resolve(bodies, from, to);
-            bool ship;
             return !MoonDeparture.Applies(route, from, origin.ParentId)
                    || MoonPlan(cache, from, route, origin.LowOrbitRadius, window, out plan, out ship);
         }
