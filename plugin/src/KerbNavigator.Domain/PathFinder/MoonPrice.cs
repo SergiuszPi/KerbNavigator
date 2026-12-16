@@ -58,11 +58,99 @@ namespace KerbNavigator.Domain.PathFinder
                 : null;
         }
 
+        /// <summary>
+        /// Где в маршруте Kerb Path Finder отлёты со спутника к другой планете, посчитанному по окнам
+        /// (<see cref="TransferWindows.Apply"/>): в начале пути и на обратном. k-й «Разгон на перелёт» - участок
+        /// <c>legs[k]</c>; участок без окна плана не получит.
+        /// </summary>
+        public static List<MoonStart> Starts(Route route, IReadOnlyList<WindowLeg> legs, IBodySet bodies)
+        {
+            var found = new List<MoonStart>();
+            int leg = -1;
+            int moon = -1;
+            for (int i = 0; i < route.Steps.Count; i++)
+            {
+                Step step = route.Steps[i];
+                if (step.Kind == ManeuverKind.TransferBurn)
+                {
+                    leg++;
+                    if (moon >= 0 && leg < legs.Count && legs[leg].Source == LegSource.Window
+                        && bodies.ById(route.Steps[moon].BodyId).ParentId == legs[leg].FromId)
+                    {
+                        found.Add(new MoonStart(legs[leg], route.Steps[moon].BodyId, moon, i));
+                    }
+                    moon = -1;
+                }
+                else if (step.Kind == ManeuverKind.Ejection && moon < 0)
+                {
+                    IBodyData body = bodies.ById(step.BodyId);
+                    if (body != null && body.ParentId != null && bodies.Root != null && body.ParentId != bodies.Root.Id)
+                    {
+                        moon = i;
+                    }
+                }
+            }
+            return found;
+        }
+
+        /// <summary>
+        /// Числа плана в тех же строках: первый разгон - в строке спутника, второй - в «Разгоне на перелёт», строки
+        /// между ними обнуляются, захват у цели - по настоящей скорости подлёта. «Всего» выходит то же, что у
+        /// <see cref="Apply"/>, а состав строк не меняется - к нему привязан прогресс полёта.
+        /// </summary>
+        public static Route InRows(Route route, MoonStart start, MoonDeparturePlan plan)
+        {
+            var steps = new List<Step>(route.Steps);
+            for (int i = start.Moon; i <= start.Burn; i++)
+            {
+                double dv = i == start.Moon ? plan.DeltaV.Length : i == start.Burn ? plan.SecondDv : 0.0;
+                if (steps[i].Kind != ManeuverKind.Ascent)
+                {
+                    steps[i] = With(steps[i], dv, dv);
+                }
+            }
+
+            double shift = plan.CaptureDv - start.Leg.Window.ArrivalDv;
+            for (int i = start.Burn + 1; i < steps.Count && steps[i].Kind != ManeuverKind.TransferBurn; i++)
+            {
+                Step step = steps[i];
+                if (step.BodyId != start.Leg.ToId
+                    || step.Kind != ManeuverKind.Capture && step.Kind != ManeuverKind.Circularize)
+                {
+                    continue;
+                }
+                steps[i] = step.Aerobraked
+                    ? new Step(step.Kind, step.EdgeId, step.BodyId, step.Dv, step.DvMax, true, step.IsReturn,
+                        Math.Max(0.0, step.DvBeforeAerobraking + shift), step.From, step.To)
+                    : With(step, Math.Max(0.0, step.Dv + shift), Math.Max(0.0, step.DvMax + shift));
+                break;
+            }
+
+            return new Route(route.From, route.To, steps, route.Approximate, route.Options, route.LegStarts);
+        }
+
         private static Step With(Step step, double dv, double dvMax)
         {
             return new Step(step.Kind, step.EdgeId, step.BodyId, dv, dvMax, step.Aerobraked, step.IsReturn,
                 step.DvBeforeAerobraking, step.From, step.To);
         }
+    }
+
+    /// <summary>Отлёт со спутника в маршруте: номера строк спутника и «Разгона на перелёт».</summary>
+    public sealed class MoonStart
+    {
+        public MoonStart(WindowLeg leg, string moonId, int moon, int burn)
+        {
+            Leg = leg;
+            MoonId = moonId;
+            Moon = moon;
+            Burn = burn;
+        }
+
+        public WindowLeg Leg { get; private set; }
+        public string MoonId { get; private set; }
+        public int Moon { get; private set; }
+        public int Burn { get; private set; }
     }
 
     /// <summary>

@@ -959,42 +959,11 @@ namespace KerbNavigator.Launch
             }
 
             LaunchBody origin = _bodies[_origin];
-            CelestialBody moon = FlightGlobals.GetBodyByName(_origin);
-            if (moon == null)
-            {
-                return chain;
-            }
-
-            Vessel vessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
-            Orbit orbit = vessel != null && vessel.mainBody == moon && vessel.situation == Vessel.Situations.ORBITING
-                ? vessel.orbit
-                : null;
-            ship = orbit != null;
-            string signature = orbit == null
-                ? "low"
-                : vessel.id + "|" + Math.Round(orbit.semiMajorAxis / 100.0) + "|" + Math.Round(orbit.eccentricity, 4)
-                  + "|" + Math.Round(orbit.inclination, 2);
-            string slot = _origin + "|" + pair.Route.To.Id + "|" + Math.Round(window.Departure);
-            TransferRoute route = pair.Route;
-
             MoonDeparturePlan found;
-            bool done = _moonPrices.Find(slot, signature, LaunchScan.Now, Time.realtimeSinceStartup, () =>
-            {
-                EjectionTrouble trouble;
-                MoonDeparturePlan made = ManeuverBuilder.MoonPlan(route, window, moon, orbit, out trouble,
-                    origin.LowOrbitRadius);
-                if (DebugMode.On)
-                {
-                    Debug.Log(Tag + " цена со спутника " + slot + (orbit != null ? ", орбита аппарата: " : ", низкая орбита: ")
-                              + (made != null
-                                  ? made.Total.ToString("0", CultureInfo.InvariantCulture) + " м/с, узлов "
-                                    + (made.TwoNodes ? "2" : "1")
-                                  : "плана нет, " + trouble));
-                }
-                return made;
-            }, out found);
+            bool done = WindowStore.MoonPlan(_moonPrices, _origin, pair.Route, origin.LowOrbitRadius, window,
+                out found, out ship);
 
-            Route planned = MoonPrice.Apply(chain, found, window, route.To.Id);
+            Route planned = MoonPrice.Apply(chain, found, window, pair.Route.To.Id);
             plan = planned != null ? found : null;
             waiting = !done;
             return planned ?? chain;

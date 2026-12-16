@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using KerbNavigator.Domain.Launch;
+using KerbNavigator.Domain.Maneuvers;
 using KerbNavigator.Domain.PathFinder;
 using Newtonsoft.Json.Linq;
 
@@ -55,6 +56,7 @@ namespace KerbNavigator.Checks
             CheckSiblingAerobraking(vectors);
             CheckWindows(vectors);
             CheckSiblingWindows(vectors);
+            CheckMoonPlanRows(vectors);
             CheckMoonList(vectors);
             CheckDirectEdge(vectors);
             CheckNoThirdPlanet(vectors);
@@ -750,6 +752,69 @@ namespace KerbNavigator.Checks
             asked.Clear();
             TransferWindows.Apply(RouteFinder.Find(graph, ParseNode("moho:low"), ParseNode("bop:low"), plain), graph, 0.0, found, legs);
             Expect("Мохо → Боп: пролётный скачок Пол → Боп без окна", asked.Exists(a => a.StartsWith("pol>bop")) ? 0.0 : 1.0, 1.0);
+        }
+
+        /// <summary>
+        /// Отлёт со спутника по плану в тех же строках (2026-12-16). План подставной: разгоны 250 и 90, захват 700
+        /// против 800 у окна. Сумма обязана сойтись с ценой Kerb Window Finder (<see cref="MoonPrice.Apply"/>).
+        /// </summary>
+        private static void CheckMoonPlanRows(JObject vectors)
+        {
+            Console.WriteLine("Отлёт со спутника по плану:");
+            var bodies = new FixtureBodySet((JArray)vectors["bodies"]["stock"], "kerbin");
+            Graph graph = GraphBuilder.Build(bodies,
+                new FixtureDeltaVSource((JArray)vectors["graphs"]["stock"]["edges"]));
+            var window = new LaunchWindow { Departure = 1000.0, FlightTime = 5000.0, DepartureDv = 1000.0, ArrivalDv = 800.0 };
+            WindowLookup found = (string from, string to, double notBefore, out LaunchWindow w) =>
+            {
+                w = window;
+                return true;
+            };
+            var plan = new MoonDeparturePlan
+            {
+                TwoNodes = true, DeltaV = new Vec3(250.0, 0.0, 0.0), SecondDv = 90.0, CaptureDv = 700.0,
+            };
+            var legs = new List<WindowLeg>();
+            var plain = new RouteOptions { Aerobraking = false, ReturnTrip = false };
+
+            Route mun = TransferWindows.Apply(RouteFinder.Find(graph, ParseNode("mun:low"), ParseNode("duna:low"), plain),
+                graph, 0.0, found, legs);
+            List<MoonStart> starts = MoonPrice.Starts(mun, legs, graph.Bodies);
+            Expect("Муна → Дюна: один отлёт со спутника", starts.Count, 1.0);
+            Route planned = MoonPrice.InRows(mun, starts[0], plan);
+            ExpectSteps("  числа плана в строках", planned,
+                "Ejection mun 250", "TransferBurn kerbin 90", "PlaneChange duna 0", "Capture duna 340", "Circularize duna 360");
+
+            foreach (string moon in new[] { "mun", "ike", "gilly", "laythe" })
+            {
+                string to = moon == "mun" ? "duna" : "kerbin";
+                Route map = TransferWindows.Apply(RouteFinder.Find(graph, ParseNode(moon + ":low"), ParseNode(to + ":low"), plain),
+                    graph, 0.0, found, legs);
+                Route rows = MoonPrice.InRows(map, MoonPrice.Starts(map, legs, graph.Bodies)[0], plan);
+                Expect("  " + moon + " → " + to + ": всего как у Window Finder",
+                    rows.TotalMin, MoonPrice.Apply(map, plan, window, to).TotalMin);
+                Expect("  " + moon + " → " + to + ": строки те же", rows.Steps.Count, map.Steps.Count);
+            }
+
+            var round = new RouteOptions { Aerobraking = true, ReturnTrip = true };
+            Route both = TransferWindows.Apply(RouteFinder.Find(graph, ParseNode("kerbin:surface"), ParseNode("laythe:low"), round),
+                graph, 0.0, found, legs);
+            starts = MoonPrice.Starts(both, legs, graph.Bodies);
+            Expect("Кербин → Лейт и обратно: отлёт с Лейта на обратном пути",
+                starts.Count == 1 && starts[0].MoonId == "laythe" && both.Steps[starts[0].Burn].IsReturn ? 1.0 : 0.0, 1.0);
+            Expect("  захват у Кербина в атмосфере остаётся нулём",
+                MoonPrice.InRows(both, starts[0], plan).TotalMin - both.TotalMin,
+                250.0 + 90.0 - Between(both, starts[0]));
+        }
+
+        private static double Between(Route route, MoonStart start)
+        {
+            double sum = 0.0;
+            for (int i = start.Moon; i <= start.Burn; i++)
+            {
+                sum += route.Steps[i].Kind == ManeuverKind.Ascent ? 0.0 : route.Steps[i].Dv;
+            }
+            return sum;
         }
 
         /// <summary>

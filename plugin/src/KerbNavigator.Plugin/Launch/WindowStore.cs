@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
 using KerbNavigator.Domain.Launch;
+using KerbNavigator.Domain.Maneuvers;
+using KerbNavigator.Domain.PathFinder;
+using KerbNavigator.Maneuvers;
+using KerbNavigator.Ui;
 using UnityEngine;
 
 namespace KerbNavigator.Launch
@@ -247,6 +251,73 @@ namespace KerbNavigator.Launch
 
             window = Windows[key].Window;
             return true;
+        }
+
+        /// <summary>
+        /// План отлёта со спутника <paramref name="moonName"/> к окну - один расчёт на обе вкладки (2026-12-16).
+        /// Имена - как у игры. Стоит аппарат на орбите этого спутника - план с неё (<paramref name="ship"/>), иначе
+        /// с низкой круговой. <c>false</c> - ещё считается; <c>true</c> и <c>null</c> - плана нет.
+        /// </summary>
+        public static bool MoonPlan(MoonPriceCache cache, string moonName, TransferRoute route, double lowRadius,
+            LaunchWindow window, out MoonDeparturePlan plan, out bool ship)
+        {
+            plan = null;
+            ship = false;
+            CelestialBody moon = FlightGlobals.GetBodyByName(moonName);
+            if (moon == null)
+            {
+                return true;
+            }
+
+            Vessel vessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
+            Orbit orbit = vessel != null && vessel.mainBody == moon && vessel.situation == Vessel.Situations.ORBITING
+                ? vessel.orbit
+                : null;
+            ship = orbit != null;
+            string signature = orbit == null
+                ? "low"
+                : vessel.id + "|" + Math.Round(orbit.semiMajorAxis / 100.0) + "|" + Math.Round(orbit.eccentricity, 4)
+                  + "|" + Math.Round(orbit.inclination, 2);
+            string slot = moonName + "|" + route.To.Id + "|" + Math.Round(window.Departure);
+
+            return cache.Find(slot, signature, LaunchScan.Now, Time.realtimeSinceStartup, () =>
+            {
+                EjectionTrouble trouble;
+                MoonDeparturePlan made = ManeuverBuilder.MoonPlan(route, window, moon, orbit, out trouble, lowRadius);
+                if (DebugMode.On)
+                {
+                    Debug.Log(Tag + " цена со спутника " + slot + (orbit != null ? ", орбита аппарата: " : ", низкая орбита: ")
+                              + (made != null
+                                  ? made.Total.ToString("0", CultureInfo.InvariantCulture) + " м/с, узлов "
+                                    + (made.TwoNodes ? "2" : "1")
+                                  : "плана нет, " + trouble));
+                }
+                return made;
+            }, out plan);
+        }
+
+        /// <summary>То же для Kerb Path Finder: тела именами в нижнем регистре, аргументы как у <see cref="Planets"/>.</summary>
+        public static bool MoonPlan(MoonPriceCache cache, string moonId, string toId, LaunchWindow window,
+            out MoonDeparturePlan plan)
+        {
+            plan = null;
+            Dictionary<string, LaunchBody> bodies = Bodies();
+            if (bodies == null)
+            {
+                return false;
+            }
+
+            string from, to;
+            if (window == null || !_ids.TryGetValue(moonId, out from) || !_ids.TryGetValue(toId, out to))
+            {
+                return true;
+            }
+
+            LaunchBody origin = bodies[from];
+            TransferRoute route = TransferRoute.Resolve(bodies, from, to);
+            bool ship;
+            return !MoonDeparture.Applies(route, from, origin.ParentId)
+                   || MoonPlan(cache, from, route, origin.LowOrbitRadius, window, out plan, out ship);
         }
 
         /// <summary>

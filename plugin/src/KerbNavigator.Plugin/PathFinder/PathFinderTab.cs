@@ -3,6 +3,7 @@ using System.IO;
 using KerbNavigator.Atlas;
 using KerbNavigator.Domain.Atlas;
 using KerbNavigator.Domain.Launch;
+using KerbNavigator.Domain.Maneuvers;
 using KerbNavigator.Launch;
 using KerbNavigator.PathFinder.Export;
 using KerbNavigator.Domain.PathFinder;
@@ -209,6 +210,12 @@ namespace KerbNavigator.PathFinder
         private readonly List<string> _windowNotes = new List<string>();
 
         private int _windowVersion = -1;
+        private bool _pendingAeroInfo;
+
+        /// <summary>Планы отлёта со спутника - те же расчёты, что у Kerb Window Finder.</summary>
+        private readonly MoonPriceCache _moonPrices = new MoonPriceCache();
+        private int _moonVersion;
+        private readonly List<KeyValuePair<string, string>> _moonStates = new List<KeyValuePair<string, string>>();
         private long _windowSecond = long.MinValue;
         private KerbNavigator.Ui.Lang _windowLang;
         private bool _routeDirty = true;
@@ -296,6 +303,8 @@ namespace KerbNavigator.PathFinder
             _route = null;
             _windowLegs.Clear();
             _windowNotes.Clear();
+            _moonStates.Clear();
+            _moonPrices.Clear();
             _picked.Clear();
             _buildError = null;
             _fromIndex = -1;
@@ -993,6 +1002,12 @@ namespace KerbNavigator.PathFinder
             // будет уже неоткуда.
             TrackLanding();
 
+            if (_pendingAeroInfo)
+            {
+                _pendingAeroInfo = false;
+                ShowAeroInfo();
+            }
+
             if (Shown)
             {
                 FollowVesselSwitch();
@@ -1375,6 +1390,12 @@ namespace KerbNavigator.PathFinder
                 GUILayout.Width(115f));
             _aerobraking = GUILayout.Toggle(_aerobraking, Strings.T("optAerobrake"), _styles.Toggle,
                 GUILayout.Width(185f));
+            // 2026-12-16: у Дюны три нуля подряд читались как обещание - что в них допущено, говорит окно.
+            if (GUILayout.Button("?", _styles.Button, GUILayout.Width(24f)))
+            {
+                _pendingAeroInfo = true;
+            }
+            GUILayout.Space(8f);
             _returnTrip = GUILayout.Toggle(_returnTrip, Strings.T("optReturn"), _styles.Toggle,
                 GUILayout.Width(115f));
             GUILayout.FlexibleSpace();
@@ -1548,6 +1569,17 @@ namespace KerbNavigator.PathFinder
             UpdateProgress();
         }
 
+        private static void ShowAeroInfo()
+        {
+            const string name = "KerbNavigatorAeroInfo";
+            PopupDialog.DismissPopup(name);
+            PopupDialog.SpawnPopupDialog(
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                new MultiOptionDialog(name, Strings.T("aeroInfo"), Strings.T("aeroInfoTitle"), UISkinManager.defaultSkin,
+                    460f, new DialogGUIButton(Strings.T("close"), delegate { })),
+                false, UISkinManager.defaultSkin, false, string.Empty);
+        }
+
         /// <summary>
         /// Маршрут с перелётами между планетами по окнам запуска - общим с
         /// Kerb Window Finder (решено 2026-10-26): разгон с низкой круговой
@@ -1568,9 +1600,37 @@ namespace KerbNavigator.PathFinder
                 (string fromId, string toId, double notBefore, out LaunchWindow window) =>
                     WindowStore.Planets(fromId, toId, now, notBefore, out window),
                 _windowLegs);
+            route = WithMoonPlans(route);
             _windowVersion = WindowStore.Version;
             _windowSecond = (long)System.Math.Floor(now);
             RefreshWindowNotes(now);
+            return route;
+        }
+
+        /// <summary>
+        /// Отлёт со спутника к другой планете - по плану отлёта, тому же, что у Kerb Window Finder и у узла
+        /// (2026-12-16). Строки те же, что по карте, меняются только числа: прогресс полёта не сбивается.
+        /// </summary>
+        private Route WithMoonPlans(Route route)
+        {
+            _moonStates.Clear();
+            _moonVersion = _moonPrices.Version;
+            if (route == null)
+            {
+                return null;
+            }
+
+            foreach (MoonStart start in MoonPrice.Starts(route, _windowLegs, _graph.Bodies))
+            {
+                MoonDeparturePlan plan;
+                bool done = WindowStore.MoonPlan(_moonPrices, start.MoonId, start.Leg.ToId, start.Leg.Window, out plan);
+                if (plan != null)
+                {
+                    route = MoonPrice.InRows(route, start, plan);
+                }
+                _moonStates.Add(new KeyValuePair<string, string>(start.MoonId,
+                    plan != null ? "winMoonPlan" : done ? "winMoonNone" : "winMoonWait"));
+            }
             return route;
         }
 
@@ -1589,8 +1649,9 @@ namespace KerbNavigator.PathFinder
 
             WindowStore.Pump();
             double now = LaunchScan.Now;
+            _moonPrices.Pump(now, Time.realtimeSinceStartup);
             bool waiting = _windowLegs.Exists(leg => leg.Source == LegSource.Pending);
-            if (waiting || WindowStore.Version != _windowVersion
+            if (waiting || WindowStore.Version != _windowVersion || _moonPrices.Version != _moonVersion
                 || (long)System.Math.Floor(now) != _windowSecond)
             {
                 _route = WithWindows();
@@ -1644,13 +1705,9 @@ namespace KerbNavigator.PathFinder
                 }
             }
 
-            // 2026-12-16: Window Finder со спутника считает по плану отлёта, а здесь маршрут по карте - числа расходятся.
-            // Только отлёт со спутника к другой планете: маршрут Кербин → Муна → Минмус тоже начинается не там,
-            // где первый участок по окну, но спутник в нём не точка старта.
-            IBodyData start = _baseRoute != null && _graph != null ? _graph.Bodies.ById(_baseRoute.From.BodyId) : null;
-            if (start != null && start.ParentId == _windowLegs[0].FromId)
+            foreach (KeyValuePair<string, string> moon in _moonStates)
             {
-                _windowNotes.Add(Strings.T("winMoon"));
+                _windowNotes.Add(string.Format(Strings.T(moon.Value), BodyName(moon.Key)));
             }
         }
 
