@@ -35,6 +35,7 @@ namespace KerbNavigator.Checks
             CheckLanding("уход со второго круга, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 }, -3200.0, 1500.0, 250.0, 90.0, true);
             CheckAxis("стоянка под углом 3,5°, ось известна", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 }, 93.5, 0.0, true);
             CheckAxis("стоянка под углом -4° и снос на 10 м, ось известна", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 }, 86.0, 10.0, true);
+            CheckKscRunway();
             CheckAbort();
             CheckTurn();
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -338,6 +339,28 @@ namespace KerbNavigator.Checks
             Outcome seen = Fly(plane, flight, 100.0);
             True(name + ": взлетел", flight.Stage == PlaneStage.Fly && !plane.Landed);
             True(name + ": на разбеге не дальше 12 м от оси (было " + seen.OffAxis.ToString("0.0") + ")", seen.OffAxis < 12.0);
+        }
+
+        /// <summary>
+        /// Числа из журнала 2026-12-15: порог -0.0486° -74.7241°, нос 91,5°. Посадка держала 91,5° и к 1723 м от порога
+        /// ушла на 33 м вбок - там в журнале начался крен: колесо сошло с полосы.
+        /// </summary>
+        private static void CheckKscRunway()
+        {
+            double? axis = KscRunway.Heading(600000.0, -0.0486, -74.7241, 91.5);
+            True("полоса KSC: ось найдена", axis != null);
+            if (axis == null)
+            {
+                return;
+            }
+            Near("полоса KSC: курс на восток", axis.Value, 90.4, 0.1);
+            double drift = 1723.0 * Math.Tan((91.5 - axis.Value) * Math.PI / 180.0);
+            Near("полоса KSC: увод по курсу носа к 1723 м", drift, 33.0, 2.0);
+            Near("полоса KSC: с западного конца на запад не выходит, с восточного - 270",
+                KscRunway.Heading(600000.0, -0.0502, -74.4909, 268.0) ?? 0.0, 270.4, 0.1);
+            True("полоса KSC: поперёк оси - не берём", KscRunway.Heading(600000.0, -0.0486, -74.7241, 180.0) == null);
+            True("полоса KSC: другое место - не она", KscRunway.Heading(600000.0, -0.0486, -74.6, 90.0) == null);
+            True("полоса KSC: растянутый Кербин - не она", KscRunway.Heading(1600000.0, -0.0486, -74.7241, 90.0) == null);
         }
 
         private static void CheckAbort()

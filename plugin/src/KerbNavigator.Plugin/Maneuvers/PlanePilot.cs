@@ -327,6 +327,40 @@ namespace KerbNavigator.Maneuvers
                     found = new PlaneRunway(body, latitude, longitude, (at - body.position).magnitude, axis);
                 }
             }
+            // 2026-12-16: полосы KSC среди дополнительных космодромов нет, она в сооружениях космического центра. Из-за
+            // этого ось не находилась и бралась по носу.
+            PSystemSetup.SpaceCenterFacility runway = setup.GetSpaceCenterFacility("Runway");
+            if (runway != null && runway.hostBody == body && runway.spawnPoints != null)
+            {
+                foreach (PSystemSetup.SpaceCenterFacility.SpawnPoint spawn in runway.spawnPoints)
+                {
+                    if (spawn == null)
+                    {
+                        continue;
+                    }
+                    Transform transform = spawn.GetSpawnPointTransform();
+                    double latitude = spawn.latitude, longitude = spawn.longitude, altitude = spawn.altitude;
+                    if (transform != null)
+                    {
+                        body.GetLatLonAlt(transform.position, out latitude, out longitude, out altitude);
+                    }
+                    Vector3d at = transform != null ? (Vector3d)transform.position
+                        : body.GetWorldSurfacePosition(latitude, longitude, altitude);
+                    double distance = (at - here).magnitude;
+                    if (distance >= nearest)
+                    {
+                        continue;
+                    }
+                    double? axis = KscRunway.Heading(body.Radius, latitude, longitude, nose);
+                    if (axis == null)
+                    {
+                        continue;
+                    }
+                    nearest = distance;
+                    where = "Runway/" + spawn.name + ", " + distance.ToString("0", CultureInfo.InvariantCulture) + " м";
+                    found = new PlaneRunway(body, latitude, longitude, (at - body.position).magnitude, axis.Value);
+                }
+            }
             if (found == null)
             {
                 where = string.Format(CultureInfo.InvariantCulture, "{0}нос {1:0.0}°", seen.Length > 0 ? seen.ToString() : "площадок нет; ", nose);
