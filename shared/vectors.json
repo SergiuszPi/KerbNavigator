@@ -5142,7 +5142,7 @@
         "returnTrip": false
       },
       "approximate": false,
-      "stepCount": 12,
+      "stepCount": 9,
       "steps": [
         {
           "kind": "ascent",
@@ -5196,63 +5196,33 @@
         },
         {
           "kind": "ejection",
-          "edgeId": "sarnus:elliptical->tekto:intercept",
+          "edgeId": "sarnus:elliptical->eeloo:intercept",
           "body": "sarnus",
           "aerobraked": false,
           "isReturn": false,
           "isRange": false,
-          "dvReference": 360,
-          "dvMaxReference": 360
+          "dvReference": 850,
+          "dvMaxReference": 850
         },
         {
           "kind": "plane-change",
-          "edgeId": "sarnus:elliptical->tekto:intercept",
-          "body": "tekto",
-          "aerobraked": false,
-          "isReturn": false,
-          "isRange": true,
-          "dvReference": 0,
-          "dvMaxReference": 210
-        },
-        {
-          "kind": "capture",
-          "edgeId": "tekto:low->tekto:intercept",
-          "body": "tekto",
-          "aerobraked": true,
-          "isReturn": false,
-          "isRange": false,
-          "dvReference": 0,
-          "dvMaxReference": 0
-        },
-        {
-          "kind": "ejection",
-          "edgeId": "eeloo:low->tekto:low",
-          "body": "tekto",
-          "aerobraked": false,
-          "isReturn": false,
-          "isRange": false,
-          "dvReference": 367,
-          "dvMaxReference": 367
-        },
-        {
-          "kind": "plane-change",
-          "edgeId": "eeloo:low->tekto:low",
+          "edgeId": "sarnus:elliptical->eeloo:intercept",
           "body": "eeloo",
           "aerobraked": false,
           "isReturn": false,
           "isRange": true,
           "dvReference": 0,
-          "dvMaxReference": 546
+          "dvMaxReference": 120
         },
         {
           "kind": "capture",
-          "edgeId": "eeloo:low->tekto:low",
+          "edgeId": "eeloo:low->eeloo:intercept",
           "body": "eeloo",
           "aerobraked": false,
           "isReturn": false,
           "isRange": false,
-          "dvReference": 440,
-          "dvMaxReference": 440
+          "dvReference": 600,
+          "dvMaxReference": 600
         },
         {
           "kind": "descent",
@@ -5265,8 +5235,8 @@
           "dvMaxReference": 620
         }
       ],
-      "totalMinReference": 7437,
-      "totalMaxReference": 8633
+      "totalMinReference": 7720,
+      "totalMaxReference": 8280
     },
     {
       "name": "opm-polta-priax-coorbital",

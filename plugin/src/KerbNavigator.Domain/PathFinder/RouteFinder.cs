@@ -183,7 +183,7 @@ namespace KerbNavigator.Domain.PathFinder
                 {
                     legStarts.Add(steps.Count);
                 }
-                AppendSteps(steps, legPath, legEdges, opts, false);
+                AppendSteps(steps, legPath, legEdges, opts, false, graph.Bodies);
                 approximate = approximate
                               || IsApproximate(legPath, graph)
                               || HasApproximateEdge(legEdges);
@@ -195,7 +195,7 @@ namespace KerbNavigator.Domain.PathFinder
                 List<NodeId> inPath;
                 if (ShortestPath(graph, to, from, opts, out inPath, out inbound))
                 {
-                    AppendSteps(steps, inPath, inbound, opts, true);
+                    AppendSteps(steps, inPath, inbound, opts, true, graph.Bodies);
                     approximate = approximate
                                   || IsApproximate(inPath, graph)
                                   || HasApproximateEdge(inbound);
@@ -213,7 +213,7 @@ namespace KerbNavigator.Domain.PathFinder
         /// Стоимость ребра с учётом настроек - по ней Дейкстра выбирает путь.
         /// <para>
         /// Внутри системы планеты в цену входит и коррекция наклонения, по
-        /// худшему случаю (2026-10-29, отступление от сайта). Без неё Кербин →
+        /// худшему случаю (2026-10-29, на сайте так же с 2026-12-16). Без неё Кербин →
         /// Овок шёл через Текто: торможение о её атмосферу бесплатно, и путь
         /// дешевле прямого на 22 м/с, но коррекции у Текто (9,4°) до 1 500 м/с
         /// против 110 у прямого.
@@ -224,17 +224,43 @@ namespace KerbNavigator.Domain.PathFinder
         /// эталонными векторами.
         /// </para>
         /// </summary>
-        private static double EdgeCost(Edge edge, NodeId from, RouteOptions opts, string rootId)
+        private static double EdgeCost(Edge edge, NodeId from, RouteOptions opts, string rootId,
+                                       IBodySet bodies)
         {
             double cost = opts.Aerobraking && edge.AerobrakeableDown && edge.IsDownward(from)
                 ? 0.0
                 : edge.Dv;
+
+            if (CapturesByAir(edge, edge.A.Equals(from), opts, rootId, bodies))
+            {
+                cost -= edge.A.Equals(from) ? edge.Breakdown.DvAtB : edge.Breakdown.DvAtA;
+            }
 
             if (AddsPlaneChange(edge, from) && !IsInterplanetary(edge, rootId))
             {
                 cost += edge.PlaneChange;
             }
             return cost;
+        }
+
+        /// <summary>
+        /// Захват на прямом перелёте между спутниками берёт на себя атмосфера
+        /// цели: аппарат подходит к ней по гиперболе (2026-12-16). Прежде он был
+        /// платным и с галочкой: Боп → Лейт уходил крюком через вытянутую орбиту
+        /// Джула за 1 830 и выглядел дороже, чем без аэроторможения (1 416). У
+        /// ребра один флаг AerobrakeableDown на оба конца, и он закреплён
+        /// эталонными векторами, поэтому смотрим на само тело. Прямое ребро между
+        /// планетами сюда не входит: его торможение считает TransferWindows.
+        /// </summary>
+        private static bool CapturesByAir(Edge edge, bool forward, RouteOptions opts,
+                                          string rootId, IBodySet bodies)
+        {
+            if (!opts.Aerobraking || !edge.Composite || IsInterplanetary(edge, rootId) || bodies == null)
+            {
+                return false;
+            }
+            IBodyData target = bodies.ById(forward ? edge.B.BodyId : edge.A.BodyId);
+            return target != null && target.HasAtmosphere();
         }
 
         /// <summary>
@@ -266,6 +292,17 @@ namespace KerbNavigator.Domain.PathFinder
             }
             string a = edge.A.BodyId, b = edge.B.BodyId;
             return !(a == planetFrom && b == planetTo || a == planetTo && b == planetFrom);
+        }
+
+        /// <summary>Прямое ребро между спутниками, ведущее не между этими двумя.</summary>
+        private static bool IsThirdMoonEdge(Edge edge, string rootId, string moonFrom, string moonTo)
+        {
+            if (!edge.Composite || IsInterplanetary(edge, rootId))
+            {
+                return false;
+            }
+            string a = edge.A.BodyId, b = edge.B.BodyId;
+            return !(a == moonFrom && b == moonTo || a == moonTo && b == moonFrom);
         }
 
         /// <summary>Планета, в чьей системе тело: сама планета или родитель спутника.</summary>
@@ -322,6 +359,17 @@ namespace KerbNavigator.Domain.PathFinder
             string planetFrom = PlanetOf(graph.Bodies, from.BodyId, rootId);
             string planetTo = PlanetOf(graph.Bodies, to.BodyId, rootId);
 
+            // С одного спутника на другой той же планеты - без захода к третьему
+            // (2026-12-16). С бесплатным захватом у Лейта Боп → Лейт пошёл через
+            // Пол: по худшему случаю поворота плоскости на 19 м/с дешевле, по
+            // лучшему на 211 дороже, и ждать два перелёта вместо одного.
+            // Тал у OPM - спутник Вала, а не Урлума, и Польта ему не пара:
+            // смотрим на родителя, а не на планету системы.
+            IBodyData moonFrom = graph.Bodies != null ? graph.Bodies.ById(from.BodyId) : null;
+            IBodyData moonTo = graph.Bodies != null ? graph.Bodies.ById(to.BodyId) : null;
+            bool moonPair = moonFrom != null && moonTo != null && moonFrom.ParentId != null
+                            && moonFrom.ParentId != rootId && moonFrom.ParentId == moonTo.ParentId;
+
             while (unvisited.Count > 0)
             {
                 bool found = false;
@@ -349,8 +397,9 @@ namespace KerbNavigator.Domain.PathFinder
                     NodeId next = edge.OtherEnd(current);
                     if (!unvisited.Contains(next)) continue;
                     if (IsThirdPlanetEdge(edge, rootId, planetFrom, planetTo)) continue;
+                    if (moonPair && IsThirdMoonEdge(edge, rootId, from.BodyId, to.BodyId)) continue;
 
-                    double candidate = best + EdgeCost(edge, current, opts, rootId);
+                    double candidate = best + EdgeCost(edge, current, opts, rootId, graph.Bodies);
                     double known;
                     if (!dist.TryGetValue(next, out known) || candidate < known)
                     {
@@ -395,8 +444,10 @@ namespace KerbNavigator.Domain.PathFinder
 
         private static void AppendSteps(List<Step> steps, List<NodeId> path,
                                         List<Edge> edges, RouteOptions opts,
-                                        bool isReturn)
+                                        bool isReturn, IBodySet bodies)
         {
+            string rootId = bodies != null && bodies.Root != null ? bodies.Root.Id : null;
+
             for (int i = 0; i < edges.Count; i++)
             {
                 Edge edge = edges[i];
@@ -412,7 +463,9 @@ namespace KerbNavigator.Domain.PathFinder
 
                 if (edge.Composite)
                 {
-                    AppendBreakdown(steps, edge, edge.A.Equals(from), isReturn);
+                    bool forward = edge.A.Equals(from);
+                    AppendBreakdown(steps, edge, forward, isReturn,
+                        CapturesByAir(edge, forward, opts, rootId, bodies));
                     continue;
                 }
 
@@ -443,7 +496,7 @@ namespace KerbNavigator.Domain.PathFinder
         /// это отлёт, коррекция и захват в трёх разных местах.
         /// </summary>
         private static void AppendBreakdown(List<Step> steps, Edge edge,
-                                            bool forward, bool isReturn)
+                                            bool forward, bool isReturn, bool byAir)
         {
             SiblingTransfer t = edge.Breakdown;
             string source = forward ? edge.A.BodyId : edge.B.BodyId;
@@ -460,8 +513,9 @@ namespace KerbNavigator.Domain.PathFinder
                     0.0, t.PlaneChange, false, isReturn));
             }
 
+            double paid = byAir ? 0.0 : dvIn;
             steps.Add(new Step(ManeuverKind.Capture, edge.Id, target,
-                dvIn, dvIn, false, isReturn));
+                paid, paid, byAir, isReturn, byAir ? dvIn : 0.0));
         }
 
         // -------------------------------------------------------------------

@@ -97,12 +97,44 @@ export interface Route {
 // Поиск пути
 // ---------------------------------------------------------------------------
 
-/** Стоимость ребра с учётом настроек. Коррекция плоскости сюда НЕ входит. */
-function edgeCost(edge: Edge, from: NodeId, opts: RouteOptions): number {
+/**
+ * Стоимость ребра с учётом настроек. Внутри системы планеты входит и поворот
+ * плоскости по худшему случаю, как в плагине (RouteFinder.EdgeCost): без него
+ * с бесплатным захватом на прямом ребре Kerbin → Thatmo пошёл бы через Nissee
+ * (2026-12-16). Между планетами поворот не прибавляется.
+ */
+function edgeCost(graph: Graph, edge: Edge, from: NodeId, opts: RouteOptions): number {
   if (opts.aerobraking && edge.aerobrakeableDown && isDownward(edge, from)) {
     return 0;
   }
-  return edge.dv;
+  const byAir = captureByAir(graph, edge, edge.a === from, opts);
+  const cost = byAir === undefined ? edge.dv : edge.dv - byAir;
+
+  const adds = edge.planeChange && (edge.breakdown || !isDownward(edge, from));
+  const interplanetary =
+    edge.a === TRANSFER_HUB ||
+    edge.b === TRANSFER_HUB ||
+    (edge.breakdown && graph.bodyById.get(edge.body)?.parent === null);
+  return adds && !interplanetary ? cost + (edge.planeChange ?? 0) : cost;
+}
+
+/**
+ * Захват на прямом перелёте между спутниками берёт на себя атмосфера цели
+ * (2026-12-16, так же в плагине: RouteFinder.CapturesByAir). Возвращает цену
+ * захвата, которую снимает атмосфера, или undefined, если платит двигатель.
+ * Прямое ребро между планетами сюда не входит.
+ */
+function captureByAir(
+  graph: Graph,
+  edge: Edge,
+  forward: boolean,
+  opts: RouteOptions,
+): number | undefined {
+  if (!opts.aerobraking || !edge.breakdown) return undefined;
+  if (graph.bodyById.get(edge.body)?.parent === null) return undefined;
+  const target = parseNode(forward ? edge.b : edge.a)?.body;
+  if (!target || !graph.bodyById.get(target)?.atmosphere) return undefined;
+  return edge.breakdown(forward).find((s) => s.kind === 'capture')?.dv;
 }
 
 /** Планета, в чьей системе тело: сама планета или родитель спутника. */
@@ -147,6 +179,24 @@ function shortestPath(
     return !((a === planetFrom && b === planetTo) || (a === planetTo && b === planetFrom));
   };
 
+  // С одного спутника на другой той же планеты - без захода к третьему
+  // (2026-12-16, так же в плагине: RouteFinder.ShortestPath). Bop → Laythe шёл
+  // через Pol ради 19 м/с в худшем случае и двух перелётов вместо одного.
+  const bodyFrom = parseNode(from)?.body;
+  const bodyTo = parseNode(to)?.body;
+  // Tal - спутник Wal, а не Urlum: смотрим на родителя, а не на планету системы.
+  const parentOf = (id: BodyId | undefined) =>
+    id !== undefined ? graph.bodyById.get(id)?.parent : undefined;
+  const parent = parentOf(bodyFrom);
+  const moonPair =
+    !!parent && parent === parentOf(bodyTo) && graph.bodyById.get(parent)?.parent !== null;
+  const thirdMoon = (edge: Edge): boolean => {
+    if (!moonPair || !edge.breakdown || graph.bodyById.get(edge.body)?.parent === null) return false;
+    const a = parseNode(edge.a)?.body;
+    const b = parseNode(edge.b)?.body;
+    return !((a === bodyFrom && b === bodyTo) || (a === bodyTo && b === bodyFrom));
+  };
+
   while (unvisited.size > 0) {
     let current: NodeId | null = null;
     let best = Infinity;
@@ -165,8 +215,8 @@ function shortestPath(
     for (const edge of graph.adjacency.get(current) ?? []) {
       const next = otherEnd(edge, current);
       if (!unvisited.has(next)) continue;
-      if (thirdPlanet(edge)) continue;
-      const candidate = best + edgeCost(edge, current, opts);
+      if (thirdPlanet(edge) || thirdMoon(edge)) continue;
+      const candidate = best + edgeCost(graph, edge, current, opts);
       if (candidate < (dist.get(next) ?? Infinity)) {
         dist.set(next, candidate);
         prev.set(next, { node: current, edge });
@@ -221,16 +271,19 @@ function toSteps(
     // Составное ребро разворачивается в свои манёвры: прямой перелёт между
     // спутниками - это отлёт, коррекция и захват в трёх разных местах.
     if (edge.breakdown) {
+      const byAir = captureByAir(graph, edge, edge.a === from, opts);
       for (const sub of edge.breakdown(edge.a === from)) {
+        const braked = sub.kind === 'capture' && byAir !== undefined;
         steps.push({
           kind: sub.kind,
           edgeId: edge.id,
           from: sub.from,
           to: sub.to,
           body: sub.at,
-          dv: sub.dv,
-          dvMax: sub.dvMax ?? sub.dv,
-          aerobraked: false,
+          dv: braked ? 0 : sub.dv,
+          dvMax: braked ? 0 : (sub.dvMax ?? sub.dv),
+          dvBeforeAerobraking: braked ? sub.dv : undefined,
+          aerobraked: braked,
           isReturn,
         });
       }

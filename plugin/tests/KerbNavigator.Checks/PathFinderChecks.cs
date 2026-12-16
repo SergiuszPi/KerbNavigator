@@ -52,6 +52,7 @@ namespace KerbNavigator.Checks
             CheckGraphs(vectors);
             CheckRoutes(vectors);
             CheckPlaneChangeChoice();
+            CheckSiblingAerobraking(vectors);
             CheckWindows(vectors);
             CheckMoonList(vectors);
             CheckDirectEdge(vectors);
@@ -361,20 +362,7 @@ namespace KerbNavigator.Checks
                     continue;
                 }
 
-                var siteSteps = (JArray)expected["steps"];
-                JArray ours;
-                if (SiteDeviations.TryGetValue(name, out ours))
-                {
-                    if (JToken.DeepEquals(Normalised(siteSteps), ours))
-                    {
-                        Fail(name + ": сайт выбирает так же - отступление убрать");
-                    }
-                    CompareSteps(name + " (отступление от сайта)", route, ours);
-                }
-                else
-                {
-                    CompareSteps(name, route, siteSteps);
-                }
+                CompareSteps(name, route, (JArray)expected["steps"]);
 
                 if (route.Approximate != expected["approximate"].Value<bool>())
                 {
@@ -382,61 +370,6 @@ namespace KerbNavigator.Checks
                         name, expected["approximate"], route.Approximate));
                 }
             }
-        }
-
-        /// <summary>
-        /// Случаи, где плагин осознанно выбирает путь иначе, чем сайт: векторы
-        /// обновляются только в репозитории KerbPathFinder. Шаги - строками
-        /// «вид ребро тело [aero] [range]».
-        /// </summary>
-        private static readonly Dictionary<string, JArray> SiteDeviations = new Dictionary<string, JArray>
-        {
-            // 2026-10-29: внутри системы планеты коррекция наклонения входит в
-            // выбор пути. Сайт ведёт к Илу через Текто - без коррекции на
-            // 283 м/с дешевле, - плагин напрямую: у Текто коррекции до 210 + 546
-            // против 120. Смысл случая - путь через систему Сарнуса - тот же.
-            {
-                "opm-kerbin-eeloo", Steps(
-                    "ascent kerbin:surface->kerbin:low kerbin",
-                    "ejection kerbin:low->kerbin:elliptical kerbin",
-                    "transfer system:transfer->sarnus:intercept sarnus",
-                    "plane-change system:transfer->sarnus:intercept sarnus range",
-                    "capture sarnus:elliptical->sarnus:intercept sarnus aero",
-                    "ejection sarnus:elliptical->eeloo:intercept sarnus",
-                    "plane-change sarnus:elliptical->eeloo:intercept eeloo range",
-                    "capture eeloo:low->eeloo:intercept eeloo",
-                    "descent eeloo:surface->eeloo:low eeloo")
-            },
-        };
-
-        private static JArray Steps(params string[] lines)
-        {
-            var steps = new JArray();
-            foreach (string line in lines)
-            {
-                string[] p = line.Split(' ');
-                steps.Add(new JObject
-                {
-                    { "kind", p[0] }, { "edgeId", p[1] }, { "body", p[2] },
-                    { "aerobraked", p.Contains("aero") }, { "isReturn", false }, { "isRange", p.Contains("range") },
-                });
-            }
-            return steps;
-        }
-
-        /// <summary>Шаги векторов только с теми полями, что сверяет <see cref="CompareSteps"/>.</summary>
-        private static JArray Normalised(JArray steps)
-        {
-            var result = new JArray();
-            foreach (JToken s in steps)
-            {
-                result.Add(new JObject
-                {
-                    { "kind", s["kind"] }, { "edgeId", s["edgeId"] }, { "body", s["body"] },
-                    { "aerobraked", s["aerobraked"] }, { "isReturn", s["isReturn"] }, { "isRange", s["isRange"] },
-                });
-            }
-            return result;
         }
 
         private static void CompareSteps(string name, Route route, JArray expected)
@@ -521,6 +454,70 @@ namespace KerbNavigator.Checks
             }
             kind = ManeuverKind.Transfer;
             return false;
+        }
+
+        /// <summary>
+        /// Прямой перелёт между спутниками тормозит атмосферой цели (2026-12-16).
+        /// Прежде захват на нём был платным и с галочкой: Боп → Лейт уходил
+        /// крюком через вытянутую орбиту Джула за 1 830 и выглядел дороже, чем
+        /// без аэроторможения (1 416). Пол → Лейт - тот же случай; числа стоковой
+        /// оснастки: по 742 на каждом конце, наклонение до 315.
+        /// </summary>
+        private static void CheckSiblingAerobraking(JObject vectors)
+        {
+            Console.WriteLine("Аэроторможение на прямом перелёте между спутниками:");
+            var aero = new RouteOptions { Aerobraking = true, ReturnTrip = false };
+            var plain = new RouteOptions { Aerobraking = false, ReturnTrip = false };
+
+            foreach (string pack in new[] { "stock", "opm" })
+            {
+                var bodies = new FixtureBodySet((JArray)vectors["bodies"][pack], "kerbin");
+                Graph graph = GraphBuilder.Build(bodies,
+                    new FixtureDeltaVSource((JArray)vectors["graphs"][pack]["edges"]));
+
+                if (pack == "stock")
+                {
+                    ExpectSteps("Боп → Лейт: прямо, без захода на Пол",
+                        RouteFinder.Find(graph, ParseNode("bop:low"), ParseNode("laythe:low"), aero),
+                        "Ejection bop 708", "PlaneChange laythe 0-1081", "Capture laythe aero 708");
+                    ExpectSteps("Пол → Лейт: прямо, захват атмосферой",
+                        RouteFinder.Find(graph, ParseNode("pol:low"), ParseNode("laythe:low"), aero),
+                        "Ejection pol 742", "PlaneChange laythe 0-315", "Capture laythe aero 742");
+                    ExpectSteps("Пол → Лейт без галочки: захват двигателем",
+                        RouteFinder.Find(graph, ParseNode("pol:low"), ParseNode("laythe:low"), plain),
+                        "Ejection pol 742", "PlaneChange laythe 0-315", "Capture laythe 742");
+                    ExpectSteps("Лейт → Пол: воздуха у цели нет, захват двигателем",
+                        RouteFinder.Find(graph, ParseNode("laythe:low"), ParseNode("pol:low"), aero),
+                        "Ejection laythe 742", "PlaneChange pol 0-315", "Capture pol 742");
+                }
+
+                if (pack == "opm")
+                {
+                    // Тал - спутник Вала, а не Урлума: прямой перелёт Польта → Вал
+                    // ему не «третий спутник».
+                    Expect("Польта → Тал: через Вал прямым перелётом, м/с",
+                        RouteFinder.Find(graph, ParseNode("polta:low"), ParseNode("tal:low"), aero).TotalMax, 1583.0);
+                }
+
+                var dearer = new List<string>();
+                List<NodeId> lows = graph.Nodes.Where(n => n.Kind == NodeKind.Low).ToList();
+                foreach (NodeId from in lows)
+                {
+                    foreach (NodeId to in lows)
+                    {
+                        if (from.Equals(to)) continue;
+                        Route with = RouteFinder.Find(graph, from, to, aero);
+                        Route without = RouteFinder.Find(graph, from, to, plain);
+                        if (with != null && without != null && with.TotalMin > without.TotalMin + 0.5)
+                        {
+                            dearer.Add(from.BodyId + " → " + to.BodyId);
+                        }
+                    }
+                }
+
+                if (dearer.Count == 0) Pass(pack + ": с аэроторможением ни одна пара не дороже, чем без него");
+                else Fail(pack + ": с аэроторможением дороже " + string.Join(", ", dearer.ToArray()));
+            }
         }
 
         /// <summary>
