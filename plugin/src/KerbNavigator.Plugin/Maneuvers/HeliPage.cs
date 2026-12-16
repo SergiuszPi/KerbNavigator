@@ -247,7 +247,7 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
-        private static void Mark(WindowStyles styles, Camera camera, CelestialBody body, Vector3d eye, RoverPoint point,
+        internal static void Mark(WindowStyles styles, Camera camera, CelestialBody body, Vector3d eye, RoverPoint point,
             int number)
         {
             Vector3d world = body.GetWorldSurfacePosition(point.Latitude, point.Longitude,

@@ -56,6 +56,9 @@ namespace KerbNavigator.Domain.Maneuvers
         /// высота над уровнем порога, м.
         /// </summary>
         public double RunwayAlong, RunwayAcross, RunwayHeight;
+
+        /// <summary>Где самолёт и радиус тела, м (для полёта по точкам).</summary>
+        public double Latitude, Longitude, BodyRadius;
     }
 
     /// <summary>Что отдать игре: входы -1…1 («+» - крен вправо, нос вверх, нос вправо), газ 0…1.</summary>
@@ -191,12 +194,14 @@ namespace KerbNavigator.Domain.Maneuvers
 
         public double WantBank { get; private set; }
 
-        /// <summary>Новые цели, можно на ходу.</summary>
+        /// <summary>Новые цели, можно на ходу; маршрут этим отменяется.</summary>
         public void Set(double altitude, double heading, double speed)
         {
             TargetAltitude = altitude;
             TargetHeading = ((heading % 360.0) + 360.0) % 360.0;
             TargetSpeed = speed;
+            _route.Clear();
+            Circling = false;
         }
 
         /// <summary>Осью правит пилот: накопленную балансировку по ней забыть.</summary>
@@ -306,6 +311,10 @@ namespace KerbNavigator.Domain.Maneuvers
             }
             climb = Slew(climb, s, dt, ClimbSlew);
 
+            if (course == null && Routing && s.Radar >= SafeHeight)
+            {
+                TargetHeading = (RouteCourse(s) + 720.0) % 360.0;
+            }
             double heading = course ?? (s.Radar < SafeHeight && !double.IsNaN(_runway) ? _runway : TargetHeading);
             if (s.Radar >= SafeHeight)
             {

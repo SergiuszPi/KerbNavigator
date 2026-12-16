@@ -46,6 +46,18 @@ namespace KerbNavigator.Maneuvers
         private string _status;
         private string _settings;
 
+        // 2026-12-16: полёт по точкам, устроен как маршрут вертолёта: щелчки по земле, карта или координаты.
+        private readonly GroundPicker _groundRoute = new GroundPicker("самолёт: точки", true);
+        private readonly SurfacePicker _picker = new SurfacePicker("самолёт");
+        private readonly List<RoverPoint> _route = new List<RoverPoint>();
+        private readonly List<string> _routeLines = new List<string>();
+        private readonly RouteShelf _shelf = new RouteShelf();
+        private string _latitude = string.Empty;
+        private string _longitude = string.Empty;
+        private bool _pendingGround, _pendingMap, _pendingAdd, _pendingClear, _pendingFly, _canMap;
+        private int _pendingRemove = -1;
+        private int _dropped;
+
         public PlanePage(Action collapse)
         {
             _collapse = collapse;
@@ -119,6 +131,13 @@ namespace KerbNavigator.Maneuvers
             _status = _pilot.Stage == PlaneStage.Roll
                 ? string.Format(CultureInfo.InvariantCulture, T("planeRolling"), _pilot.Speed)
                 : string.Format(CultureInfo.InvariantCulture, T("planeStatus"), _pilot.Altitude, _pilot.Heading, _pilot.Speed);
+            if (_pilot.Routing && _pilot.Stage != PlaneStage.Roll)
+            {
+                _status = _pilot.Circling
+                    ? string.Format(CultureInfo.InvariantCulture, T("planeCircling"), _pilot.Altitude, _pilot.Speed)
+                    : string.Format(CultureInfo.InvariantCulture, T("planeRouteStatus"), RoverPage.Distance(_pilot.PointAway),
+                        _pilot.Altitude, _pilot.Speed);
+            }
         }
 
         public void OnSceneChange()
@@ -129,6 +148,10 @@ namespace KerbNavigator.Maneuvers
             _holdKey = null;
             _message = null;
             _ground.Reset();
+            _groundRoute.Reset();
+            _picker.Reset();
+            _pendingGround = _pendingMap = _pendingAdd = _pendingClear = _pendingFly = false;
+            _pendingRemove = -1;
             _marks.Clear();
             _markPoints.Clear();
             _runway = null;
@@ -139,12 +162,17 @@ namespace KerbNavigator.Maneuvers
         public void Pick(bool shown, bool overWindow)
         {
             _ground.Step(shown, overWindow);
+            _groundRoute.Step(shown, overWindow);
+            _picker.Step(shown, overWindow);
         }
 
         /// <summary>Поверх вида полёта: крестики у меток полосы и подсказка у курсора. Только читает.</summary>
         public void DrawOverlay(WindowStyles styles, float tipWidth)
         {
             _ground.DrawOverlay(styles, tipWidth, _markPoints);
+            _groundRoute.DrawOverlay(styles, tipWidth, _route);
+            _picker.DrawTip(styles, tipWidth);
+            DrawMapMarks(styles);
         }
 
         /// <summary>Что щёлкнули по земле: две метки - полоса; третий щелчок начинает полосу заново.</summary>
@@ -203,7 +231,12 @@ namespace KerbNavigator.Maneuvers
                 }
                 _ground.Toggle();
             }
+            if (_ground.Active && _groundRoute.Active)
+            {
+                _groundRoute.Toggle();
+            }
             TakeMarks();
+            UpdateRoute(busy, here);
             if (_pendingLand)
             {
                 _pendingLand = false;
@@ -230,6 +263,265 @@ namespace KerbNavigator.Maneuvers
             PlaneRunway home = _pilot.Home;
             Vessel vessel = FlightGlobals.ActiveVessel;
             return home != null && vessel != null && home.Body == vessel.mainBody ? home : null;
+        }
+
+        /// <summary>Точки: пройденные, щелчки, поля и «Лететь по точкам».</summary>
+        private void UpdateRoute(string busy, Vessel vessel)
+        {
+            if (vessel != null && vessel.mainBody != null && !_pilot.Running
+                && _shelf.Switch(vessel.mainBody.bodyName, _route, ref _latitude, ref _longitude))
+            {
+                _message = null;
+            }
+            for (; _dropped < _pilot.Passed; _dropped++)
+            {
+                if (_route.Count > 0)
+                {
+                    _route.RemoveAt(0);
+                }
+            }
+            _canMap = SurfacePicker.CanPick;
+            if (_pendingGround)
+            {
+                _pendingGround = false;
+                if (!_groundRoute.Active && _ground.Active)
+                {
+                    _pendingPick = true;
+                }
+                _groundRoute.Toggle();
+            }
+            if (_pendingMap)
+            {
+                _pendingMap = false;
+                _picker.Toggle();
+            }
+            SurfaceHit? picked = _picker.Take();
+            if (picked.HasValue)
+            {
+                _latitude = ManeuversTab.Number(picked.Value.Latitude, "0.0000");
+                _longitude = ManeuversTab.Number(picked.Value.Longitude, "0.0000");
+            }
+            string pickMessage = _picker.TakeMessage();
+            if (pickMessage != null)
+            {
+                _message = pickMessage;
+            }
+
+            List<SurfaceHit> clicked = _groundRoute.Take();
+            if (clicked != null)
+            {
+                foreach (SurfaceHit hit in clicked)
+                {
+                    AddPoint(new RoverPoint(hit.Latitude, hit.Longitude));
+                }
+                _message = null;
+            }
+            if (_pendingAdd)
+            {
+                _pendingAdd = false;
+                RoverPoint point;
+                if (ParsePoint(out point))
+                {
+                    AddPoint(point);
+                    _latitude = _longitude = string.Empty;
+                    _message = null;
+                }
+                else
+                {
+                    _message = "rvrBadPoint";
+                }
+            }
+            if (_pendingRemove >= 0)
+            {
+                if (_pendingRemove < _route.Count)
+                {
+                    _route.RemoveAt(_pendingRemove);
+                    SendRoute();
+                }
+                _pendingRemove = -1;
+            }
+            if (_pendingClear)
+            {
+                _pendingClear = false;
+                _route.Clear();
+                SendRoute();
+            }
+            if (_pendingFly)
+            {
+                _pendingFly = false;
+                FlyRoute(busy);
+            }
+            Lines(vessel);
+        }
+
+        private void AddPoint(RoverPoint point)
+        {
+            // Кружим над последней: она своё отслужила, лететь к новой, а не возвращаться к старой.
+            if (_pilot.Circling && _route.Count == 1)
+            {
+                _route.Clear();
+            }
+            _route.Add(point);
+            SendRoute();
+        }
+
+        private void SendRoute()
+        {
+            _pilot.SetRoute(_route);
+            _dropped = 0;
+        }
+
+        private void FlyRoute(string busy)
+        {
+            double? altitude, speed;
+            if (busy != null)
+            {
+                _message = busy;
+                return;
+            }
+            var route = new List<RoverPoint>(_route);
+            if (!string.IsNullOrEmpty(_latitude) || !string.IsNullOrEmpty(_longitude))
+            {
+                RoverPoint point;
+                if (!ParsePoint(out point))
+                {
+                    _message = "rvrBadPoint";
+                    return;
+                }
+                route.Add(point);
+            }
+            if (route.Count == 0)
+            {
+                _message = "rvrNoPoint";
+            }
+            else if (!Field(_altitude, LowestAltitude, HighestAltitude, out altitude)
+                || !Field(_speed, LowestSpeed, HighestSpeed, out speed))
+            {
+                _message = "planeBadValue";
+            }
+            else
+            {
+                _message = _pilot.FlyRoute(altitude, speed, route);
+                if (_message == null)
+                {
+                    _route.Clear();
+                    _route.AddRange(route);
+                    _latitude = _longitude = string.Empty;
+                    _dropped = 0;
+                    _holdKey = null;
+                }
+            }
+        }
+
+        private bool ParsePoint(out RoverPoint point)
+        {
+            point = new RoverPoint();
+            double latitude, longitude;
+            if (!ManeuversTab.Parse(_latitude, out latitude) || Math.Abs(latitude) > 90.0
+                || !ManeuversTab.Parse(_longitude, out longitude) || longitude < -180.0 || longitude > 360.0)
+            {
+                return false;
+            }
+            point = new RoverPoint(latitude, longitude);
+            return true;
+        }
+
+        /// <summary>Строки списка: номер, координаты и сколько до точки от предыдущей, первой - от самолёта.</summary>
+        private void Lines(Vessel vessel)
+        {
+            _routeLines.Clear();
+            if (vessel == null || vessel.mainBody == null)
+            {
+                return;
+            }
+            double latitude = vessel.latitude, longitude = vessel.longitude;
+            for (int i = 0; i < _route.Count; i++)
+            {
+                RoverPoint point = _route[i];
+                double leg = RoverMath.Distance(latitude, longitude, point.Latitude, point.Longitude, vessel.mainBody.Radius);
+                _routeLines.Add(string.Format(T("rvrRouteLine"), i + 1, ManeuversTab.Number(point.Latitude, "0.000"),
+                    ManeuversTab.Number(point.Longitude, "0.000"), RoverPage.Distance(leg)));
+                latitude = point.Latitude;
+                longitude = point.Longitude;
+            }
+        }
+
+        private void DrawRoute(float width, WindowStyles styles)
+        {
+            styles.DrawSeparator();
+            _latitude = ManeuversTab.DrawField(styles, "planeLatitude", T("lndLatitude"), _latitude, "°", width);
+            _longitude = ManeuversTab.DrawField(styles, "planeLongitude", T("lndLongitude"), _longitude, "°", width);
+            bool was = GUI.enabled;
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUI.enabled = was && (_canMap || _picker.Active);
+            if (GUILayout.Button(_picker.Active ? T("rvrPickCancel") : T("rvrFromMap"), styles.Button))
+            {
+                _pendingMap = true;
+            }
+            GUI.enabled = was && (_canGround || _groundRoute.Active);
+            if (GUILayout.Button(_groundRoute.Active ? T("rvrGroundDone") : T("rvrFromGround"), styles.Button))
+            {
+                _pendingGround = true;
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUI.enabled = was && (!string.IsNullOrEmpty(_latitude) || !string.IsNullOrEmpty(_longitude));
+            if (GUILayout.Button(T("rvrAddPoint"), styles.Button))
+            {
+                _pendingAdd = true;
+            }
+            GUI.enabled = was && (_routeLines.Count > 0 || !string.IsNullOrEmpty(_latitude));
+            if (GUILayout.Button(T("planeRouteFly"), styles.Button))
+            {
+                _pendingFly = true;
+            }
+            GUI.enabled = was;
+            if (_routeLines.Count > 0 && GUILayout.Button(T("rvrClear"), styles.Button))
+            {
+                _pendingClear = true;
+            }
+            GUILayout.EndHorizontal();
+
+            if (_routeLines.Count > 0)
+            {
+                GUILayout.Label(T("rvrRoute"), styles.MutedLabel, GUILayout.Width(width));
+                for (int i = 0; i < _routeLines.Count; i++)
+                {
+                    GUILayout.BeginHorizontal(GUILayout.Width(width));
+                    GUILayout.Label(_routeLines[i], styles.MutedLabel);
+                    GUILayout.FlexibleSpace();
+                    if (GUILayout.Button("×", styles.Button))
+                    {
+                        _pendingRemove = i;
+                    }
+                    GUILayout.EndHorizontal();
+                }
+            }
+            if (_pilot.Routing && _pilot.HighGround != null)
+            {
+                GUILayout.Label(string.Format(CultureInfo.InvariantCulture, T("planeHighGround"), _pilot.HighGround.Value),
+                    styles.MutedLabel, GUILayout.Width(width));
+            }
+        }
+
+        /// <summary>Крестики с номерами у точек маршрута на карте.</summary>
+        private void DrawMapMarks(WindowStyles styles)
+        {
+            if (Event.current.type != EventType.Repaint || !MapView.MapIsEnabled)
+            {
+                return;
+            }
+            Camera camera = PlanetariumCamera.Camera;
+            CelestialBody body = FlightGlobals.ActiveVessel != null ? FlightGlobals.ActiveVessel.mainBody : null;
+            if (camera == null || body == null)
+            {
+                return;
+            }
+            Vector3d eye = ScaledSpace.ScaledToLocalSpace(camera.transform.position) - body.position;
+            for (int i = 0; i < _route.Count; i++)
+            {
+                HeliPage.Mark(styles, camera, body, eye, _route[i], i + 1);
+            }
         }
 
         private void ApplyLanding(string busy)
@@ -340,6 +632,7 @@ namespace KerbNavigator.Maneuvers
             ManeuversTab.DrawClose(styles, host);
             GUILayout.EndHorizontal();
 
+            DrawRoute(width, styles);
             DrawLanding(width, styles, unit);
 
             if (_message != null)

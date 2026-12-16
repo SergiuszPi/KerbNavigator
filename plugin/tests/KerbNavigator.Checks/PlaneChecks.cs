@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using KerbNavigator.Domain.Maneuvers;
 
 namespace KerbNavigator.Checks
@@ -36,6 +37,9 @@ namespace KerbNavigator.Checks
             CheckAxis("стоянка под углом 3,5°, ось известна", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 }, 93.5, 0.0, true);
             CheckAxis("стоянка под углом -4° и снос на 10 м, ось известна", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 }, 86.0, 10.0, true);
             CheckKscRunway();
+            CheckRoute("по точкам, лёгкий", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 });
+            CheckRoute("по точкам, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 });
+            CheckGround();
             CheckAbort();
             CheckTurn();
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -373,6 +377,85 @@ namespace KerbNavigator.Checks
             True("полоса KSC: поперёк оси - не берём", KscRunway.Heading(600000.0, -0.0486, -74.7241, 180.0) == null);
             True("полоса KSC: другое место - не она", KscRunway.Heading(600000.0, -0.0486, -74.6, 90.0) == null);
             True("полоса KSC: растянутый Кербин - не она", KscRunway.Heading(1600000.0, -0.0486, -74.7241, 90.0) == null);
+        }
+
+        /// <summary>
+        /// Полёт по точкам (2026-12-16): поворот на 90° с опережением, точка позади и совсем близко (внутри круга
+        /// разворота), круг над последней.
+        /// </summary>
+        private static void CheckRoute(string name, Plane plane)
+        {
+            const double radius = 600000.0;
+            double metre = 180.0 / (Math.PI * radius);
+            plane.Landed = false;
+            plane.Altitude = 1000.0;
+            plane.Speed = 150.0;
+            plane.Heading = 90.0;
+            plane.Attack = 1.8;
+            plane.Spool = 0.5;
+            // Точки в метрах (восток, север): прямо, налево на север, назад под боком и далеко на запад.
+            double[,] at = { { 15000, 0 }, { 15000, 15000 }, { 14000, 13000 }, { -5000, 13000 } };
+            var route = new List<RoverPoint>();
+            for (int i = 0; i < at.GetLength(0); i++)
+            {
+                route.Add(new RoverPoint(at[i, 1] * metre, at[i, 0] * metre));
+            }
+            PlaneFlight flight = PlaneFlight.Hold(1000.0, 90.0, 150.0, 0.5);
+            flight.Fly(route);
+            var closest = new double[route.Count];
+            for (int i = 0; i < closest.Length; i++)
+            {
+                closest[i] = double.MaxValue;
+            }
+            double circled = 0.0, near = double.MaxValue, far = 0.0;
+            for (double t = 0.0; t < 900.0; t += Step)
+            {
+                PlaneState state = plane.State();
+                state.Latitude = plane.North * metre;
+                state.Longitude = plane.East * metre;
+                state.BodyRadius = radius;
+                plane.Move(flight.Step(state, Step), Step);
+                for (int i = 0; i < closest.Length; i++)
+                {
+                    double east = plane.East - at[i, 0], north = plane.North - at[i, 1];
+                    closest[i] = Math.Min(closest[i], Math.Sqrt(east * east + north * north));
+                }
+                if (flight.Circling)
+                {
+                    circled += Step;
+                    if (circled > 100.0)
+                    {
+                        double east = plane.East - at[3, 0], north = plane.North - at[3, 1];
+                        double away = Math.Sqrt(east * east + north * north);
+                        near = Math.Min(near, away);
+                        far = Math.Max(far, away);
+                    }
+                }
+            }
+            double turnRadius = PlaneFlight.TurnRadius(150.0, G);
+            True(name + ": прошли три точки (было " + flight.Passed + ")", flight.Passed == 3);
+            for (int i = 0; i < closest.Length; i++)
+            {
+                True(name + ": мимо точки " + (i + 1) + " не дальше радиуса разворота (было " + closest[i].ToString("0") + ")",
+                    closest[i] < turnRadius * (i == 3 ? 1.6 : 1.0));
+            }
+            True(name + ": кружит над последней " + circled.ToString("0") + " с", circled > 200.0);
+            True(name + ": круг от " + near.ToString("0") + " до " + far.ToString("0") + " м при радиусе "
+                + turnRadius.ToString("0"), near > 0.7 * turnRadius && far < 2.2 * turnRadius);
+            Near(name + ": высота на маршруте", plane.Altitude, 1000.0, 30.0);
+            flight.Set(1000.0, 90.0, 150.0);
+            True(name + ": «Удерживать» отменяет маршрут", !flight.Routing);
+        }
+
+        /// <summary>Рельеф под маршрутом: гора на втором отрезке должна найтись.</summary>
+        private static void CheckGround()
+        {
+            const double radius = 600000.0;
+            double metre = 180.0 / (Math.PI * radius);
+            var route = new List<RoverPoint> { new RoverPoint(0.0, 10000 * metre), new RoverPoint(10000 * metre, 10000 * metre) };
+            double highest = PlaneRoute.Highest(0.0, 0.0, route, radius,
+                (latitude, longitude) => latitude > 4000 * metre && latitude < 6000 * metre ? 1800.0 : 70.0);
+            Near("гора под маршрутом найдена", highest, 1800.0, 1.0);
         }
 
         private static void CheckAbort()

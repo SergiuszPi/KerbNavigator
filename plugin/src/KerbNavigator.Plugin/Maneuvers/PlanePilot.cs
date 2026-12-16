@@ -31,6 +31,7 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>Идёт набор после взлёта: «Удерживать» тогда прерывает его и фиксирует текущую высоту (2026-12-15, просьба автора).</summary>
         private bool _takeoff;
+        private int _passed;
 
         /// <summary>Дальше этого от порога, лицом от него, на взлёт может не хватить полосы, м.</summary>
         private const double RunwayLeft = 1500.0;
@@ -140,6 +141,102 @@ namespace KerbNavigator.Maneuvers
                 altitude, _flight.TargetHeading, speed, jets.Count, vessel.totalMass, Describe(jets)));
             return null;
         }
+
+        /// <summary>
+        /// «Лететь по точкам» (2026-12-16): с земли сначала взлёт, в воздухе - сразу. Высота и скорость - из полей, пустые -
+        /// «как сейчас». Ключ строки, почему нельзя, или <c>null</c>.
+        /// </summary>
+        public string FlyRoute(double? altitude, double? speed, IList<RoverPoint> route)
+        {
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            string refusal;
+            if (vessel != null && vessel.Landed && _flight == null)
+            {
+                refusal = altitude == null || speed == null ? "planeBadValue" : TakeOff(altitude.Value, null, speed.Value);
+            }
+            else
+            {
+                if (_flight != null && _flight.Stage == PlaneStage.Fly)
+                {
+                    // Не через Hold: в наборе после взлёта он фиксирует нынешнюю высоту, а маршруту нужна заданная.
+                    _takeoff = false;
+                    _flight.Set(altitude ?? _flight.TargetAltitude, _flight.TargetHeading, speed ?? _flight.TargetSpeed);
+                    refusal = null;
+                }
+                else
+                {
+                    refusal = Hold(altitude, null, speed);
+                }
+            }
+            if (refusal != null)
+            {
+                return refusal;
+            }
+            _flight.Fly(route);
+            _passed = 0;
+            Log(string.Format(CultureInfo.InvariantCulture, "по точкам: {0}, высота {1:0} м, скорость {2:0} м/с", route.Count,
+                _flight.TargetAltitude, _flight.TargetSpeed));
+            CheckGround(vessel, route);
+            return null;
+        }
+
+        /// <summary>Список точек поправили на ходу.</summary>
+        public void SetRoute(IList<RoverPoint> route)
+        {
+            if (!Routing)
+            {
+                return;
+            }
+            _flight.Fly(route);
+            _passed = 0;
+            Log("по точкам: список изменён, точек " + route.Count);
+            if (route.Count > 0)
+            {
+                CheckGround(_vessel, route);
+            }
+        }
+
+        private void CheckGround(Vessel vessel, IList<RoverPoint> route)
+        {
+            CelestialBody body = vessel.mainBody;
+            HighGround = null;
+            if (body.pqsController == null)
+            {
+                return;
+            }
+            double highest = PlaneRoute.Highest(vessel.latitude, vessel.longitude, route, body.Radius,
+                (latitude, longitude) => body.TerrainAltitude(latitude, longitude, !body.ocean));
+            if (highest + PlaneRoute.Clearance > _flight.TargetAltitude)
+            {
+                HighGround = highest;
+                Log(string.Format(CultureInfo.InvariantCulture, "по точкам: рельеф под маршрутом до {0:0} м, высота {1:0} м",
+                    highest, _flight.TargetAltitude));
+            }
+        }
+
+        public bool Routing
+        {
+            get { return _flight != null && _flight.Stage != PlaneStage.Land && _flight.Routing; }
+        }
+
+        public bool Circling
+        {
+            get { return Routing && _flight.Circling; }
+        }
+
+        /// <summary>Пройдено точек с тех пор, как маршрут отдан автопилоту.</summary>
+        public int Passed
+        {
+            get { return Routing ? _flight.Passed : 0; }
+        }
+
+        public double PointAway
+        {
+            get { return Routing ? _flight.PointAway : 0.0; }
+        }
+
+        /// <summary>Высота рельефа под маршрутом, если она ближе запаса к высоте полёта; иначе <c>null</c>.</summary>
+        public double? HighGround { get; private set; }
 
         /// <summary>Держать в воздухе или назначить новые цели на ходу; пустое - как сейчас.</summary>
         public string Hold(double? altitude, double? heading, double? speed)
@@ -514,6 +611,11 @@ namespace KerbNavigator.Maneuvers
                 Above = height;
             }
             PlaneCommand command = _flight.Step(plane, TimeWarp.fixedDeltaTime);
+            if (Routing && _flight.Passed != _passed)
+            {
+                _passed = _flight.Passed;
+                Log("по точкам: пройдено " + _passed);
+            }
             if (_flight.Stage == PlaneStage.Aborted)
             {
                 state.mainThrottle = 0f;
@@ -651,6 +753,9 @@ namespace KerbNavigator.Maneuvers
                 YawAccel = inertia.z > 0f ? torque.Z / inertia.z : 0.0,
                 Landed = vessel.Landed,
                 Gravity = vessel.graviticAcceleration.magnitude,
+                Latitude = vessel.latitude,
+                Longitude = vessel.longitude,
+                BodyRadius = vessel.mainBody.Radius,
             };
             // Стоя на месте скорости нет, и углы от неё - шум.
             if (speed > 1.0)
