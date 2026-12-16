@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Reflection;
 using CommNet;
 using KerbNavigator.Domain.Launch;
 using KerbNavigator.Domain.Maneuvers;
@@ -189,7 +188,6 @@ namespace KerbNavigator.Maneuvers
             _holding = false;
             _logAt = double.NegativeInfinity;
             Outcome = null;
-            _watchRecovery = true;
             _face = 0f;
             vessel.OnFlyByWire += Drive;
             Log(string.Format(CultureInfo.InvariantCulture, "взлёт на {0:0} м, на {1}, винтов {2}, вес {3:0.00} кН",
@@ -480,73 +478,7 @@ namespace KerbNavigator.Maneuvers
                 Abandon();
             }
             FinishParking(false);
-            WatchRecovery();
         }
-
-
-        /// <summary>
-        /// 2026-12-16, замечание автора: после полёта вертолётного автопилота кнопка «Вернуть аппарат» на земле
-        /// недоступна, в том числе после следующего ручного полёта, и оживает только с загрузкой сохранения. Кнопку
-        /// меняет только сама панель высотомера (<c>AltimeterSliderButtons.setUnlock</c> из двух её сопрограмм), по коду
-        /// причину не видно. Поэтому пишем каждую перемену: кнопку, поля панели и условия игры, и при ручном полёте
-        /// тоже, чтобы сравнить. Только с отладкой или после запуска вертолётного автопилота, не чаще раза в секунду.
-        /// </summary>
-        private void WatchRecovery()
-        {
-            if (!(_watchRecovery || DebugMode.On) || Time.realtimeSinceStartup < _recoveryAt)
-            {
-                return;
-            }
-            Vessel vessel = FlightGlobals.ActiveVessel;
-            if (vessel == null)
-            {
-                return;
-            }
-            if (_buttons == null)
-            {
-                // Неактивную панель поиск не найдёт: тогда в строке «панели нет», и это тоже ответ.
-                _recoveryAt = Time.realtimeSinceStartup + 1f;
-                _buttons = UnityEngine.Object.FindObjectOfType<KSP.UI.Screens.AltimeterSliderButtons>();
-            }
-            var locks = new List<string>();
-            foreach (KeyValuePair<string, ulong> entry in InputLockManager.lockStack)
-            {
-                locks.Add(entry.Key);
-            }
-            string panel = "панели нет";
-            if (_buttons != null && _buttons.vesselRecoveryButton != null)
-            {
-                panel = string.Format(CultureInfo.InvariantCulture,
-                    "{0}, панель {1}, state {2}, миссия разрешает {3}, recoverCoroutine {4}, returnToKSCCoroutine {5}",
-                    _buttons.vesselRecoveryButton.interactable ? "открыта" : "закрыта",
-                    _buttons.isActiveAndEnabled ? "включена" : "выключена",
-                    PanelField("state"), PanelField("recoverButtonMissionAllowed"),
-                    PanelField("recoverCoroutine") == null ? "нет" : "есть",
-                    PanelField("returnToKSCCoroutine") == null ? "нет" : "есть");
-            }
-            string line = string.Format(CultureInfo.InvariantCulture,
-                "кнопка «Вернуть»: {0}, на земле {1}, медленнее 0,3 м/с {2}, сохранение {3}, блокировки: {4}",
-                panel, vessel.situation, vessel.horizontalSrfSpeed < 0.3, vessel.IsClearToSave(),
-                locks.Count == 0 ? "нет" : string.Join(", ", locks.ToArray()));
-            if (line != _recoveryLine)
-            {
-                _recoveryLine = line;
-                _recoveryAt = Time.realtimeSinceStartup + 1f;
-                Log(line);
-            }
-        }
-
-        private object PanelField(string name)
-        {
-            FieldInfo field = typeof(KSP.UI.Screens.AltimeterSliderButtons)
-                .GetField(name, BindingFlags.Instance | BindingFlags.NonPublic);
-            return field == null ? "поля нет" : field.GetValue(_buttons);
-        }
-
-        private bool _watchRecovery;
-        private float _recoveryAt;
-        private string _recoveryLine;
-        private KSP.UI.Screens.AltimeterSliderButtons _buttons;
 
         /// <summary>
         /// Тормоз ротора, который после посадки ещё крутился, отпускаем, когда он встал (2026-12-15: хвостовой не

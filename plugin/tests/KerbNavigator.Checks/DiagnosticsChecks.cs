@@ -65,6 +65,7 @@ namespace KerbNavigator.Checks
 
             Places();
             GameButtons();
+            RecoveryButtonStuck();
 
             Console.WriteLine(new string('=', 70));
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -176,6 +177,23 @@ namespace KerbNavigator.Checks
                 stream.CopyTo(copy);
                 return copy.ToArray();
             }
+        }
+
+        /// <summary>Выкатка 2026-12-16 из журнала автора: на полосе, скорости нет, пауза снята, а state панели 0.</summary>
+        private static void RecoveryButtonStuck()
+        {
+            True("кнопка «Вернуть»: на земле, state 0 - застряла", RecoveryButtonWatch.Stuck(true, false, 0.0, true, 0));
+            True("кнопка «Вернуть»: открыта игрой - не трогаем", !RecoveryButtonWatch.Stuck(true, false, 0.0, true, 2));
+            True("кнопка «Вернуть»: на паузе игра закрывает сама", !RecoveryButtonWatch.Stuck(true, true, 0.0, true, 0));
+            True("кнопка «Вернуть»: катится 0,3 м/с - закрыта по делу", !RecoveryButtonWatch.Stuck(true, false, 0.3, true, 0));
+            True("кнопка «Вернуть»: в полёте - закрыта по делу", !RecoveryButtonWatch.Stuck(false, false, 0.0, true, 1));
+            True("кнопка «Вернуть»: запрещена миссией", !RecoveryButtonWatch.Stuck(true, false, 0.0, false, 0));
+
+            var watch = new RecoveryButtonWatch();
+            True("кнопка «Вернуть»: в первый миг ждём", !watch.Step(10.0, true) && !watch.Step(10.9, true));
+            True("кнопка «Вернуть»: через 1 с запускаем заново", watch.Step(11.0, true));
+            True("кнопка «Вернуть»: следующая попытка не сразу", !watch.Step(11.5, true) && watch.Step(12.0, true));
+            True("кнопка «Вернуть»: отпустило - отсчёт сначала", !watch.Step(12.5, false) && !watch.Step(14.0, true));
         }
 
         private static void True(string title, bool condition)
