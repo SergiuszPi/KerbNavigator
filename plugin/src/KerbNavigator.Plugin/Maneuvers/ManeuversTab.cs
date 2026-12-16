@@ -3377,7 +3377,7 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Метки ровера на карте и подсказка у курсора, пока выбирают точку (2026-11-06).</summary>
         public override void DrawOverlay()
         {
-            if ((!RoverShown && !HeliShown && _page != Page.Landing) || _help.Open)
+            if ((!RoverShown && !HeliShown && !PlaneShown && _page != Page.Landing) || _help.Open)
             {
                 return;
             }

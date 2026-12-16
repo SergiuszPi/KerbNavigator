@@ -54,7 +54,12 @@ namespace KerbNavigator.Maneuvers
         private readonly RouteShelf _shelf = new RouteShelf();
         private string _latitude = string.Empty;
         private string _longitude = string.Empty;
-        private bool _pendingGround, _pendingMap, _pendingAdd, _pendingClear, _pendingFly, _canMap;
+        private bool _pendingGround, _pendingMap, _pendingAdd, _pendingClear, _pendingFly, _canMap, _pendingFromTarget;
+        private string _targetName;
+
+        // 2026-12-16 (замечание автора): «Лететь по точкам» неактивна, пока идёт выбор щелчками и пока самолёт уже летит по
+        // этому списку с этими высотой и скоростью (правки списка уходят автопилоту сами).
+        private string _flyKey;
         private int _pendingRemove = -1;
         private int _dropped;
 
@@ -150,7 +155,7 @@ namespace KerbNavigator.Maneuvers
             _ground.Reset();
             _groundRoute.Reset();
             _picker.Reset();
-            _pendingGround = _pendingMap = _pendingAdd = _pendingClear = _pendingFly = false;
+            _pendingGround = _pendingMap = _pendingAdd = _pendingClear = _pendingFly = _pendingFromTarget = false;
             _pendingRemove = -1;
             _marks.Clear();
             _markPoints.Clear();
@@ -281,6 +286,17 @@ namespace KerbNavigator.Maneuvers
                 }
             }
             _canMap = SurfacePicker.CanPick;
+            Vessel target = LandingPage.LandedTarget();
+            _targetName = target != null ? target.GetDisplayName() : null;
+            if (_pendingFromTarget)
+            {
+                _pendingFromTarget = false;
+                if (target != null)
+                {
+                    _latitude = ManeuversTab.Number(target.latitude, "0.0000");
+                    _longitude = ManeuversTab.Number(target.longitude, "0.0000");
+                }
+            }
             if (_pendingGround)
             {
                 _pendingGround = false;
@@ -409,6 +425,7 @@ namespace KerbNavigator.Maneuvers
                     _latitude = _longitude = string.Empty;
                     _dropped = 0;
                     _holdKey = null;
+                    _flyKey = _altitude + "|" + _speed;
                 }
             }
         }
@@ -458,6 +475,15 @@ namespace KerbNavigator.Maneuvers
             {
                 _pendingMap = true;
             }
+            GUI.enabled = was && _targetName != null;
+            if (GUILayout.Button(T("lndFromTarget"), styles.Button))
+            {
+                _pendingFromTarget = true;
+            }
+            GUI.enabled = was;
+            GUILayout.Label(_targetName ?? T("lndNoLandedTarget"), styles.MutedLabel);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && (_canGround || _groundRoute.Active);
             if (GUILayout.Button(_groundRoute.Active ? T("rvrGroundDone") : T("rvrFromGround"), styles.Button))
             {
@@ -470,7 +496,8 @@ namespace KerbNavigator.Maneuvers
             {
                 _pendingAdd = true;
             }
-            GUI.enabled = was && (_routeLines.Count > 0 || !string.IsNullOrEmpty(_latitude));
+            GUI.enabled = was && !_groundRoute.Active && (_routeLines.Count > 0 || !string.IsNullOrEmpty(_latitude))
+                && !(_pilot.Routing && _flyKey == _altitude + "|" + _speed);
             if (GUILayout.Button(T("planeRouteFly"), styles.Button))
             {
                 _pendingFly = true;
@@ -521,6 +548,12 @@ namespace KerbNavigator.Maneuvers
             for (int i = 0; i < _route.Count; i++)
             {
                 HeliPage.Mark(styles, camera, body, eye, _route[i], i + 1);
+            }
+            // Точка из полей тоже с крестиком, как у вертолёта: щелчок по карте виден сразу, а не только в окне.
+            RoverPoint point;
+            if (ParsePoint(out point))
+            {
+                HeliPage.Mark(styles, camera, body, eye, point, _route.Count + 1);
             }
         }
 
