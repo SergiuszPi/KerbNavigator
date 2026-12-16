@@ -33,6 +33,11 @@ namespace KerbNavigator.Checks
             public StockBody Parent;
         }
 
+        private static readonly Dictionary<string, double> MoonRadii = new Dictionary<string, double>
+        {
+            { "gilly", 13000 }, { "mun", 200000 }, { "minmus", 60000 }, { "ike", 130000 }, { "laythe", 500000 },
+            { "vall", 300000 }, { "tylo", 600000 }, { "bop", 65000 }, { "pol", 44000 },
+        };
         private static readonly Dictionary<string, StockBody> Stock = BuildStock();
         private static readonly Dictionary<string, LaunchWindow> StockWindows = new Dictionary<string, LaunchWindow>();
 
@@ -86,6 +91,45 @@ namespace KerbNavigator.Checks
             CheckMoonOthers();
             CheckMoonCost();
             CheckMoonThroughPlanet();
+            CheckMoonIntoSurface();
+        }
+
+        /// <summary>
+        /// Импульс не уводит в сам спутник (2026-12-16). Муна → Дюна с обычной орбиты 217 км под наклоном 60-75°: один
+        /// узел разгонялся вниз на сотни м/с, и путь уходил под поверхность, до 47 км. Прежняя запись «с настоящих орбит
+        /// не идёт» держалась на касательном импульсе, а он бывает и не касательным.
+        /// </summary>
+        private static void CheckMoonIntoSurface()
+        {
+            const double munRadius = 200000.0;
+            StockBody mun = Stock["mun"], duna = Stock["duna"];
+            int total = 0, without = 0, hits = 0;
+            double deepest = 0.0;
+            for (int inclination = 40; inclination <= 80; inclination += 5)
+            {
+                for (int lan = 30; lan <= 90; lan += 5)
+                {
+                    MoonDepartureLeg leg = MoonLegFor(mun, duna, inclination, lan);
+                    MoonDeparturePlan plan = PlanFor(mun, duna, leg);
+                    total++;
+                    if (plan == null)
+                    {
+                        without++;
+                        continue;
+                    }
+                    Vec3 r, v;
+                    leg.Parking(plan.BurnTime, out r, out v);
+                    double periapsis;
+                    if (SurfaceCheck.Hits(r, v + plan.DeltaV, mun.Mu, munRadius, out periapsis))
+                    {
+                        hits++;
+                        deepest = Math.Max(deepest, munRadius - periapsis);
+                    }
+                }
+            }
+            True("Муна → Дюна под 40-80°: ни один узел не ведёт в Муну; ведут " + hits + " из " + total + ", глубже всего "
+                + (deepest / 1000.0).ToString("F0") + " км", hits == 0);
+            True("Муна → Дюна под 40-80°: план есть всегда, без плана " + without, without == 0);
         }
 
         /// <summary>
@@ -536,6 +580,7 @@ namespace KerbNavigator.Checks
             {
                 Parking = parking.StateAt, ParkingPeriod = parking.Period,
                 MoonId = moon.Id, MoonMu = moon.Mu, MoonSphere = moon.Sphere, Moon = moon.Orbit.StateAt,
+                MoonRadius = MoonRadii[moon.Id],
                 PlanetMu = planet.Mu, PlanetSphere = planet.Sphere, PlanetLow = planet.Low, Planet = planet.Orbit.StateAt,
                 To = target.Orbit.StateAt, ToMu = target.Mu, ToPeriapsis = target.Low, CenterMu = StockSunMu,
                 Others = others.ToArray(),

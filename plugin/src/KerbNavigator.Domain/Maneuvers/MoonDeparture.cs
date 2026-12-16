@@ -17,6 +17,9 @@ namespace KerbNavigator.Domain.Maneuvers
         public double MoonSphere;
         public OrbitState Moon;
 
+        /// <summary>Радиус самого спутника: импульс, путь после которого идёт в поверхность, не годится.</summary>
+        public double MoonRadius;
+
         /// <summary>Планета спутника: параметр, радиус сферы влияния, низкая орбита (м от центра), орбита вокруг центра.</summary>
         public double PlanetMu;
         public double PlanetSphere;
@@ -191,6 +194,13 @@ namespace KerbNavigator.Domain.Maneuvers
             var search = new Search(leg, moon.Period, departure, arrival, earliest, closes);
             MoonDeparturePlan one = search.Best(false);
             MoonDeparturePlan two = search.Best(true);
+            if (one == null && two == null)
+            {
+                // 2026-12-16: у лучших по оценке положений спутника все узлы могут вести в него самого (IntoMoon):
+                // с Муны к Дюне под 80° чистый нашёлся только оборотом позже. Перебор дороже и нужен только тогда.
+                one = search.Best(false, true);
+                two = search.Best(true, true);
+            }
             MoonDeparturePlan best = one == null || (two != null && Rank(two) < Rank(one)) ? two : one;
             if (best == null)
             {
@@ -309,7 +319,7 @@ namespace KerbNavigator.Domain.Maneuvers
             /// дальней стороны сферы даёт орбиту выше, и разгон в перицентре меньше.
             /// </para>
             /// </summary>
-            public MoonDeparturePlan Best(bool two)
+            public MoonDeparturePlan Best(bool two, bool everywhere = false)
             {
                 List<Candidate> minima = Scan(two);
                 var quick = new List<Candidate>();
@@ -321,7 +331,7 @@ namespace KerbNavigator.Domain.Maneuvers
                 int taken = 0;
                 foreach (Candidate minimum in minima)
                 {
-                    if (taken++ >= (two ? MinimaTwo : MinimaOne))
+                    if (taken++ >= (two ? MinimaTwo : MinimaOne) && !everywhere)
                     {
                         break;
                     }
@@ -339,9 +349,10 @@ namespace KerbNavigator.Domain.Maneuvers
                 foreach (Candidate candidate in quick)
                 {
                     // Наведение не сошлось или все пути - через чужие сферы (у Лейта, Валла и
-                    // Тило резонанс 1:2:4, занятым бывает каждый четвёртый оборот): ещё несколько витков.
+                    // Тило резонанс 1:2:4, занятым бывает каждый четвёртый оборот): ещё несколько витков. Пока плана
+                    // нет вовсе, перебор не обрывается (2026-12-16): все двенадцать могли вести в спутник (IntoMoon).
                     bool settled = best != null && best.Plan.Aimed && best.Plan.Crossed == null;
-                    if (tried >= Finals && (settled || tried >= 3 * Finals))
+                    if (tried >= Finals && (settled || (best != null && tried >= 3 * Finals)))
                     {
                         break;
                     }
@@ -751,7 +762,7 @@ namespace KerbNavigator.Domain.Maneuvers
                 _leg.Parking(burn, out r, out v);
                 Vec3 dv = rough.DeltaV;
                 double leave;
-                if (!AimFall(burn, r, v, goal, ref dv) || !LeaveMoon(burn, r, v + dv, out leave, out r2, out v2))
+                if (!AimFall(burn, r, v, goal, ref dv) || IntoMoon(r, v + dv) || !LeaveMoon(burn, r, v + dv, out leave, out r2, out v2))
                 {
                     return double.PositiveInfinity;
                 }
@@ -866,7 +877,7 @@ namespace KerbNavigator.Domain.Maneuvers
 
                 double leave;
                 Vec3 r2, v2;
-                if (!LeaveMoon(burn, r, v + dv, out leave, out r2, out v2))
+                if (IntoMoon(r, v + dv) || !LeaveMoon(burn, r, v + dv, out leave, out r2, out v2))
                 {
                     return null;
                 }
@@ -887,6 +898,17 @@ namespace KerbNavigator.Domain.Maneuvers
                     Arrival = _arrival, Miss = miss, Aimed = Aiming.Converged(_aim, miss),
                 };
                 return new Trial { Plan = plan, Position = r2, Velocity = v2, End = leave + (double.IsNaN(out2) ? 0.0 : out2) };
+            }
+
+            /// <summary>
+            /// Путь после импульса идёт в сам спутник (2026-12-16). Проверки здесь не было: считалось, что импульс
+            /// касательный. С орбиты Муны 217 км под 60-75° узел к Дюне разгонялся вниз на 965 м/с и уходил под
+            /// поверхность на 30-47 км; «Выполнить манёвр» такой узел не исполнял (<see cref="SurfaceCheck"/>), а кнопка ставила.
+            /// </summary>
+            private bool IntoMoon(Vec3 r, Vec3 v)
+            {
+                double periapsis;
+                return SurfaceCheck.Hits(r, v, _leg.MoonMu, _leg.MoonRadius, out periapsis);
             }
 
             /// <summary>Два узла на витке у <paramref name="around"/>: импульс к перицентру, разгон в нём - настоящим узлом с планеты.</summary>
@@ -911,7 +933,7 @@ namespace KerbNavigator.Domain.Maneuvers
 
                 double leave;
                 Vec3 r2, v2;
-                if (!LeaveMoon(burn, r, v + dv, out leave, out r2, out v2))
+                if (IntoMoon(r, v + dv) || !LeaveMoon(burn, r, v + dv, out leave, out r2, out v2))
                 {
                     return null;
                 }
@@ -965,7 +987,7 @@ namespace KerbNavigator.Domain.Maneuvers
             {
                 double length = rel.Length;
                 EjectionPlan plan = length > 0.0
-                    ? Ejection.Plan(_leg.Parking, _leg.ParkingPeriod, _leg.MoonMu, rel / length * MoonInfinity(length), around, _earliest, samples)
+                    ? Ejection.Plan(_leg.Parking, _leg.ParkingPeriod, _leg.MoonMu, rel / length * MoonInfinity(length), around, _earliest, samples, IntoMoon)
                     : null;
                 if (plan == null)
                 {

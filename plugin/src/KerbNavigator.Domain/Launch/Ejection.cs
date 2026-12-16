@@ -246,7 +246,18 @@ namespace KerbNavigator.Domain.Launch
         public static EjectionPlan Plan(OrbitState parking, double period, double mu, Vec3 vInf,
             double around, double earliest, int samples)
         {
-            return Plan(parking, period, mu, vInf, around, earliest, samples, double.PositiveInfinity);
+            return Plan(parking, period, mu, vInf, around, earliest, samples, double.PositiveInfinity, null);
+        }
+
+        /// <summary>
+        /// То же, но импульс, после которого <paramref name="forbidden"/> (положение и новая скорость) говорит «нельзя»,
+        /// не берётся (2026-12-16): из корней на витке выбирается самый дешёвый из оставшихся. Нужно отлёту со
+        /// спутника: самый дешёвый корень бывает импульсом вниз, в сам спутник.
+        /// </summary>
+        public static EjectionPlan Plan(OrbitState parking, double period, double mu, Vec3 vInf,
+            double around, double earliest, int samples, Func<Vec3, Vec3, bool> forbidden)
+        {
+            return Plan(parking, period, mu, vInf, around, earliest, samples, double.PositiveInfinity, forbidden);
         }
 
         /// <summary>
@@ -255,7 +266,7 @@ namespace KerbNavigator.Domain.Launch
         /// Бесконечная сфера - прежний расчёт.
         /// </summary>
         private static EjectionPlan Plan(OrbitState parking, double period, double mu, Vec3 vInf,
-            double around, double earliest, int samples, double sphere)
+            double around, double earliest, int samples, double sphere, Func<Vec3, Vec3, bool> forbidden)
         {
             double speed = vInf.Length;
             if (speed <= 0.0 || period <= 0.0 || mu <= 0.0)
@@ -286,7 +297,7 @@ namespace KerbNavigator.Domain.Launch
                     double root = Bisect(parking, mu, dir, speed, prevT, t, prevF, samples < Samples ? 24 : 50, sphere);
                     EjectionPlan plan = Burn(parking, mu, dir, speed, root, sphere);
                     double cost = plan.DeltaV.Length;
-                    if (cost < bestCost)
+                    if (cost < bestCost && !Forbidden(parking, plan, forbidden))
                     {
                         bestCost = cost;
                         best = plan;
@@ -317,6 +328,17 @@ namespace KerbNavigator.Domain.Launch
                 best = Burn(parking, mu, dir, speed, Math.Max(start, 0.5 * (lo + hi)), sphere);
             }
             return best;
+        }
+
+        private static bool Forbidden(OrbitState parking, EjectionPlan plan, Func<Vec3, Vec3, bool> forbidden)
+        {
+            if (forbidden == null)
+            {
+                return false;
+            }
+            Vec3 r, v;
+            parking(plan.BurnTime, out r, out v);
+            return forbidden(r, v + plan.DeltaV);
         }
 
         /// <summary>
@@ -540,7 +562,7 @@ namespace KerbNavigator.Domain.Launch
                     return null;
                 }
                 plan = Plan(leg.Parking, leg.ParkingPeriod, leg.FromMu, v1 - bodySpeed, around, earliest,
-                    samples, leg.FromSphere);
+                    samples, leg.FromSphere, null);
                 if (plan == null)
                 {
                     return null;

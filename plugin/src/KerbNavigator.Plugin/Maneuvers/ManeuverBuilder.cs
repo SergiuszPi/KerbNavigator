@@ -267,6 +267,7 @@ namespace KerbNavigator.Maneuvers
                 MoonId = moon.bodyName,
                 MoonMu = moon.gravParameter,
                 MoonSphere = moon.sphereOfInfluence,
+                MoonRadius = moon.Radius,
                 Moon = Frozen(moon.orbit, planet.gravParameter, now),
                 PlanetMu = planet.gravParameter,
                 PlanetSphere = planet.sphereOfInfluence,
