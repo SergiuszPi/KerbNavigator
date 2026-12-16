@@ -60,6 +60,8 @@ namespace KerbNavigator.Ui
                 { "newsClose", "Close" },
                 { "newsText", "- Airplane autopilot (jets): takeoff, altitude, heading and speed, a route of points, landing on a runway.\n- Helicopter autopilot (needs Breaking Ground): takeoff, hover, flight along points, landing.\n- Both are under \"Transport\" next to the rover; route points can be picked on the ground.\n- Window Finder: cheapest, nearest or least-braking window; departures from moons priced by the real plan.\n- Path Finder: aerobraking between moons; engine cost shown at high entry speed.\n- Fixed: spent solid boosters are dropped on ascent, moon departures no longer burn into the moon, tourist contract rewards, a stuck \"Recover Vessel\" button.\n- Airplane: the route and landing buttons span the window width." },
                 { "debug", "Enable debugging" },
+                { "igniAtmo", "Igni: atmosphere glow panel" },
+                { "igniSurface", "Igni: surface colour panel" },
                 { "debugHint", "Autopilots write to the game log once a second what they were told and what they got; in "
                                + "flight it also gets a measurement of camera and vessel jitter. The setting is shared by all saves and turns itself off when the game starts." },
                 { "logsDownload", "Download logs" },
@@ -100,6 +102,8 @@ namespace KerbNavigator.Ui
                 { "newsClose", "Закрыть" },
                 { "newsText", "- Автопилот самолёта (реактивные): взлёт, высота, курс и скорость, маршрут по точкам, посадка на полосу.\n- Автопилот вертолёта (нужен Breaking Ground): взлёт, висение, полёт по точкам, посадка.\n- Оба в разделе «Транспорт» рядом с ровером; точки маршрута можно ставить кликом по местности.\n- Window Finder: самое дешёвое окно, ближайшее или с меньшим торможением; вылет от спутников считается по настоящему плану.\n- Path Finder: аэроторможение между спутниками; при большой скорости входа видна цена двигателем.\n- Исправлено: выгоревшие твердотопливные ускорители сбрасываются на взлёте, вылет от спутника не уходит в него, награда туристических контрактов, зависшая кнопка возврата аппарата.\n- Самолёт: кнопки точек и посадки растянуты на всю ширину окна." },
                 { "debug", "Включить отладку" },
+                { "igniAtmo", "Игни: панель свечения атмосферы" },
+                { "igniSurface", "Игни: панель цвета поверхности" },
                 { "debugHint", "Автопилоты раз в секунду пишут в журнал игры, что задано и что вышло; в полёте туда же идёт "
                                + "замер дрожания камеры и аппарата. Настройка общая для всех сохранений и сама выключается при запуске игры." },
                 { "logsDownload", "Скачать логи" },
@@ -140,6 +144,8 @@ namespace KerbNavigator.Ui
                 { "newsClose", "Zamknij" },
                 { "newsText", "- Autopilot samolotu (odrzutowego): start, wysokość, kurs i prędkość, trasa po punktach, lądowanie na pasie.\n- Autopilot śmigłowca (wymaga Breaking Ground): start, zawis, lot po punktach, lądowanie.\n- Oba są w zakładce „Transport” obok łazika; punkty trasy można wskazywać na terenie.\n- Window Finder: najtańsze, najbliższe lub z najmniejszym hamowaniem okno; odloty z księżyców wyceniane według planu.\n- Path Finder: hamowanie w atmosferze między księżycami; przy dużej prędkości wejścia widać koszt silnikiem.\n- Poprawione: wypalone silniki na paliwo stałe są odrzucane, odlot z księżyca nie wbija się w niego, nagrody kontraktów turystycznych, zablokowany przycisk odzyskania pojazdu.\n- Samolot: przyciski punktów i lądowania zajmują całą szerokość okna." },
                 { "debug", "Włącz debugowanie" },
+                { "igniAtmo", "Igni: panel poświaty atmosfery" },
+                { "igniSurface", "Igni: panel koloru powierzchni" },
                 { "debugHint", "Autopiloty co sekundę zapisują w dzienniku gry, co zadano i co wyszło; w locie trafia tam też "
                                + "pomiar drgań kamery i statku. Ustawienie jest wspólne dla wszystkich zapisów i samo wyłącza się przy uruchomieniu gry." },
                 { "logsDownload", "Pobierz logi" },
@@ -181,6 +187,8 @@ namespace KerbNavigator.Ui
                 { "newsClose", "Schließen" },
                 { "newsText", "- Flugzeug-Autopilot (Jets): Start, Höhe, Kurs und Geschwindigkeit, Route über Punkte, Landung auf einer Piste.\n- Hubschrauber-Autopilot (braucht Breaking Ground): Start, Schweben, Flug über Punkte, Landung.\n- Beide unter „Transport“ neben dem Rover; Routenpunkte lassen sich im Gelände anklicken.\n- Window Finder: günstigstes, nächstes oder bremsärmstes Fenster; Abflüge von Monden nach dem echten Plan berechnet.\n- Path Finder: Aerobremsen zwischen Monden; bei hoher Eintrittsgeschwindigkeit stehen die Triebwerkskosten dabei.\n- Behoben: leere Feststoffbooster werden abgeworfen, Abflüge brennen nicht mehr in den Mond, Belohnung von Touristenaufträgen, hängende Bergungstaste.\n- Flugzeug: Die Tasten für Punkte und Landung füllen die Fensterbreite." },
                 { "debug", "Debugging aktivieren" },
+                { "igniAtmo", "Igni: Panel für Atmosphärenleuchten" },
+                { "igniSurface", "Igni: Panel für Oberflächenfarbe" },
                 { "debugHint", "Die Autopiloten schreiben einmal pro Sekunde ins Spielprotokoll, was vorgegeben war und was "
                                + "herauskam; im Flug kommt eine Messung des Zitterns von Kamera und Schiff hinzu. Die Einstellung gilt für alle Spielstände und schaltet sich beim Spielstart von selbst aus." },
                 { "logsDownload", "Logs herunterladen" },
@@ -222,6 +230,8 @@ namespace KerbNavigator.Ui
                 { "newsClose", "Fermer" },
                 { "newsText", "- Pilote automatique d'avion (à réaction) : décollage, altitude, cap et vitesse, route par points, atterrissage sur piste.\n- Pilote automatique d'hélicoptère (Breaking Ground requis) : décollage, stationnaire, vol par points, atterrissage.\n- Les deux sont sous « Transport », à côté du rover ; les points se choisissent aussi sur le terrain.\n- Window Finder : fenêtre la moins chère, la plus proche ou avec le moins de freinage ; départs des lunes chiffrés selon le vrai plan.\n- Path Finder : aérofreinage entre lunes ; à grande vitesse d'entrée, le coût au moteur est indiqué.\n- Corrigé : les boosters à poudre vides sont largués, un départ ne pousse plus vers la lune, récompense des contrats touristiques, bouton de récupération bloqué.\n- Avion : les boutons des points et de l'atterrissage occupent toute la largeur de la fenêtre." },
                 { "debug", "Activer le débogage" },
+                { "igniAtmo", "Igni : panneau de lueur atmosphérique" },
+                { "igniSurface", "Igni : panneau des couleurs de surface" },
                 { "debugHint", "Les pilotes automatiques écrivent chaque seconde dans le journal du jeu ce qui était demandé et "
                                + "ce qu'ils ont obtenu ; en vol s'y ajoute une mesure du tremblement de la caméra et du vaisseau. Le réglage vaut pour toutes les sauvegardes et se désactive tout seul au lancement du jeu." },
                 { "logsDownload", "Télécharger les journaux" },
@@ -263,6 +273,8 @@ namespace KerbNavigator.Ui
                 { "newsClose", "Cerrar" },
                 { "newsText", "- Piloto automático de avión (a reacción): despegue, altitud, rumbo y velocidad, ruta por puntos, aterrizaje en pista.\n- Piloto automático de helicóptero (requiere Breaking Ground): despegue, vuelo estacionario, ruta, aterrizaje.\n- Ambos están en «Transporte» junto al róver; los puntos se pueden marcar sobre el terreno.\n- Window Finder: ventana más barata, más cercana o con menos frenado; salidas desde lunas según el plan real.\n- Path Finder: aerofrenado entre lunas; a gran velocidad de entrada se muestra el coste con motor.\n- Corregido: se sueltan los propulsores sólidos agotados, la salida ya no empuja contra la luna, recompensa de contratos turísticos, botón de recuperación bloqueado.\n- Avión: los botones de puntos y aterrizaje ocupan todo el ancho de la ventana." },
                 { "debug", "Activar depuración" },
+                { "igniAtmo", "Igni: panel de brillo atmosférico" },
+                { "igniSurface", "Igni: panel de color de superficie" },
                 { "debugHint", "Los pilotos automáticos escriben cada segundo en el registro del juego lo pedido y lo obtenido; "
                                + "en vuelo se añade una medición de la vibración de la cámara y de la nave. El ajuste vale para todas las partidas y se desactiva solo al iniciar el juego." },
                 { "logsDownload", "Descargar registros" },
@@ -304,6 +316,8 @@ namespace KerbNavigator.Ui
                 { "newsClose", "Chiudi" },
                 { "newsText", "- Autopilota dell'aereo (a reazione): decollo, quota, rotta e velocità, percorso a punti, atterraggio in pista.\n- Autopilota dell'elicottero (richiede Breaking Ground): decollo, volo a punto fisso, percorso, atterraggio.\n- Entrambi sono in «Trasporto» accanto al rover; i punti si possono scegliere sul terreno.\n- Window Finder: finestra più economica, più vicina o con meno frenata; partenze dalle lune calcolate sul piano vero.\n- Path Finder: aerofrenata tra lune; ad alta velocità d'ingresso si vede il costo col motore.\n- Corretto: i booster solidi esauriti vengono sganciati, la partenza non spinge più dentro la luna, ricompensa dei contratti turistici, pulsante di recupero bloccato.\n- Aereo: i pulsanti dei punti e dell'atterraggio occupano tutta la larghezza della finestra." },
                 { "debug", "Attiva il debug" },
+                { "igniAtmo", "Igni: pannello bagliore atmosferico" },
+                { "igniSurface", "Igni: pannello colore superficie" },
                 { "debugHint", "I piloti automatici scrivono ogni secondo nel log del gioco ciò che è stato chiesto e ciò che hanno "
                                + "ottenuto; in volo si aggiunge una misura del tremolio della telecamera e della nave. L'impostazione vale per tutti i salvataggi e si disattiva da sola all'avvio del gioco." },
                 { "logsDownload", "Scarica i log" },
@@ -345,6 +359,8 @@ namespace KerbNavigator.Ui
                 { "newsClose", "Fechar" },
                 { "newsText", "- Piloto automático de avião (a jato): decolagem, altitude, rumo e velocidade, rota por pontos, pouso na pista.\n- Piloto automático de helicóptero (requer Breaking Ground): decolagem, pairado, rota, pouso.\n- Os dois ficam em «Transporte», ao lado do rover; os pontos podem ser marcados no terreno.\n- Window Finder: janela mais barata, mais próxima ou com menos frenagem; saídas de luas calculadas pelo plano real.\n- Path Finder: aerofrenagem entre luas; em alta velocidade de entrada aparece o custo com motor.\n- Corrigido: propulsores sólidos esgotados são soltos, a saída não empurra mais contra a lua, recompensa de contratos turísticos, botão de recuperação travado.\n- Avião: os botões de pontos e de pouso ocupam toda a largura da janela." },
                 { "debug", "Ativar depuração" },
+                { "igniAtmo", "Igni: painel de brilho atmosférico" },
+                { "igniSurface", "Igni: painel de cor da superfície" },
                 { "debugHint", "Os pilotos automáticos escrevem a cada segundo no log do jogo o que foi pedido e o que obtiveram; "
                                + "em voo há também uma medição da vibração da câmera e da nave. A opção vale para todos os salvamentos e se desativa sozinha ao iniciar o jogo." },
                 { "logsDownload", "Baixar logs" },
@@ -384,6 +400,8 @@ namespace KerbNavigator.Ui
                 { "newsClose", "閉じる" },
                 { "newsText", "- 飛行機のオートパイロット（ジェット機）: 離陸、高度・方位・速度の保持、ルート飛行、滑走路への着陸。\n- ヘリコプターのオートパイロット（Breaking Ground が必要）: 離陸、ホバリング、ルート飛行、着陸。\n- どちらも「乗り物」のローバーの隣にあります。ルートの地点は地面のクリックで指定できます。\n- Window Finder: 最安、直近、減速が最小のウィンドウを選択。衛星からの出発は実際の計画で計算します。\n- Path Finder: 衛星間の空力ブレーキ。突入速度が高いときはエンジンでのコストも表示。\n- 修正: 燃え尽きた固体ブースターを分離、衛星からの出発がその衛星へ向かわない、観光客の依頼の報酬、押せないままの回収ボタン。\n- 飛行機: 地点と着陸のボタンがウィンドウの幅いっぱいになりました。" },
                 { "debug", "デバッグを有効にする" },
+                { "igniAtmo", "Igni: 大気の輝きパネル" },
+                { "igniSurface", "Igni: 地表の色パネル" },
                 { "debugHint", "オートパイロットが指示と結果を毎秒ゲームのログに書き込みます。飛行中はカメラと機体の振動の測定も記録します。設定はすべてのセーブで共通です。ゲーム起動時に自動でオフになります。" },
                 { "logsDownload", "ログをダウンロード" },
                 { "logsWorking", "ログを収集中…" },
@@ -420,6 +438,8 @@ namespace KerbNavigator.Ui
                 { "newsClose", "关闭" },
                 { "newsText", "- 飞机自动驾驶（喷气机）：起飞，保持高度、航向和速度，按航点飞行，在跑道着陆。\n- 直升机自动驾驶（需要 Breaking Ground）：起飞、悬停、按航点飞行、着陆。\n- 两者都在“载具”里，位于漫游车旁边；航点可以直接点击地面选取。\n- Window Finder：最省、最近或减速最少的窗口；从卫星出发按实际方案计价。\n- Path Finder：卫星之间的大气制动；进入速度很高时显示发动机代价。\n- 修复：起飞时抛掉燃尽的固体助推器，从卫星出发不再朝它点火，观光合同的报酬，卡住的回收按钮。\n- 飞机：航点和着陆按钮占满窗口宽度。" },
                 { "debug", "启用调试" },
+                { "igniAtmo", "Igni：大气辉光面板" },
+                { "igniSurface", "Igni：地表颜色面板" },
                 { "debugHint", "自动驾驶每秒把指令和结果写入游戏日志；飞行中还会记录相机和飞行器的抖动测量。此设置对所有存档通用，并会在游戏启动时自动关闭。" },
                 { "logsDownload", "下载日志" },
                 { "logsWorking", "正在收集日志…" },

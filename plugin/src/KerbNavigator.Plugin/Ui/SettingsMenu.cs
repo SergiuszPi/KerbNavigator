@@ -44,6 +44,7 @@ namespace KerbNavigator.Ui
         private bool _toggleTours;
         private bool _toggleDebug;
         private bool _downloadLogs;
+        private IgniDebug.Toggle _toggleIgni;
         private WindowPlace? _pendingPlace;
 
         public static WindowPlace WindowPlace
@@ -85,6 +86,11 @@ namespace KerbNavigator.Ui
             {
                 _toggleDebug = false;
                 DebugMode.On = !DebugMode.On;
+            }
+            if (_toggleIgni != null)
+            {
+                _toggleIgni.On = !_toggleIgni.On;
+                _toggleIgni = null;
             }
             if (_downloadLogs)
             {
@@ -153,6 +159,17 @@ namespace KerbNavigator.Ui
                 _toggleDebug = true;
             }
             Note(styles, SettingsStrings.T("debugHint"), width);
+
+            if (DebugMode.On)
+            {
+                foreach (IgniDebug.Toggle toggle in IgniDebug.Toggles)
+                {
+                    if (styles.Check(toggle.On, SettingsStrings.T(toggle.Label), width) != toggle.On)
+                    {
+                        _toggleIgni = toggle;
+                    }
+                }
+            }
 
             // Пока архив собирается, кнопка бледная.
             GUILayout.BeginHorizontal(GUILayout.Width(width));

@@ -14,7 +14,14 @@ namespace KerbNavigator.Ui
         public static bool On
         {
             get { return LocalSettings.Get(Key); }
-            set { LocalSettings.Set(Key, value); }
+            set
+            {
+                LocalSettings.Set(Key, value);
+                if (!value)
+                {
+                    IgniDebug.TurnOff();
+                }
+            }
         }
     }
 }
