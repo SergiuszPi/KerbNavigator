@@ -31,6 +31,10 @@ namespace KerbNavigator.Domain.Launch
         /// <summary>Точек, по которым ищется сближение с целью.</summary>
         private const int ApproachSamples = 4000;
 
+        /// <summary>Сколько раз Ламберт повторяется из новой точки выхода и докуда подбирается скорость на ней, м/с.</summary>
+        private const int ExitRounds = 3;
+        private const double ExitTolerance = 0.001;
+
         /// <summary>
         /// Импульс <paramref name="dv"/> уточняется так, чтобы в момент
         /// <paramref name="arrival"/> аппарат был в точке прицеливания у цели.
@@ -136,6 +140,89 @@ namespace KerbNavigator.Domain.Launch
             position = body + rx;
             velocity = bodySpeed + vx;
             return true;
+        }
+
+        /// <summary>
+        /// Импульс, после которого аппарат в момент <paramref name="arrival"/> у центра цели, - по задаче
+        /// Ламберта: начальное приближение для <see cref="Refine"/>, Ньютон от него не срывается.
+        /// Вокруг центра это сразу ответ. В сфере тела отлёта (2026-12-16) Ламберт даёт скорость в
+        /// точке выхода, и импульс подбирается под неё; точка выхода от импульса сдвигается, поэтому
+        /// так несколько раз. <c>false</c> - решения нет.
+        /// </summary>
+        public static bool FromLambert(EjectionLeg leg, double burnTime, Vec3 r, Vec3 v, double arrival, out Vec3 dv)
+        {
+            dv = new Vec3();
+            Vec3 target, targetSpeed;
+            leg.To(arrival, out target, out targetSpeed);
+
+            for (int round = 0; round < ExitRounds; round++)
+            {
+                double start;
+                Vec3 position, velocity, v1, v2;
+                if (!LeaveSphere(leg, burnTime, r, v + dv, out start, out position, out velocity) || start >= arrival
+                    || !Lambert.Solve(position, target, arrival - start, leg.CenterMu, Vec3.Cross(position, velocity), out v1, out v2))
+                {
+                    return false;
+                }
+                if (leg.From == null)
+                {
+                    dv = v1 - v;
+                    return true;
+                }
+                if (!ReachExit(leg, burnTime, r, v, v1, ref dv))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Ньютоном подбирает импульс, при котором на выходе к центру скорость равна <paramref name="wanted"/>.</summary>
+        private static bool ReachExit(EjectionLeg leg, double burnTime, Vec3 r, Vec3 v, Vec3 wanted, ref Vec3 dv)
+        {
+            Vec3 miss;
+            if (!ExitMiss(leg, burnTime, r, v + dv, wanted, out miss))
+            {
+                return false;
+            }
+            for (int i = 0; i < 20 && miss.Length > ExitTolerance; i++)
+            {
+                Vec3 mx, my, mz, step;
+                if (!ExitMiss(leg, burnTime, r, v + dv + new Vec3(Probe, 0, 0), wanted, out mx)
+                    || !ExitMiss(leg, burnTime, r, v + dv + new Vec3(0, Probe, 0), wanted, out my)
+                    || !ExitMiss(leg, burnTime, r, v + dv + new Vec3(0, 0, Probe), wanted, out mz)
+                    || !Solve((mx - miss) / Probe, (my - miss) / Probe, (mz - miss) / Probe, miss * -1.0, out step))
+                {
+                    break;
+                }
+
+                bool better = false;
+                for (int half = 0; half < 12 && !better; half++)
+                {
+                    Vec3 trial;
+                    if (ExitMiss(leg, burnTime, r, v + dv + step, wanted, out trial) && trial.Length < miss.Length)
+                    {
+                        dv = dv + step;
+                        miss = trial;
+                        better = true;
+                    }
+                    step = step * 0.5;
+                }
+                if (!better)
+                {
+                    break;
+                }
+            }
+            return true;
+        }
+
+        private static bool ExitMiss(EjectionLeg leg, double burnTime, Vec3 r, Vec3 v, Vec3 wanted, out Vec3 miss)
+        {
+            double start;
+            Vec3 position, velocity;
+            bool ok = LeaveSphere(leg, burnTime, r, v, out start, out position, out velocity);
+            miss = velocity - wanted;
+            return ok;
         }
 
         /// <summary>

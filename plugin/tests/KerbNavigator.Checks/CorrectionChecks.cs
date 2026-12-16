@@ -21,6 +21,7 @@ namespace KerbNavigator.Checks
             CheckCorrectionAfterMoon();
             CheckCorrectionOnCourse();
             CheckCorrectionOffCourse();
+            CheckCorrectionArrivalScan();
             CheckCorrectionCheapestPass();
             CheckCorrectionFirstEntry();
             CheckCorrectionShortPaths();
@@ -115,6 +116,51 @@ namespace KerbNavigator.Checks
             }
             True(title + ": наведение сошлось везде", aimed);
             Near(title + ": наибольшая поправка на верном пути, м/с (было " + was + ")", worst, 0.0, 1.0);
+        }
+
+        /// <summary>
+        /// Дешёвая дата прибытия далеко от всех сближений (2026-12-16): проход по датам задачей Ламберта.
+        /// В сфере тела отлёта Ньютон без него срывался - тысячи м/с вместо десятков. За сферой эталон
+        /// тот же, что в <see cref="CheckCorrectionOffCourse"/>; в сфере числа - из прогона с проходом,
+        /// они совпадают с эталоном за сферой с точностью до притяжения тела отлёта.
+        /// </summary>
+        private static void CheckCorrectionArrivalScan()
+        {
+            StockBody kerbin = Stock["kerbin"], eve = Stock["eve"], moho = Stock["moho"], jool = Stock["jool"];
+            StockBody plock = OuterPlanet("plock", 189000.0, 0.148, 203200.0, 535833706086.0, 0.26, 6.15, 260.0, 50.0, 0.0, 213.0);
+            StockBody urlum = OuterPlanet("urlum", 2177000.0, 0.257, 2500000.0, 254317012787.0, 0.045214674, 0.64, 61.0, 0.0,
+                5.59607362747192, 422.539999999906);
+
+            ScannedInSphere(kerbin, plock, 0.99, 37.0, "2 261");
+            ScannedInSphere(eve, plock, 0.99, 48.0, "2 779");
+            ScannedInSphere(eve, urlum, 0.99, 43.0, "2 621");
+            ScannedInSphere(moho, plock, 1.01, 63.0, "2 969");
+            ScannedInSphere(moho, plock, 1.001, 6.0, "822");
+            ScannedInSphere(jool, plock, 1.001, 109.0, "2 483");
+
+            OffCourse(moho, plock, 1.01, AtExit, "2 878");
+            OffCourse(eve, plock, 0.99, AtExit, "765");
+            OffCourse(jool, plock, 0.99, AtExit, "2 523");
+        }
+
+        private static void ScannedInSphere(StockBody from, StockBody target, double factor, double expected, string was)
+        {
+            FlownPath path = Flown(from, target, factor);
+            string title = from.Id + " → " + target.Id + " с разгоном ×" + factor.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                + ", в сфере";
+            EjectionPlan fix = path.Fix(InSphere);
+            True(title + ": наведение сошлось", fix != null && fix.Aimed);
+            if (fix == null)
+            {
+                return;
+            }
+            Near(title + ": поправка, м/с (было " + was + ")", fix.DeltaV.Length, expected, 1.0 + 0.02 * expected);
+
+            double burn = path.TimeAt(InSphere);
+            double entry, periapsis;
+            True(title + ": после поправки встреча",
+                EntryAfter(path.LegAt(InSphere), burn, fix.DeltaV, target, 2.0 * (fix.Arrival - burn), out entry, out periapsis));
+            Near(title + ": перицентр у цели после поправки, доля низкой орбиты", periapsis / target.Low, 1.0, 0.2);
         }
 
         /// <summary>

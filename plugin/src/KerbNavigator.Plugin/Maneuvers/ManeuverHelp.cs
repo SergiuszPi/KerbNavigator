@@ -110,8 +110,8 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Исправить траекторию",
                     "Когда разгон позади - аппарат уходит из сферы влияния тела отлёта или уже летит за ней, - "
                     + "кнопка ставит узел коррекции через 3 минуты. Он нацелен так же, как узел разгона: на "
-                    + "перицентр на низкой орбите цели, а прибытие - у встречи с целью, если она уже есть, иначе у того сближения, где "
-                    + "поправка дешевле. Встреча с целью видна на карте сразу. Курс и так верный - узла не будет. "
+                    + "перицентр на низкой орбите цели, а прибытие - там, где поправка дешевле: обычно у "
+                    + "встречи или у сближения с целью, а после большого промаха бывает и на другую дату. Встреча с целью видна на карте сразу. Курс и так верный - узла не будет. "
                     + "Чем раньше поправка, тем она дешевле: промах делится на оставшееся время пути."),
                 new HelpSection("Возврат с луны",
                     "Узел отлёта с луны к её планете с перицентром на высоте «Перицентр возврата»: по умолчанию у "
@@ -521,8 +521,8 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Fix trajectory",
                     "Once the ejection is done - the vessel is leaving the departure body's sphere of influence "
                     + "or already beyond it - the button puts a correction node 3 minutes ahead. It is aimed like "
-                    + "the ejection node: at a periapsis on the target's low orbit, with the arrival at the encounter if the path already has one, otherwise at the "
-                    + "close pass where the correction is cheapest. The encounter shows on the map at once. "
+                    + "the ejection node: at a periapsis on the target's low orbit, with the arrival where the correction is cheapest: usually at the "
+                    + "encounter or a close pass, but after a large miss it can be another date. The encounter shows on the map at once. "
                     + "If the course is already right, no node is made. The earlier the correction, the cheaper: "
                     + "the miss is divided by the time left to fly."),
                 new HelpSection("Return from a moon",
@@ -959,8 +959,8 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Popraw trajektorię",
                     "Gdy impuls ucieczki jest już za nami - statek opuszcza strefę wpływów ciała startowego albo "
                     + "jest już poza nią - przycisk stawia węzeł korekty za 3 minuty. Jest wycelowany jak węzeł "
-                    + "ucieczki: na peryapsis na niskiej orbicie celu, a przylot przy spotkaniu, jeśli już jest, a jeśli nie, przy tym "
-                    + "zbliżeniu, gdzie korekta najtańsza. Spotkanie z celem widać na mapie od razu. Jeśli "
+                    + "ucieczki: na peryapsis na niskiej orbicie celu, a przylot tam, gdzie korekta najtańsza: zwykle przy "
+                    + "spotkaniu lub zbliżeniu do celu, a po dużym chybieniu bywa i w innym terminie. Spotkanie z celem widać na mapie od razu. Jeśli "
                     + "kurs jest już dobry, węzła nie będzie. Im wcześniej korekta, tym taniej: chybienie dzieli "
                     + "się przez pozostały czas lotu."),
                 new HelpSection("Powrót z księżyca",
@@ -1394,8 +1394,8 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Flugbahn korrigieren",
                     "Ist das Fluchtmanöver vorbei - das Fahrzeug verlässt die Einflusssphäre des Startkörpers oder "
                     + "ist schon jenseits -, setzt der Knopf einen Korrekturknoten in 3 Minuten. Er ist gezielt wie "
-                    + "der Fluchtknoten: auf eine Periapsis im niedrigen Orbit des Ziels, die Ankunft bei der Begegnung, falls es schon eine gibt, sonst bei der "
-                    + "Annäherung, wo die Korrektur am billigsten ist. Die Begegnung ist sofort auf der "
+                    + "der Fluchtknoten: auf eine Periapsis im niedrigen Orbit des Ziels, die Ankunft dort, wo die Korrektur am billigsten ist: meist bei "
+                    + "der Begegnung oder einer Annäherung, nach großem Fehlschuss auch an einem anderen Datum. Die Begegnung ist sofort auf der "
                     + "Karte zu sehen. Stimmt der Kurs schon, entsteht kein Knoten. Je früher die Korrektur, desto "
                     + "billiger: der Fehlabstand teilt sich durch die verbleibende Flugzeit."),
                 new HelpSection("Rückkehr vom Mond",
@@ -1865,8 +1865,8 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Corriger la trajectoire",
                     "Une fois l'éjection faite - le véhicule quitte la sphère d'influence du corps de départ ou en "
                     + "est déjà sorti -, le bouton place un nœud de correction dans 3 minutes. Il est visé comme le "
-                    + "nœud d'éjection : sur un périapside en orbite basse de la cible, l'arrivée à la rencontre s'il y en a déjà une, sinon à "
-                    + "l'approche où la correction coûte le moins. La rencontre s'affiche "
+                    + "nœud d'éjection : sur un périapside en orbite basse de la cible, l'arrivée là où la correction coûte le moins : en général à la "
+                    + "rencontre ou à une approche, mais après un gros écart ce peut être une autre date. La rencontre s'affiche "
                     + "aussitôt sur la carte. Si le cap est déjà bon, aucun nœud n'est créé. Plus la correction "
                     + "est tôt, moins elle coûte : l'écart se divise par le temps de vol restant."),
                 new HelpSection("Retour d'une lune",
@@ -2334,8 +2334,8 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Corregir trayectoria",
                     "Cuando la eyección ya está hecha -la nave sale de la esfera de influencia del cuerpo de salida "
                     + "o ya está fuera-, el botón pone un nodo de corrección dentro de 3 minutos. Se apunta como el "
-                    + "nodo de eyección: a un periapsis en la órbita baja del destino, con la llegada en el encuentro si ya lo hay, y si no, en el "
-                    + "acercamiento donde la corrección sale más barata. El encuentro se ve en el mapa "
+                    + "nodo de eyección: a un periapsis en la órbita baja del destino, con la llegada donde la corrección sale más barata: normalmente en el "
+                    + "encuentro o en un acercamiento, pero tras un gran desvío puede ser otra fecha. El encuentro se ve en el mapa "
                     + "enseguida. Si el rumbo ya es correcto, no se crea nodo. Cuanto antes la corrección, más "
                     + "barata: el desvío se divide por el tiempo de vuelo restante."),
                 new HelpSection("Regreso de una luna",
@@ -2787,8 +2787,8 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Correggi traiettoria",
                     "A eiezione fatta - il veicolo esce dalla sfera d'influenza del corpo di partenza o ne è già "
                     + "fuori - il pulsante mette un nodo di correzione tra 3 minuti. È mirato come il nodo di "
-                    + "eiezione: a un periasse sull'orbita bassa della destinazione, con l'arrivo all'incontro se c'è già, altrimenti "
-                    + "all'avvicinamento dove la correzione costa meno. L'incontro si vede subito sulla mappa. Se la "
+                    + "eiezione: a un periasse sull'orbita bassa della destinazione, con l'arrivo dove la correzione costa meno: di solito all'incontro "
+                    + "o a un avvicinamento, ma dopo un grande scarto può essere un'altra data. L'incontro si vede subito sulla mappa. Se la "
                     + "rotta è già giusta, il nodo non viene creato. Prima si corregge, meno costa: lo scarto si "
                     + "divide per il tempo di volo rimasto."),
                 new HelpSection("Ritorno da una luna",
@@ -3232,8 +3232,8 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Corrigir trajetória",
                     "Com a ejeção feita - a nave sai da esfera de influência do corpo de partida ou já está fora "
                     + "dela -, o botão põe um nó de correção daqui a 3 minutos. Ele é mirado como o nó de ejeção: "
-                    + "num periastro na órbita baixa do destino, com a chegada no encontro se já houver um, senão na aproximação onde a "
-                    + "correção sai mais barata. O encontro aparece no mapa na hora. Se o rumo já está certo, "
+                    + "num periastro na órbita baixa do destino, com a chegada onde a correção sai mais barata: em geral no "
+                    + "encontro ou numa aproximação, mas depois de um grande desvio pode ser outra data. O encontro aparece no mapa na hora. Se o rumo já está certo, "
                     + "nenhum nó é criado. Quanto antes a correção, mais barata: o desvio se divide pelo tempo de "
                     + "voo restante."),
                 new HelpSection("Retorno de uma lua",
@@ -3649,7 +3649,8 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("軌道を修正",
                     "離脱噴射が終わり、機体が出発天体の影響圏を出るところか、すでに出た後なら、ボタンは3分後に"
                     + "修正ノードを置きます。照準は離脱噴射ノードと同じで、目的地の低軌道の高さにペリアプシスが"
-                    + "来るようにし、到着はすでに遭遇があればその時刻、なければ修正が最も安い接近の時刻を選びます。目的地との遭遇はすぐ"
+                    + "来るようにし、到着は修正が最も安くなる時刻を選びます。普通は遭遇や接近の時刻ですが、"
+                    + "大きくずれた後は別の日付になることもあります。目的地との遭遇はすぐ"
                     + "マップに表示されます。軌道がすでに正しければノードは作りません。修正は早いほど安く済みま"
                     + "す：ずれを残りの飛行時間で割った量だからです。"),
                 new HelpSection("衛星からの帰還",
@@ -3996,8 +3997,8 @@ namespace KerbNavigator.Maneuvers
                     + "方向倾斜的轨道出发更贵：极地轨道最多三倍。按钮不计算卫星的卫星飞往其他行星的情况。"),
                 new HelpSection("修正轨道",
                     "逃逸点火完成后-载具正在离开出发天体的引力范围或已经离开-按钮会在 3 分钟后放置一个修正"
-                    + "节点。它的瞄准方式与逃逸节点相同：近拱点位于目标的低轨道高度；已有交会时到达时刻就在交会处，否则选在修正"
-                    + "最省的那次接近。与目标的交会会立即显示在地图上。如果航向已经正确，则不创建节点。修正越早越省："
+                    + "节点。它的瞄准方式与逃逸节点相同：近拱点位于目标的低轨道高度；到达时刻选在修正最省处：通常在交会或接近时，"
+                    + "偏差很大时也可能是另一个日期。与目标的交会会立即显示在地图上。如果航向已经正确，则不创建节点。修正越早越省："
                     + "偏差要除以剩余的飞行时间。"),
                 new HelpSection("从卫星返回",
                     "从卫星飞向其行星的离开节点，近拱点在「返回近拱点」的高度：有大气的行星默认取大气高度的一半"

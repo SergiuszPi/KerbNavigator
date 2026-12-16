@@ -27,6 +27,12 @@ namespace KerbNavigator.Domain.Launch
         /// <summary>Цена, с которой начинается не сошедшееся наведение: дороже любого сошедшегося.</summary>
         private const double NotAimed = 1e12;
 
+        /// <summary>Проход по датам прибытия: начало и конец в перелётах Гомана, число шагов и впадин.</summary>
+        private const double ScanFrom = 0.25;
+        private const double ScanTo = 2.5;
+        private const int ScanSteps = 600;
+        private const int ScanDips = 4;
+
         /// <summary>
         /// Импульс в момент <paramref name="burnTime"/>, после которого аппарат
         /// приходит к цели с перицентром на её низкой орбите. Прибытие - у встречи
@@ -81,6 +87,12 @@ namespace KerbNavigator.Domain.Launch
                 search.GridAll(passes);
             }
 
+            // Всё это смотрит только возле сближений, а при большом промахе дешёвая дата от них далеко:
+            // Мохо → Плоцк с перебором 1 % - ближайшее сближение на четверть пути раньше плана, поправка 2 878 м/с,
+            // хотя у плановой даты она 63. В сфере тела отлёта Ламберта не было вовсе, и Ньютон там срывался:
+            // Кербин → Плоцк - 2 261 м/с при 37. Поэтому напоследок проход по датам прибытия (2026-12-16).
+            search.Scan(target.Length);
+
             return new EjectionPlan
             {
                 BurnTime = burnTime,
@@ -134,18 +146,63 @@ namespace KerbNavigator.Domain.Launch
                 return cost;
             }
 
-            /// <summary>Вокруг центра импульс на этот момент прибытия даёт задача Ламберта: Ньютон от него не срывается.</summary>
+            /// <summary>Приближение на этот момент прибытия от задачи Ламберта (<see cref="Aiming.FromLambert"/>).</summary>
             private void FromLambert(double arrival, ref Vec3 dv)
             {
-                if (Leg.From != null)
+                Vec3 solved;
+                if (Aiming.FromLambert(Leg, BurnTime, Position, Velocity, arrival, out solved))
+                {
+                    dv = solved;
+                }
+            }
+
+            /// <summary>
+            /// Проход по датам прибытия без оглядки на нынешний путь: от четверти до двух с половиной
+            /// перелётов Гомана до орбиты цели радиусом <paramref name="goal"/>. В каждой точке - только
+            /// задача Ламберта, это дёшево; наведение и золотое сечение - у самых дешёвых впадин.
+            /// </summary>
+            public void Scan(double goal)
+            {
+                double start;
+                Vec3 position, velocity;
+                if (!Aiming.LeaveSphere(Leg, BurnTime, Position, Velocity, out start, out position, out velocity))
                 {
                     return;
                 }
-                Vec3 target, targetSpeed, v1, v2;
-                Leg.To(arrival, out target, out targetSpeed);
-                if (Lambert.Solve(Position, target, arrival - BurnTime, Leg.CenterMu, Vec3.Cross(Position, Velocity), out v1, out v2))
+                double semiMajor = 0.5 * (position.Length + goal);
+                double hohmann = Math.PI * Math.Sqrt(semiMajor * semiMajor * semiMajor / Leg.CenterMu);
+                double first = start + ScanFrom * hohmann;
+                double step = (ScanTo - ScanFrom) * hohmann / ScanSteps;
+
+                var cost = new double[ScanSteps + 1];
+                var seeds = new Vec3[ScanSteps + 1];
+                for (int i = 0; i <= ScanSteps; i++)
                 {
-                    dv = v1 - Velocity;
+                    bool solved = Aiming.FromLambert(Leg, BurnTime, Position, Velocity, first + i * step, out seeds[i]);
+                    cost[i] = solved ? seeds[i].Length : double.MaxValue;
+                }
+
+                Direct = true;
+                var taken = new bool[ScanSteps + 1];
+                for (int dip = 0; dip < ScanDips; dip++)
+                {
+                    int best = -1;
+                    for (int i = 1; i < ScanSteps; i++)
+                    {
+                        if (!taken[i] && cost[i] < double.MaxValue && cost[i] <= cost[i - 1] && cost[i] <= cost[i + 1]
+                            && (best < 0 || cost[i] < cost[best]))
+                        {
+                            best = i;
+                        }
+                    }
+                    // Заметно дороже уже найденного - наведение такую впадину не спасёт.
+                    if (best < 0 || cost[best] > 1.2 * _bestCost)
+                    {
+                        return;
+                    }
+                    taken[best] = true;
+                    double at = first + best * step;
+                    Narrow(at - step, at + step, seeds[best]);
                 }
             }
 
