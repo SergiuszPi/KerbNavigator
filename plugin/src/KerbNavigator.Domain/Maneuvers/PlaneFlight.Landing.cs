@@ -163,7 +163,9 @@ namespace KerbNavigator.Domain.Maneuvers
             command.Pitch = Axis(ref _pitchTrim, wantPitch, s.PitchRate, s.PitchAccel, dt);
             command.Roll = Axis(ref _rollTrim, Clamp(-s.Bank * Deg * BankGain, -0.3, 0.3), s.RollRate, s.RollAccel, dt);
             Steer(ref command, s, off, dt);
-            command.Brake = s.Speed < 75.0 && s.Pitch < 4.0;
+            // 2026-12-16: порог 75 м/с убран. Самолёт касался на 83 м/с, нос опускал за секунду-две, а потом 9 с и 650 м
+            // катился без тормозов: пробег выходил 1,6 км.
+            command.Brake = s.Pitch < 4.0;
             if (s.Speed < 1.5)
             {
                 Stage = PlaneStage.Landed;

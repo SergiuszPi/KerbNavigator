@@ -290,6 +290,7 @@ namespace KerbNavigator.Checks
             PlaneFlight flight = PlaneFlight.Land(90.0, 90.0, 0.5);
             double maxAttack = 0.0, offAxis = 0.0, lowest = double.MaxValue, gearAt = double.NaN;
             bool goAround = false;
+            double touchedAt = double.NaN, brakeAt = double.NaN;
             double t = 0.0;
             for (; t < 900.0 && flight.Stage == PlaneStage.Land; t += Step)
             {
@@ -301,6 +302,14 @@ namespace KerbNavigator.Checks
                 if (command.GearDown && double.IsNaN(gearAt))
                 {
                     gearAt = plane.Along;
+                }
+                if (plane.Touched && double.IsNaN(touchedAt))
+                {
+                    touchedAt = t;
+                }
+                if (command.Brake && double.IsNaN(brakeAt))
+                {
+                    brakeAt = t;
                 }
                 if (plane.Touched)
                 {
@@ -321,6 +330,9 @@ namespace KerbNavigator.Checks
             True(name + ": остановился в " + plane.Along.ToString("0") + " м за порогом, до 2500", plane.Along < 2500.0);
             True(name + ": угол атаки до 16° (был " + maxAttack.ToString("0.0") + ")", maxAttack < 16.0);
             True(name + ": шасси выпущены до порога за " + (-gearAt).ToString("0") + " м", gearAt < -1000.0);
+            // 2026-12-16: тормоза ждали 75 м/с, самолёт катился без них 9 с и 650 м.
+            True(name + ": тормоза не позже 4 с после касания (через " + (brakeAt - touchedAt).ToString("0.0") + " с)",
+                brakeAt - touchedAt < 4.0);
             True(name + (wantGoAround ? ": ушёл на второй круг" : ": обошёлся без второго круга"), goAround == wantGoAround);
         }
 
