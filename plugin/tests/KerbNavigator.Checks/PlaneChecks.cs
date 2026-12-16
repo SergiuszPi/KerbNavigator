@@ -34,6 +34,14 @@ namespace KerbNavigator.Checks
             CheckLanding("посадка с пролётом полосы, слабая тяга", new Plane { Control = 2.0, Stiff = 3.0, Damp = 2.0, Thrust = 3.0, Top = 200.0 }, 3000.0, 400.0, 500.0, 90.0);
             CheckLanding("посадка сверху, лёгкий", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 }, -9000.0, 300.0, 1500.0, 90.0);
             CheckLanding("уход со второго круга, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 }, -3200.0, 1500.0, 250.0, 90.0, true);
+            // 2026-12-16, журнал автора: заход с 4 км сбоку, самолёт проскочил ось, коснулся в 28 м правее и остановился в
+            // 19 м (полоса у края). Курс на ось не учитывал, что самолёт доворачивает с запаздыванием.
+            var wide = new Plane { Control = 0.6, Stiff = 1.2, Damp = 0.8, Thrust = 5.0, Top = 280.0 };
+            CheckLanding("посадка с заходом сбоку, ось без проскока", wide, -11100.0, -4073.0, 930.0, 60.0);
+            True("посадка с заходом сбоку: касание не дальше 5 м от оси (было " + wide.TouchAcross.ToString("0.0") + ")",
+                Math.Abs(wide.TouchAcross) < 5.0);
+            True("посадка с заходом сбоку: остановка не дальше 3 м от оси (было " + wide.Across.ToString("0.0") + ")",
+                Math.Abs(wide.Across) < 3.0);
             CheckAxis("стоянка под углом 3,5°, ось известна", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 }, 93.5, 0.0, true);
             CheckAxis("стоянка под углом -4° и снос на 10 м, ось известна", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 }, 86.0, 10.0, true);
             CheckKscRunway();

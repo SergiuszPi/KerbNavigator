@@ -54,8 +54,7 @@ namespace KerbNavigator.Maneuvers
         private readonly RouteShelf _shelf = new RouteShelf();
         private string _latitude = string.Empty;
         private string _longitude = string.Empty;
-        private bool _pendingGround, _pendingMap, _pendingAdd, _pendingClear, _pendingFly, _canMap, _pendingFromTarget;
-        private string _targetName;
+        private bool _pendingGround, _pendingMap, _pendingAdd, _pendingClear, _pendingFly, _canMap;
 
         // 2026-12-16 (замечание автора): «Лететь по точкам» неактивна, пока идёт выбор щелчками и пока самолёт уже летит по
         // этому списку с этими высотой и скоростью (правки списка уходят автопилоту сами).
@@ -155,7 +154,7 @@ namespace KerbNavigator.Maneuvers
             _ground.Reset();
             _groundRoute.Reset();
             _picker.Reset();
-            _pendingGround = _pendingMap = _pendingAdd = _pendingClear = _pendingFly = _pendingFromTarget = false;
+            _pendingGround = _pendingMap = _pendingAdd = _pendingClear = _pendingFly = false;
             _pendingRemove = -1;
             _marks.Clear();
             _markPoints.Clear();
@@ -286,17 +285,6 @@ namespace KerbNavigator.Maneuvers
                 }
             }
             _canMap = SurfacePicker.CanPick;
-            Vessel target = LandingPage.LandedTarget();
-            _targetName = target != null ? target.GetDisplayName() : null;
-            if (_pendingFromTarget)
-            {
-                _pendingFromTarget = false;
-                if (target != null)
-                {
-                    _latitude = ManeuversTab.Number(target.latitude, "0.0000");
-                    _longitude = ManeuversTab.Number(target.longitude, "0.0000");
-                }
-            }
             if (_pendingGround)
             {
                 _pendingGround = false;
@@ -471,42 +459,32 @@ namespace KerbNavigator.Maneuvers
             bool was = GUI.enabled;
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && (_canMap || _picker.Active);
-            if (GUILayout.Button(_picker.Active ? T("rvrPickCancel") : T("rvrFromMap"), styles.Button))
+            if (GUILayout.Button(_picker.Active ? T("rvrPickCancel") : T("rvrFromMap"), styles.SmallButton))
             {
                 _pendingMap = true;
             }
-            GUI.enabled = was && _targetName != null;
-            if (GUILayout.Button(T("lndFromTarget"), styles.Button))
-            {
-                _pendingFromTarget = true;
-            }
-            GUI.enabled = was;
-            GUILayout.Label(_targetName ?? T("lndNoLandedTarget"), styles.MutedLabel);
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && (_canGround || _groundRoute.Active);
-            if (GUILayout.Button(_groundRoute.Active ? T("rvrGroundDone") : T("rvrFromGround"), styles.Button))
+            if (GUILayout.Button(_groundRoute.Active ? T("rvrGroundDone") : T("rvrFromGround"), styles.SmallButton))
             {
                 _pendingGround = true;
             }
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && (!string.IsNullOrEmpty(_latitude) || !string.IsNullOrEmpty(_longitude));
-            if (GUILayout.Button(T("rvrAddPoint"), styles.Button))
+            if (GUILayout.Button(T("rvrAddPoint"), styles.SmallButton))
             {
                 _pendingAdd = true;
             }
             GUI.enabled = was && !_groundRoute.Active && (_routeLines.Count > 0 || !string.IsNullOrEmpty(_latitude))
                 && !(_pilot.Routing && _flyKey == _altitude + "|" + _speed);
-            if (GUILayout.Button(T("planeRouteFly"), styles.Button))
+            if (GUILayout.Button(T("planeRouteFly"), styles.SmallButton))
             {
                 _pendingFly = true;
             }
             GUI.enabled = was;
-            if (_routeLines.Count > 0 && GUILayout.Button(T("rvrClear"), styles.Button))
+            if (_routeLines.Count > 0 && GUILayout.Button(T("rvrClear"), styles.SmallButton))
             {
                 _pendingClear = true;
             }
+            GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
 
             if (_routeLines.Count > 0)
@@ -575,6 +553,15 @@ namespace KerbNavigator.Maneuvers
             else
             {
                 _message = _pilot.Land(Runway(), speed.Value);
+                if (_message == null)
+                {
+                    // 2026-12-16 (просьба автора): точки маршрута - не точки посадки, «Сесть» их убирает.
+                    _groundRoute.Reset();
+                    _route.Clear();
+                    _latitude = _longitude = string.Empty;
+                    _dropped = 0;
+                    Lines(FlightGlobals.ActiveVessel);
+                }
             }
         }
 
@@ -691,22 +678,21 @@ namespace KerbNavigator.Maneuvers
             // до них. Теперь: в режиме выбора кнопка «Отменить выбор» и подсказка, куда щёлкать; когда полоса задана,
             // кнопка выбора неактивна, а «Сбросить полосу» очищает метки.
             GUI.enabled = was && (_ground.Active || (_canGround && _marks.Count < 2));
-            if (GUILayout.Button(_ground.Active ? T("planeRunwayCancel") : T("planeRunwayPick"), styles.Button))
+            if (GUILayout.Button(_ground.Active ? T("planeRunwayCancel") : T("planeRunwayPick"), styles.SmallButton))
             {
                 _pendingPick = true;
             }
             GUI.enabled = was && _marks.Count > 0;
-            if (GUILayout.Button(T("planeRunwayReset"), styles.Button))
+            if (GUILayout.Button(T("planeRunwayReset"), styles.SmallButton))
             {
                 _pendingReset = true;
             }
-            GUILayout.EndHorizontal();
-            GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was;
-            if (GUILayout.Button(T("planeLand"), styles.Button))
+            if (GUILayout.Button(T("planeLand"), styles.SmallButton))
             {
                 _pendingLand = true;
             }
+            GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             PlaneRunway shown = Runway();
             string runway = _ground.Active

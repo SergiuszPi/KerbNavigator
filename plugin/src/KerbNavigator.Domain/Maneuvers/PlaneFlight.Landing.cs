@@ -26,6 +26,12 @@ namespace KerbNavigator.Domain.Maneuvers
     /// </summary>
     public sealed partial class PlaneFlight
     {
+        /// <summary>
+        /// На столько секунд вперёд берётся боковое положение на глиссаде, с (2026-12-16). Без этого курс на ось отставал
+        /// на 4-9°, самолёт проскакивал её и касался в 28 м сбоку.
+        /// </summary>
+        private const double CrossLead = 2.0;
+
         /// <summary>Угол глиссады, °.</summary>
         public const double GlideAngle = 4.0;
 
@@ -129,7 +135,8 @@ namespace KerbNavigator.Domain.Maneuvers
             TargetSpeed = _approach;
             double cap = Clamp(-x / 1500.0 * 45.0, 10.0, 45.0);
             double lead = Math.Max(1200.0, Math.Max(s.Speed, 30.0) * 10.0);
-            double heading = TargetHeading + Clamp(Math.Atan2(-y, lead) / Deg, -cap, cap);
+            double ahead = y + s.Speed * Math.Sin(Turn(TargetHeading, s.Heading) * Deg) * CrossLead;
+            double heading = TargetHeading + Clamp(Math.Atan2(-ahead, lead) / Deg, -cap, cap);
             double excess = s.RunwayHeight - _glideHeight;
             double path = -GlideAngle + Clamp(-excess * 0.03, -6.0, GlideAngle);
             bool flare = s.Radar < FlareHeight;
@@ -158,7 +165,8 @@ namespace KerbNavigator.Domain.Maneuvers
                 return Approach(s, dt);
             }
             var command = new PlaneCommand { Throttle = 0.0, GearDown = true };
-            double off = Turn(s.Heading, TargetHeading + Clamp(-s.RunwayAcross * 0.02, -4.0, 4.0));
+            // 2026-12-16: было 0,02°/м - с 28 м сбоку за весь пробег возвращался только на 9 м.
+            double off = Turn(s.Heading, TargetHeading + Clamp(-s.RunwayAcross * 0.1, -4.0, 4.0));
             double wantPitch = Clamp(-s.Pitch * Deg * 0.6, -0.3, 0.3);
             command.Pitch = Axis(ref _pitchTrim, wantPitch, s.PitchRate, s.PitchAccel, dt);
             command.Roll = Axis(ref _rollTrim, Clamp(-s.Bank * Deg * BankGain, -0.3, 0.3), s.RollRate, s.RollAccel, dt);

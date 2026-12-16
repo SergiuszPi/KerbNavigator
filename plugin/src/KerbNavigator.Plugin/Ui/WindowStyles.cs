@@ -53,6 +53,7 @@ namespace KerbNavigator.Ui
         private const int HeaderSize = 19;
         private const int BodySize = 18;
         private const int SmallSize = 16;
+        private const int TinySize = 14;
 
         public GUIStyle Window { get; private set; }
         public GUIStyle WindowTitle { get; private set; }
@@ -76,6 +77,7 @@ namespace KerbNavigator.Ui
         public GUIStyle ListLabel { get; private set; }
 
         public GUIStyle Button { get; private set; }
+        public GUIStyle SmallButton { get; private set; }
 
         /// <summary>Кнопка "?" вплотную к подписи: без полей, знак по центру.</summary>
         public GUIStyle InfoButton { get; private set; }
@@ -298,6 +300,11 @@ namespace KerbNavigator.Ui
             Button.font = font;
             Button.fontSize = BodySize;
             Button.padding = new RectOffset(12, 12, 5, 5);
+
+            // Ряд из пяти кнопок самолёта в одну линию (2026-12-16): обычные в окно не помещаются.
+            SmallButton = new GUIStyle(Button);
+            SmallButton.fontSize = TinySize;
+            SmallButton.padding = new RectOffset(7, 7, 4, 4);
 
             InfoButton = new GUIStyle(Button);
             InfoButton.padding = new RectOffset(0, 0, 0, 0);
