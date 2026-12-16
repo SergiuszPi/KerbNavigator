@@ -128,6 +128,7 @@ namespace KerbNavigator.Maneuvers
                 _settings = string.Format(CultureInfo.InvariantCulture, T("planeLandSettings"), _pilot.RunwayHeading, _pilot.ApproachSpeed);
                 _status = string.Format(CultureInfo.InvariantCulture, T("planeLandStatus"), T("planePhase" + phase.Value),
                     -_pilot.Along, _pilot.Above, _pilot.Speed);
+                AddTerrain();
                 return;
             }
             _settings = string.Format(CultureInfo.InvariantCulture, T("planeSettings"), _pilot.TargetAltitude,
@@ -142,8 +143,17 @@ namespace KerbNavigator.Maneuvers
                     : string.Format(CultureInfo.InvariantCulture, T("planeRouteStatus"), RoverPage.Distance(_pilot.PointAway),
                         _pilot.Altitude, _pilot.Speed);
             }
-            // Той же строкой, чтобы было видно и в компактном окне: почему самолёт ушёл с заданной высоты.
-            if (_pilot.TerrainSteep)
+            AddTerrain();
+        }
+
+        /// <summary>Той же строкой, чтобы было видно и в компактном окне: почему самолёт ушёл с заданной высоты.</summary>
+        private void AddTerrain()
+        {
+            if (_pilot.ApproachBlocked)
+            {
+                _status += "\n" + T("planeApproachClosed");
+            }
+            else if (_pilot.TerrainSteep)
             {
                 _status += "\n" + T("planeTerrainSteep");
             }

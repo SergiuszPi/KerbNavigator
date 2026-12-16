@@ -52,6 +52,12 @@ namespace KerbNavigator.Checks
             CheckHill("гора впереди, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 });
             CheckHill("гора впереди, слабая тяга", new Plane { Control = 2.0, Stiff = 3.0, Damp = 2.0, Thrust = 3.0, Top = 200.0 });
             CheckWall();
+            CheckFarLanding(new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 });
+            CheckNearThreshold("насыпь в 700 м до торца", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 }, -800.0, -600.0, 60.0, false);
+            CheckNearThreshold("насыпь в 700 м, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 }, -800.0, -600.0, 60.0, false);
+            CheckNearThreshold("стена 80 м у самого торца", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 }, -300.0, -150.0, 80.0, true);
+            CheckHillOnFinal("холм под глиссадой, лёгкий", new Plane { Control = 3.0, Stiff = 6.0, Damp = 3.0, Thrust = 8.0, Top = 280.0 });
+            CheckHillOnFinal("холм под глиссадой, тяжёлый", new Plane { Control = 0.8, Stiff = 1.5, Damp = 1.0, Thrust = 5.0, Top = 250.0 });
             CheckAbort();
             CheckTurn();
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -79,7 +85,7 @@ namespace KerbNavigator.Checks
             /// ниже 2 м над ней, а скорость вниз; <see cref="Sink"/> - с какой вертикальной скоростью коснулись, м/с.
             /// </summary>
             public double East, North, Runway = 90.0, Sink, TouchAlong, TouchAcross;
-            public bool Touched;
+            public bool Touched, Crashed;
             private double _roll, _pitch, _yaw;
 
             public double Along
@@ -521,6 +527,83 @@ namespace KerbNavigator.Checks
             state.BodyRadius = 600000.0;
             flight.Step(state, Step);
             True("стена впереди: сказано, что набрать нечем", flight.TerrainSteep);
+        }
+
+        /// <summary>
+        /// 2026-12-16, журнал автора: «Сесть» в 82 км от порога и 16 км сбоку, через 2 с уже «глиссада», ниже неё самолёт
+        /// летел ровно на 1773 м без всякой проверки рельефа и врезался в холм в 70 км от порога.
+        /// </summary>
+        private static void CheckFarLanding(Plane plane)
+        {
+            Func<double, double> hill = along => along > -66000.0 && along < -60000.0 ? 1800.0 : 70.0;
+            double clearance, finalAt;
+            PlaneFlight flight = LandOver(plane, hill, -82000.0, -16000.0, 1500.0, 20.0, 1500.0, out clearance, out finalAt);
+            True("дальняя посадка: глиссада не дальше 15 км от порога (с " + (-finalAt).ToString("0") + " м)", finalAt > -15100.0);
+            True("дальняя посадка: над горой не ниже 100 м (было " + clearance.ToString("0") + ")", clearance > 100.0);
+            True("дальняя посадка: сел", flight.Stage == PlaneStage.Landed && !plane.Crashed);
+        }
+
+        /// <summary>Холм 400 м над полосой в 6 км до порога: глиссада идёт в 40 м над ним.</summary>
+        private static void CheckHillOnFinal(string name, Plane plane)
+        {
+            Func<double, double> hill = along => along > -6500.0 && along < -5500.0 ? 470.0 : 70.0;
+            double clearance, finalAt;
+            PlaneFlight flight = LandOver(plane, hill, -14000.0, 0.0, 800.0, 90.0, 900.0, out clearance, out finalAt);
+            True(name + ": над холмом не ниже 60 м (было " + clearance.ToString("0") + ")", clearance > 60.0);
+            True(name + ": сел", flight.Stage == PlaneStage.Landed && !plane.Crashed);
+        }
+
+        /// <summary>
+        /// Препятствие ближе 1,5 км к торцу (2026-12-16): низкое самолёт перелетает и садится; такое, за которым не снизиться, -
+        /// уходит на второй круг и говорит, что заход закрыт.
+        /// </summary>
+        private static void CheckNearThreshold(string name, Plane plane, double from, double to, double height, bool closed)
+        {
+            Func<double, double> hill = along => along > from && along < to ? 70.0 + height : 70.0;
+            double clearance, finalAt;
+            PlaneFlight flight = LandOver(plane, hill, -14000.0, 0.0, 800.0, 90.0, 600.0, out clearance, out finalAt);
+            True(name + ": над ним не ниже 10 м (было " + clearance.ToString("0") + ")", clearance > 10.0 && !plane.Crashed);
+            True(name + ": заход закрыт - " + closed, flight.ApproachBlocked == closed);
+            True(name + (closed ? ": не садится" : ": сел"), (flight.Stage == PlaneStage.Landed) != closed);
+        }
+
+        /// <summary>Посадка над рельефом по расстоянию от порога; <paramref name="clearance"/> - наименьший запас над холмом.</summary>
+        private static PlaneFlight LandOver(Plane plane, Func<double, double> hill, double along, double across, double height,
+            double heading, double seconds, out double clearance, out double finalAt)
+        {
+            const double radius = 600000.0;
+            double metre = 180.0 / (Math.PI * radius);
+            plane.Landed = false;
+            plane.East = along;
+            plane.North = -across;
+            plane.Altitude = plane.Ground + height;
+            plane.Speed = 150.0;
+            plane.Heading = heading;
+            plane.Attack = 1.8;
+            plane.Spool = 0.5;
+            PlaneFlight flight = PlaneFlight.Land(90.0, 90.0, 0.5);
+            flight.Terrain = (latitude, longitude) => hill(longitude / metre);
+            clearance = double.MaxValue;
+            finalAt = double.NaN;
+            for (double t = 0.0; t < seconds && flight.Stage == PlaneStage.Land; t += Step)
+            {
+                PlaneState state = plane.State();
+                state.Latitude = plane.North * metre;
+                state.Longitude = plane.East * metre;
+                state.BodyRadius = radius;
+                state.Radar = plane.Altitude - hill(plane.East);
+                plane.Move(flight.Step(state, Step), Step);
+                if (flight.Phase == LandPhase.Final && double.IsNaN(finalAt))
+                {
+                    finalAt = plane.Along;
+                }
+                if (hill(plane.East) > plane.Ground)
+                {
+                    clearance = Math.Min(clearance, plane.Altitude - hill(plane.East));
+                    plane.Crashed = plane.Crashed || plane.Altitude <= hill(plane.East);
+                }
+            }
+            return flight;
         }
 
         private static void CheckAbort()

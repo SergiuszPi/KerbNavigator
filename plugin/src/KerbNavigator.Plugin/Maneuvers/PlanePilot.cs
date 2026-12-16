@@ -196,7 +196,7 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
-        private bool _raised, _steep;
+        private bool _raised, _steep, _blocked;
 
         private void CheckGround(Vessel vessel, IList<RoverPoint> route)
         {
@@ -248,10 +248,25 @@ namespace KerbNavigator.Maneuvers
             get { return _flight != null && _flight.TerrainSteep; }
         }
 
+        /// <summary>С этой стороны на полосу не сесть: препятствие в глиссаде.</summary>
+        public bool ApproachBlocked
+        {
+            get { return _flight != null && _flight.ApproachBlocked; }
+        }
+
         /// <summary>В журнал - только когда просмотр вперёд начал или перестал вмешиваться.</summary>
         private void LogTerrain()
         {
             bool raised = _flight.TerrainFloor > 0.0, steep = _flight.TerrainSteep;
+            if (!_flight.ApproachBlocked)
+            {
+                _blocked = false;
+            }
+            else if (!_blocked)
+            {
+                _blocked = true;
+                Log("заход закрыт: препятствие у полосы, ухожу на второй круг");
+            }
             if (raised != _raised)
             {
                 _raised = raised;
@@ -545,7 +560,7 @@ namespace KerbNavigator.Maneuvers
             _vessel = vessel;
             _torque.Reset();
             _gearUp = _gearDown = _brakes = false;
-            _raised = _steep = false;
+            _raised = _steep = _blocked = false;
             _logAt = _engineAt = double.NegativeInfinity;
             _throttle = vessel.ctrlState.mainThrottle;
             _sas = vessel.ActionGroups[KSPActionGroup.SAS];

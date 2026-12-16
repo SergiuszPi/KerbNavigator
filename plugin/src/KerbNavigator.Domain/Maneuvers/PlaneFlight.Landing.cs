@@ -42,6 +42,15 @@ namespace KerbNavigator.Domain.Maneuvers
         /// на 180° (радиус около 2,3 км при 115 м/с) кончается уже на оси или рядом, и дальше ведёт глиссада.</summary>
         public const double JoinDistance = 13000.0;
 
+        /// <summary>
+        /// Глиссада начинается не дальше этого от порога, м (2026-12-16). Без предела «Сесть» в 82 км от полосы сразу
+        /// включало глиссаду: самолёт летел ровно под ней над горами без проверки рельефа и врезался в холм.
+        /// </summary>
+        public const double FinalFrom = JoinDistance + 2000.0;
+
+        /// <summary>Выравнивание - только не дальше этого от порога, м.</summary>
+        private const double FlareFrom = 1000.0;
+
         /// <summary>Куда целимся сесть: столько метров за порогом, м.</summary>
         public const double AimPoint = 300.0;
 
@@ -107,9 +116,10 @@ namespace KerbNavigator.Domain.Maneuvers
                 // В конус вокруг оси, далеко от порога и носом вдоль полосы - на глиссаду; иначе к точке на оси.
                 double cone = Math.Max(1000.0, -x * 0.5);
                 // Слишком высоко для глиссады (больше 250 м над ней) - не пикировать, а уйти к точке выхода и зайти заново.
-                if (x < -2500.0 && Math.Abs(y) < cone && Math.Abs(along) < 60.0 && s.RunwayHeight < _glideHeight + 250.0)
+                if (x < -2500.0 && x > -FinalFrom && Math.Abs(y) < cone && Math.Abs(along) < 60.0 && s.RunwayHeight < _glideHeight + 250.0)
                 {
                     Phase = LandPhase.Final;
+                    _lookIn = 0.0;
                 }
                 else
                 {
@@ -122,9 +132,7 @@ namespace KerbNavigator.Domain.Maneuvers
                 }
             }
 
-            // Глиссада: высоту диктует полоса, рельеф впереди не смотрим.
-            _floor = _need = _lookIn = 0.0;
-            TerrainSteep = false;
+            // Глиссада.
             if (s.Landed)
             {
                 Phase = LandPhase.Rollout;
@@ -143,7 +151,26 @@ namespace KerbNavigator.Domain.Maneuvers
             double heading = TargetHeading + Clamp(Math.Atan2(-ahead, lead) / Deg, -cap, cap);
             double excess = s.RunwayHeight - _glideHeight;
             double path = -GlideAngle + Clamp(-excess * 0.03, -6.0, GlideAngle);
-            bool flare = s.Radar < FlareHeight;
+            // Рельеф до порога: глиссада не ниже него. Дальше - сама полоса, там запас над землёй и должен кончиться.
+            TargetAltitude = field + _glideHeight;
+            LookDown(s, dt, heading);
+            if (ApproachBlocked && x < 0.0)
+            {
+                Phase = LandPhase.GoAround;
+                _lookIn = 0.0;
+                return Approach(s, dt);
+            }
+            if (_floor > 0.0)
+            {
+                path = Math.Max(path, Clamp((_floor - s.Altitude) * 0.1, -GlideAngle, 10.0));
+            }
+            if (_need > 0.0)
+            {
+                path = Math.Max(path, Math.Min(_need, MaxClimb));
+            }
+            TerrainSteep = _need > 5.0 && _need > path + 3.0;
+            // Выравнивать только у полосы: над холмом вдали от неё это сброс газа и снижение в склон (2026-12-16).
+            bool flare = s.Radar < FlareHeight && x > -FlareFrom && _floor <= 0.0;
             if (flare)
             {
                 // 2026-12-15: был скачок со 6 м/с на 3 при 25 м, самолёт за ним не успел (в журнале касание на 3-4 м/с, разбит).
