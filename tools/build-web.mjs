@@ -20,6 +20,19 @@ const ISSUES = REPO + '/issues';
 const README = REPO + '#readme';
 const LICENSE = REPO + '/blob/master/LICENSE';
 const COFFEE = 'https://buymeacoffee.com/sergiuszpi';
+// Формы оценки (2026-12-17): те же четыре, что в окне мода (Ui/RatingPrompt.cs, Forms); у остальных языков - английская,
+// язык интерфейса Google ставит hl. Подписи кнопки - ключ rateButton из SettingsStrings.cs.
+const FORMS = {
+  en: 'https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform',
+  pl: 'https://docs.google.com/forms/d/e/1FAIpQLSczZB93BL6ELL_tLooTIHG3L9gC73SxAOoF-fOVQehtrc9XAQ/viewform',
+  de: 'https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform',
+  ru: 'https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform',
+};
+const RATE_BTN = {
+  en: 'Rate the plugin', ru: 'Оценить плагин', pl: 'Oceń wtyczkę', de: 'Plugin bewerten', fr: 'Noter le plugin',
+  es: 'Valorar el plugin', it: 'Valuta il plugin', pt: 'Avaliar o plugin', ja: 'プラグインを評価', zh: '评价插件',
+};
+const rateUrl = (code) => `${FORMS[code] || FORMS.en}?hl=${code === 'zh' ? 'zh-CN' : code}`;
 const HARMONY = 'https://github.com/KSPModdingLibs/HarmonyKSP';
 const CKAN = 'https://github.com/KSP-CKAN/CKAN';
 
@@ -700,7 +713,7 @@ function page(code) {
   const tiles = TABS.map(([file, , , enLabel, svg], i) => { const label = NAMES[code] ? NAMES[code][i] : enLabel; return `        <li><a href="#mod-${file}">${svg}<span><b>${label}</b><small>${t.tiles[i]}</small></span></a></li>`; }).join('\n');
   const values = [
     'GPL-3.0', '1.12.5', '<a href="https://github.com/SergiuszPi">SergiuszPi</a>', VERSION,
-    `<a href="${REPO}">KerbNavigator</a>`, LANGS.length, `<a class="btn coffee" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.coffeeBtn}</a>`, t.noDeps,
+    `<a href="${REPO}">KerbNavigator</a>`, LANGS.length, `<a class="btn coffee" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.coffeeBtn}</a> <a class="btn rate" href="${rateUrl(code)}"><span aria-hidden="true">&#9733;</span> ${RATE_BTN[code]}</a>`, t.noDeps,
   ];
   const facts = t.facts.map((k, i) => `            <div><dt>${k}</dt><dd>${values[i]}</dd></div>`).join('\n');
   const panes = [['info', t.info], ['news', t.navNews.replace('%V', VERSION)], ['install', t.navInstall], ['ai', t.aiH], ['help', t.navHelp], ['details', t.details]];
@@ -721,6 +734,7 @@ ${alternates}
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="${up}img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
+      <a class="support-link" href="${rateUrl(code)}"><span aria-hidden="true">&#9733;</span> ${RATE_BTN[code]}</a>
       <a class="support-link" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.navSupport}</a>
     </nav>
     <details class="langs">
@@ -750,7 +764,10 @@ ${tiles}
         <h1>Kerb Navigator</h1>
         <p>${t.short}</p>
       </div>
-      <a class="btn" href="${REL}">${t.download}</a>
+      <div class="actions">
+        <a class="btn rate" href="${rateUrl(code)}"><span aria-hidden="true">&#9733;</span> ${RATE_BTN[code]}</a>
+        <a class="btn" href="${REL}">${t.download}</a>
+      </div>
     </div>
 
     <div class="pane">

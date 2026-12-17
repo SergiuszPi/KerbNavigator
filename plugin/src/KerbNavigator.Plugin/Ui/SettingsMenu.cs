@@ -186,7 +186,7 @@ namespace KerbNavigator.Ui
                 Note(styles, _logs.Status, width);
             }
 
-            if (RatingPrompt.Configured)
+            if (RatingPrompt.Configured && !SupportLink.Visible)
             {
                 styles.DrawSeparator();
                 if (GUILayout.Button(SettingsStrings.T("rateButton"), styles.Button, GUILayout.ExpandWidth(false)))

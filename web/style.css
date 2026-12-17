@@ -266,3 +266,8 @@ footer p { margin: 6px 0; }
   .pane { grid-template-columns: repeat(6, auto); }
   .pane > label { font-size: 11px; padding: 10px 1px; overflow-wrap: normal; }
 }
+
+/* Кнопки «Оценить плагин» (2026-12-17, просьба автора): в шапке, рядом со «Скачать» и на вкладке «О моде». */
+.titlebar .actions { display: flex; gap: 12px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.titlebar .actions .btn { min-width: 0; padding-left: 22px; padding-right: 22px; }
+.p dd .btn.rate { display: inline-block; margin: 6px 0 0 8px; padding: 5px 14px; text-decoration: none; background: transparent; color: var(--accent); border-color: var(--accent); }

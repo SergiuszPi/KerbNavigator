@@ -28,7 +28,9 @@ dotnet run --project plugin/tests/KerbNavigator.Checks -c Release | tail -1
 
 out="plugin/src/KerbNavigator.Plugin/bin/Release/net472"
 stage="release/stage"
-rm -rf release
+# 2026-12-17: раньше здесь было rm -rf release, и сборка 0.8.2 стёрла старые архивы, заметки релизов и папку
+# netkan-pr. Чистится только промежуточная папка; архив этой версии tar перезапишет сам.
+rm -rf "$stage"
 mkdir -p "$stage/GameData/KerbNavigator/Plugins"
 
 cp "$out/KerbNavigator.dll" "$out/KerbNavigator.Domain.dll" "$stage/GameData/KerbNavigator/Plugins/"
