@@ -18,14 +18,15 @@ namespace KerbNavigator.Launch
     /// секунду из-за разного «сейчас» у поиска.
     /// <para>
     /// Поиск окна - тысячи задач Ламберта, десятки и сотни миллисекунд на
-    /// пару. Он идёт в пуле потоков, по одной паре за раз: кадр игры не ждёт.
+    /// пару. Он идёт в пуле потоков, до <see cref="Threads"/> пар сразу (с 2026-12-17; по одной «считаю...»
+    /// висело секундами): кадр игры не ждёт.
     /// Потоку отдаются только объекты домена, собранные заранее, - к типам
     /// игры он не прикасается. Найденное окно хранится, пока не закроется или
     /// пока время не пойдёт назад (загрузка сохранения).
     /// </para>
     /// <para>
     /// Очередь - порядок просьб: вкладки каждый кадр просят нужные им окна по
-    /// важности, и первое недостающее уходит в поток, когда он свободен.
+    /// важности, и первые недостающие уходят в потоки, когда те свободны.
     /// </para>
     /// </summary>
     internal static class WindowStore
@@ -80,7 +81,10 @@ namespace KerbNavigator.Launch
         }
 
         private static readonly Dictionary<string, Entry> Windows = new Dictionary<string, Entry>();
-        private static Job _job;
+        private static readonly List<Job> Jobs = new List<Job>();
+
+        /// <summary>Два ядра оставлены игре; больше четырёх поисков разом не нужно: окон всего десятка два.</summary>
+        private static readonly int Threads = Math.Max(1, Math.Min(4, Environment.ProcessorCount - 2));
 
         /// <summary>Номер игры: окно, досчитанное после выхода в главное меню, - про прежнюю систему.</summary>
         private static int _generation;
@@ -138,27 +142,30 @@ namespace KerbNavigator.Launch
             return _bodies;
         }
 
-        /// <summary>Забрать досчитанное окно. Можно звать сколько угодно раз за кадр.</summary>
+        /// <summary>Забрать досчитанные окна. Можно звать сколько угодно раз за кадр.</summary>
         public static void Pump()
         {
-            if (_job == null || !_job.Done)
+            for (int i = Jobs.Count - 1; i >= 0; i--)
             {
-                return;
-            }
+                Job job = Jobs[i];
+                if (!job.Done)
+                {
+                    continue;
+                }
 
-            Job job = _job;
-            _job = null;
-            if (job.Generation != _generation)
-            {
-                return;
-            }
+                Jobs.RemoveAt(i);
+                if (job.Generation != _generation)
+                {
+                    continue;
+                }
 
-            if (job.Error != null)
-            {
-                Debug.LogWarning(Tag + " окно " + job.Key + " не посчиталось: " + job.Error);
+                if (job.Error != null)
+                {
+                    Debug.LogWarning(Tag + " окно " + job.Key + " не посчиталось: " + job.Error);
+                }
+                Windows[job.Key] = new Entry { Window = job.Result, Later = job.Later, ComputedAt = job.Clock };
+                Version++;
             }
-            Windows[job.Key] = new Entry { Window = job.Result, Later = job.Later, ComputedAt = job.Clock };
-            Version++;
         }
 
         /// <summary>Окно по ключу как есть, даже устаревшее; <c>null</c> - не считали.</summary>
@@ -191,7 +198,7 @@ namespace KerbNavigator.Launch
             {
                 return true;
             }
-            if (_job != null)
+            if (Jobs.Count >= Threads || Jobs.Exists(j => j.Key == key && j.Generation == _generation))
             {
                 return false;
             }
@@ -205,12 +212,13 @@ namespace KerbNavigator.Launch
             }
 
             bool later = notBefore > now;
-            _job = new Job
+            var job = new Job
             {
                 Key = key, Generation = _generation, Leg = leg, Cost = cost,
                 Start = later ? notBefore : now, Clock = now, Later = later,
             };
-            ThreadPool.QueueUserWorkItem(_job.Run);
+            Jobs.Add(job);
+            ThreadPool.QueueUserWorkItem(job.Run);
             return false;
         }
 

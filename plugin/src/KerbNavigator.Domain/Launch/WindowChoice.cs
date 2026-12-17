@@ -2,63 +2,39 @@ using System.Collections.Generic;
 
 namespace KerbNavigator.Domain.Launch
 {
-    /// <summary>Какое окно показывает вкладка Window Finder - переключатель над списком.</summary>
-    public enum WindowPick
-    {
-        /// <summary>Ближайшее окно по сумме разгона и торможения - как было всегда, и по умолчанию.</summary>
-        Nearest,
-
-        /// <summary>Из <see cref="WindowChoice.Count"/> ближайших - с наименьшей суммой.</summary>
-        Cheapest,
-
-        /// <summary>Из них же - с наименьшим торможением у цели.</summary>
-        LeastBraking,
-    }
-
     /// <summary>
-    /// Выбор окна по переключателю (2026-12-16, просьба автора: дешёвое, ближайшее, с наименьшим торможением).
-    /// Окна повторяются, и без срока «самое дешёвое» не определено: автор выбрал пять ближайших. Окна - те же,
-    /// что по сумме: дата только под торможение не подбирается, разгон при этом дорожал бы намного.
-    /// <para>
-    /// У пары со спутником маршрут карты Δv отличается от цены окна постоянными слагаемыми (что сэкономлено на
-    /// вытянутой орбите), поэтому порядок окон по <see cref="LaunchWindow.Cost"/> и
-    /// <see cref="LaunchWindow.ArrivalDv"/> - тот же, что по строкам подробностей.
-    /// </para>
+    /// Есть ли в пределах года окно заметно дешевле ближайшего (2026-12-17). До этого был переключатель из трёх
+    /// положений по пяти ближайшим окнам: «меньше торможения» почти всегда совпадало с «самое дешёвое», пять окон
+    /// уходили на годы вперёд (Джул - 2 080 дней), а пока они искались, вкладка секундами писала «считаю...».
+    /// Теперь строка всегда про ближайшее, а дешёвое - второй строчкой и только там, где оно есть.
     /// </summary>
     public static class WindowChoice
     {
-        /// <summary>Сколько ближайших окон сравнивается.</summary>
-        public const int Count = 5;
+        /// <summary>Выгода, ради которой стоит показывать второе окно, м/с (порог назвал автор).</summary>
+        public const double Worth = 300.0;
 
         /// <summary>
-        /// Номер выбранного окна в <paramref name="series"/> - окнах по порядку, начиная с ближайшего. Из равных -
-        /// раннее. Список пуст - <c>-1</c>.
+        /// Предел длины ряда: у пар лун окна идут каждые несколько десятков суток, и за год их набирается десяток.
         /// </summary>
-        public static int Index(WindowPick pick, IList<LaunchWindow> series)
-        {
-            if (series.Count == 0)
-            {
-                return -1;
-            }
+        public const int Limit = 12;
 
-            int best = 0;
-            if (pick == WindowPick.Nearest)
-            {
-                return best;
-            }
+        /// <summary>
+        /// Номер самого дешёвого окна в <paramref name="series"/> (окна по порядку, начиная с ближайшего), которое
+        /// отлетает не позже года от <paramref name="now"/> и дешевле ближайшего хотя бы на <see cref="Worth"/>.
+        /// Из равных - раннее. Такого нет - <c>-1</c>.
+        /// </summary>
+        public static int Cheaper(IList<LaunchWindow> series, double now, double year)
+        {
+            int best = -1;
             for (int i = 1; i < series.Count; i++)
             {
-                if (Value(pick, series[i]) < Value(pick, series[best]))
+                if (series[i].Departure <= now + year && series[i].Cost <= series[0].Cost - Worth
+                    && (best < 0 || series[i].Cost < series[best].Cost))
                 {
                     best = i;
                 }
             }
             return best;
-        }
-
-        private static double Value(WindowPick pick, LaunchWindow window)
-        {
-            return pick == WindowPick.LeastBraking ? window.ArrivalDv : window.Cost;
         }
     }
 }

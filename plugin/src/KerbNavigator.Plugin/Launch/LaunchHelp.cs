@@ -30,8 +30,8 @@ namespace KerbNavigator.Launch
                     + "В заголовке окна, при любой вкладке, - сначала открытое окно списка; из открытых, а если "
                     + "открытых нет, то из всех - то, чей лучший момент ближе всего к "
                     + "«сейчас», прошёл он или впереди; в пределах суток - то, что закроется раньше. В подробностях - и когда откроется следующее окно, и во что оно обойдётся."),
-                new HelpSection("Какое окно показывать",
-                    "Переключатель «Окно» над списком. «Ближайшее» (по умолчанию) - ближайшее окно каждой цели. «Самое дешёвое» - из пяти ближайших то, где меньше сумма разгона и торможения. «Меньше торможения» - из тех же пяти то, где дешевле захват у цели; даты те же, по сумме, - под одно торможение дата не подбирается, разгон подорожал бы намного. Действует на список, подробности, заголовок окна и «Построить манёвр». Пока не найдены все пять окон, вместо срока - «считаю...». В этих двух режимах в подробностях сказано, какое окно по счёту выбрано, а строк о следующем окне и об окне только по разгону нет."),
+                new HelpSection("Дешёвое окно",
+                    "Строка списка - про ближайшее окно. Если в пределах года есть окно дешевле хотя бы на 300 м/с (разгон вместе с торможением), под строкой появляется вторая, «дешевле»: когда отлёт и сколько стоит. Щелчок по ней показывает это окно в «Откуда - куда», и «Построить манёвр» ставит узел на него; щелчок по самой строке цели возвращает ближайшее. Чаще всего такая строчка бывает у Мохо. Дешёвые окна досчитываются после ближайших, поэтому появляются чуть позже."),
                 new HelpSection("Как считается",
                     "Старт - круговая орбита с наклонением 0° на высоте низкой орбиты тела отлёта: у Кербина "
                     + "80 км. Цена - разгон вместе с поворотом плоскости к направлению на цель и торможение на "
@@ -91,8 +91,8 @@ namespace KerbNavigator.Launch
                     + "past or ahead; within a day of each other, the one that closes first. The details also show "
                     + "when the next "
                     + "window opens and what it costs."),
-                new HelpSection("Which window is shown",
-                    "The “Show” switch above the list. “Nearest” (the default) is the nearest window of each target. “Cheapest” is the one of the five nearest windows with the smallest sum of ejection and braking. “Least braking” is the one of the same five with the cheapest capture at the target; the dates are still those found by the sum, as a date picked for braking alone would make the ejection much dearer. The switch affects the list, the details, the window title and “Build maneuver”. Until all five windows are found, the time shows “computing...”. In these two modes the details say which window was chosen and have no lines about the next window or about the ejection-only window."),
+                new HelpSection("A cheaper window",
+                    "A list row shows the nearest window. If within a year there is a window cheaper by at least 300 m/s (ejection together with braking), a second line, “cheaper”, appears under the row: when to leave and what it costs. Clicking it shows that window under “From - to”, and “Build maneuver” places the node for it; clicking the target row itself brings the nearest one back. Moho is where this line shows up most. Cheaper windows are searched after the nearest ones, so they appear a little later."),
                 new HelpSection("How it is counted",
                     "The start is a circular orbit inclined 0° at the low orbit altitude of the departure body: "
                     + "80 km for Kerbin. The cost is the ejection burn together with the plane change toward the "
@@ -156,8 +156,8 @@ namespace KerbNavigator.Launch
                     + "najbliżej „teraz” - minął czy jest przed nami; przy różnicy poniżej doby - to, które "
                     + "zamknie się pierwsze. Szczegóły pokazują "
                     + "też, kiedy otworzy się następne okno i ile będzie kosztować."),
-                new HelpSection("Które okno jest pokazane",
-                    "Przełącznik „Okno” nad listą. „Najbliższe” (domyślnie) - najbliższe okno każdego celu. „Najtańsze” - z pięciu najbliższych to, w którym suma ucieczki i hamowania jest najmniejsza. „Najmniej hamowania” - z tych samych pięciu to z najtańszym przechwyceniem u celu; daty są nadal wyznaczone po sumie, bo data dobrana tylko pod hamowanie mocno podrożyłaby ucieczkę. Działa na listę, szczegóły, tytuł okna i „Zbuduj manewr”. Dopóki nie znaleziono wszystkich pięciu okien, zamiast czasu widać „liczę...”. W tych dwóch trybach szczegóły mówią, które okno wybrano, i nie ma wierszy o następnym oknie ani o oknie tylko po ucieczce."),
+                new HelpSection("Tańsze okno",
+                    "Wiersz listy pokazuje najbliższe okno. Jeśli w ciągu roku jest okno tańsze co najmniej o 300 m/s (odlot razem z hamowaniem), pod wierszem pojawia się drugi, „taniej”: kiedy odlot i ile kosztuje. Kliknięcie go pokazuje to okno w części „Skąd - dokąd”, a „Zbuduj manewr” stawia dla niego węzeł; kliknięcie samego wiersza celu przywraca najbliższe. Najczęściej taki wiersz ma Moho. Tańsze okna są liczone po najbliższych, więc pojawiają się trochę później."),
                 new HelpSection("Jak to liczymy",
                     "Start z orbity kołowej o nachyleniu 0° na wysokości niskiej orbity ciała startowego: dla "
                     + "Kerbinu 80 km. Koszt to ucieczka razem ze zmianą płaszczyzny w stronę celu plus hamowanie "
@@ -221,8 +221,8 @@ namespace KerbNavigator.Launch
                     + "oder unter allen, wenn keines offen ist, das, dessen bester Moment am "
                     + "nächsten an „jetzt“ liegt, vorbei oder voraus; liegen sie weniger als einen Tag "
                     + "auseinander, das, das zuerst schließt. Die Details zeigen auch, wann das nächste Fenster öffnet und was es kostet."),
-                new HelpSection("Welches Fenster angezeigt wird",
-                    "Der Schalter „Fenster“ über der Liste. „Nächstes“ (Vorgabe) ist das nächste Fenster jedes Ziels. „Günstigstes“ ist das der fünf nächsten mit der kleinsten Summe aus Abflug und Bremsen. „Wenigstes Bremsen“ ist das derselben fünf mit dem billigsten Einfang am Ziel; die Termine sind weiter nach der Summe bestimmt, denn ein nur auf das Bremsen gewählter Termin würde den Abflug deutlich verteuern. Der Schalter gilt für Liste, Details, Fenstertitel und „Manöver erstellen“. Solange nicht alle fünf Fenster gefunden sind, steht statt der Zeit „wird berechnet...“. In diesen beiden Modi nennen die Details das gewählte Fenster; Zeilen zum nächsten Fenster und zum Fenster nur nach Abflug fehlen."),
+                new HelpSection("Günstigeres Fenster",
+                    "Eine Zeile der Liste zeigt das nächste Fenster. Gibt es binnen eines Jahres ein um mindestens 300 m/s günstigeres (Abflug samt Bremsen), erscheint darunter eine zweite Zeile, „günstiger“: wann der Abflug ist und was er kostet. Ein Klick darauf zeigt dieses Fenster unter „Von - nach“, und „Manöver erstellen“ setzt den Knoten dafür; ein Klick auf die Zielzeile selbst holt das nächste zurück. Am häufigsten hat Moho diese Zeile. Günstigere Fenster werden nach den nächsten berechnet und erscheinen deshalb etwas später."),
                 new HelpSection("Wie gerechnet wird",
                     "Start aus einer Kreisbahn mit 0° Inklination in der Höhe des niedrigen Orbits des "
                     + "Startkörpers: 80 km bei Kerbin. Die Kosten sind das Fluchtmanöver samt Ebenenwechsel in "
@@ -291,8 +291,8 @@ namespace KerbNavigator.Launch
                     + "moment est le plus proche de « maintenant », passé ou à venir ; à moins d'un jour d'écart, "
                     + "celle qui se ferme la première. Les détails indiquent aussi quand s'ouvre la "
                     + "fenêtre suivante et ce qu'elle coûte."),
-                new HelpSection("Quelle fenêtre est affichée",
-                    "Le sélecteur « Fenêtre » au-dessus de la liste. « La plus proche » (par défaut) : la prochaine fenêtre de chaque cible. « La moins chère » : parmi les cinq prochaines, celle dont la somme éjection plus freinage est la plus faible. « Moins de freinage » : parmi les mêmes cinq, celle dont la capture à la cible coûte le moins ; les dates restent celles trouvées d'après la somme, car une date choisie pour le seul freinage rendrait l'éjection bien plus chère. Il agit sur la liste, les détails, le titre de la fenêtre et le bouton de création de manœuvre. Tant que les cinq fenêtres ne sont pas trouvées, le délai indique « calcul... ». Dans ces deux modes, les détails disent quelle fenêtre a été choisie, sans les lignes sur la fenêtre suivante ni sur la fenêtre d'éjection seule."),
+                new HelpSection("Fenêtre moins chère",
+                    "Une ligne de la liste montre la fenêtre la plus proche. Si, dans l’année, il en existe une moins chère d’au moins 300 m/s (départ et freinage compris), une seconde ligne, « moins cher », apparaît dessous : quand partir et combien cela coûte. Un clic dessus affiche cette fenêtre sous « Départ - arrivée », et « Créer la manœuvre » place le nœud pour elle ; un clic sur la ligne de la cible ramène la plus proche. C’est surtout Moho qui a cette ligne. Les fenêtres moins chères sont calculées après les plus proches et apparaissent donc un peu plus tard."),
                 new HelpSection("Comment c'est calculé",
                     "Le départ se fait d'une orbite circulaire inclinée de 0° à l'altitude d'orbite basse du corps "
                     + "de départ : 80 km pour Kerbin. Le coût est l'éjection avec le changement de plan vers la "
@@ -363,8 +363,8 @@ namespace KerbNavigator.Launch
                     + "momento está más cerca de «ahora», pasado o por venir; a menos de un día de diferencia, la "
                     + "que cierra antes. Los detalles muestran también cuándo abre la "
                     + "siguiente ventana y cuánto cuesta."),
-                new HelpSection("Qué ventana se muestra",
-                    "El selector «Ventana» encima de la lista. «La más cercana» (por defecto): la próxima ventana de cada destino. «La más barata»: de las cinco próximas, la de menor suma de eyección y frenado. «Menos frenado»: de esas mismas cinco, la de captura más barata en el destino; las fechas siguen calculadas por la suma, porque una fecha elegida solo por el frenado encarecería mucho la eyección. Afecta a la lista, los detalles, el título de la ventana y el botón de crear maniobra. Mientras no se hayan hallado las cinco ventanas, en lugar del plazo pone «calculando...». En estos dos modos los detalles dicen qué ventana se ha elegido y no hay líneas sobre la ventana siguiente ni sobre la de solo eyección."),
+                new HelpSection("Ventana más barata",
+                    "Cada fila de la lista muestra la ventana más cercana. Si dentro de un año hay una al menos 300 m/s más barata (salida y frenado juntos), aparece debajo una segunda línea, «más barata»: cuándo salir y cuánto cuesta. Al hacer clic en ella, la ventana se muestra en «Desde - hasta» y «Crear maniobra» coloca el nodo para ella; un clic en la fila del destino devuelve la más cercana. Donde más aparece esa línea es en Moho. Las ventanas más baratas se calculan después de las cercanas, así que aparecen un poco más tarde."),
                 new HelpSection("Cómo se calcula",
                     "La salida es desde una órbita circular con inclinación 0° a la altura de la órbita baja del "
                     + "cuerpo de salida: 80 km en Kerbin. El coste es la eyección junto con el cambio de plano "
@@ -431,8 +431,8 @@ namespace KerbNavigator.Launch
                     + "migliore è più vicino ad «adesso», passato o futuro; a meno di un giorno di distanza, quella "
                     + "che chiude prima. I dettagli mostrano anche quando apre la finestra "
                     + "successiva e quanto costa."),
-                new HelpSection("Quale finestra viene mostrata",
-                    "Il selettore «Finestra» sopra l'elenco. «La più vicina» (predefinita): la prossima finestra di ogni destinazione. «La più economica»: tra le cinque prossime, quella con la somma più bassa di uscita e frenata. «Meno frenata»: tra le stesse cinque, quella con la cattura meno costosa a destinazione; le date restano quelle trovate in base alla somma, perché una data scelta per la sola frenata renderebbe l'uscita molto più cara. Vale per l'elenco, i dettagli, il titolo della finestra e il pulsante che crea la manovra. Finché non sono trovate tutte e cinque le finestre, al posto del tempo c'è «calcolo...». In queste due modalità i dettagli dicono quale finestra è stata scelta e non ci sono le righe sulla finestra successiva né su quella della sola uscita."),
+                new HelpSection("Finestra più economica",
+                    "Ogni riga della lista mostra la finestra più vicina. Se entro un anno ce n’è una più economica di almeno 300 m/s (partenza e frenata insieme), sotto compare una seconda riga, «più economica»: quando partire e quanto costa. Un clic su di essa mostra quella finestra in «Da - a», e «Crea manovra» mette il nodo per essa; un clic sulla riga della destinazione riporta la più vicina. Succede soprattutto con Moho. Le finestre più economiche si calcolano dopo quelle vicine, perciò compaiono un po’ più tardi."),
                 new HelpSection("Come si calcola",
                     "La partenza è da un'orbita circolare con inclinazione 0° alla quota dell'orbita bassa del "
                     + "corpo di partenza: 80 km per Kerbin. Il costo è l'eiezione insieme al cambio di piano verso "
@@ -498,8 +498,8 @@ namespace KerbNavigator.Launch
                     + "abertas, ou entre todas se nenhuma estiver aberta, aquela cujo melhor momento está mais "
                     + "perto de «agora», passado ou futuro; a menos de um dia de diferença, a que fecha primeiro. "
                     + "Os detalhes mostram também quando abre a próxima janela e quanto custa."),
-                new HelpSection("Qual janela é mostrada",
-                    "O seletor “Janela” acima da lista. “A mais próxima” (padrão): a próxima janela de cada alvo. “A mais barata”: das cinco próximas, a de menor soma de ejeção e frenagem. “Menos frenagem”: das mesmas cinco, a de captura mais barata no alvo; as datas continuam calculadas pela soma, pois uma data escolhida só pela frenagem encareceria muito a ejeção. Vale para a lista, os detalhes, o título da janela e o botão de criar manobra. Enquanto as cinco janelas não forem encontradas, no lugar do prazo aparece “calculando...”. Nesses dois modos os detalhes dizem qual janela foi escolhida e não há as linhas sobre a janela seguinte nem sobre a janela só da ejeção."),
+                new HelpSection("Janela mais barata",
+                    "Cada linha da lista mostra a janela mais próxima. Se dentro de um ano houver uma pelo menos 300 m/s mais barata (partida e frenagem juntas), aparece embaixo uma segunda linha, «mais barata»: quando partir e quanto custa. Clicar nela mostra essa janela em «De - para», e «Criar manobra» coloca o nó para ela; clicar na linha do destino traz de volta a mais próxima. Essa linha aparece mais em Moho. As janelas mais baratas são calculadas depois das próximas, por isso surgem um pouco mais tarde."),
                 new HelpSection("Como é calculado",
                     "A partida é de uma órbita circular com inclinação 0° na altitude da órbita baixa do corpo de "
                     + "partida: 80 km em Kerbin. O custo é a ejeção junto com a mudança de plano rumo ao destino, "
@@ -562,8 +562,8 @@ namespace KerbNavigator.Launch
                     + "ウィンドウのタイトルには、どのタブでも、まず開いているリストのウィンドウが表示されます。開いている"
                     + "ものの中で、どれも開いていなければ全体の中で、最適な瞬間が「いま」に最も近い（過ぎていても先でも）"
                     + "ものです。差が1日未満なら、先に閉じるほうです。詳細には、次のウィンドウがいつ開き、コストがいくらかも表示されます。"),
-                new HelpSection("表示するウィンドウ",
-                    "一覧の上の「ウィンドウ」切り替え。「直近」(初期設定)は各目標の次のウィンドウ。「最安」は直近5件のうち、脱出と減速の合計が最も小さいもの。「減速が最小」は同じ5件のうち、目標での捕獲が最も安いもの。日付は合計で決めたもののままで、減速だけに合わせて日付を選ぶことはしない(脱出がかなり高くなるため)。一覧、詳細、ウィンドウのタイトル、マニューバ作成ボタンに効く。5件すべてが見つかるまでは時間の代わりに「計算中...」と出る。この2つのモードでは詳細に何番目を選んだかが表示され、次のウィンドウと脱出のみのウィンドウの行はない。"),
+                new HelpSection("割安なウィンドウ",
+                    "一覧の行は直近のウィンドウです。1年以内に300 m/s以上安いウィンドウ（出発と減速の合計）があると、行の下に「割安」の行が現れ、出発の時期と費用を示します。その行をクリックすると「出発 - 到着」にそのウィンドウが表示され、「マニューバーを作成」はそれに合わせてノードを置きます。目的地の行をクリックすると直近に戻ります。この行が出るのは主にMohoです。割安なウィンドウは直近の後に計算するため、少し遅れて現れます。"),
                 new HelpSection("計算の条件",
                     "出発は、出発天体の低軌道の高度にある傾斜角0°の円軌道からです：Kerbinなら80 km。コストは"
                     + "目的地方向への軌道面変更を含む離脱噴射と、目的地の低軌道への減速です。リストのΔvはその"
@@ -618,8 +618,8 @@ namespace KerbNavigator.Launch
                     + "窗口标题中（任何标签页都能看到）优先显示列表里已开启的窗口；在已开启的窗口中，没有开启的窗口时"
                     + "在全部窗口中，显示最佳时刻离「现在」最近的那个，无论已过还是未到；"
                     + "相差不到一天时，显示先关闭的那个。详情中还会显示下一个窗口何时开启、代价多少。"),
-                new HelpSection("显示哪个窗口",
-                    "列表上方的“窗口”开关。“最近”（默认）是每个目标的下一个窗口。“最省”是最近五个窗口中脱离与减速之和最小的那个。“减速最少”是同样五个窗口中在目标处捕获最省的那个；日期仍按总和确定，不会只为减速另选日期，否则脱离会贵很多。它对列表、详情、窗口标题和创建机动按钮都有效。五个窗口全部找到之前，时间处显示“计算中...”。在这两种模式下，详情会说明选中的是第几个窗口，并且没有下一个窗口和仅按脱离计算的窗口这两部分。"),
+                new HelpSection("更省的窗口",
+                    "列表中的一行显示最近的窗口。如果一年内有至少省 300 m/s 的窗口（出发与减速合计），该行下方会出现第二行“更省”：何时出发、花费多少。点击它，“出发 - 到达”中显示这个窗口，“创建机动”按它放置节点；点击目标行本身则回到最近的窗口。这一行多见于 Moho。更省的窗口在最近的窗口之后计算，所以出现得稍晚。"),
                 new HelpSection("计算条件",
                     "出发轨道为出发天体低轨道高度上倾角0°的圆轨道：Kerbin 为80 km。代价是包含转向目标的轨道面"
                     + "变更的逃逸点火，加上进入目标低轨道的减速。列表中的Δv是两者之和。目标有大气时，气动减速"

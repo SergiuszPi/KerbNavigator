@@ -123,22 +123,34 @@ namespace KerbNavigator.Checks
             };
         }
 
-        /// <summary>Переключатель «какое окно»: выбор из пяти ближайших и сами эти пять.</summary>
+        /// <summary>Вторая строчка «дешевле»: есть ли в пределах года окно заметно дешевле ближайшего.</summary>
         private static void CheckChoice()
         {
-            Console.WriteLine("Переключатель: дешёвое, ближайшее, меньше торможения:");
+            Console.WriteLine("Дешёвое окно в пределах года:");
+            const double year = 9201600.0;
 
-            // Придуманные окна: сумма 2500, 2400, 2400, 2600; торможение 900, 1100, 800, 500.
-            var made = new[]
+            // Придуманные окна: отлёт через 0,1, 0,4, 0,7 и 1,2 года; суммы - от ближайшего 2500.
+            Func<double[], LaunchWindow[]> made = costs =>
             {
-                Priced(1600, 900), Priced(1300, 1100), Priced(1600, 800), Priced(2100, 500),
+                var at = new[] { 0.1, 0.4, 0.7, 1.2 };
+                var list = new LaunchWindow[costs.Length];
+                for (int i = 0; i < costs.Length; i++)
+                {
+                    list[i] = new LaunchWindow { Departure = at[i] * year, DepartureDv = costs[i] };
+                }
+                return list;
             };
-            Same("ближайшее - первое", WindowChoice.Index(WindowPick.Nearest, made), 0);
-            Same("дешёвое - по сумме, из равных раннее", WindowChoice.Index(WindowPick.Cheapest, made), 1);
-            Same("торможение - по захвату, хоть сумма и дороже", WindowChoice.Index(WindowPick.LeastBraking, made), 3);
-            Same("окон нет", WindowChoice.Index(WindowPick.Cheapest, new LaunchWindow[0]), -1);
+            Same("выгода 299 м/с - мало", WindowChoice.Cheaper(made(new[] { 2500.0, 2201.0 }), 0.0, year), -1);
+            Same("выгода 300 м/с - показывать", WindowChoice.Cheaper(made(new[] { 2500.0, 2200.0 }), 0.0, year), 1);
+            Same("из нескольких - самое дешёвое", WindowChoice.Cheaper(made(new[] { 2500.0, 2100.0, 1900.0 }), 0.0, year), 2);
+            Same("из равных - раннее", WindowChoice.Cheaper(made(new[] { 2500.0, 2100.0, 2100.0 }), 0.0, year), 1);
+            Same("дальше года не берётся",
+                WindowChoice.Cheaper(made(new[] { 2500.0, 2450.0, 2400.0, 1000.0 }), 0.0, year), -1);
+            Same("год считается от «сейчас»",
+                WindowChoice.Cheaper(made(new[] { 2500.0, 2450.0, 2400.0, 1000.0 }), 0.3 * year, year), 3);
+            Same("окон нет", WindowChoice.Cheaper(new LaunchWindow[0], 0.0, year), -1);
 
-            // Настоящие пять окон к наклонённой и вытянутой цели: от окна к окну они разные.
+            // Настоящие пять окон к наклонённой и вытянутой цели.
             var moho = new KeplerOrbit
             {
                 Mu = SunMu, SemiMajorAxis = 5263138304.0, Eccentricity = 0.2,
@@ -147,7 +159,7 @@ namespace KerbNavigator.Checks
             TransferLeg leg = Leg(Circular(KerbinSma), moho);
             var series = new List<LaunchWindow>();
             double after = 0.0;
-            for (int i = 0; i < WindowChoice.Count; i++)
+            for (int i = 0; i < 5; i++)
             {
                 LaunchWindow next = WindowFinder.Later(leg, 0.0, after, WindowCost.Total);
                 if (next == null)
@@ -157,7 +169,7 @@ namespace KerbNavigator.Checks
                 series.Add(next);
                 after = WindowFinder.After(next);
             }
-            Same("к Мохо окон пять", series.Count, WindowChoice.Count);
+            Same("к Мохо окон пять", series.Count, 5);
             bool ordered = true, fresh = true;
             for (int i = 0; i < series.Count; i++)
             {
@@ -166,23 +178,7 @@ namespace KerbNavigator.Checks
             }
             True("идут по порядку", ordered);
             True("дальние не считаются устаревшими", fresh);
-
-            int cheap = WindowChoice.Index(WindowPick.Cheapest, series);
-            int soft = WindowChoice.Index(WindowPick.LeastBraking, series);
-            bool cheapest = true, softest = true;
-            foreach (LaunchWindow w in series)
-            {
-                cheapest &= series[cheap].Cost <= w.Cost;
-                softest &= series[soft].ArrivalDv <= w.ArrivalDv;
-            }
-            True("дешёвое не дороже остальных", cheapest);
-            True("с меньшим торможением не тормозит сильнее остальных", softest);
             Console.WriteLine();
-        }
-
-        private static LaunchWindow Priced(double eject, double brake)
-        {
-            return new LaunchWindow { DepartureDv = eject, ArrivalDv = brake };
         }
 
         private static void CheckWindow()

@@ -43,10 +43,10 @@ namespace KerbNavigator.Launch
     /// считаются, пока окно на экране, а не только пока открыта эта вкладка.
     /// </para>
     /// <para>
-    /// Переключатель «Какое окно» (2026-12-16, <see cref="WindowChoice"/>): ближайшее (по умолчанию), самое
-    /// дешёвое или с наименьшим торможением из пяти ближайших - на всю вкладку, и список, и форму, и заголовок,
-    /// и «Построить манёвр». Окно строки и формы даёт <see cref="Chosen"/>. Пока не найдены все пять, в двух
-    /// последних режимах - «считаю...»: иначе выбранное прыгало бы.
+    /// Строка списка и форма показывают ближайшее окно. Есть в пределах года окно дешевле на
+    /// <see cref="WindowChoice.Worth"/> (2026-12-17) - под строкой вторая, «дешевле»; щелчок по ней отдаёт это
+    /// окно форме и «Построить манёвр». Ближайшие окна ищутся первыми, дешёвые досчитываются после них, поэтому
+    /// «считаю...» их не ждёт.
     /// </para>
     /// <para>
     /// Окна ищет и хранит <see cref="WindowStore"/> - общий с Kerb Path
@@ -131,8 +131,8 @@ namespace KerbNavigator.Launch
             // кадр, а граф при каждом пересчёте обходится заново.
             public bool ChainSought;
             public Route ChainBase;
-            public LaunchWindow PricedFor;
-            public Route Priced;
+            // Окон у пары несколько (ближайшее, по разгону, дешёвое), и с одним запомненным они вытесняли бы друг друга.
+            public readonly Dictionary<LaunchWindow, Route> Priced = new Dictionary<LaunchWindow, Route>();
         }
 
         /// <summary>Строка списка - готовые надписи: отрисовка только читает.</summary>
@@ -150,6 +150,13 @@ namespace KerbNavigator.Launch
 
             public string Dv;
             public bool Lit;
+
+            // Вторая строчка, «дешевле»; нет такого окна - CheaperWhen пуст.
+            public string CheaperWhen;
+            public string CheaperWhenShort;
+            public bool? CheaperFits;
+            public string CheaperDv;
+            public bool CheaperLit;
 
             /// <summary>Подзаголовок над строкой: с неё начинаются окна планеты. Иначе <c>null</c>.</summary>
             public string Section;
@@ -193,9 +200,12 @@ namespace KerbNavigator.Launch
         private bool _fromHomeOffered;
         private string _fromHomeLabel;
 
-        // --- Какое окно показывать. Щелчок ставит намерение, Update применяет; хранится, как и «от Кербина».
-        private WindowPick _pick = WindowPick.Nearest;
-        private WindowPick? _pendingPick;
+        // --- Дешёвое окно вместо ближайшего: для какой пары («откуда|куда») оно выбрано щелчком. Отрисовка ставит
+        // намерение, Update применяет.
+        private string _cheaperFor;
+        private string _pendingCheaper;
+        private bool _cheaperClicked;
+        private bool _formCheaper;
         private readonly List<string> _seriesKeys = new List<string>();
         private readonly List<LaunchWindow> _series = new List<LaunchWindow>();
 
@@ -306,7 +316,7 @@ namespace KerbNavigator.Launch
         {
             _pendingBuild = false;
             _pendingFromHome = null;
-            _pendingPick = null;
+            _cheaperClicked = false;
             _form.Refollow();
             if (scene != GameScenes.MAINMENU)
             {
@@ -320,7 +330,7 @@ namespace KerbNavigator.Launch
             _homeId = null;
             _fromHome = false;
             _fromHomeOffered = false;
-            _pick = WindowPick.Nearest;
+            _cheaperFor = null;
             _origin = null;
             _target = null;
             _pairsFor = null;
@@ -363,10 +373,16 @@ namespace KerbNavigator.Launch
             }
             ApplyFromHome();
             PreparePairs();
-            if (_pendingPick.HasValue)
+            if (_cheaperClicked)
             {
-                _pick = _pendingPick.Value;
-                _pendingPick = null;
+                _cheaperClicked = false;
+                _cheaperFor = _pendingCheaper;
+                _dirty = true;
+            }
+            // Ушли на другую пару - выбор забыт: вернувшись, игрок увидит ближайшее.
+            if (_cheaperFor != null && _cheaperFor != _pairsFor)
+            {
+                _cheaperFor = null;
                 _dirty = true;
             }
 
@@ -494,21 +510,6 @@ namespace KerbNavigator.Launch
         /// </summary>
         private void Schedule(double now)
         {
-            if (_pick != WindowPick.Nearest)
-            {
-                // Пять окон пары: сначала форма, затем строки по одной. Окно по разгону и следующее за
-                // ближайшим в этих режимах не показываются.
-                if (_formPair != null)
-                {
-                    Series(_formPair, now, true);
-                }
-                foreach (Pair pair in _listPairs)
-                {
-                    Series(pair, now, true);
-                }
-                return;
-            }
-
             if (_formPair != null)
             {
                 WindowStore.Want(_formPair.Key, _formPair.Route, WindowCost.Total, now);
@@ -524,6 +525,16 @@ namespace KerbNavigator.Launch
             if (nextKey != null)
             {
                 WindowStore.Want(nextKey, _formPair.Route, WindowCost.Total, now, after);
+            }
+
+            // Дешёвые в пределах года - после всего, что видно сразу.
+            if (_formPair != null)
+            {
+                Series(_formPair, now, true);
+            }
+            foreach (Pair pair in _listPairs)
+            {
+                Series(pair, now, true);
             }
         }
 
@@ -545,9 +556,9 @@ namespace KerbNavigator.Launch
         }
 
         /// <summary>
-        /// Ближайшие окна пары по порядку - в <see cref="_series"/>, их ключи - в <see cref="_seriesKeys"/>.
-        /// <c>true</c> - найдены все <see cref="WindowChoice.Count"/> или дальше окон нет. <paramref name="want"/> -
-        /// первое недостающее просить у хранилища.
+        /// Окна пары на год вперёд по порядку, начиная с ближайшего, - в <see cref="_series"/>, их ключи - в
+        /// <see cref="_seriesKeys"/>. <c>true</c> - найдены все. <paramref name="want"/> - первое недостающее
+        /// просить у хранилища.
         /// </summary>
         private bool Series(Pair pair, double now, bool want)
         {
@@ -560,7 +571,7 @@ namespace KerbNavigator.Launch
 
             string key = pair.Key;
             double after = now;
-            for (int i = 0; i < WindowChoice.Count; i++)
+            for (int i = 0; i < WindowChoice.Limit; i++)
             {
                 if (want)
                 {
@@ -579,36 +590,33 @@ namespace KerbNavigator.Launch
                 _series.Add(entry.Window);
                 _seriesKeys.Add(key);
                 after = WindowFinder.After(entry.Window);
+                if (after > now + _calendar.Year)
+                {
+                    return true;
+                }
                 key = WindowStore.Key(pair.Route, now, after);
             }
             return true;
         }
 
         /// <summary>
-        /// Окно пары по переключателю. <paramref name="number"/> из <paramref name="count"/> - какое по счёту из
-        /// ближайших; ноль - выбирать было не из чего. <c>null</c> - ещё ищется.
+        /// Дешёвое окно пары (<see cref="WindowChoice.Cheaper"/>) и его ключ; <c>null</c> - такого нет или окна
+        /// года ещё ищутся: по части ряда вторая строчка прыгала бы.
         /// </summary>
-        private Entry Chosen(Pair pair, double now, out string key, out int number, out int count)
+        private Entry Cheaper(Pair pair, double now, out string key)
         {
-            key = pair.Key;
-            number = 0;
-            count = 0;
-            if (_pick == WindowPick.Nearest)
-            {
-                return Find(key);
-            }
+            key = null;
             if (!Series(pair, now, false))
             {
                 return null;
             }
 
-            int index = WindowChoice.Index(_pick, _series);
-            if (index >= 0)
+            int index = WindowChoice.Cheaper(_series, now, _calendar.Year);
+            if (index < 0)
             {
-                key = _seriesKeys[index];
-                number = index + 1;
-                count = _series.Count;
+                return null;
             }
+            key = _seriesKeys[index];
             return Find(key);
         }
 
@@ -665,9 +673,7 @@ namespace KerbNavigator.Launch
             var windows = new List<LaunchWindow>(_listPairs.Count);
             foreach (Pair pair in _listPairs)
             {
-                string key;
-                int number, count;
-                Entry entry = Chosen(pair, now, out key, out number, out count);
+                Entry entry = Find(pair);
                 bool lit;
                 string whenShort;
                 var row = new Row
@@ -679,6 +685,14 @@ namespace KerbNavigator.Launch
                     Lit = lit,
                     Dv = Usable(entry, now) ? RowDv(pair, entry.Window) : string.Empty,
                 };
+
+                string cheaperKey;
+                Entry cheaper = Cheaper(pair, now, out cheaperKey);
+                if (Usable(cheaper, now))
+                {
+                    row.CheaperWhen = RowWhen(cheaper, now, out row.CheaperLit, out row.CheaperWhenShort);
+                    row.CheaperDv = RowDv(pair, cheaper.Window);
+                }
 
                 string rowOwner = WindowOwner(pair);
                 if (rowOwner != null && rowOwner != owner)
@@ -693,7 +707,6 @@ namespace KerbNavigator.Launch
             // В заголовок - сначала открытое окно, затем то, чей лучший момент
             // ближе к «сейчас», прошёл он или впереди; в пределах суток - то, что
             // закроется раньше (LaunchClock.HeaderFirst, 2026-11-01 и 2026-11-04).
-            // Строки - те же, что в списке, поэтому заголовок идёт и за переключателем.
             int first = LaunchClock.HeaderRow(windows, now, _calendar.Day);
             if (first >= 0)
             {
@@ -764,6 +777,7 @@ namespace KerbNavigator.Launch
             _buildVisible = false;
             _buildHint = null;
             _formKey = null;
+            _formCheaper = false;
             _chained = false;
             _chainLeavesStretched = false;
             _chainArrivesStretched = false;
@@ -791,10 +805,19 @@ namespace KerbNavigator.Launch
                     return;
             }
 
-            string key;
-            int number, count;
-            Entry entry = Chosen(_formPair, now, out key, out number, out count);
-            _formKey = key;
+            Entry entry = Find(_formPair);
+            _formKey = _formPair.Key;
+            if (_cheaperFor != null)
+            {
+                string cheaperKey;
+                Entry cheaper = Cheaper(_formPair, now, out cheaperKey);
+                if (Usable(cheaper, now))
+                {
+                    entry = cheaper;
+                    _formKey = cheaperKey;
+                    _formCheaper = true;
+                }
+            }
             bool lit;
             string when = When(entry, now, out lit);
             Add("dRoute", Name(route.From.Id) + " → " + Name(route.To.Id), false);
@@ -803,9 +826,9 @@ namespace KerbNavigator.Launch
             if (Usable(entry, now))
             {
                 LaunchWindow w = entry.Window;
-                if (number > 0)
+                if (_formCheaper)
                 {
-                    Add("dPicked", string.Format(T("pickedOf"), number, count), false);
+                    Add("dPicked", T("pickedCheaper"), false);
                 }
                 Add("dOpen", Span(w, now), lit);
                 Add("dFlight", Duration(w.FlightTime), false);
@@ -833,17 +856,17 @@ namespace KerbNavigator.Launch
                     Add("dCapture", Dv(w.ArrivalDv), false);
                     Add("dTotal", Dv(w.Cost), false);
                 }
-                if (_pick == WindowPick.Nearest)
+                if (!_formCheaper)
                 {
                     Add("dNext", Following(now), false);
                 }
             }
-            if (_pick == WindowPick.Nearest)
+            if (!_formCheaper)
             {
                 AddEjectionOnly(entry, Find(_formPair.EjectionKey), now);
             }
 
-            // Кнопка - для того окна, что показано (окно по сумме, выбранное переключателем).
+            // Кнопка - для того окна, что показано (по сумме: ближайшее или выбранное «дешевле»).
             // Почему узел не встанет - скажет Kerb Maneuvers; здесь только то,
             // без чего туда незачем: полёт и посчитанное окно.
             _buildVisible = true;
@@ -995,12 +1018,13 @@ namespace KerbNavigator.Launch
                 pair.ChainSought = true;
                 pair.ChainBase = TransferWindows.ChainRoute(graph, _origin, pair.TargetId);
             }
-            if (pair.PricedFor != window)
+            Route priced;
+            if (!pair.Priced.TryGetValue(window, out priced))
             {
-                pair.PricedFor = window;
-                pair.Priced = TransferWindows.ByWindow(pair.ChainBase, graph, pair.Route, window);
+                priced = TransferWindows.ByWindow(pair.ChainBase, graph, pair.Route, window);
+                pair.Priced[window] = priced;
             }
-            return pair.Priced;
+            return priced;
         }
 
         /// <summary>
@@ -1177,7 +1201,7 @@ namespace KerbNavigator.Launch
             {
                 return;
             }
-            maneuvers.OpenTransfer(_origin, _target, _pick == WindowPick.Nearest ? null : _formKey);
+            maneuvers.OpenTransfer(_origin, _target, _formCheaper ? _formKey : null);
             Host.Show(maneuvers);
         }
 
@@ -1335,7 +1359,6 @@ namespace KerbNavigator.Launch
             else
             {
                 DrawListTitle(width);
-                DrawPick(width);
                 if (_startLine != null)
                 {
                     GUILayout.Label(_startLine, _styles.MutedLabel, GUILayout.Width(width));
@@ -1397,28 +1420,6 @@ namespace KerbNavigator.Launch
             GUILayout.EndHorizontal();
         }
 
-        /// <summary>Переключатель «какое окно»: три взаимоисключающих положения. Щелчок только ставит намерение.</summary>
-        private void DrawPick(float width)
-        {
-            GUILayout.BeginHorizontal(GUILayout.Width(width));
-            _styles.Caption(T("pickLabel"));
-            DrawPickOption(WindowPick.Cheapest, "pickCheapest");
-            DrawPickOption(WindowPick.Nearest, "pickNearest");
-            DrawPickOption(WindowPick.LeastBraking, "pickBraking");
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
-        }
-
-        private void DrawPickOption(WindowPick pick, string key)
-        {
-            bool on = _pick == pick;
-            // Щелчок по включённому ничего не меняет: выключить нельзя, один из трёх выбран всегда.
-            if (_styles.Check(on, T(key)) && !on)
-            {
-                _pendingPick = pick;
-            }
-        }
-
         private void DrawList(float width)
         {
             // Подписи столбцов - с отступами строки, чтобы стоять над своими значениями.
@@ -1438,7 +1439,7 @@ namespace KerbNavigator.Launch
                     GUILayout.Label(row.Section, _styles.MutedLabel, GUILayout.Width(width));
                 }
 
-                GUILayout.BeginHorizontal(row.Id == _target ? _styles.RowActive : _styles.Row,
+                GUILayout.BeginHorizontal(row.Id == _target && !_formCheaper ? _styles.RowActive : _styles.Row,
                     GUILayout.Width(width), GUILayout.Height(RowHeight));
                 GUILayout.Label(row.Name, _styles.ListLabel,
                     GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
@@ -1458,8 +1459,43 @@ namespace KerbNavigator.Launch
                 if (e.type == EventType.MouseDown && e.button == 0 && GUI.enabled && rect.Contains(e.mousePosition))
                 {
                     _form.PickTarget(row.Id);
-                    e.Use();
+                    _pendingCheaper = null;
+                    _cheaperClicked = true;
                 }
+
+                if (row.CheaperWhen != null)
+                {
+                    DrawCheaper(row, width);
+                }
+            }
+        }
+
+        /// <summary>Вторая строчка под целью: окно дешевле ближайшего. Щелчок отдаёт его форме.</summary>
+        private void DrawCheaper(Row row, float width)
+        {
+            GUILayout.BeginHorizontal(row.Id == _target && _formCheaper ? _styles.RowActive : _styles.Row,
+                GUILayout.Width(width), GUILayout.Height(RowHeight));
+            GUILayout.Label(T("rowCheaper"), _styles.TipLabel,
+                GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
+            if (row.CheaperFits == null)
+            {
+                row.CheaperFits = row.CheaperWhen == row.CheaperWhenShort
+                                  || _styles.ListValue.CalcSize(new GUIContent(row.CheaperWhen)).x <= WhenWidth;
+            }
+            GUILayout.Label(row.CheaperFits.Value ? row.CheaperWhen : row.CheaperWhenShort,
+                row.CheaperLit ? _styles.ListValueLit : _styles.ListValue,
+                GUILayout.Width(WhenWidth), GUILayout.Height(RowHeight - 6f));
+            GUILayout.Label(row.CheaperDv, _styles.ListValue, GUILayout.Width(DvWidth), GUILayout.Height(RowHeight - 6f));
+            GUILayout.EndHorizontal();
+
+            Event e = Event.current;
+            if (e.type == EventType.MouseDown && e.button == 0 && GUI.enabled
+                && GUILayoutUtility.GetLastRect().Contains(e.mousePosition))
+            {
+                _form.PickTarget(row.Id);
+                _pendingCheaper = _origin + "|" + row.Id;
+                _cheaperClicked = true;
+                e.Use();
             }
         }
 
