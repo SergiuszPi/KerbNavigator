@@ -109,7 +109,7 @@ const T = {
     l1alt: 'Меню выбора языка Kerb Navigator',
     l2h: 'Справка на каждой вкладке',
     l2p: 'Кнопка «?» в шапке открывает объяснение текущей вкладки: что она показывает, как читать числа и что делает каждый элемент. Справка есть на всех десяти языках.',
-    l2alt: 'Встроенная справка вкладки Spacecrafts Finder',
+    l2alt: 'Встроенная справка вкладки «Поиск кораблей»',
     h2install: 'Установка',
     byHand: 'Вручную',
     s1: `Скачайте <code>KerbNavigator-&lt;версия&gt;.zip</code> со страницы <a href="${REL}">Releases</a>.`,
@@ -121,8 +121,8 @@ const T = {
       ["Автопилот самолёта", "Для реактивных самолётов: взлёт, удержание высоты, курса и скорости, полёт по маршруту и посадка на полосу с уходом на второй круг, если заход не получился. «Транспорт» → «Самолёт»."],
       ["Автопилот вертолёта", "Для соосных вертолётов и для схемы с несущим и хвостовым винтом: раскрутка, взлёт, висение, полёт по точкам до 50 м/с и посадка. При потере связи тормозит и садится, перед посадкой проверяет уклон и воду. Нужен Breaking Ground."],
       ["Точки маршрута на местности", "Для ровера, вертолёта и самолёта: кнопка «На местности», и каждый клик по земле добавляет точку. Вертолёту можно ставить точку и на крышу."],
-      ["Window Finder", "Можно выбрать, что показывать: самое дешёвое окно, ближайшее или с меньшим торможением. В строке следующего окна видно торможение, а вылет от спутников считается по тому же плану, по которому ставится узел."],
-      ["Path Finder и взлёт", "Аэроторможение теперь учитывается в прямых перелётах между спутниками, а при большой скорости входа рядом видна цена двигателем. Взлёт сбрасывает выгоревшие твердотопливные ускорители и не делает поворотов плоскости дешевле 20 м/с."],
+      ["Окна запуска", "Можно выбрать, что показывать: самое дешёвое окно, ближайшее или с меньшим торможением. В строке следующего окна видно торможение, а вылет от спутников считается по тому же плану, по которому ставится узел."],
+      ["Маршруты и взлёт", "Аэроторможение теперь учитывается в прямых перелётах между спутниками, а при большой скорости входа рядом видна цена двигателем. Взлёт сбрасывает выгоревшие твердотопливные ускорители и не делает поворотов плоскости дешевле 20 м/с."],
       ["Оценка плагина", "После нескольких запусков игры появляется окно с пятью звёздами, а эта же форма открывается из настроек («Оценить плагин»). Отзыв необязателен: форма открывается в браузере на вашем языке, и пока вы не нажмёте там «Отправить», ничего не уходит."],
       ["Исправления", "Вылет от спутника больше не уходит в сам спутник. У туристических контрактов видна награда. Зависшая кнопка возврата аппарата оживает. Отладка выключается при запуске игры."],
     ],
@@ -169,7 +169,7 @@ const T = {
     l1alt: 'Menu wyboru języka Kerb Navigator',
     l2h: 'Pomoc w każdej zakładce',
     l2p: 'Przycisk „?” w nagłówku otwiera objaśnienie bieżącej zakładki: co pokazuje, jak czytać liczby i do czego służy każdy element. Pomoc jest we wszystkich dziesięciu językach.',
-    l2alt: 'Wbudowana pomoc zakładki Spacecrafts Finder',
+    l2alt: 'Wbudowana pomoc zakładki „Szukaj statków”',
     h2install: 'Instalacja',
     byHand: 'Ręcznie',
     s1: `Pobierz <code>KerbNavigator-&lt;wersja&gt;.zip</code> ze strony <a href="${REL}">Releases</a>.`,
@@ -181,8 +181,8 @@ const T = {
       ["Autopilot samolotu", "Dla samolotów odrzutowych: start, utrzymanie wysokości, kursu i prędkości, lot po trasie i lądowanie na pasie z odejściem na drugi krąg, gdy podejście się nie uda. „Transport” → „Samolot”."],
       ["Autopilot śmigłowca", "Dla śmigłowców z wirnikami współosiowymi oraz z wirnikiem głównym i ogonowym: rozpędzenie, start, zawis, lot po punktach do 50 m/s i lądowanie. Po utracie łączności hamuje i ląduje, sprawdza nachylenie i wodę. Wymaga Breaking Ground."],
       ["Punkty trasy na terenie", "Dla łazika, śmigłowca i samolotu: przycisk „Na terenie” i każde kliknięcie w grunt dodaje punkt. Śmigłowiec przyjmuje też dachy."],
-      ["Window Finder", "Można wybrać, co pokazać: okno najtańsze, najbliższe lub z najmniejszym hamowaniem. Wiersz następnego okna pokazuje hamowanie, a odloty z księżyców są liczone według tego samego planu, który stawia węzeł."],
-      ["Path Finder i start", "Hamowanie w atmosferze liczy się też w bezpośrednich przelotach między księżycami, a przy dużej prędkości wejścia obok widać koszt silnikiem. Autopilot startu odrzuca wypalone silniki na paliwo stałe i pomija zmiany płaszczyzny poniżej 20 m/s."],
+      ["Okna startowe", "Można wybrać, co pokazać: okno najtańsze, najbliższe lub z najmniejszym hamowaniem. Wiersz następnego okna pokazuje hamowanie, a odloty z księżyców są liczone według tego samego planu, który stawia węzeł."],
+      ["Trasy i start", "Hamowanie w atmosferze liczy się też w bezpośrednich przelotach między księżycami, a przy dużej prędkości wejścia obok widać koszt silnikiem. Autopilot startu odrzuca wypalone silniki na paliwo stałe i pomija zmiany płaszczyzny poniżej 20 m/s."],
       ["Ocena wtyczki", "Po kilku uruchomieniach gry pojawia się okno z pięcioma gwiazdkami, a ten sam formularz otwiera się z ustawień („Oceń wtyczkę”). Opinia jest opcjonalna: formularz otwiera się w przeglądarce w Twoim języku i nic nie jest wysyłane, dopóki nie klikniesz tam „Wyślij”."],
       ["Poprawki", "Odlot z księżyca nie wbija się już w niego. Kontrakty turystyczne pokazują nagrodę. Zablokowany przycisk odzyskania pojazdu znów działa. Tryb debugowania wyłącza się przy starcie gry."],
     ],
@@ -229,7 +229,7 @@ const T = {
     l1alt: 'Das Sprachmenü von Kerb Navigator',
     l2h: 'Hilfe in jedem Reiter',
     l2p: 'Die Schaltfläche „?“ in der Kopfzeile öffnet eine Erklärung des aktuellen Reiters: was er zeigt, wie man die Zahlen liest und was jedes Element tut. Die Hilfe gibt es in allen zehn Sprachen.',
-    l2alt: 'Die eingebaute Hilfe des Reiters Spacecrafts Finder',
+    l2alt: 'Die eingebaute Hilfe des Reiters „Raumschiffe“',
     h2install: 'Installation',
     byHand: 'Von Hand',
     s1: `Lade <code>KerbNavigator-&lt;Version&gt;.zip</code> von <a href="${REL}">Releases</a> herunter.`,
@@ -241,8 +241,8 @@ const T = {
       ["Flugzeug-Autopilot", "Für Düsenflugzeuge: Start, Halten von Höhe, Kurs und Geschwindigkeit, Flug über eine Route und Landung auf einer Piste mit Durchstarten, wenn der Anflug misslingt. „Transport“ → „Flugzeug“."],
       ["Hubschrauber-Autopilot", "Für koaxiale Hubschrauber und für Haupt- mit Heckrotor: Hochdrehen, Start, Schweben, Flug über Punkte mit bis zu 50 m/s und Landung. Bei Funkverlust bremst er und landet, Hang und Wasser werden geprüft. Braucht Breaking Ground."],
       ["Routenpunkte im Gelände", "Für Rover, Hubschrauber und Flugzeug: „Im Gelände“ drücken, jeder Klick auf den Boden setzt einen Punkt. Der Hubschrauber nimmt auch Dächer."],
-      ["Window Finder", "Wählbar ist, was angezeigt wird: das günstigste, das nächste oder das bremsärmste Fenster. Die Zeile zum nächsten Fenster zeigt das Bremsen, und Abflüge von Monden folgen demselben Plan, der den Knoten setzt."],
-      ["Path Finder und Aufstieg", "Aerobremsen zählt nun auch bei direkten Flügen von Mond zu Mond, und bei hoher Eintrittsgeschwindigkeit stehen die Triebwerkskosten daneben. Der Aufstieg wirft leere Feststoffbooster ab und lässt Ebenendrehungen unter 20 m/s aus."],
+      ["Startfenster", "Wählbar ist, was angezeigt wird: das günstigste, das nächste oder das bremsärmste Fenster. Die Zeile zum nächsten Fenster zeigt das Bremsen, und Abflüge von Monden folgen demselben Plan, der den Knoten setzt."],
+      ["Routen und Aufstieg", "Aerobremsen zählt nun auch bei direkten Flügen von Mond zu Mond, und bei hoher Eintrittsgeschwindigkeit stehen die Triebwerkskosten daneben. Der Aufstieg wirft leere Feststoffbooster ab und lässt Ebenendrehungen unter 20 m/s aus."],
       ["Plugin bewerten", "Nach einigen Spielstarts erscheint ein Fenster mit fünf Sternen, und dasselbe Formular öffnet sich über die Einstellungen („Plugin bewerten“). Eine Rezension ist optional: Das Formular öffnet sich im Browser in Ihrer Sprache, und gesendet wird erst, wenn Sie dort auf „Senden“ klicken."],
       ["Fehlerbehebungen", "Abflüge von einem Mond brennen nicht mehr in ihn hinein. Touristenaufträge zeigen ihre Belohnung. Eine hängende Bergungstaste wird wieder frei. Der Debugmodus wird beim Spielstart abgeschaltet."],
     ],
@@ -289,7 +289,7 @@ const T = {
     l1alt: 'Le menu de langue de Kerb Navigator',
     l2h: 'Une aide dans chaque onglet',
     l2p: 'Le bouton « ? » de l\'en-tête ouvre une explication de l\'onglet courant : ce qu\'il affiche, comment lire les nombres et à quoi sert chaque élément. L\'aide existe dans les dix langues.',
-    l2alt: 'L\'aide intégrée de l\'onglet Spacecrafts Finder',
+    l2alt: 'L\'aide intégrée de l\'onglet «Vaisseaux»',
     h2install: 'Installation',
     byHand: 'À la main',
     s1: `Téléchargez <code>KerbNavigator-&lt;version&gt;.zip</code> depuis <a href="${REL}">Releases</a>.`,
@@ -301,8 +301,8 @@ const T = {
       ["Pilote automatique d'avion", "Pour les avions à réaction : décollage, tenue d'altitude, de cap et de vitesse, vol sur une route et atterrissage sur piste avec remise des gaz si l'approche est mauvaise. « Transport » → « Avion »."],
       ["Pilote automatique d'hélicoptère", "Pour les hélicoptères coaxiaux et à rotor principal avec rotor de queue : mise en rotation, décollage, stationnaire, vol par points jusqu'à 50 m/s et atterrissage. En cas de perte de signal il freine et se pose ; il vérifie la pente et l'eau. Breaking Ground requis."],
       ["Points de route sur le terrain", "Pour le rover, l'hélicoptère et l'avion : « Sur le terrain », puis chaque clic au sol ajoute un point. L'hélicoptère accepte aussi les toits."],
-      ["Window Finder", "Vous choisissez ce qui est affiché : la fenêtre la moins chère, la plus proche ou celle avec le moins de freinage. La fenêtre suivante indique le freinage, et les départs des lunes suivent le même plan que le nœud."],
-      ["Path Finder et décollage", "L'aérofreinage compte désormais sur les trajets directs de lune à lune, et à grande vitesse d'entrée le coût au moteur est affiché à côté. Le décollage largue les boosters à poudre vides et ignore les changements de plan de moins de 20 m/s."],
+      ["Fenêtres de tir", "Vous choisissez ce qui est affiché : la fenêtre la moins chère, la plus proche ou celle avec le moins de freinage. La fenêtre suivante indique le freinage, et les départs des lunes suivent le même plan que le nœud."],
+      ["Trajets et décollage", "L'aérofreinage compte désormais sur les trajets directs de lune à lune, et à grande vitesse d'entrée le coût au moteur est affiché à côté. Le décollage largue les boosters à poudre vides et ignore les changements de plan de moins de 20 m/s."],
       ["Noter le plugin", "Après quelques lancements du jeu, une fenêtre avec cinq étoiles apparaît, et le même formulaire s'ouvre depuis les réglages (« Noter le plugin »). L'avis est facultatif : le formulaire s'ouvre dans le navigateur dans votre langue, et rien n'est envoyé tant que vous n'avez pas cliqué sur « Envoyer »."],
       ["Corrections", "Un départ d'une lune ne pousse plus vers elle. Les contrats touristiques affichent leur récompense. Un bouton de récupération bloqué est débloqué. Le mode débogage est coupé au lancement du jeu."],
     ],
@@ -349,7 +349,7 @@ const T = {
     l1alt: 'El menú de idioma de Kerb Navigator',
     l2h: 'Ayuda en cada pestaña',
     l2p: 'El botón «?» de la cabecera abre una explicación de la pestaña actual: qué muestra, cómo leer los números y qué hace cada elemento. La ayuda está en los diez idiomas.',
-    l2alt: 'La ayuda integrada de la pestaña Spacecrafts Finder',
+    l2alt: 'La ayuda integrada de la pestaña «Naves»',
     h2install: 'Instalación',
     byHand: 'A mano',
     s1: `Descarga <code>KerbNavigator-&lt;versión&gt;.zip</code> desde <a href="${REL}">Releases</a>.`,
@@ -361,8 +361,8 @@ const T = {
       ["Piloto automático de avión", "Para aviones a reacción: despegue, mantener altitud, rumbo y velocidad, volar una ruta y aterrizar en pista con motor y al aire si la aproximación sale mal. «Transporte» → «Avión»."],
       ["Piloto automático de helicóptero", "Para helicópteros coaxiales y de rotor principal con rotor de cola: arranque, despegue, estacionario, ruta hasta 50 m/s y aterrizaje. Si pierde la señal frena y aterriza; comprueba la pendiente y el agua. Requiere Breaking Ground."],
       ["Puntos de ruta en el terreno", "Para el róver, el helicóptero y el avión: pulsa «En el terreno» y cada clic en el suelo añade un punto. El helicóptero admite también tejados."],
-      ["Window Finder", "Elige qué mostrar: la ventana más barata, la más cercana o la de menos frenado. La línea de la siguiente ventana muestra el frenado, y las salidas desde lunas usan el mismo plan que coloca el nodo."],
-      ["Path Finder y ascenso", "El aerofrenado cuenta ahora en los viajes directos de luna a luna, y a gran velocidad de entrada se ve al lado el coste con motor. El ascenso suelta los propulsores sólidos agotados y omite giros de plano de menos de 20 m/s."],
+      ["Ventanas", "Elige qué mostrar: la ventana más barata, la más cercana o la de menos frenado. La línea de la siguiente ventana muestra el frenado, y las salidas desde lunas usan el mismo plan que coloca el nodo."],
+      ["Rutas y ascenso", "El aerofrenado cuenta ahora en los viajes directos de luna a luna, y a gran velocidad de entrada se ve al lado el coste con motor. El ascenso suelta los propulsores sólidos agotados y omite giros de plano de menos de 20 m/s."],
       ["Valorar el plugin", "Tras unos cuantos inicios del juego aparece una ventana con cinco estrellas, y el mismo formulario se abre desde los ajustes («Valorar el plugin»). La reseña es opcional: el formulario se abre en el navegador en su idioma y no se envía nada hasta que pulse «Enviar» allí."],
       ["Correcciones", "La salida desde una luna ya no empuja contra ella. Los contratos turísticos muestran su recompensa. Un botón de recuperación bloqueado vuelve a funcionar. La depuración se apaga al iniciar el juego."],
     ],
@@ -409,7 +409,7 @@ const T = {
     l1alt: 'Il menu della lingua di Kerb Navigator',
     l2h: 'Aiuto in ogni scheda',
     l2p: 'Il pulsante «?» nell\'intestazione apre una spiegazione della scheda corrente: cosa mostra, come leggere i numeri e a cosa serve ogni elemento. L\'aiuto c\'è in tutte e dieci le lingue.',
-    l2alt: 'L\'aiuto integrato della scheda Spacecrafts Finder',
+    l2alt: 'L\'aiuto integrato della scheda «Veicoli»',
     h2install: 'Installazione',
     byHand: 'A mano',
     s1: `Scarica <code>KerbNavigator-&lt;versione&gt;.zip</code> da <a href="${REL}">Releases</a>.`,
@@ -421,8 +421,8 @@ const T = {
       ["Autopilota dell'aereo", "Per aerei a reazione: decollo, mantenimento di quota, rotta e velocità, volo su un percorso e atterraggio in pista con riattaccata se l'avvicinamento non riesce. «Trasporto» → «Aereo»."],
       ["Autopilota dell'elicottero", "Per elicotteri coassiali e con rotore principale e di coda: avvio dei rotori, decollo, punto fisso, percorso fino a 50 m/s e atterraggio. Se perde il segnale frena e atterra; controlla pendenza e acqua. Richiede Breaking Ground."],
       ["Punti del percorso sul terreno", "Per rover, elicottero e aereo: premi «Sul terreno» e ogni clic al suolo aggiunge un punto. L'elicottero accetta anche i tetti."],
-      ["Window Finder", "Si sceglie cosa mostrare: la finestra più economica, la più vicina o quella con meno frenata. La riga della finestra successiva mostra la frenata, e le partenze dalle lune usano lo stesso piano che crea il nodo."],
-      ["Path Finder e ascesa", "L'aerofrenata conta ora nei trasferimenti diretti da luna a luna, e ad alta velocità d'ingresso si vede accanto il costo col motore. L'ascesa sgancia i booster solidi esauriti e salta le rotazioni di piano sotto i 20 m/s."],
+      ["Finestre", "Si sceglie cosa mostrare: la finestra più economica, la più vicina o quella con meno frenata. La riga della finestra successiva mostra la frenata, e le partenze dalle lune usano lo stesso piano che crea il nodo."],
+      ["Percorsi e ascesa", "L'aerofrenata conta ora nei trasferimenti diretti da luna a luna, e ad alta velocità d'ingresso si vede accanto il costo col motore. L'ascesa sgancia i booster solidi esauriti e salta le rotazioni di piano sotto i 20 m/s."],
       ["Valuta il plugin", "Dopo alcuni avvii del gioco compare una finestra con cinque stelle, e lo stesso modulo si apre dalle impostazioni («Valuta il plugin»). La recensione è facoltativa: il modulo si apre nel browser nella tua lingua e non viene inviato nulla finché non premi «Invia» lì."],
       ["Correzioni", "La partenza da una luna non spinge più dentro di essa. I contratti turistici mostrano la ricompensa. Un pulsante di recupero bloccato torna a funzionare. Il debug si spegne all'avvio del gioco."],
     ],
@@ -469,7 +469,7 @@ const T = {
     l1alt: 'O menu de idioma do Kerb Navigator',
     l2h: 'Ajuda em cada aba',
     l2p: 'O botão «?» no cabeçalho abre uma explicação da aba atual: o que ela mostra, como ler os números e para que serve cada elemento. A ajuda existe nos dez idiomas.',
-    l2alt: 'A ajuda integrada da aba Spacecrafts Finder',
+    l2alt: 'A ajuda integrada da aba “Naves”',
     h2install: 'Instalação',
     byHand: 'Manualmente',
     s1: `Baixe <code>KerbNavigator-&lt;versão&gt;.zip</code> em <a href="${REL}">Releases</a>.`,
@@ -481,8 +481,8 @@ const T = {
       ["Piloto automático de avião", "Para aviões a jato: decolagem, manutenção de altitude, rumo e velocidade, voo por uma rota e pouso na pista com arremetida se a aproximação falhar. «Transporte» → «Avião»."],
       ["Piloto automático de helicóptero", "Para helicópteros coaxiais e de rotor principal com rotor de cauda: giro dos rotores, decolagem, pairado, rota a até 50 m/s e pouso. Sem sinal, freia e pousa; confere a inclinação e a água. Requer Breaking Ground."],
       ["Pontos de rota no terreno", "Para rover, helicóptero e avião: aperte «No terreno» e cada clique no chão adiciona um ponto. O helicóptero aceita também telhados."],
-      ["Window Finder", "Escolha o que mostrar: a janela mais barata, a mais próxima ou a com menos frenagem. A linha da próxima janela mostra a frenagem, e as saídas de luas usam o mesmo plano que cria o nó."],
-      ["Path Finder e subida", "A aerofrenagem agora conta em viagens diretas de lua a lua, e em alta velocidade de entrada aparece ao lado o custo com motor. A subida solta os propulsores sólidos esgotados e pula giros de plano abaixo de 20 m/s."],
+      ["Janelas", "Escolha o que mostrar: a janela mais barata, a mais próxima ou a com menos frenagem. A linha da próxima janela mostra a frenagem, e as saídas de luas usam o mesmo plano que cria o nó."],
+      ["Rotas e subida", "A aerofrenagem agora conta em viagens diretas de lua a lua, e em alta velocidade de entrada aparece ao lado o custo com motor. A subida solta os propulsores sólidos esgotados e pula giros de plano abaixo de 20 m/s."],
       ["Avaliar o plugin", "Depois de algumas inicializações do jogo aparece uma janela com cinco estrelas, e o mesmo formulário abre pelas configurações (“Avaliar o plugin”). A avaliação em texto é opcional: o formulário abre no navegador no seu idioma e nada é enviado até você clicar em “Enviar” lá."],
       ["Correções", "A saída de uma lua não empurra mais contra ela. Contratos turísticos mostram a recompensa. Um botão de recuperação travado volta a funcionar. A depuração é desligada ao iniciar o jogo."],
     ],
@@ -529,7 +529,7 @@ const T = {
     l1alt: 'Kerb Navigator の言語メニュー',
     l2h: 'すべてのタブにヘルプ',
     l2p: '上部の「?」ボタンで、現在のタブの説明が開きます。何が表示されるか、数値の読み方、各操作の意味を確認できます。ヘルプは 10 言語すべてに対応しています。',
-    l2alt: 'Spacecrafts Finder タブの内蔵ヘルプ',
+    l2alt: '「機体検索」タブの内蔵ヘルプ',
     h2install: 'インストール',
     byHand: '手動で',
     s1: `<a href="${REL}">Releases</a> から <code>KerbNavigator-&lt;バージョン&gt;.zip</code> をダウンロードします。`,
@@ -541,8 +541,8 @@ const T = {
       ["飛行機のオートパイロット", "ジェット機用です。離陸、高度・方位・速度の保持、ルート飛行、滑走路への着陸ができ、進入がうまくいかなければ着陸をやり直します。「乗り物」→「飛行機」。"],
       ["ヘリコプターのオートパイロット", "同軸反転式と、主ローター＋テールローター式に対応します。ローターの始動、離陸、ホバリング、最大 50 m/s のルート飛行、着陸。通信が途切れると減速して着陸し、傾斜と水面も確認します。Breaking Ground が必要です。"],
       ["地面でルートを指定", "ローバー、ヘリコプター、飛行機で使えます。「地面で選択」を押すと、地面をクリックするたびに地点が追加されます。ヘリコプターは屋根も指定できます。"],
-      ["Window Finder", "表示するウィンドウを選べます: 最安、直近、減速が最小。次のウィンドウの行には減速が表示され、衛星からの出発はノードを置くのと同じ計画で計算します。"],
-      ["Path Finder と上昇", "衛星から衛星への直接移動でも空力ブレーキを考慮し、突入速度が高いときは横にエンジンでのコストを表示します。上昇では燃え尽きた固体ブースターを分離し、20 m/s 未満の面変更は行いません。"],
+      ["打ち上げ窓", "表示するウィンドウを選べます: 最安、直近、減速が最小。次のウィンドウの行には減速が表示され、衛星からの出発はノードを置くのと同じ計画で計算します。"],
+      ["経路と上昇", "衛星から衛星への直接移動でも空力ブレーキを考慮し、突入速度が高いときは横にエンジンでのコストを表示します。上昇では燃え尽きた固体ブースターを分離し、20 m/s 未満の面変更は行いません。"],
       ["プラグインの評価", "ゲームを数回起動すると星5つの評価ウィンドウが表示され、同じフォームは設定（「プラグインを評価」）からも開けます。レビューは任意です。フォームはお使いの言語でブラウザに開き、そこで「送信」を押すまで何も送られません。"],
       ["不具合の修正", "衛星からの出発がその衛星に向かって噴射しなくなりました。観光客の依頼に報酬が表示されます。押せないままの回収ボタンが直ります。デバッグはゲーム起動時にオフになります。"],
     ],
@@ -589,7 +589,7 @@ const T = {
     l1alt: 'Kerb Navigator 的语言菜单',
     l2h: '每个标签页都有帮助',
     l2p: '标题栏中的“?”按钮会打开当前标签页的说明：它显示什么、如何读取数字，以及每个控件的作用。帮助提供全部十种语言。',
-    l2alt: 'Spacecrafts Finder 标签页的内置帮助',
+    l2alt: '“载具查找”标签页的内置帮助',
     h2install: '安装',
     byHand: '手动安装',
     s1: `从 <a href="${REL}">Releases</a> 下载 <code>KerbNavigator-&lt;版本&gt;.zip</code>。`,
@@ -601,8 +601,8 @@ const T = {
       ["飞机自动驾驶", "适用于喷气机：起飞，保持高度、航向和速度，按航线飞行，在跑道着陆，进近不理想时复飞。“载具”→“飞机”。"],
       ["直升机自动驾驶", "适用于共轴直升机和主旋翼加尾桨的布局：起转、起飞、悬停、最高 50 m/s 的航点飞行和着陆。失去信号时减速并降落，还会检查坡度和水面。需要 Breaking Ground。"],
       ["在地面选航点", "漫游车、直升机和飞机都可用：按“在地面上选”，每点一次地面就增加一个航点。直升机也可以选屋顶。"],
-      ["Window Finder", "可以选择显示哪个窗口：最省、最近或减速最少。下一个窗口那一行显示减速量，从卫星出发按放置节点所用的同一方案计算。"],
-      ["Path Finder 与起飞", "卫星到卫星的直接转移现在计入大气制动，进入速度很高时旁边显示发动机代价。起飞会抛掉燃尽的固体助推器，低于 20 m/s 的变轨道面会跳过。"],
+      ["发射窗口", "可以选择显示哪个窗口：最省、最近或减速最少。下一个窗口那一行显示减速量，从卫星出发按放置节点所用的同一方案计算。"],
+      ["路线与起飞", "卫星到卫星的直接转移现在计入大气制动，进入速度很高时旁边显示发动机代价。起飞会抛掉燃尽的固体助推器，低于 20 m/s 的变轨道面会跳过。"],
       ["评价插件", "启动游戏几次后会出现带五颗星的评分窗口，同一表单也可从设置（“评价插件”）打开。评论可选：表单会以您的语言在浏览器中打开，点击“提交”之前不会发送任何内容。"],
       ["修复", "从卫星出发不再朝它本身点火。观光合同会显示报酬。卡住的回收按钮恢复可用。调试模式在游戏启动时关闭。"],
     ],
@@ -657,6 +657,20 @@ const ROCKET = `<svg class="art" viewBox="0 0 420 300" aria-hidden="true">
       </g>
     </svg>`;
 
+// Названия вкладок на языке окна (2026-12-17), как в игре (Ui/TabNames.cs): порядок как у TABS. Английская страница
+// остаётся с прежними подписями: длинное название в карточке и короткое на плашке.
+const NAMES = {
+  ru: ['Поиск кораблей', 'Манёвры', 'Окна запуска', 'Маршруты', 'Контракты', 'Атлас'],
+  pl: ['Szukaj statków', 'Manewry', 'Okna startowe', 'Trasy', 'Kontrakty', 'Atlas'],
+  de: ['Raumschiffe', 'Manöver', 'Startfenster', 'Routen', 'Verträge', 'Atlas'],
+  fr: ['Vaisseaux', 'Manœuvres', 'Fenêtres de tir', 'Trajets', 'Contrats', 'Atlas'],
+  es: ['Naves', 'Maniobras', 'Ventanas', 'Rutas', 'Contratos', 'Atlas'],
+  it: ['Veicoli', 'Manovre', 'Finestre', 'Percorsi', 'Contratti', 'Atlante'],
+  pt: ['Naves', 'Manobras', 'Janelas', 'Rotas', 'Contratos', 'Atlas'],
+  ja: ['機体検索', 'マニューバ', '打ち上げ窓', '経路', '契約', 'アトラス'],
+  zh: ['载具查找', '机动', '发射窗口', '路线', '合同', '图集'],
+};
+
 const ONERR = `onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"`;
 
 function page(code) {
@@ -674,16 +688,16 @@ function page(code) {
     return `        <li><a href="${href}" hreflang="${c}"${c === code ? ' aria-current="true"' : ''}>${name}</a></li>`;
   }).join('\n');
   const name = LANGS.find(([c]) => c === code)[1];
-  const tabs = TABS.map(([file, title, key]) => `        <article class="tab" id="mod-${file}">
+  const tabs = TABS.map(([file, enTitle, key], i) => { const title = NAMES[code] ? NAMES[code][i] : enTitle; return `        <article class="tab" id="mod-${file}">
           <div>
             <h3>${title}</h3>
             <p>${t[key]}</p>
           </div>
           <figure class="shot"><img src="${up}img/${shot(file)}/${file}.png" alt="${t.alt(title)}" loading="lazy" ${ONERR}></figure>
         </article>
-`).join('\n');
+`; }).join('\n');
 
-  const tiles = TABS.map(([file, , , label, svg], i) => `        <li><a href="#mod-${file}">${svg}<span><b>${label}</b><small>${t.tiles[i]}</small></span></a></li>`).join('\n');
+  const tiles = TABS.map(([file, , , enLabel, svg], i) => { const label = NAMES[code] ? NAMES[code][i] : enLabel; return `        <li><a href="#mod-${file}">${svg}<span><b>${label}</b><small>${t.tiles[i]}</small></span></a></li>`; }).join('\n');
   const values = [
     'GPL-3.0', '1.12.5', '<a href="https://github.com/SergiuszPi">SergiuszPi</a>', VERSION,
     `<a href="${REPO}">KerbNavigator</a>`, LANGS.length, `<a class="btn coffee" href="${COFFEE}"><span aria-hidden="true">&#9749;</span> ${t.coffeeBtn}</a>`, t.noDeps,
