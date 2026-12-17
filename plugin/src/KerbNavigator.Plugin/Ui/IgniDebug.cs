@@ -5,7 +5,8 @@ namespace KerbNavigator.Ui
 {
     /// <summary>
     /// Переключатели отладочных панелей мода «Игни» под «Включить отладку» (просьба автора, 2026-12-16). Ссылки на
-    /// его сборку нет: класс <c>KerbIgni.IgniSettings</c> ищется по имени, без Игни строк в настройках нет.
+    /// его сборку нет: класс <c>KerbIgni.IgniSettings</c> ищется по имени, без Игни строк в настройках нет. Строки
+    /// показываются только при планете Игни в системе (<c>FlightGlobals.Bodies</c>, 2026-12-17).
     /// </summary>
     internal static class IgniDebug
     {
@@ -30,19 +31,44 @@ namespace KerbNavigator.Ui
         }
 
         private static Toggle[] _toggles;
+        private static readonly Toggle[] None = new Toggle[0];
 
         public static Toggle[] Toggles
         {
-            get { return _toggles ?? (_toggles = Find()); }
+            // Строки показываются, только когда планета Игни есть в системе: сборка без планеты (сломан Kopernicus
+            // или конфиг) никому ничего не включает (2026-12-17). Тела появляются после загрузки сохранения, поэтому
+            // список не запоминается пустым: в главном меню строк нет, в игре они есть.
+            get { return IgniBodyExists() ? All : None; }
         }
 
         /// <summary>Отладку выключили: панели Игни гаснут вместе с ней.</summary>
         public static void TurnOff()
         {
-            foreach (Toggle toggle in Toggles)
+            foreach (Toggle toggle in All)
             {
                 toggle.On = false;
             }
+        }
+
+        private static Toggle[] All
+        {
+            get { return _toggles ?? (_toggles = Find()); }
+        }
+
+        private static bool IgniBodyExists()
+        {
+            if (All.Length == 0 || FlightGlobals.fetch == null || FlightGlobals.Bodies == null)
+            {
+                return false;
+            }
+            foreach (CelestialBody body in FlightGlobals.Bodies)
+            {
+                if (body != null && body.bodyName == "Igni")
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static Toggle[] Find()
