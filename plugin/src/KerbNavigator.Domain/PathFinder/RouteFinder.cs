@@ -260,7 +260,7 @@ namespace KerbNavigator.Domain.PathFinder
                 return false;
             }
             IBodyData target = bodies.ById(forward ? edge.B.BodyId : edge.A.BodyId);
-            return target != null && target.HasAtmosphere();
+            return target != null && target.CanAerobrake();
         }
 
         /// <summary>

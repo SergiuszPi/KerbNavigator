@@ -62,6 +62,12 @@ namespace KerbNavigator.Checks
             }
         }
 
+        // В эталонах сайта давления нет: все их атмосферы плотные.
+        public double SurfacePressure
+        {
+            get { return AtmosphereHeight > 0.0 ? 101.325 : 0.0; }
+        }
+
         public double AtmosphereHeight
         {
             get { return _json["atmosphereHeight"].Value<double>(); }

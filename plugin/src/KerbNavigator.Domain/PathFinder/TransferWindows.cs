@@ -704,7 +704,7 @@ namespace KerbNavigator.Domain.PathFinder
         private static bool HasAtmosphere(Graph graph, string bodyId)
         {
             IBodyData body = graph.Bodies.ById(bodyId);
-            return body != null && body.HasAtmosphere();
+            return body != null && body.CanAerobrake();
         }
 
         /// <summary>

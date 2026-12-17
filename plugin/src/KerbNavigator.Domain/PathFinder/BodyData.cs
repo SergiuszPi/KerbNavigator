@@ -33,6 +33,9 @@ namespace KerbNavigator.Domain.PathFinder
         /// <summary>Верхняя граница атмосферы, м. Ноль - тело безатмосферное.</summary>
         double AtmosphereHeight { get; }
 
+        /// <summary>Давление у поверхности, кПа. Ноль - тело безатмосферное.</summary>
+        double SurfacePressure { get; }
+
         /// <summary>Высшая точка рельефа, м. Определяет безопасную низкую орбиту.</summary>
         double HighestTerrain { get; }
 
@@ -56,6 +59,18 @@ namespace KerbNavigator.Domain.PathFinder
         {
             return body.AtmosphereHeight > 0.0;
         }
+
+        /// <summary>
+        /// Годится ли атмосфера для аэроторможения. 2026-12-17: хватало самой атмосферы, и у планеты Игни (0,25 кПа) маршрут
+        /// показывал захват и посадку «0 (аэро)», хотя такой воздух аппарат не остановит. Порог 1 кПа (около 0,01 атм): ниже
+        /// не раскрываются и стоковые парашюты. У Дюны 6,8 кПа.
+        /// </summary>
+        public static bool CanAerobrake(this IBodyData body)
+        {
+            return body.HasAtmosphere() && body.SurfacePressure >= AerobrakingPressure;
+        }
+
+        private const double AerobrakingPressure = 1.0;
 
         /// <summary>
         /// Высота низкой орбиты по правилу карты Δv: 10 км над атмосферой либо

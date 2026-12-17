@@ -91,7 +91,7 @@ namespace KerbNavigator.Domain.PathFinder
         private static void AddLocalEdges(List<Edge> edges, IBodyData body,
                                           IDeltaVSource dv)
         {
-            bool hasAir = body.HasAtmosphere();
+            bool hasAir = body.CanAerobrake();
 
             double? groundToLow = dv.GroundToLow(body);
             if (body.CanLand && groundToLow.HasValue)
@@ -166,7 +166,7 @@ namespace KerbNavigator.Domain.PathFinder
                     return null;
                 }
 
-                bool parentHasAir = parent.HasAtmosphere();
+                bool parentHasAir = parent.CanAerobrake();
                 double planeChange = dv.PlaneChange(body);
 
                 double? toParentLow = dv.InterceptToParentLow(body);

@@ -105,6 +105,11 @@ namespace KerbNavigator.PathFinder.Game
             get { return _body.sphereOfInfluence; }
         }
 
+        public double SurfacePressure
+        {
+            get { return _body.atmosphere ? _body.atmospherePressureSeaLevel : 0.0; }
+        }
+
         public double AtmosphereHeight
         {
             get { return _body.atmosphere ? _body.atmosphereDepth : 0.0; }
