@@ -186,6 +186,15 @@ namespace KerbNavigator.Ui
                 Note(styles, _logs.Status, width);
             }
 
+            if (RatingPrompt.Configured)
+            {
+                styles.DrawSeparator();
+                if (GUILayout.Button(SettingsStrings.T("rateButton"), styles.Button, GUILayout.ExpandWidth(false)))
+                {
+                    RatingPrompt.RequestRate();
+                }
+            }
+
             if (SupportLink.Visible)
             {
                 styles.DrawSeparator();

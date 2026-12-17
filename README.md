@@ -31,6 +31,8 @@ thrust, part counts and charge, body facts, route and launch window; not the shi
 Nothing goes to the mod author, and the mod collects no statistics. The key is kept until you quit the game, or, if you
 tick "remember the key", as plain text in `GameData/KerbNavigator/PluginData/ai-settings.txt`.
 
+The "Rate the plugin" and "Buy the author a coffee" buttons send nothing either: they only open a page in your browser (the rating form or the support page), and the rating form sends your answer only when you press "Submit" there.
+
 Other installed mods run with the same rights and can read the key, from that file or from memory; no setting prevents
 that. Install mods you trust, make a separate key with a spending limit just for this one, and revoke it if in doubt.
 

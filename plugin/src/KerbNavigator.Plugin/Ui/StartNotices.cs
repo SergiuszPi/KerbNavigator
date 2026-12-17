@@ -38,6 +38,15 @@ namespace KerbNavigator.Ui
         /// </summary>
         private static readonly int[] Versions = { 801 };
 
+        /// <summary>
+        /// Версии, которые окно само не вызывает (решение автора 2026-12-17): их новости лежат на странице плагина, а
+        /// игроку, обновившемуся на сборку с такой версией в списке пропусков, окно не показывается. Текст остаётся в <see cref="Versions"/>:
+        /// когда выйдет версия с окном, игрок, пропустивший эту, увидит и её новости в том же окне. Сейчас так
+        /// помечена 0.8.1 (она уже вышла, у следующей сборки текста окна нет): окна на ней не будет. У версий после неё механизм
+        /// работает как раньше: дописать номер в <see cref="Versions"/> и ключ news<номер>.
+        /// </summary>
+        private static readonly int[] Silent = { 801 };
+
         /// <summary>Номер версии загруженной сборки в том же виде.</summary>
         public static int CurrentVersion
         {
@@ -51,7 +60,18 @@ namespace KerbNavigator.Ui
         /// <summary>Ждёт ли игрока окно новостей перед окном плагина.</summary>
         public static bool Pending
         {
-            get { return PendingVersions(LocalSettings.GetInt(SeenKey), CurrentVersion).Count > 0; }
+            get
+            {
+                // Окно открывает только версия не из Silent: одна 0.8.1 в списке игрока окна не вызывает.
+                foreach (int v in PendingVersions(LocalSettings.GetInt(SeenKey), CurrentVersion))
+                {
+                    if (Array.IndexOf(Silent, v) < 0)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
         }
 
         /// <summary>Версии с новостями, которые игрок не видел, новейшая первой (выбор - <see cref="NewsPicker"/>).</summary>

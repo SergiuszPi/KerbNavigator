@@ -532,8 +532,21 @@ namespace KerbNavigator
         /// </summary>
         private void OpenWindow()
         {
-            // 2026-12-15: первый раз после смены версии сначала окно «Что нового», и только после его кнопки
+            // 2026-12-17: окно оценки (RatingPrompt) приходит только когда новостей нет. 2026-12-15: первый раз после смены версии сначала окно «Что нового», и только после его кнопки
             // «Закрыть» - окно плагина. Кнопка на панели пока остаётся нажатой.
+            if (RatingPrompt.Pending)
+            {
+                RatingPrompt.Run(delegate
+                {
+                    if (_button != null)
+                    {
+                        _button.SetTrue(false);
+                    }
+                    OpenWindowNow();
+                });
+                return;
+            }
+
             if (StartNotices.Pending)
             {
                 StartNotices.Run(delegate
@@ -752,6 +765,8 @@ namespace KerbNavigator
                 _settings.Update();
                 step = "ссылка поддержки";
                 SupportLink.Update();
+                step = "форма оценки";
+                RatingPrompt.Update();
                 step = "фильтр туров";
                 TourFilter.Update();
                 // Панель SAS игры с пустым списком режимов выключает SAS, и автопилоты стоят (SasModes, 2026-12-08).
