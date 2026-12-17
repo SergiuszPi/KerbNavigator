@@ -37,6 +37,8 @@ namespace KerbNavigator.Checks
             failed += DiagnosticsChecks.Run() == 0 ? 0 : 1;
             Console.WriteLine();
             failed += AiChecks.Run() == 0 ? 0 : 1;
+            Console.WriteLine();
+            failed += NewsChecks.Run() == 0 ? 0 : 1;
 
             Console.WriteLine();
             Console.WriteLine(failed == 0 ? "Все разделы зелёные." : "Красных разделов: " + failed);
