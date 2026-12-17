@@ -45,6 +45,7 @@ namespace KerbNavigator.Ui
         private bool _toggleDebug;
         private bool _downloadLogs;
         private IgniDebug.Toggle _toggleIgni;
+        private bool _teleportIgni;
         private WindowPlace? _pendingPlace;
 
         public static WindowPlace WindowPlace
@@ -91,6 +92,11 @@ namespace KerbNavigator.Ui
             {
                 _toggleIgni.On = !_toggleIgni.On;
                 _toggleIgni = null;
+            }
+            if (_teleportIgni)
+            {
+                _teleportIgni = false;
+                IgniDebug.TeleportToRuins();
             }
             if (_downloadLogs)
             {
@@ -168,6 +174,19 @@ namespace KerbNavigator.Ui
                     {
                         _toggleIgni = toggle;
                     }
+                }
+                // Под панелями Игни (просьба автора 2026-12-17); бледная, пока аппарат не в полёте на Игни.
+                if (IgniDebug.Toggles.Length > 0)
+                {
+                    GUILayout.BeginHorizontal(GUILayout.Width(width));
+                    GUILayout.Space(TextIndent);
+                    GUI.enabled = was && IgniDebug.TeleportAvailable;
+                    if (GUILayout.Button(SettingsStrings.T("igniTeleport"), styles.Button, GUILayout.ExpandWidth(false)))
+                    {
+                        _teleportIgni = true;
+                    }
+                    GUI.enabled = was;
+                    GUILayout.EndHorizontal();
                 }
             }
 

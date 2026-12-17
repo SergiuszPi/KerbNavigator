@@ -50,6 +50,49 @@ namespace KerbNavigator.Ui
             }
         }
 
+        /// <summary>Кнопка «телепортироваться к звездолёту» (2026-12-17): метод у Игни ищется по имени, активна в полёте на Игни.</summary>
+        public static bool TeleportAvailable
+        {
+            get
+            {
+                MethodInfo method;
+                PropertyInfo ready;
+                return Teleport(out method, out ready) && (bool)ready.GetValue(null, null);
+            }
+        }
+
+        public static void TeleportToRuins()
+        {
+            MethodInfo method;
+            PropertyInfo ready;
+            if (Teleport(out method, out ready))
+            {
+                method.Invoke(null, null);
+            }
+        }
+
+        private static bool Teleport(out MethodInfo method, out PropertyInfo ready)
+        {
+            method = null;
+            ready = null;
+            if (!IgniBodyExists())
+            {
+                return false;
+            }
+            foreach (AssemblyLoader.LoadedAssembly loaded in AssemblyLoader.loadedAssemblies)
+            {
+                Type type = loaded.assembly.GetType("KerbIgni.RuinsTeleport");
+                if (type == null)
+                {
+                    continue;
+                }
+                method = type.GetMethod("Teleport", BindingFlags.Public | BindingFlags.Static);
+                ready = type.GetProperty("Available", BindingFlags.Public | BindingFlags.Static);
+                return method != null && ready != null;
+            }
+            return false;
+        }
+
         private static Toggle[] All
         {
             get { return _toggles ?? (_toggles = Find()); }

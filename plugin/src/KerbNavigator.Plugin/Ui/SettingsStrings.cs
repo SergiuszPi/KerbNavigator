@@ -70,6 +70,7 @@ namespace KerbNavigator.Ui
                 { "igniVolcano", "Igni: effects and rocks panel" },
                 { "igniCrystal", "Igni: sulfur crystal panel" },
                 { "igniFountain", "Igni: lava fountain panel" },
+                { "igniTeleport", "Igni: teleport to the starship" },
                 { "debugHint", "Autopilots write to the game log once a second what they were told and what they got; in "
                                + "flight it also gets a measurement of camera and vessel jitter. The setting is shared by all saves and turns itself off when the game starts." },
                 { "logsDownload", "Download logs" },
@@ -120,6 +121,7 @@ namespace KerbNavigator.Ui
                 { "igniVolcano", "Игни: панель эффектов и камней" },
                 { "igniCrystal", "Игни: панель серных кристаллов" },
                 { "igniFountain", "Игни: панель лавовых фонтанов" },
+                { "igniTeleport", "Игни: телепортироваться к звездолёту" },
                 { "debugHint", "Автопилоты раз в секунду пишут в журнал игры, что задано и что вышло; в полёте туда же идёт "
                                + "замер дрожания камеры и аппарата. Настройка общая для всех сохранений и сама выключается при запуске игры." },
                 { "logsDownload", "Скачать логи" },
@@ -170,6 +172,7 @@ namespace KerbNavigator.Ui
                 { "igniVolcano", "Igni: panel efektów i kamieni" },
                 { "igniCrystal", "Igni: panel kryształów siarki" },
                 { "igniFountain", "Igni: panel fontann lawy" },
+                { "igniTeleport", "Igni: teleport do statku kosmicznego" },
                 { "debugHint", "Autopiloty co sekundę zapisują w dzienniku gry, co zadano i co wyszło; w locie trafia tam też "
                                + "pomiar drgań kamery i statku. Ustawienie jest wspólne dla wszystkich zapisów i samo wyłącza się przy uruchomieniu gry." },
                 { "logsDownload", "Pobierz logi" },
@@ -221,6 +224,7 @@ namespace KerbNavigator.Ui
                 { "igniVolcano", "Igni: Effekt- und Steinpanel" },
                 { "igniCrystal", "Igni: Schwefelkristall-Panel" },
                 { "igniFountain", "Igni: Lavafontänen-Panel" },
+                { "igniTeleport", "Igni: zum Raumschiff teleportieren" },
                 { "debugHint", "Die Autopiloten schreiben einmal pro Sekunde ins Spielprotokoll, was vorgegeben war und was "
                                + "herauskam; im Flug kommt eine Messung des Zitterns von Kamera und Schiff hinzu. Die Einstellung gilt für alle Spielstände und schaltet sich beim Spielstart von selbst aus." },
                 { "logsDownload", "Logs herunterladen" },
@@ -272,6 +276,7 @@ namespace KerbNavigator.Ui
                 { "igniVolcano", "Igni : panneau des effets et des pierres" },
                 { "igniCrystal", "Igni : panneau des cristaux de soufre" },
                 { "igniFountain", "Igni : panneau des fontaines de lave" },
+                { "igniTeleport", "Igni : se téléporter au vaisseau" },
                 { "debugHint", "Les pilotes automatiques écrivent chaque seconde dans le journal du jeu ce qui était demandé et "
                                + "ce qu'ils ont obtenu ; en vol s'y ajoute une mesure du tremblement de la caméra et du vaisseau. Le réglage vaut pour toutes les sauvegardes et se désactive tout seul au lancement du jeu." },
                 { "logsDownload", "Télécharger les journaux" },
@@ -323,6 +328,7 @@ namespace KerbNavigator.Ui
                 { "igniVolcano", "Igni: panel de efectos y piedras" },
                 { "igniCrystal", "Igni: panel de cristales de azufre" },
                 { "igniFountain", "Igni: panel de fuentes de lava" },
+                { "igniTeleport", "Igni: teletransportarse a la nave" },
                 { "debugHint", "Los pilotos automáticos escriben cada segundo en el registro del juego lo pedido y lo obtenido; "
                                + "en vuelo se añade una medición de la vibración de la cámara y de la nave. El ajuste vale para todas las partidas y se desactiva solo al iniciar el juego." },
                 { "logsDownload", "Descargar registros" },
@@ -374,6 +380,7 @@ namespace KerbNavigator.Ui
                 { "igniVolcano", "Igni: pannello effetti e pietre" },
                 { "igniCrystal", "Igni: pannello cristalli di zolfo" },
                 { "igniFountain", "Igni: pannello fontane di lava" },
+                { "igniTeleport", "Igni: teletrasporto all'astronave" },
                 { "debugHint", "I piloti automatici scrivono ogni secondo nel log del gioco ciò che è stato chiesto e ciò che hanno "
                                + "ottenuto; in volo si aggiunge una misura del tremolio della telecamera e della nave. L'impostazione vale per tutti i salvataggi e si disattiva da sola all'avvio del gioco." },
                 { "logsDownload", "Scarica i log" },
@@ -425,6 +432,7 @@ namespace KerbNavigator.Ui
                 { "igniVolcano", "Igni: painel de efeitos e pedras" },
                 { "igniCrystal", "Igni: painel de cristais de enxofre" },
                 { "igniFountain", "Igni: painel de fontes de lava" },
+                { "igniTeleport", "Igni: teletransportar para a nave" },
                 { "debugHint", "Os pilotos automáticos escrevem a cada segundo no log do jogo o que foi pedido e o que obtiveram; "
                                + "em voo há também uma medição da vibração da câmera e da nave. A opção vale para todos os salvamentos e se desativa sozinha ao iniciar o jogo." },
                 { "logsDownload", "Baixar logs" },
@@ -474,6 +482,7 @@ namespace KerbNavigator.Ui
                 { "igniVolcano", "Igni: エフェクトと岩のパネル" },
                 { "igniCrystal", "Igni: 硫黄結晶パネル" },
                 { "igniFountain", "Igni: 溶岩噴水パネル" },
+                { "igniTeleport", "Igni: 宇宙船へテレポート" },
                 { "debugHint", "オートパイロットが指示と結果を毎秒ゲームのログに書き込みます。飛行中はカメラと機体の振動の測定も記録します。設定はすべてのセーブで共通です。ゲーム起動時に自動でオフになります。" },
                 { "logsDownload", "ログをダウンロード" },
                 { "logsWorking", "ログを収集中…" },
@@ -520,6 +529,7 @@ namespace KerbNavigator.Ui
                 { "igniVolcano", "Igni：特效与岩石面板" },
                 { "igniCrystal", "Igni：硫磺晶体面板" },
                 { "igniFountain", "Igni：熔岩喷泉面板" },
+                { "igniTeleport", "Igni：传送到星舰" },
                 { "debugHint", "自动驾驶每秒把指令和结果写入游戏日志；飞行中还会记录相机和飞行器的抖动测量。此设置对所有存档通用，并会在游戏启动时自动关闭。" },
                 { "logsDownload", "下载日志" },
                 { "logsWorking", "正在收集日志…" },
