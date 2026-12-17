@@ -262,6 +262,76 @@ namespace KerbNavigator.Launch
         }
 
         /// <summary>
+        /// Окна пары на год вперёд по порядку, начиная с ближайшего (ключ <paramref name="key"/>), и их ключи.
+        /// <c>true</c> - найдены все. <paramref name="want"/> - первое недостающее просить у поиска.
+        /// </summary>
+        public static bool Series(TransferRoute route, string key, double now, double year, bool want,
+            List<LaunchWindow> series, List<string> keys)
+        {
+            series.Clear();
+            keys.Clear();
+            if (key == null)
+            {
+                return false;
+            }
+
+            double after = now;
+            for (int i = 0; i < WindowChoice.Limit; i++)
+            {
+                if (want)
+                {
+                    Want(key, route, WindowCost.Total, now, after);
+                }
+                Entry entry = Find(key);
+                if (entry == null || now < entry.ComputedAt
+                    || entry.Window != null && LaunchClock.Stale(entry.Window, now))
+                {
+                    return false;
+                }
+                if (entry.Window == null)
+                {
+                    return true;
+                }
+                series.Add(entry.Window);
+                keys.Add(key);
+                after = WindowFinder.After(entry.Window);
+                if (after > now + year)
+                {
+                    return true;
+                }
+                key = Key(route, now, after);
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Дешёвое окно в пределах года для перелёта Kerb Path Finder (2026-12-17): маршрут считается по ближайшему,
+        /// а у Игни от окна к окну торможение меняется от 5,2 до 9 км/с, и без подсказки виден только этот счёт.
+        /// Тела и аргументы - как у <see cref="Planets"/>. <c>null</c> - такого нет или окна года ещё ищутся.
+        /// </summary>
+        public static LaunchWindow CheaperPlanets(string fromId, string toId, double now, double year, bool arrivalByAir)
+        {
+            Dictionary<string, LaunchBody> bodies = Bodies();
+            string from, to;
+            if (bodies == null || fromId == null || toId == null
+                || !_ids.TryGetValue(fromId, out from) || !_ids.TryGetValue(toId, out to))
+            {
+                return null;
+            }
+
+            TransferRoute route = TransferRoute.Resolve(bodies, from, to);
+            var series = new List<LaunchWindow>();
+            if (route.Kind != RouteKind.Transfer
+                || !Series(route, Key(route, now, now), now, year, true, series, new List<string>()))
+            {
+                return null;
+            }
+
+            int index = WindowChoice.Cheaper(series, now, year, arrivalByAir);
+            return index < 0 ? null : series[index];
+        }
+
+        /// <summary>
         /// План отлёта со спутника <paramref name="moonName"/> к окну - один расчёт на обе вкладки (2026-12-16).
         /// Имена - как у игры. Стоит аппарат на орбите этого спутника - план с неё (<paramref name="ship"/>), иначе
         /// с низкой круговой. <c>false</c> - ещё считается; <c>true</c> и <c>null</c> - плана нет.

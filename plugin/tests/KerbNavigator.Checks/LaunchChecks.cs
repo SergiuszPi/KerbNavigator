@@ -149,6 +149,10 @@ namespace KerbNavigator.Checks
             Same("год считается от «сейчас»",
                 WindowChoice.Cheaper(made(new[] { 2500.0, 2450.0, 2400.0, 1000.0 }), 0.3 * year, year), 3);
             Same("окон нет", WindowChoice.Cheaper(new LaunchWindow[0], 0.0, year), -1);
+            var byAir = made(new[] { 2500.0, 2400.0 });
+            byAir[0].ArrivalDv = 3000.0;
+            Same("выгода только в торможении - считается", WindowChoice.Cheaper(byAir, 0.0, year), 1);
+            Same("тормозит атмосфера - сравнивается разгон", WindowChoice.Cheaper(byAir, 0.0, year, true), -1);
 
             // Настоящие пять окон к наклонённой и вытянутой цели.
             var moho = new KeplerOrbit

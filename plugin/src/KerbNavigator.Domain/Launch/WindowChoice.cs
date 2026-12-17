@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace KerbNavigator.Domain.Launch
@@ -22,14 +23,19 @@ namespace KerbNavigator.Domain.Launch
         /// Номер самого дешёвого окна в <paramref name="series"/> (окна по порядку, начиная с ближайшего), которое
         /// отлетает не позже года от <paramref name="now"/> и дешевле ближайшего хотя бы на <see cref="Worth"/>.
         /// Из равных - раннее. Такого нет - <c>-1</c>.
+        /// <para>
+        /// <paramref name="arrivalByAir"/> - у цели тормозит атмосфера: сравнивается только разгон, иначе выгодой
+        /// считалось бы торможение, за которое топливо не платят.
+        /// </para>
         /// </summary>
-        public static int Cheaper(IList<LaunchWindow> series, double now, double year)
+        public static int Cheaper(IList<LaunchWindow> series, double now, double year, bool arrivalByAir = false)
         {
+            Func<LaunchWindow, double> price = w => arrivalByAir ? w.DepartureDv : w.Cost;
             int best = -1;
             for (int i = 1; i < series.Count; i++)
             {
-                if (series[i].Departure <= now + year && series[i].Cost <= series[0].Cost - Worth
-                    && (best < 0 || series[i].Cost < series[best].Cost))
+                if (series[i].Departure <= now + year && price(series[i]) <= price(series[0]) - Worth
+                    && (best < 0 || price(series[i]) < price(series[best])))
                 {
                     best = i;
                 }

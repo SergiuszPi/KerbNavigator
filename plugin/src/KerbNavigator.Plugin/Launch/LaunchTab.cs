@@ -562,41 +562,7 @@ namespace KerbNavigator.Launch
         /// </summary>
         private bool Series(Pair pair, double now, bool want)
         {
-            _series.Clear();
-            _seriesKeys.Clear();
-            if (pair.Key == null)
-            {
-                return false;
-            }
-
-            string key = pair.Key;
-            double after = now;
-            for (int i = 0; i < WindowChoice.Limit; i++)
-            {
-                if (want)
-                {
-                    WindowStore.Want(key, pair.Route, WindowCost.Total, now, after);
-                }
-                Entry entry = Find(key);
-                if (entry == null || now < entry.ComputedAt
-                    || entry.Window != null && LaunchClock.Stale(entry.Window, now))
-                {
-                    return false;
-                }
-                if (entry.Window == null)
-                {
-                    return true;
-                }
-                _series.Add(entry.Window);
-                _seriesKeys.Add(key);
-                after = WindowFinder.After(entry.Window);
-                if (after > now + _calendar.Year)
-                {
-                    return true;
-                }
-                key = WindowStore.Key(pair.Route, now, after);
-            }
-            return true;
+            return WindowStore.Series(pair.Route, pair.Key, now, _calendar.Year, want, _series, _seriesKeys);
         }
 
         /// <summary>

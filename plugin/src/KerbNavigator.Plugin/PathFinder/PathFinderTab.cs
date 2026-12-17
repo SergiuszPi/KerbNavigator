@@ -1709,6 +1709,10 @@ namespace KerbNavigator.PathFinder
                             _windowNotes.Add(string.Format(Strings.T("winOpen"), pair,
                                 Duration(w.ClosesAt - now, calendar)));
                         }
+                        if (leg.First && !leg.IsReturn)
+                        {
+                            AddCheaperNote(leg, pair, now, calendar);
+                        }
                         break;
                 }
             }
@@ -1716,6 +1720,19 @@ namespace KerbNavigator.PathFinder
             foreach (KeyValuePair<string, string> moon in _moonStates)
             {
                 _windowNotes.Add(string.Format(Strings.T(moon.Value), BodyName(moon.Key)));
+            }
+        }
+
+        /// <summary>Вторая подпись первого участка: в пределах года есть окно дешевле того, по которому счёт.</summary>
+        private void AddCheaperNote(WindowLeg leg, string pair, double now, GameCalendar calendar)
+        {
+            IBodyData target = _graph.Bodies.ById(leg.ToId);
+            bool byAir = _route.Options != null && _route.Options.Aerobraking && target != null && target.CanAerobrake();
+            LaunchWindow cheaper = WindowStore.CheaperPlanets(leg.FromId, leg.ToId, now, calendar.Year, byAir);
+            if (cheaper != null)
+            {
+                _windowNotes.Add(string.Format(Strings.T("winCheaper"), pair,
+                    Duration(cheaper.Departure - now, calendar), cheaper.DepartureDv, cheaper.ArrivalDv));
             }
         }
 
