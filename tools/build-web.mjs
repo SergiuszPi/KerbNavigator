@@ -32,7 +32,12 @@ const RATE_BTN = {
   en: 'Rate the plugin', ru: 'Оценить плагин', pl: 'Oceń wtyczkę', de: 'Plugin bewerten', fr: 'Noter le plugin',
   es: 'Valorar el plugin', it: 'Valuta il plugin', pt: 'Avaliar o plugin', ja: 'プラグインを評価', zh: '评价插件',
 };
-const rateUrl = (code) => `${FORMS[code] || FORMS.en}?hl=${code === 'zh' ? 'zh-CN' : code}`;
+// Версия мода подставляется в поле формы, как в окне мода (RatingForm.Url): entry-номера те же, что в RatingPrompt.Forms.
+const VERSION_ENTRY = { en: 'entry.2090282527', pl: 'entry.1815963409', de: 'entry.225517812', ru: 'entry.2048637069' };
+const rateUrl = (code) => {
+  const key = FORMS[code] ? code : 'en';
+  return `${FORMS[key]}?usp=pp_url&${VERSION_ENTRY[key]}=${encodeURIComponent(VERSION)}&hl=${code === 'zh' ? 'zh-CN' : code}`;
+};
 const HARMONY = 'https://github.com/KSPModdingLibs/HarmonyKSP';
 const CKAN = 'https://github.com/KSP-CKAN/CKAN';
 
