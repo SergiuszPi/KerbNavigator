@@ -254,7 +254,7 @@ namespace KerbNavigator.Launch
 
         public override string Title
         {
-            get { return "Window Finder"; }
+            get { return KerbNavigator.Ui.TabNames.WindowFinder; }
         }
 
         public override float Height

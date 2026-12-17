@@ -46,7 +46,7 @@ namespace KerbNavigator.Launch
                     + "которого соседей нет, - окна Дюны. Спутник летит вместе с планетой, поэтому окно к другой планете "
                     + "задаёт она, а цена в такой строке - весь путь с орбиты старта, как «Всего» в подробностях. "
                     + "Если «откуда» или «куда» - спутник, окно задают их планеты: с Муны на Айк - "
-                    + "Кербин и Дюна. Цена тогда считается как у Kerb Path Finder - тем же маршрутом по карте Δv, а "
+                    + "Кербин и Дюна. Цена тогда считается как на вкладке «Маршруты» - тем же маршрутом по карте Δv, а "
                     + "перелёт между планетами - по этому окну, - и строки совпадают до м/с. Если карта Δv ведёт к "
                     + "спутнику с вытянутой орбиты планеты - перицентр на низкой высоте, апоцентр у края сферы "
                     + "влияния, - захват у планеты на неё, а не на низкую. С Кербина на Лейт строки - «Захват: Джул», "
@@ -60,13 +60,13 @@ namespace KerbNavigator.Launch
                     + "на это время оно пустеет. Выключенный возвращает прежние «Откуда» и «Куда». Выбор другого "
                     + "«Откуда» в форме его выключает."),
                 new HelpSection("Построить манёвр",
-                    "Кнопка под подробностями открывает вкладку Kerb Maneuvers - «Построить манёвр», «Переход к другой "
+                    "Кнопка под подробностями открывает вкладку «Манёвры» - «Построить манёвр», «Переход к другой "
                     + "планете» - с той же парой тел и сразу ставит там узел разгона в это окно, если аппарат в полёте на "
                     + "орбите тела отлёта. Там же - «Исправить траекторию» после разгона и «Выполнить манёвр». Вне полёта "
                     + "кнопка бледная: узлы есть только у летящего аппарата. "
                     + "С орбиты спутника кнопка ставит один узел или два, что дешевле. Цена в списке и подробностях - "
                     + "по этому же плану. Нет аппарата на орбите спутника - план от низкой круговой орбиты 0°. Пока план "
-                    + "считается или не получился, у цены звёздочка: это оценка по карте Δv. Kerb Path Finder считает "
+                    + "считается или не получился, у цены звёздочка: это оценка по карте Δv. Вкладка «Маршруты» считает "
                     + "так же."),
                 new HelpSection("Почему игра называет другую дату",
                     "Игра ищет самый дешёвый разгон, а вкладка - самую дешёвую сумму разгона и торможения. Для "
@@ -109,8 +109,8 @@ namespace KerbNavigator.Launch
                     + "planet, so the planet sets the window to another planet, and the cost in such a row is the "
                     + "whole way from the start orbit, the same as “Total” in the details. "
                     + "If “from” or “to” is a moon, the window is set by their "
-                    + "planets: from the Mun to Ike, by Kerbin and Duna. The cost is then counted as in Kerb Path "
-                    + "Finder - along the same route on the Δv map, with the transfer between the planets by this "
+                    + "planets: from the Mun to Ike, by Kerbin and Duna. The cost is then counted as in "
+                    + "Path Finder - along the same route on the Δv map, with the transfer between the planets by this "
                     + "window - and the rows match it to the m/s. Where the Δv map reaches a moon from a stretched "
                     + "orbit of its planet - periapsis at low altitude, apoapsis at the edge of the sphere of "
                     + "influence - the capture at the planet is into that orbit, not a low one. From Kerbin to Laythe "
@@ -125,14 +125,14 @@ namespace KerbNavigator.Launch
                     + "Kerbin, it stays empty for that time. Turning the switch off brings back the previous “From” and "
                     + "“To”. Picking another “From” in the form turns it off."),
                 new HelpSection("Build maneuver",
-                    "The button under the details opens the Kerb Maneuvers tab - “Build maneuver”, “Transfer to another "
+                    "The button under the details opens the Maneuvers tab - “Build maneuver”, “Transfer to another "
                     + "planet” - with the same pair of bodies and at once puts the ejection node for this window there, if "
                     + "the vessel is in flight in orbit around the departure body. “Fix trajectory” after the burn and "
                     + "“Execute maneuver” are there too. Outside flight the button is pale: only a flying vessel has nodes. "
                     + "From a moon's orbit the button sets one node or two, whichever is cheaper. The price in the list and "
                     + "the details follows that same plan. Without a vessel orbiting that moon, the plan starts from a low "
                     + "circular orbit, inclination 0°. While it is being computed, or if none comes out, the price has an "
-                    + "asterisk: an estimate from the Δv map. Kerb Path Finder costs it the same way."),
+                    + "asterisk: an estimate from the Δv map. Path Finder costs it the same way."),
                 new HelpSection("Why the game gives another date",
                     "The game looks for the cheapest ejection, the tab for the cheapest sum of ejection and braking. "
                     + "For most planets it is the same date, but with stretched and inclined orbits like Moho's, a "
@@ -174,8 +174,8 @@ namespace KerbNavigator.Launch
                     + "innej planety wyznacza ona, a koszt w takim wierszu to cała droga z orbity startowej, tak samo "
                     + "jak „Razem” w szczegółach. "
                     + "Jeśli „skąd” albo „dokąd” to księżyc, okno "
-                    + "wyznaczają ich planety: z Muna na Ike - Kerbin i Duna. Koszt liczony jest wtedy jak w Kerb Path "
-                    + "Finder - tą samą trasą po mapie Δv, a przelot między planetami według tego okna - i wiersze "
+                    + "wyznaczają ich planety: z Muna na Ike - Kerbin i Duna. Koszt liczony jest wtedy jak na karcie "
+                    + "„Trasy” - tą samą trasą po mapie Δv, a przelot między planetami według tego okna - i wiersze "
                     + "zgadzają się co do m/s. Jeśli mapa Δv prowadzi do księżyca z wydłużonej orbity planety - "
                     + "perycentrum na niskiej wysokości, apocentrum przy granicy strefy wpływu - przechwycenie przy "
                     + "planecie jest na tę orbitę, a nie na niską. Z Kerbinu na Laythe wiersze to „Przechwycenie: "
@@ -190,14 +190,14 @@ namespace KerbNavigator.Launch
                     + "czas pole jest puste. Wyłączenie przywraca poprzednie „Skąd” i „Dokąd”. Wybranie innego „Skąd” "
                     + "w formularzu wyłącza przełącznik."),
                 new HelpSection("Zbuduj manewr",
-                    "Przycisk pod szczegółami otwiera kartę Kerb Maneuvers - „Zbuduj manewr”, „Przelot na inną planetę” - z "
+                    "Przycisk pod szczegółami otwiera kartę „Manewry” - „Zbuduj manewr”, „Przelot na inną planetę” - z "
                     + "tą samą parą ciał i od razu stawia tam węzeł ucieczki dla tego okna, jeśli statek jest w locie na "
                     + "orbicie ciała startowego. Tam też są „Popraw trajektorię” po impulsie i „Wykonaj manewr”. Poza lotem "
                     + "przycisk jest blady: węzły ma tylko lecący statek. "
                     + "Z orbity księżyca przycisk ustawia jeden węzeł lub dwa, co taniej. Cena na liście i w szczegółach "
                     + "pochodzi z tego samego planu. Bez statku na orbicie księżyca plan startuje z niskiej orbity kołowej "
                     + "0°. Gdy plan jest liczony albo nie wyszedł, przy cenie jest gwiazdka: to oszacowanie z mapy Δv. "
-                    + "Kerb Path Finder liczy tak samo."),
+                    + "Karta „Trasy” liczy tak samo."),
                 new HelpSection("Dlaczego gra podaje inną datę",
                     "Gra szuka najtańszej ucieczki, a karta najtańszej sumy ucieczki i hamowania. Dla większości "
                     + "planet to ta sama data, ale przy wydłużonych i nachylonych orbitach, jak u Moho, tania "
@@ -241,7 +241,7 @@ namespace KerbNavigator.Launch
                     + "anderen Planeten, und die Kosten in einer solchen Zeile sind der ganze Weg von der Startbahn, "
                     + "wie „Gesamt“ in den Details. Ist „von“ oder „nach“ ein "
                     + "Mond, bestimmen ihre Planeten das Fenster: vom Mun nach Ike Kerbin und Duna. Die Kosten werden "
-                    + "dann wie in Kerb Path Finder gerechnet - auf derselben Route der Δv-Karte, der Transfer "
+                    + "dann wie im Reiter „Routen“ gerechnet - auf derselben Route der Δv-Karte, der Transfer "
                     + "zwischen den Planeten nach diesem Fenster -, und die Zeilen stimmen bis auf den m/s überein. "
                     + "Führt die Δv-Karte von einem gestreckten Orbit des Planeten zum Mond - Periapsis in niedriger "
                     + "Höhe, Apoapsis am Rand der Einflusssphäre -, erfolgt der Einfang am Planeten in diesen Orbit, "
@@ -257,7 +257,7 @@ namespace KerbNavigator.Launch
                     + "vorherige „Von“ und „Nach“ wieder her. Wird im Formular ein anderes „Von“ gewählt, schaltet er "
                     + "sich aus."),
                 new HelpSection("Manöver erstellen",
-                    "Der Knopf unter den Details öffnet den Reiter Kerb Maneuvers - „Manöver erstellen“, „Transfer zu einem "
+                    "Der Knopf unter den Details öffnet den Reiter „Manöver“ - „Manöver erstellen“, „Transfer zu einem "
                     + "anderen Planeten“ - mit demselben Körperpaar und setzt dort sofort den Fluchtknoten für dieses Fenster, "
                     + "wenn das Fahrzeug im Flug im Orbit um den Startkörper ist. Dort sind auch „Flugbahn korrigieren“ nach "
                     + "dem Manöver und „Manöver ausführen“. Außerhalb des Flugs ist der Knopf blass: nur ein fliegendes "
@@ -265,7 +265,7 @@ namespace KerbNavigator.Launch
                     + "Aus einem Mondorbit setzt der Knopf einen oder zwei Knoten, je nachdem, was günstiger ist. Der Preis "
                     + "in Liste und Details stammt aus demselben Plan. Ohne Fahrzeug im Mondorbit beginnt der Plan in "
                     + "einer niedrigen Kreisbahn mit 0° Neigung. Solange er berechnet wird oder keiner gelingt, steht ein "
-                    + "Stern am Preis: eine Schätzung nach der Δv-Karte. Kerb Path Finder rechnet genauso."),
+                    + "Stern am Preis: eine Schätzung nach der Δv-Karte. Der Reiter „Routen“ rechnet genauso."),
                 new HelpSection("Warum das Spiel ein anderes Datum nennt",
                     "Das Spiel sucht das billigste Fluchtmanöver, der Reiter die billigste Summe aus Fluchtmanöver und "
                     + "Bremsen. Bei den meisten Planeten ist das dasselbe Datum, aber bei gestreckten und geneigten "
@@ -311,7 +311,7 @@ namespace KerbNavigator.Launch
                     + "planète qui fixe la fenêtre vers une autre planète, et le coût d'une telle ligne est tout le "
                     + "trajet depuis l'orbite de départ, comme « Total » dans les détails. "
                     + "Si le départ ou l'arrivée est une lune, la fenêtre est fixée par leurs planètes : de Mun vers "
-                    + "Ike, par Kerbin et Duna. Le coût est alors compté comme dans Kerb Path Finder - sur le même "
+                    + "Ike, par Kerbin et Duna. Le coût est alors compté comme dans «Trajets» - sur le même "
                     + "trajet de la carte Δv, le transfert entre planètes selon cette fenêtre - et les lignes "
                     + "concordent au m/s près. Si la carte Δv rejoint la lune depuis une orbite allongée de sa planète "
                     + "- périapside à basse altitude, apoapside au bord de la sphère d'influence -, la capture à la "
@@ -328,7 +328,7 @@ namespace KerbNavigator.Launch
                     + "pendant ce temps. Le désactiver rétablit les « Départ » et « Arrivée » précédents. Choisir un "
                     + "autre « Départ » dans le formulaire le désactive."),
                 new HelpSection("Créer la manœuvre",
-                    "Le bouton sous les détails ouvre l'onglet Kerb Maneuvers - « Créer une manœuvre », « Transfert vers une "
+                    "Le bouton sous les détails ouvre l'onglet «Manœuvres» - « Créer une manœuvre », « Transfert vers une "
                     + "autre planète » - avec la même paire de corps et y place aussitôt le nœud d'éjection pour cette "
                     + "fenêtre, si le véhicule est en vol en orbite autour du corps de départ. « Corriger la trajectoire » "
                     + "après la poussée et « Exécuter la manœuvre » s'y trouvent aussi. Hors vol, le bouton est grisé : seul "
@@ -336,7 +336,7 @@ namespace KerbNavigator.Launch
                     + "Depuis l'orbite d'une lune, le bouton pose un ou deux nœuds, selon ce qui coûte le moins. Le prix "
                     + "dans la liste et les détails vient de ce même plan. Sans vaisseau autour de cette lune, le plan part "
                     + "d'une orbite circulaire basse, inclinaison 0°. Pendant le calcul, ou faute de plan, le prix porte "
-                    + "un astérisque : estimation d'après la carte Δv. Kerb Path Finder calcule de la même façon."),
+                    + "un astérisque : estimation d'après la carte Δv. L'onglet «Trajets» calcule de la même façon."),
                 new HelpSection("Pourquoi le jeu donne une autre date",
                     "Le jeu cherche l'éjection la moins chère, l'onglet la somme la moins chère de l'éjection et "
                     + "du freinage. Pour la plupart des planètes c'est la même date, mais avec des orbites "
@@ -382,7 +382,7 @@ namespace KerbNavigator.Launch
                     + "planeta la marca él, y el coste en esa fila es todo el camino desde la órbita de salida, igual "
                     + "que «Total» en los detalles. Si el origen o el "
                     + "destino es una luna, la ventana la marcan sus planetas: de Mun a Ike, Kerbin y Duna. El coste "
-                    + "se cuenta entonces como en Kerb Path Finder -por la misma ruta del mapa de Δv, con la "
+                    + "se cuenta entonces como en «Rutas» -por la misma ruta del mapa de Δv, con la "
                     + "transferencia entre planetas según esta ventana- y las filas coinciden al m/s. Si el mapa de Δv "
                     + "llega a la luna desde una órbita alargada de su planeta -periapsis a baja altura, apoapsis en "
                     + "el borde de la esfera de influencia-, la captura en el planeta es a esa órbita, no a una baja. "
@@ -397,14 +397,14 @@ namespace KerbNavigator.Launch
                     + "del título de la ventana. Si «Hasta» era Kerbin, queda vacío mientras tanto. Al apagarlo vuelven "
                     + "los «Desde» y «Hasta» anteriores. Elegir otro «Desde» en el formulario lo apaga."),
                 new HelpSection("Crear maniobra",
-                    "El botón bajo los detalles abre la pestaña Kerb Maneuvers -«Crear maniobra», «Transferencia a otro "
+                    "El botón bajo los detalles abre la pestaña «Maniobras» -«Crear maniobra», «Transferencia a otro "
                     + "planeta»- con el mismo par de cuerpos y pone allí enseguida el nodo de eyección para esta ventana, si "
                     + "la nave está en vuelo en órbita del cuerpo de salida. Allí están también «Corregir trayectoria» tras el "
                     + "impulso y «Ejecutar maniobra». Fuera de vuelo el botón está atenuado: solo una nave en vuelo tiene nodos. "
                     + "Desde la órbita de una luna el botón pone uno o dos nodos, lo que sea más barato. El precio de la "
                     + "lista y de los detalles sale de ese mismo plan. Sin una nave en órbita de esa luna, el plan parte "
                     + "de una órbita circular baja, inclinación 0°. Mientras se calcula, o si no sale, el precio lleva un "
-                    + "asterisco: estimación del mapa Δv. Kerb Path Finder lo calcula igual."),
+                    + "asterisco: estimación del mapa Δv. La pestaña «Rutas» lo calcula igual."),
                 new HelpSection("Por qué el juego da otra fecha",
                     "El juego busca la eyección más barata; la pestaña, la suma más barata de eyección y frenado. Para la "
                     + "mayoría de los planetas es la misma fecha, pero con órbitas alargadas e inclinadas como la "
@@ -451,7 +451,7 @@ namespace KerbNavigator.Launch
                     + "pianeta, e il costo di una riga così è tutto il percorso dall'orbita di partenza, come «Totale» "
                     + "nei dettagli. Se la partenza o la "
                     + "destinazione è una luna, la finestra la fissano i loro pianeti: dal Mun a Ike, Kerbin e Duna. "
-                    + "Il costo è allora calcolato come in Kerb Path Finder - sullo stesso percorso della mappa Δv, "
+                    + "Il costo è allora calcolato come in «Percorsi» - sullo stesso percorso della mappa Δv, "
                     + "con il trasferimento tra i pianeti secondo questa finestra - e le righe coincidono al m/s. Se "
                     + "la mappa Δv raggiunge la luna da un'orbita allungata del suo pianeta - periasse a bassa quota, "
                     + "apoasse al bordo della sfera d'influenza - la cattura al pianeta avviene su quell'orbita, non "
@@ -466,7 +466,7 @@ namespace KerbNavigator.Launch
                     + "rovescia nel titolo della finestra. Se «A» era Kerbin, resta vuoto nel frattempo. Spegnendolo "
                     + "tornano i «Da» e «A» precedenti. Scegliere un altro «Da» nel modulo lo spegne."),
                 new HelpSection("Crea manovra",
-                    "Il pulsante sotto i dettagli apre la scheda Kerb Maneuvers - «Crea manovra», «Trasferimento verso un "
+                    "Il pulsante sotto i dettagli apre la scheda «Manovre» - «Crea manovra», «Trasferimento verso un "
                     + "altro pianeta» - con la stessa coppia di corpi e vi mette subito il nodo di eiezione per questa "
                     + "finestra, se il veicolo è in volo in orbita attorno al corpo di partenza. Lì ci sono anche «Correggi "
                     + "traiettoria» dopo l'accensione ed «Esegui manovra». Fuori dal volo il pulsante è spento: solo un "
@@ -474,7 +474,7 @@ namespace KerbNavigator.Launch
                     + "Dall'orbita di una luna il pulsante mette uno o due nodi, ciò che costa meno. Il prezzo in elenco e "
                     + "nei dettagli viene da questo stesso piano. Senza un veicolo in orbita attorno a quella luna, il "
                     + "piano parte da un'orbita circolare bassa, inclinazione 0°. Mentre è in calcolo, o se non riesce, il "
-                    + "prezzo ha un asterisco: stima dalla mappa Δv. Kerb Path Finder calcola allo stesso modo."),
+                    + "prezzo ha un asterisco: stima dalla mappa Δv. La scheda «Percorsi» calcola allo stesso modo."),
                 new HelpSection("Perché il gioco dà un'altra data",
                     "Il gioco cerca l'eiezione più economica, la scheda la somma più economica di eiezione e frenata. Per "
                     + "la maggior parte dei pianeti è la stessa data, ma con orbite allungate e inclinate come "
@@ -517,7 +517,7 @@ namespace KerbNavigator.Launch
                     + "é definida por ele, e o custo numa linha assim é todo o caminho desde a órbita de partida, igual "
                     + "a «Total» nos detalhes. Se a origem ou o destino "
                     + "for uma lua, a janela é definida pelos planetas delas: de Mun para Ike, por Kerbin e Duna. O "
-                    + "custo é então contado como no Kerb Path Finder - pela mesma rota do mapa de Δv, com a "
+                    + "custo é então contado como no “Rotas” - pela mesma rota do mapa de Δv, com a "
                     + "transferência entre os planetas por esta janela - e as linhas coincidem até o m/s. Se o mapa de "
                     + "Δv chega à lua a partir de uma órbita alongada do seu planeta - periastro em baixa altitude, "
                     + "apoastro na borda da esfera de influência -, a captura no planeta é para essa órbita, não para "
@@ -532,14 +532,14 @@ namespace KerbNavigator.Launch
                     + "«Para» era Kerbin, fica vazio nesse período. Desligá-lo traz de volta os «De» e «Para» anteriores. "
                     + "Escolher outro «De» no formulário o desliga."),
                 new HelpSection("Criar manobra",
-                    "O botão abaixo dos detalhes abre a aba Kerb Maneuvers - “Criar manobra”, “Transferência para outro "
+                    "O botão abaixo dos detalhes abre a aba “Manobras” - “Criar manobra”, “Transferência para outro "
                     + "planeta” - com o mesmo par de corpos e põe lá na hora o nó de ejeção para esta janela, se a nave "
                     + "estiver em voo na órbita do corpo de partida. Lá também ficam “Corrigir trajetória” depois do impulso "
                     + "e “Executar manobra”. Fora do voo o botão fica apagado: só uma nave em voo tem nós. "
                     + "Da órbita de uma lua o botão coloca um ou dois nós, o que for mais barato. O preço na lista e nos "
                     + "detalhes vem desse mesmo plano. Sem uma nave em órbita dessa lua, o plano parte de uma órbita "
                     + "circular baixa, inclinação 0°. Enquanto é calculado, ou se não sair, o preço tem um asterisco: "
-                    + "estimativa pelo mapa de Δv. O Kerb Path Finder calcula do mesmo modo."),
+                    + "estimativa pelo mapa de Δv. O “Rotas” calcula do mesmo modo."),
                 new HelpSection("Por que o jogo dá outra data",
                     "O jogo procura a ejeção mais barata; a aba, a soma mais barata de ejeção e frenagem. Para a "
                     + "maioria dos planetas é a mesma data, mas com órbitas alongadas e inclinadas como a de Moho, "
@@ -577,8 +577,8 @@ namespace KerbNavigator.Launch
                     + "ウ、隣の天体がないIkeからならDunaのウィンドウです。衛星は惑星と一緒に動くので、別の惑星へのウィンド"
                     + "ウは惑星が決めます。そのような行のコストは、詳細の「合計」と同じく出発軌道からの全行程です。"
                     + "出発地か目的地が衛星なら、ウィンドウはその惑星どうしで"
-                    + "決まります：MunからIkeへはKerbinとDunaです。このときコストは Kerb Path "
-                    + "Finder と同じく Δv マップ上の同じ経路で計算し、惑星間の遷移だけをこのウィンドウで計算する"
+                    + "決まります：MunからIkeへはKerbinとDunaです。このときコストは "
+                    + "「経路」と同じく Δv マップ上の同じ経路で計算し、惑星間の遷移だけをこのウィンドウで計算する"
                     + "ので、各行は m/s 単位まで一致します。Δv マップが惑星の細長い軌道（近点は低い高度、遠点は影響"
                     + "圏の端）から衛星へ向かう場合、惑星での捕獲は低軌道ではなくその軌道への捕獲です。Kerbinから"
                     + "Laytheへは「捕獲：Jool」「遷移：Jool → Laythe」「捕獲：Laythe」となりま"
@@ -591,13 +591,13 @@ namespace KerbNavigator.Launch
                     + "リストの行、コスト、詳細、ウィンドウのタイトルのカウントダウン。「到着」が Kerbin だった場合、その間は空"
                     + "になります。オフにすると元の「出発」と「到着」に戻ります。フォームで別の「出発」を選ぶとオフになります。"),
                 new HelpSection("マニューバーを作成",
-                    "詳細の下のボタンは、同じ天体の組で Kerb Maneuvers タブの「マニューバーを作成」→「別の惑星への遷移」を開き、"
+                    "詳細の下のボタンは、同じ天体の組で「マニューバ」タブの「マニューバーを作成」→「別の惑星への遷移」を開き、"
                     + "機体が出発天体の周回軌道を飛行中なら、このウィンドウの離脱噴射ノードをすぐそこに置きます。噴射後の「軌道を"
                     + "修正」と「マニューバーを実行」もそこにあります。飛行中でなければボタンは淡色です：ノードは飛行中の機体に"
                     + "しかありません。 "
                     + "衛星の軌道からは、ボタンはノードを1つか2つ、安いほうで置きます。一覧と詳細の値は同じプランによるものです。"
                     + "その衛星の軌道に機体がない場合は、傾斜角0°の低い円軌道から計算します。計算中、またはプランが作れない場合は"
-                    + "値に * が付き、Δv マップによる目安になります。Kerb Path Finder も同じ方法で計算します。"),
+                    + "値に * が付き、Δv マップによる目安になります。「経路」も同じ方法で計算します。"),
                 new HelpSection("ゲームが別の日付を出す理由",
                     "ゲームは最も安い離脱噴射を探し、このタブは離脱噴射と減速の合計が最も安い日を"
                     + "探します。多くの惑星では同じ日になりますが、Mohoのように細長く傾いた軌道では、安い"
@@ -633,7 +633,7 @@ namespace KerbNavigator.Launch
                     + "Duna 的窗口。卫星随行星一起运动，所以到另一颗行星的窗口由行星决定，这样一行的代价是从出发轨道"
                     + "开始的全程，与详情中的「合计」相同。"
                     + "出发地或目的地是卫星时，窗口由它们的行星决定：从 Mun 到 Ike 由 "
-                    + "Kerbin 和 Duna 决定。这时代价与 Kerb Path Finder 的算法相同-沿 "
+                    + "Kerbin 和 Duna 决定。这时代价与“路线”的算法相同-沿 "
                     + "Δv 图上的同一路线计算，行星之间的转移按此窗口-各行精确到 m/s 都一致。如果 Δv 图是从行"
                     + "星的大椭圆轨道（近拱点在低高度，远拱点在影响球边缘）前往卫星，在行星的捕获就是进入这条轨道，而不是低"
                     + "轨道。从 Kerbin 到 Laythe 的各行是「捕获：Jool」「转移：Jool → "
@@ -644,12 +644,12 @@ namespace KerbNavigator.Launch
                     + "整个标签页都按「出发」为 Kerbin 计算：列表各行、代价、详情以及窗口标题中的倒计时。如果「到达」原来是 "
                     + "Kerbin，这期间该栏为空。关闭后恢复原来的「出发」和「到达」。在表单中选择其他「出发」也会关闭它。"),
                 new HelpSection("创建机动",
-                    "详情下方的按钮会用同一对天体打开 Kerb Maneuvers 标签页的“创建机动”→“前往其他行星”；如果载具正在出发天体的"
+                    "详情下方的按钮会用同一对天体打开“机动”标签页的“创建机动”→“前往其他行星”；如果载具正在出发天体的"
                     + "轨道上飞行，会立即在那里放置此窗口的逃逸点火节点。点火后的“修正轨道”和“执行机动”也在那里。不在飞行中时"
                     + "按钮为灰色：只有飞行中的载具才有节点。 "
                     + "从卫星轨道出发时，按钮放置一个或两个节点，取较便宜者。列表和详情中的消耗来自同一方案。该卫星轨道上没有"
                     + "飞行器时，方案从倾角0°的低圆轨道出发。正在计算或无法得出方案时，消耗带 * 号：这是按 Δv 地图的估算。"
-                    + "Kerb Path Finder 的算法相同。"),
+                    + "“路线”的算法相同。"),
                 new HelpSection("为什么游戏给出不同的日期",
                     "游戏寻找最省的逃逸点火，本标签页寻找逃逸点火加减速之和最省的日期。对大多数行星来说日期"
                     + "相同，但像 Moho 这样又扁又斜的轨道，省的逃逸点火往往换来昂贵的减速。所以详情中同时显示"

@@ -52,7 +52,7 @@ namespace KerbNavigator.ContractList
 
         public override string Title
         {
-            get { return "Contracts"; }
+            get { return KerbNavigator.Ui.TabNames.ContractsTab; }
         }
 
         public override float Height

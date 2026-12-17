@@ -30,7 +30,7 @@ namespace KerbNavigator.Maneuvers
                     + "сверху - эта орбита: тело, апоцентр, перицентр, наклонение. Поля показывают её числа, пока их не поправили, - от них "
                     + "и правят. «Удалить узлы» снимает все узлы аппарата. Узлы ставятся только в полёте, не на поверхности; "
                     + "на суборбитальной траектории - можно: так после взлёта скругляют орбиту в апоцентре. «Построить манёвр» "
-                    + "в Kerb Window Finder открывает здесь «Переход к другой планете» с той же парой тел и сразу ставит узел. "
+                    + "на вкладке «Окна запуска» открывает здесь «Переход к другой планете» с той же парой тел и сразу ставит узел. "
                     + "«Напомнить» под «Выполнить манёвр» ставит в «Будильник» игры паузу за 5 минут до начала манёвра "
                     + "ближайшего узла - с сообщением, без сигнала и без окна правки. "
                     + "В «Будильнике» она называется «аппарат -> что делает манёвр»: «перелёт: Кербин», «орбита "
@@ -42,7 +42,7 @@ namespace KerbNavigator.Maneuvers
                     + "сняли узел - снимается и он. Сам манёвр «Напомнить» не выполняет. Напоминание к узлу уже есть - "
                     + "кнопка бледная. Нельзя напомнить - кнопка тоже бледная, а наведите на неё - строка под кнопками скажет почему: манёвр уже идёт или до него не больше 6 минут. Узлов нет - кнопки нет."),
                 new HelpSection("Гомановский переход",
-                    "«К цели» - к цели игры, выбранной на карте или прицелом в Kerb Spacecrafts Finder; она должна обращаться "
+                    "«К цели» - к цели игры, выбранной на карте или прицелом на вкладке «Поиск кораблей»; она должна обращаться "
                     + "вокруг того же тела. Узел перехода ставится в момент, когда по переходному полуэллипсу цель окажется в "
                     + "точке прибытия, и нацелен по коническим сечениям, как их рисует карта. К спутнику, например к Муне, - на "
                     + "перицентр на его низкой орбите, 10 км над атмосферой или рельефом. Если спутник к прибытию окажется вне "
@@ -98,7 +98,7 @@ namespace KerbNavigator.Maneuvers
                     + "плана, когда первый и сколько всего с торможением у цели. "
                     + "Пока узел плана стоит, там его числа; снят - снова расчёт от настоящей орбиты. "
                     + "Цена окна над ними - с низкой орбиты "
-                    + "планеты, а строка в Kerb Window Finder показывает цену этого плана. Kerb Path Finder считает по карте "
+                    + "планеты, а строка на вкладке «Окна запуска» показывает цену этого плана. Вкладка «Маршруты» считает по карте "
                     + "Δv: у Лейта план дешевле неё примерно на 1 100 м/с, у Гилли бывает дороже до 480. Узел ставится только в нужный "
                     + "момент: спутник должен быть в нужном месте своей орбиты, это раз за его оборот, в другое время "
                     + "узел дороже до 3,7 раза. Первый из двух узлов - у самого окна: на вытянутой орбите ждать нельзя, "
@@ -399,8 +399,8 @@ namespace KerbNavigator.Maneuvers
                     + "«Беспилотные технологии», «Сближение» и «Стыковка» - «Улучшенные беспилотники», «Транспорт» - «Ровер» - «Полевые "
                     + "исследования». Пока узел не изучен, ярлык подвкладки бледный. Её можно открыть и посмотреть: поля, "
                     + "кнопки и переключатели видны, но не работают, а подсказка у курсора говорит, какой узел нужен, что "
-                    + "изучить по порядку, сколько это стоит и сколько науки есть. Кнопка «Построить манёвр» в Kerb Window "
-                    + "Finder закрыта так же. В песочнице открыто всё. Если мод заменил дерево и такого узла в нём нет, "
+                    + "изучить по порядку, сколько это стоит и сколько науки есть. Кнопка «Построить манёвр» на вкладке "
+                    + "«Окна запуска» закрыта так же. В песочнице открыто всё. Если мод заменил дерево и такого узла в нём нет, "
                     + "функция открыта: иначе её было бы не получить. Остальные вкладки справочные и открыты всегда."),
 
                 new HelpSection("Компактное окно",
@@ -435,7 +435,7 @@ namespace KerbNavigator.Maneuvers
                     + "to a plan. The line at the top is that orbit: body, apoapsis, periapsis, inclination. Fields show its numbers until you "
                     + "change them, to edit from. “Remove nodes” deletes all of the vessel's nodes. Nodes are made "
                     + "only in flight, not on the ground; a suborbital path is fine - that is how the orbit is circularized at "
-                    + "apoapsis after launch. “Build maneuver” in Kerb Window Finder opens “Transfer to another planet” here "
+                    + "apoapsis after launch. “Build maneuver” in Window Finder opens “Transfer to another planet” here "
                     + "with the same pair of bodies and creates the node at once. "
                     + "“Remind” under “Execute maneuver” sets a pause in the game's Alarm Clock 5 minutes before the "
                     + "nearest node's burn starts - with a message, without a sound and without the edit window. "
@@ -449,8 +449,8 @@ namespace KerbNavigator.Maneuvers
                     + "alarm goes too. “Remind” does not execute the maneuver. If the node already has a reminder, the "
                     + "button is greyed out. When no reminder can be set, the button is greyed out too; hover over it and the line under the buttons says why: the burn is already on or it is 6 minutes away or less. No nodes - no button."),
                 new HelpSection("Hohmann transfer",
-                    "“To target” goes to the game's target, picked on the map or with the crosshair in Kerb Spacecrafts "
-                    + "Finder; it must orbit the same body. The ejection node goes at the moment when, along the half-ellipse "
+                    "“To target” goes to the game's target, picked on the map or with the crosshair in "
+                    + "Spacecrafts Finder; it must orbit the same body. The ejection node goes at the moment when, along the half-ellipse "
                     + "of the transfer, the target will be at the arrival point, and it is aimed with conic patches, as the map "
                     + "draws them. To a moon such as the Mun it aims at a periapsis on the moon's low orbit, 10 km above the "
                     + "atmosphere or terrain. If at arrival the moon is out of the orbit's plane (Minmus is inclined by 6°), "
@@ -508,7 +508,7 @@ namespace KerbNavigator.Maneuvers
                     + "cheaper for far targets. The details show the plan's nodes, when the first one is and the total "
                     + "with the capture at the target. "
                     + "While the plan's node stands, they are that node's numbers; once it is removed, the plan is "
-                    + "computed from the actual orbit again. The window price above them is from the planet's low orbit, while the row in Kerb Window Finder shows the price of this plan. Kerb Path Finder follows the "
+                    + "computed from the actual orbit again. The window price above them is from the planet's low orbit, while the row in Window Finder shows the price of this plan. Path Finder follows the "
                     + "Δv map: at Laythe the plan is about 1,100 m/s cheaper, at Gilly it can be up to 480 dearer. The node goes only at the "
                     + "right moment: the moon must be at the right place in its orbit, once per its orbit; at other times "
                     + "the node costs up to 3.7 times more. The first of two nodes is close to the window: you cannot "
@@ -839,7 +839,7 @@ namespace KerbNavigator.Maneuvers
                     + "“Rendezvous” and “Docking” - Advanced Unmanned Tech; “Transport” → “Rover” - Field Science. Until the node is "
                     + "researched, the sub-tab's label is pale. You can still open it and look: fields, buttons and switches "
                     + "are visible but do not work, and a tip at the cursor says which node is needed, what to research in "
-                    + "order, what it costs and how much science you have. The “Build maneuver” button in Kerb Window Finder "
+                    + "order, what it costs and how much science you have. The “Build maneuver” button in Window Finder "
                     + "is locked the same way. In sandbox everything is open. If a mod replaced the tree and it has no such "
                     + "node, the feature is open: otherwise you could never get it. The other tabs are reference tools and "
                     + "always open."),
@@ -877,7 +877,7 @@ namespace KerbNavigator.Maneuvers
                     + "Wiersz u góry to ta orbita: ciało, apocentrum, perycentrum, nachylenie. Pola pokazują jej liczby, póki ich "
                     + "nie poprawisz, od nich się poprawia. „Usuń węzły” usuwa wszystkie węzły statku. Węzły stawia się tylko w "
                     + "locie, nie na powierzchni; na trajektorii suborbitalnej - można: tak po starcie zaokrągla się orbitę w "
-                    + "apocentrum. „Zbuduj manewr” w Kerb Window Finder otwiera tu „Przelot na inną planetę” z tą samą parą "
+                    + "apocentrum. „Zbuduj manewr” na karcie „Okna startowe” otwiera tu „Przelot na inną planetę” z tą samą parą "
                     + "ciał i od razu stawia węzeł. "
                     + "„Przypomnij” pod „Wykonaj manewr” ustawia w Budziku gry pauzę 5 minut przed początkiem impulsu "
                     + "najbliższego węzła - z komunikatem, bez dźwięku i bez okna edycji. "
@@ -890,7 +890,7 @@ namespace KerbNavigator.Maneuvers
                     + "toczy się dalej, a budzik sam się usuwa; usunięcie węzła usuwa i budzik. „Przypomnij” nie "
                     + "wykonuje manewru. Jeśli węzeł ma już przypomnienie, przycisk jest wyszarzony. Gdy przypomnieć nie można, przycisk też jest wyszarzony; po najechaniu na niego wiersz pod przyciskami mówi dlaczego: impuls już trwa albo do niego zostało 6 minut lub mniej. Nie ma węzłów - nie ma przycisku."),
                 new HelpSection("Transfer Hohmanna",
-                    "„Do celu” - do celu gry wybranego na mapie albo celownikiem w Kerb Spacecrafts Finder; musi krążyć wokół "
+                    "„Do celu” - do celu gry wybranego na mapie albo celownikiem na karcie „Szukaj statków”; musi krążyć wokół "
                     + "tego samego ciała. Węzeł ucieczki stawiany jest w chwili, gdy po półelipsie przelotu cel znajdzie się w "
                     + "punkcie przybycia, i celuje po stożkowych odcinkach, tak jak rysuje je mapa. Do księżyca, np. Muny, "
                     + "celuje w perycentrum na jego niskiej orbicie, 10 km nad atmosferą albo rzeźbą terenu. Jeśli w chwili "
@@ -947,7 +947,7 @@ namespace KerbNavigator.Maneuvers
                     + "są węzły planu, kiedy pierwszy i ile razem z hamowaniem przy celu. "
                     + "Póki węzeł planu stoi, są tam jego liczby; gdy zostanie usunięty, plan liczy się znów od "
                     + "rzeczywistej orbity. Cena okna nad nimi jest z "
-                    + "niskiej orbity planety, a wiersz w Kerb Window Finder pokazuje cenę tego planu. Kerb Path Finder liczy według mapy "
+                    + "niskiej orbity planety, a wiersz na karcie „Okna startowe” pokazuje cenę tego planu. Karta „Trasy” liczy według mapy "
                     + "Δv: przy Laythe plan jest tańszy o około 1 100 m/s, przy Gilly bywa droższy do 480. Węzeł staje "
                     + "tylko we właściwej chwili: księżyc musi być we właściwym miejscu orbity, raz na obieg; w innym "
                     + "czasie węzeł jest droższy do 3,7 raza. Pierwszy z dwóch węzłów jest tuż przy oknie: na wydłużonej "
@@ -1265,7 +1265,7 @@ namespace KerbNavigator.Maneuvers
                     + "Tech, „Spotkanie” i „Dokowanie” - Advanced Unmanned Tech, „Transport” → „Łazik” - Field Science. Dopóki węzeł nie "
                     + "jest zbadany, etykieta podkarty jest blada. Można ją otworzyć i obejrzeć: pola, przyciski i przełączniki "
                     + "są widoczne, ale nie działają, a podpowiedź przy kursorze mówi, jaki węzeł jest potrzebny, co zbadać "
-                    + "po kolei, ile to kosztuje i ile masz nauki. Przycisk „Zbuduj manewr” w Kerb Window Finder jest zablokowany "
+                    + "po kolei, ile to kosztuje i ile masz nauki. Przycisk „Zbuduj manewr” na karcie „Okna startowe” jest zablokowany "
                     + "tak samo. W piaskownicy wszystko jest otwarte. Jeśli mod zastąpił drzewo i nie ma w nim takiego węzła, "
                     + "funkcja jest otwarta: inaczej nie dałoby się jej zdobyć. Pozostałe karty są informacyjne i zawsze otwarte."),
 
@@ -1301,8 +1301,8 @@ namespace KerbNavigator.Maneuvers
                     + "Transfer und Zirkularisieren einen Plan. Die Zeile oben ist dieser Orbit: Körper, Apoapsis, Periapsis, "
                     + "Inklination. Die Felder zeigen seine Zahlen, bis man sie ändert, von ihnen aus ändert man. „Knoten löschen“ "
                     + "entfernt alle Knoten des Fahrzeugs. Knoten gibt es nur im Flug, nicht am Boden; auf einer suborbitalen "
-                    + "Bahn geht es - so wird nach dem Start in der Apoapsis zirkularisiert. „Manöver erstellen“ in Kerb Window "
-                    + "Finder öffnet hier „Transfer zu einem anderen Planeten“ mit demselben Körperpaar und erstellt den "
+                    + "Bahn geht es - so wird nach dem Start in der Apoapsis zirkularisiert. „Manöver erstellen“ im Reiter "
+                    + "„Startfenster“ öffnet hier „Transfer zu einem anderen Planeten“ mit demselben Körperpaar und erstellt den "
                     + "Knoten sofort. "
                     + "„Erinnern“ unter „Manöver ausführen“ stellt im Wecker des Spiels eine Pause fünf Minuten vor "
                     + "Beginn des Brennens am nächsten Knoten - mit Meldung, ohne Ton und ohne Bearbeitungsfenster. "
@@ -1316,8 +1316,8 @@ namespace KerbNavigator.Maneuvers
                     + "löscht sich selbst; wird der Knoten entfernt, verschwindet er ebenfalls. „Erinnern“ führt das "
                     + "Manöver nicht aus. Hat der Knoten schon eine Erinnerung, ist der Knopf ausgegraut. Lässt sich nicht erinnern, ist der Knopf ebenfalls ausgegraut; fährt man darüber, sagt die Zeile unter den Knöpfen warum: das Brennen läuft schon oder ist höchstens 6 Minuten entfernt. Ohne Knoten kein Knopf."),
                 new HelpSection("Hohmann-Transfer",
-                    "„Zum Ziel“ führt zum Ziel des Spiels, gewählt auf der Karte oder mit dem Fadenkreuz in Kerb Spacecrafts "
-                    + "Finder; es muss denselben Körper umkreisen. Der Fluchtknoten liegt in dem Moment, in dem das Ziel nach "
+                    "„Zum Ziel“ führt zum Ziel des Spiels, gewählt auf der Karte oder mit dem Fadenkreuz im Reiter "
+                    + "„Raumschiffe“; es muss denselben Körper umkreisen. Der Fluchtknoten liegt in dem Moment, in dem das Ziel nach "
                     + "der halben Transferellipse am Ankunftspunkt sein wird, und er zielt mit Kegelschnitten, wie die Karte "
                     + "sie zeichnet. Zu einem Mond wie der Mun zielt er auf eine Periapsis im niedrigen Orbit des Mondes, 10 km "
                     + "über Atmosphäre oder Gelände. Liegt der Mond bei der Ankunft außerhalb der Bahnebene (Minmus ist um 6° "
@@ -1380,7 +1380,7 @@ namespace KerbNavigator.Maneuvers
                     + "erste kommt und das Gesamte mit dem Abbremsen am Ziel. "
                     + "Solange der Knoten des Plans steht, sind es seine Zahlen; wird er entfernt, rechnet der Plan "
                     + "wieder ab dem tatsächlichen Orbit. Der Fensterpreis darüber gilt ab dem "
-                    + "niedrigen Planetenorbit, die Zeile in Kerb Window Finder zeigt den Preis dieses Plans. Kerb Path Finder rechnet nach "
+                    + "niedrigen Planetenorbit, die Zeile im Reiter „Startfenster“ zeigt den Preis dieses Plans. Der Reiter „Routen“ rechnet nach "
                     + "der Δv-Karte: bei Laythe ist der Plan etwa 1 100 m/s günstiger, bei Gilly bis zu 480 teurer. Der Knoten "
                     + "kommt nur im richtigen Moment: der Mond muss an der richtigen Stelle seines Orbits stehen, einmal "
                     + "pro Umlauf; zu anderen Zeiten kostet der Knoten bis zum 3,7-Fachen. Der erste von zwei Knoten "
@@ -1734,7 +1734,7 @@ namespace KerbNavigator.Maneuvers
                     + "Science. Solange der Knoten nicht erforscht ist, ist die Beschriftung der Unterkarte blass. Man kann sie "
                     + "öffnen und ansehen: Felder, Knöpfe und Schalter sind sichtbar, funktionieren aber nicht, und ein Hinweis "
                     + "am Mauszeiger sagt, welcher Knoten nötig ist, was der Reihe nach zu erforschen ist, was es kostet und wie "
-                    + "viel Wissenschaft vorhanden ist. Der Knopf „Manöver erstellen“ in Kerb Window Finder ist genauso gesperrt. "
+                    + "viel Wissenschaft vorhanden ist. Der Knopf „Manöver erstellen“ im Reiter „Startfenster“ ist genauso gesperrt. "
                     + "Im Sandkasten ist alles offen. Hat eine Mod den Baum ersetzt und gibt es den Knoten dort nicht, ist die "
                     + "Funktion offen: sonst wäre sie nie zu bekommen. Die übrigen Karten sind Nachschlagewerke und immer offen."),
 
@@ -1774,7 +1774,7 @@ namespace KerbNavigator.Maneuvers
                     + "inclinaison. Les champs montrent ses valeurs tant qu'on n'y touche pas, à partir desquelles on modifie. « Supprimer "
                     + "les nœuds » efface tous les nœuds du véhicule. Les nœuds se posent seulement en vol, pas au sol ; sur une "
                     + "trajectoire suborbitale, c'est possible : c'est ainsi qu'on circularise à l'apoapside après le "
-                    + "décollage. « Créer la manœuvre » dans Kerb Window Finder ouvre ici « Transfert vers une autre planète » "
+                    + "décollage. « Créer la manœuvre » dans «Fenêtres de tir» ouvre ici « Transfert vers une autre planète » "
                     + "avec la même paire de corps et crée aussitôt le nœud. "
                     + "« Rappel » sous « Exécuter la manœuvre » règle dans le Réveil du jeu une pause cinq minutes avant "
                     + "le début de la poussée du nœud le plus proche - avec message, sans son et sans fenêtre de "
@@ -1788,8 +1788,8 @@ namespace KerbNavigator.Maneuvers
                     + "reprend et le réveil s'efface de lui-même ; nœud supprimé, il s'efface aussi. « Rappel » "
                     + "n'exécute pas la manœuvre. Si le nœud a déjà un rappel, le bouton est grisé. Quand aucun rappel n'est possible, le bouton est grisé aussi ; au survol, la ligne sous les boutons dit pourquoi : la poussée est déjà en cours ou à 6 minutes ou moins. Sans nœud, pas de bouton."),
                 new HelpSection("Transfert de Hohmann",
-                    "« Vers la cible » mène à la cible du jeu, choisie sur la carte ou avec le viseur de Kerb Spacecrafts "
-                    + "Finder ; elle doit tourner autour du même corps. Le nœud d'éjection se place au moment où, au bout de la "
+                    "« Vers la cible » mène à la cible du jeu, choisie sur la carte ou avec le viseur de "
+                    + "«Vaisseaux» ; elle doit tourner autour du même corps. Le nœud d'éjection se place au moment où, au bout de la "
                     + "demi-ellipse du transfert, la cible sera au point d'arrivée, et il vise par coniques, comme la carte les "
                     + "dessine. Vers une lune comme la Mun, il vise une périapside sur son orbite basse, 10 km au-dessus de "
                     + "l'atmosphère ou du relief. Si à l'arrivée la lune est hors du plan de l'orbite (Minmus est inclinée de "
@@ -1850,7 +1850,7 @@ namespace KerbNavigator.Maneuvers
                     + "l'orbite basse de la planète et impulsion là-bas ; moins cher pour les cibles lointaines. Les "
                     + "détails montrent les nœuds du plan, quand vient le premier et le total avec le freinage à la "
                     + "cible. Tant que le nœud du plan est en place, ce sont ses valeurs ; s'il est supprimé, le plan est "
-                    + "recalculé depuis l'orbite réelle. Le prix de la fenêtre au-dessus est depuis l'orbite basse de la planète, et la ligne dans Kerb Window Finder affiche le prix de ce plan. Kerb Path Finder suit la "
+                    + "recalculé depuis l'orbite réelle. Le prix de la fenêtre au-dessus est depuis l'orbite basse de la planète, et la ligne dans «Fenêtres de tir» affiche le prix de ce plan. L'onglet «Trajets» suit la "
                     + "carte Δv : à Laythe le plan coûte "
                     + "environ 1 100 m/s de moins, à Gilly jusqu'à 480 de plus. Le nœud se pose seulement au bon moment : "
                     + "la lune doit être au bon endroit de son orbite, une fois par orbite ; à un autre moment il coûte "
@@ -2205,7 +2205,7 @@ namespace KerbNavigator.Maneuvers
                     + "Tech, « Transport » → « Rover » - Field Science. Tant que le nœud n'est pas recherché, l'étiquette du sous-onglet est pâle. "
                     + "On peut l'ouvrir et regarder : champs, boutons et interrupteurs sont visibles mais ne fonctionnent pas, et "
                     + "une bulle au curseur dit quel nœud il faut, quoi rechercher dans l'ordre, ce que cela coûte et combien de "
-                    + "science vous avez. Le bouton « Créer une manœuvre » de Kerb Window Finder est verrouillé de même. En bac à "
+                    + "science vous avez. Le bouton « Créer une manœuvre » de «Fenêtres de tir» est verrouillé de même. En bac à "
                     + "sable tout est ouvert. Si un mod a remplacé l'arbre et qu'il n'a pas ce nœud, la fonction est ouverte : "
                     + "sinon on ne pourrait jamais l'obtenir. Les autres onglets sont de référence et toujours ouverts."),
 
@@ -2244,8 +2244,8 @@ namespace KerbNavigator.Maneuvers
                     + "circularización forman un plan. La línea de arriba es esa órbita: cuerpo, apoapsis, periapsis, "
                     + "inclinación. Los campos muestran sus cifras hasta que las cambie, para corregir desde ellas. «Borrar nodos» quita "
                     + "todos los nodos de la nave. Los nodos se ponen solo en vuelo, no en tierra; en una trayectoria "
-                    + "suborbital se puede: así se circulariza en el apoapsis tras el despegue. «Crear maniobra» en Kerb "
-                    + "Window Finder abre aquí «Transferencia a otro planeta» con el mismo par de cuerpos y crea el nodo "
+                    + "suborbital se puede: así se circulariza en el apoapsis tras el despegue. «Crear maniobra» en la pestaña "
+                    + "«Ventanas» abre aquí «Transferencia a otro planeta» con el mismo par de cuerpos y crea el nodo "
                     + "enseguida. "
                     + "«Recordar», bajo «Ejecutar maniobra», pone en el Despertador del juego una pausa cinco minutos antes "
                     + "de que empiece el encendido del nodo más cercano - con mensaje, sin sonido y sin ventana de "
@@ -2259,7 +2259,7 @@ namespace KerbNavigator.Maneuvers
                     + "quitar el nodo también se borra. «Recordar» no ejecuta la maniobra. Si el nodo ya tiene un "
                     + "recordatorio, el botón está atenuado. Si no se puede recordar, el botón también está atenuado; al pasar el cursor, la línea bajo los botones dice por qué: el encendido ya está en curso o faltan 6 minutos o menos. Sin nodos no hay botón."),
                 new HelpSection("Transferencia de Hohmann",
-                    "«Al objetivo» lleva al objetivo del juego, elegido en el mapa o con la mira de Kerb Spacecrafts Finder; "
+                    "«Al objetivo» lleva al objetivo del juego, elegido en el mapa o con la mira de «Naves»; "
                     + "debe orbitar el mismo cuerpo. El nodo de eyección se pone en el momento en que, tras la media elipse de "
                     + "la transferencia, el objetivo estará en el punto de llegada, y apunta por cónicas, como las dibuja el "
                     + "mapa. Hacia una luna como la Mun apunta a un periapsis en su órbita baja, 10 km sobre la atmósfera o el "
@@ -2321,7 +2321,7 @@ namespace KerbNavigator.Maneuvers
                     + "es el primero y el total con el frenado en el objetivo. "
                     + "Mientras el nodo del plan esté puesto, son sus números; si se quita, el plan vuelve a calcularse "
                     + "desde la órbita real. El precio de la ventana de arriba es desde "
-                    + "la órbita baja del planeta, y la fila en Kerb Window Finder muestra el precio de este plan. Kerb Path Finder sigue el "
+                    + "la órbita baja del planeta, y la fila en «Ventanas» muestra el precio de este plan. La pestaña «Rutas» sigue el "
                     + "mapa Δv: en Laythe el plan cuesta unos 1 100 m/s menos, en Gilly hasta 480 más. El nodo se "
                     + "pone solo en el momento adecuado: la luna debe estar en el lugar adecuado de su órbita, una vez "
                     + "por órbita; en otro momento cuesta hasta 3,7 veces más. El primero de dos nodos está junto a la "
@@ -2659,7 +2659,7 @@ namespace KerbNavigator.Maneuvers
                     + "Unmanned Tech; «Encuentro» y «Acoplamiento» - Advanced Unmanned Tech; «Transporte» → «Róver» - Field Science. Mientras el "
                     + "nodo no esté investigado, la etiqueta de la subpestaña está pálida. Se puede abrir y mirar: campos, botones "
                     + "e interruptores se ven pero no funcionan, y una nota junto al cursor dice qué nodo hace falta, qué investigar "
-                    + "por orden, cuánto cuesta y cuánta ciencia tiene. El botón «Crear maniobra» de Kerb Window Finder está "
+                    + "por orden, cuánto cuesta y cuánta ciencia tiene. El botón «Crear maniobra» de «Ventanas» está "
                     + "bloqueado igual. En modo libre todo está abierto. Si un mod reemplazó el árbol y no tiene ese nodo, la función "
                     + "está abierta: si no, no se podría conseguir nunca. Las demás pestañas son de consulta y siempre están abiertas."),
 
@@ -2696,8 +2696,8 @@ namespace KerbNavigator.Maneuvers
                     + "circolarizzazione formano un piano. La riga in alto è quell'orbita: corpo, apoasse, periasse, "
                     + "inclinazione. I campi mostrano i suoi valori finché non li cambi, da cui partire per modificare. «Elimina nodi» "
                     + "toglie tutti i nodi del veicolo. I nodi si mettono solo in volo, non a terra; su una traiettoria "
-                    + "suborbitale si può: così si circolarizza all'apoasse dopo il decollo. «Crea manovra» in Kerb Window "
-                    + "Finder apre qui «Trasferimento verso un altro pianeta» con la stessa coppia di corpi e crea subito il "
+                    + "suborbitale si può: così si circolarizza all'apoasse dopo il decollo. «Crea manovra» nella scheda "
+                    + "«Finestre» apre qui «Trasferimento verso un altro pianeta» con la stessa coppia di corpi e crea subito il "
                     + "nodo. "
                     + "«Ricorda», sotto «Esegui manovra», imposta nella Sveglia del gioco una pausa cinque minuti prima "
                     + "dell'inizio dell'accensione del nodo più vicino - con messaggio, senza suono e senza finestra di "
@@ -2711,8 +2711,8 @@ namespace KerbNavigator.Maneuvers
                     + "sola; tolto il nodo, si cancella anche lei. «Ricorda» non esegue la manovra. Se il nodo ha già un "
                     + "promemoria, il pulsante è disattivato. Se non si può ricordare, il pulsante è disattivato anche allora; passandoci sopra, la riga sotto i pulsanti dice perché: l'accensione è già in corso o mancano 6 minuti o meno. Senza nodi niente pulsante."),
                 new HelpSection("Trasferimento di Hohmann",
-                    "«Verso il bersaglio» porta al bersaglio del gioco, scelto sulla mappa o con il mirino di Kerb Spacecrafts "
-                    + "Finder; deve orbitare attorno allo stesso corpo. Il nodo di eiezione va nel momento in cui, dopo la mezza "
+                    "«Verso il bersaglio» porta al bersaglio del gioco, scelto sulla mappa o con il mirino di "
+                    + "«Veicoli»; deve orbitare attorno allo stesso corpo. Il nodo di eiezione va nel momento in cui, dopo la mezza "
                     + "ellisse del trasferimento, il bersaglio sarà nel punto d'arrivo, e mira con le coniche, come le disegna "
                     + "la mappa. Verso una luna come la Mun mira a un periasse sulla sua orbita bassa, 10 km sopra l'atmosfera o "
                     + "il rilievo. Se all'arrivo la luna è fuori dal piano dell'orbita (Minmus è inclinato di 6°), i nodi sono "
@@ -2773,7 +2773,7 @@ namespace KerbNavigator.Maneuvers
                     + "quando viene il primo e il totale con la frenata al bersaglio. "
                     + "Finché il nodo del piano è al suo posto, sono i suoi numeri; se viene rimosso, il piano si ricalcola "
                     + "dall'orbita reale. Il prezzo della finestra sopra è "
-                    + "dall'orbita bassa del pianeta, e la riga in Kerb Window Finder mostra il prezzo di questo piano. Kerb Path Finder segue la "
+                    + "dall'orbita bassa del pianeta, e la riga in «Finestre» mostra il prezzo di questo piano. La scheda «Percorsi» segue la "
                     + "mappa Δv: a Laythe il piano costa circa 1 100 m/s in meno, a Gilly fino a 480 in più. "
                     + "Il nodo si mette solo al momento giusto: la luna deve essere nel punto giusto della sua orbita, "
                     + "una volta per orbita; in altri momenti costa fino a 3,7 volte di più. Il primo di due nodi è a "
@@ -3113,7 +3113,7 @@ namespace KerbNavigator.Maneuvers
                     + "Tech; «Rendezvous» e «Aggancio» - Advanced Unmanned Tech; «Trasporto» → «Rover» - Field Science. Finché il nodo non è "
                     + "ricercato, l'etichetta della sottoscheda è pallida. Si può aprirla e guardare: campi, pulsanti e interruttori "
                     + "sono visibili ma non funzionano, e un suggerimento al cursore dice quale nodo serve, cosa ricercare in ordine, "
-                    + "quanto costa e quanta scienza hai. Il pulsante «Crea manovra» di Kerb Window Finder è bloccato allo stesso "
+                    + "quanto costa e quanta scienza hai. Il pulsante «Crea manovra» di «Finestre» è bloccato allo stesso "
                     + "modo. In sandbox è tutto aperto. Se una mod ha sostituito l'albero e quel nodo non c'è, la funzione è aperta: "
                     + "altrimenti non si potrebbe mai ottenere. Le altre schede sono di consultazione e sempre aperte."),
 
@@ -3150,7 +3150,7 @@ namespace KerbNavigator.Maneuvers
                     + "um plano. A linha de cima é essa órbita: corpo, apoastro, periastro, inclinação. Os campos mostram os "
                     + "números dela até você mudá-los, para corrigir a partir deles. “Apagar nós” remove todos os nós da nave. "
                     + "Os nós são criados só em voo, não no solo; numa trajetória suborbital, pode: é assim que se circulariza "
-                    + "no apoastro depois da decolagem. “Criar manobra” no Kerb Window Finder abre aqui “Transferência para "
+                    + "no apoastro depois da decolagem. “Criar manobra” no “Janelas” abre aqui “Transferência para "
                     + "outro planeta” com o mesmo par de corpos e cria o nó na hora. "
                     + "“Lembrar”, sob “Executar manobra”, coloca no Despertador do jogo uma pausa cinco minutos antes do "
                     + "início da queima do nó mais próximo - com mensagem, sem som e sem janela de edição. "
@@ -3163,7 +3163,7 @@ namespace KerbNavigator.Maneuvers
                     + "mensagem, o jogo continua e o alarme se apaga sozinho; removido o nó, ele também se apaga. "
                     + "“Lembrar” não executa a manobra. Se o nó já tem um lembrete, o botão fica esmaecido. Quando não dá para lembrar, o botão também fica esmaecido; ao passar o cursor, a linha sob os botões diz por quê: a queima já está em andamento ou faltam 6 minutos ou menos. Sem nós, sem botão."),
                 new HelpSection("Transferência de Hohmann",
-                    "“Até o alvo” leva ao alvo do jogo, escolhido no mapa ou com a mira do Kerb Spacecrafts Finder; ele precisa "
+                    "“Até o alvo” leva ao alvo do jogo, escolhido no mapa ou com a mira do “Naves”; ele precisa "
                     + "orbitar o mesmo corpo. O nó de ejeção fica no momento em que, ao fim da meia elipse da transferência, o "
                     + "alvo estará no ponto de chegada, e mira pelas cônicas, como o mapa as desenha. Para uma lua como a Mun, "
                     + "mira um periastro na órbita baixa dela, 10 km acima da atmosfera ou do relevo. Se na chegada a lua "
@@ -3219,7 +3219,7 @@ namespace KerbNavigator.Maneuvers
                     + "Dois nós: descida ao periastro na órbita baixa do planeta e impulso lá; mais barato para alvos "
                     + "distantes. Os detalhes mostram os nós do plano, quando vem o primeiro e o total com a frenagem no "
                     + "alvo. Enquanto o nó do plano estiver colocado, são os números dele; se for removido, o plano volta a "
-                    + "ser calculado da órbita real. O preço da janela acima é da órbita baixa do planeta, e a linha no Kerb Window Finder mostra o preço deste plano. O Kerb Path Finder segue o mapa "
+                    + "ser calculado da órbita real. O preço da janela acima é da órbita baixa do planeta, e a linha no “Janelas” mostra o preço deste plano. O “Rotas” segue o mapa "
                     + "Δv: em Laythe o plano custa cerca de 1 100 m/s a menos, em "
                     + "Gilly até 480 a mais. O nó é colocado só no momento certo: a lua precisa estar no lugar certo da "
                     + "sua órbita, uma vez por órbita; em outro momento custa até 3,7 vezes mais. O primeiro de dois nós "
@@ -3541,7 +3541,7 @@ namespace KerbNavigator.Maneuvers
                     + "“Encontro” e “Acoplagem” - Advanced Unmanned Tech; “Transporte” → “Rover” - Field Science. Enquanto o nó não for pesquisado, "
                     + "o rótulo da subaba fica pálido. Dá para abri-la e olhar: campos, botões e interruptores ficam visíveis, mas "
                     + "não funcionam, e uma dica no cursor diz qual nó é preciso, o que pesquisar em ordem, quanto custa e quanta "
-                    + "ciência você tem. O botão “Criar manobra” do Kerb Window Finder fica bloqueado do mesmo jeito. No modo livre "
+                    + "ciência você tem. O botão “Criar manobra” do “Janelas” fica bloqueado do mesmo jeito. No modo livre "
                     + "tudo fica aberto. Se um mod trocou a árvore e ela não tem esse nó, a função fica aberta: senão nunca daria "
                     + "para obtê-la. As outras abas são de consulta e ficam sempre abertas."),
 
@@ -3577,7 +3577,7 @@ namespace KerbNavigator.Maneuvers
                     + "ノードより前にはなりません。こうして遷移と円軌道化を計画として積み重ねられます。上の行がその軌道です：天体、"
                     + "遠点、近点、傾斜角。欄には変更するまでその値が表示され、そこから修正できます。「ノードを削除」は機体のすべてのノードを"
                     + "消します。ノードは飛行中にだけ作れ、地上では作れません。弾道軌道では作れます。打ち上げ後に遠点で円軌道化する"
-                    + "のはこの方法です。Kerb Window Finder の「マニューバーを作成」は、同じ天体の組でここの「別の惑星への遷移」を"
+                    + "のはこの方法です。「打ち上げ窓」の「マニューバーを作成」は、同じ天体の組でここの「別の惑星への遷移」を"
                     + "開き、すぐにノードを作ります。"
                     + "「マニューバーを実行」の下の「リマインド」は、最も近いノードの噴射開始の5分前に、ゲームのアラームクロックへ"
                     + "一時停止を設定します。メッセージは出しますが、音と編集ウィンドウはありません。"
@@ -3589,7 +3589,7 @@ namespace KerbNavigator.Maneuvers
                     + "ゲームが再開し、アラームは自動で削除されます。ノードを消したときも削除されます。「リマインド」はマニューバーを"
                     + "実行しません。ノードにすでに通知があればボタンは淡色になります。リマインドできないときもボタンは淡色で、カーソルを合わせるとボタンの下の行に理由が出ます：噴射がすでに始まっている、または開始まで6分以下。ノードがなければボタンはありません。"),
                 new HelpSection("ホーマン遷移",
-                    "「ターゲットへ」は、マップか Kerb Spacecrafts Finder の照準で選んだゲームのターゲットへ向かいます。ターゲット"
+                    "「ターゲットへ」は、マップか「機体検索」の照準で選んだゲームのターゲットへ向かいます。ターゲット"
                     + "は同じ天体を周回している必要があります。離脱ノードは、遷移の半楕円を進んだ先でターゲットが到着点にいる時刻に"
                     + "置かれ、マップが描くのと同じ円錐曲線で狙います。ミュンのような衛星へは、その低軌道（大気か地形の10 km上）の"
                     + "近点を狙います。到着時に衛星が軌道面の外にある場合（ミンマスは6°傾いています）、ノードは2つになります。自分の"
@@ -3637,8 +3637,8 @@ namespace KerbNavigator.Maneuvers
                     + "スや近い目標で安くなります。ノード2つ：惑星の低軌道の近点まで降下し、そこで噴射。遠い目標で安くなります。詳細には計画のノ"
                     + "ード、最初のノードまでの時間、目標での減速を含む合計が表示されます。"
                     + "計画のノードがある間はそのノードの数値を表示し、削除すると実際の軌道から計算し直します。"
-                    + "その上の窓の値は惑星の低軌道から、Kerb "
-                    + "Window Finder の行にはこの計画の値が出ます。Kerb Path Finder は Δv "
+                    + "その上の窓の値は惑星の低軌道から、"
+                    + "「打ち上げ窓」の行にはこの計画の値が出ます。「経路」は Δv "
                     + "マップで計算します。レイスでは計画のほうが約 1,100 m/s 安く、ギリーでは最大 480 "
                     + "高くなることがあります。ノードは適切な瞬間にだけ置かれます。衛星が軌道上の適切な位置にいる必要があり、公転1回に1度です。"
                     + "それ以外の時は最大 3.7 "
@@ -3911,7 +3911,7 @@ namespace KerbNavigator.Maneuvers
                     + "と「マニューバーを実行」は Advanced Flight Control、「上昇」と「着陸」は Unmanned Tech、「ランデブー」と"
                     + "「ドッキング」は Advanced Unmanned Tech、「乗り物」の「ローバー」は Field Science です。ノードが未研究の間、サブタブの"
                     + "ラベルは淡く表示されます。開いて中を見ることはできます。欄、ボタン、スイッチは見えますが動作せず、カーソルの"
-                    + "ヒントに、必要なノード、研究する順序、費用、所持している科学ポイントが表示されます。Kerb Window Finder の"
+                    + "ヒントに、必要なノード、研究する順序、費用、所持している科学ポイントが表示されます。「打ち上げ窓」の"
                     + "「マニューバーを作成」ボタンも同様にロックされます。サンドボックスではすべて開放されています。MOD がツリーを"
                     + "置き換えてそのノードがない場合、機能は開放されます。そうでないと永久に使えないからです。他のタブは参照用で、"
                     + "常に開いています。"),
@@ -3943,7 +3943,7 @@ namespace KerbNavigator.Maneuvers
                     "左边是操作，右边是它们的设置；“创建节点”会像游戏的机动工具那样把节点放到地图上。新节点建在最后一个节点之后："
                     + "在执行完载具所有节点后的轨道上，且不早于最后一个节点-这样转移和圆化可以叠成计划。上方一行就是这条轨道："
                     + "天体、远拱点、近拱点、倾角。栏中显示它的数值，直到你修改为止，便于在此基础上修改。“删除节点”会删除载具的所有节点。节点"
-                    + "只能在飞行中创建，地面上不行；亚轨道轨迹上可以-发射后在远拱点圆化就是这样做的。Kerb Window Finder 中的"
+                    + "只能在飞行中创建，地面上不行；亚轨道轨迹上可以-发射后在远拱点圆化就是这样做的。“发射窗口”中的"
                     + "“创建机动”会用同一对天体打开这里的“前往其他行星”，并立即创建节点。"
                     + "“执行机动”下方的“提醒”会在游戏的闹钟里设置暂停：最近节点点火开始前 5 分钟，带消息，不带提示音，也不弹出"
                     + "编辑窗口。在闹钟里它的名称是“载具 -> 机动做什么”（如“转移：Kerbin”“轨道 100x100 km”，"
@@ -3951,7 +3951,7 @@ namespace KerbNavigator.Maneuvers
                     + "，这时点火开始按“执行机动”计算：长时间点火比导航球上的更早。关闭消息后游戏继续，闹钟自动删除；删除节点时"
                     + "闹钟也会删除。“提醒”不会执行机动。节点已有提醒时按钮变灰。无法提醒时按钮同样变灰，鼠标悬停时按钮下方一行会说明原因：点火已经开始或距开始不超过 6 分钟。没有节点就没有按钮。"),
                 new HelpSection("霍曼转移",
-                    "“到目标”前往游戏中的目标，在地图上或用 Kerb Spacecrafts Finder 的准星选择；目标必须绕同一天体运行。逃逸节点"
+                    "“到目标”前往游戏中的目标，在地图上或用“载具查找”的准星选择；目标必须绕同一天体运行。逃逸节点"
                     + "放在这样的时刻：沿转移半椭圆到达时，目标正好在到达点；并像地图那样按圆锥曲线瞄准。对于像 Mun 这样的卫星，"
                     + "瞄准其低轨道（大气或地形以上 10 km）上的近拱点。如果到达时卫星在轨道平面之外（Minmus 倾角 6°），就有两个节点："
                     + "在自身平面内逃逸，以及途中旋转轨道平面的节点，这比在低轨道上旋转更省。逃逸后该节点会按实际轨道重新计算。"
@@ -3989,7 +3989,7 @@ namespace KerbNavigator.Maneuvers
                     + "焦耳。“创建节点”计算两个方案并放置较便宜的一个。一个节点：从卫星轨道直接进入飞向目标的路径；在莱斯和近目标时更便宜。两个"
                     + "节点：下降到行星低轨道的近拱点并在那里点火；远目标时更便宜。详情中显示方案的节点、第一个节点的时间以及含目标处制动的合计。"
                     + "方案的节点还在时显示的是该节点的数值；节点删除后，重新从实际轨道计算。"
-                    + "上方的窗口价格是从行星低轨道算起，Kerb Window Finder 行中显示该方案的消耗。Kerb Path Finder 按 Δv "
+                    + "上方的窗口价格是从行星低轨道算起，“发射窗口”行中显示该方案的消耗。“路线”按 Δv "
                     + "地图计算：在莱斯方案便宜约 1,100 m/s，在吉利可能贵至多 "
                     + "480。节点只放在合适的时刻：卫星必须在其轨道的合适位置，每公转一周一次；其他时间最多贵 3.7 "
                     + "倍。两个节点中的第一个紧挨窗口：不能在拉长的轨道上等待，它会回到卫星的引力范围。载具离开该范围后，用同一个按钮放置第二个节"
@@ -4203,7 +4203,7 @@ namespace KerbNavigator.Maneuvers
                     "在生涯和科学模式下，功能随科技树节点开放，：“创建机动”和“执行机动”-Advanced Flight Control 节点；"
                     + "“上升”和“着陆”-Unmanned Tech；“交会”和“对接”-Advanced Unmanned Tech；“载具”→“漫游车”-Field Science。节点未研究时，"
                     + "子选项卡的标签显示为淡色。仍可打开查看：输入栏、按钮和开关可见但不起作用，光标旁的提示会说明需要哪个节点、按什么顺序"
-                    + "研究、费用多少以及现有多少科学点。Kerb Window Finder 中的“创建机动”按钮同样被锁定。沙盒模式下全部开放。如果模组替换了"
+                    + "研究、费用多少以及现有多少科学点。“发射窗口”中的“创建机动”按钮同样被锁定。沙盒模式下全部开放。如果模组替换了"
                     + "科技树且其中没有该节点，功能保持开放：否则永远无法获得。其他选项卡是参考工具，始终开放。"),
 
                 new HelpSection("紧凑窗口",

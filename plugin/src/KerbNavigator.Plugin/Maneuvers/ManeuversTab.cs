@@ -435,7 +435,7 @@ namespace KerbNavigator.Maneuvers
 
         public override string Title
         {
-            get { return "Maneuvers"; }
+            get { return KerbNavigator.Ui.TabNames.ManeuversTab; }
         }
 
         public override float Height

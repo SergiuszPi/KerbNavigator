@@ -238,7 +238,7 @@ namespace KerbNavigator.PathFinder
 
         public override string Title
         {
-            get { return "Path Finder"; }
+            get { return KerbNavigator.Ui.TabNames.PathFinder; }
         }
 
         public override bool HasHelp

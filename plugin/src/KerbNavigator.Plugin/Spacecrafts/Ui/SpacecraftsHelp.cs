@@ -32,7 +32,7 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "диалог с числом объектов; это необратимо."),
                 new HelpSection("Справка о теле",
                     "«!» у тела в колонке - высота низкой орбиты, цена взлёта и как садиться. Те же числа - в "
-                    + "Kerb Atlas. В ангаре вкладка недоступна: аппаратов там нет."),
+                    + "вкладке «Атлас». В ангаре вкладка недоступна: аппаратов там нет."),
             } },
             { Lang.English, new[] {
                 new HelpSection("What this tab does",
@@ -55,7 +55,7 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "dialog with the count; they cannot be undone."),
                 new HelpSection("Body info",
                     "The “!” next to a body opens its card: low orbit altitude, ascent cost and how to land. "
-                    + "The same figures are in Kerb Atlas. The tab is unavailable in the editor: there are no "
+                    + "The same figures are in Atlas. The tab is unavailable in the editor: there are no "
                     + "vessels there."),
             } },
             { Lang.Polish, new[] {
@@ -79,7 +79,7 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "nie da się cofnąć."),
                 new HelpSection("Informacje o ciele",
                     "„!” przy ciele otwiera kartę: wysokość niskiej orbity, koszt startu i sposób lądowania. Te "
-                    + "same liczby są w Kerb Atlas. W hangarze karta jest niedostępna: nie ma tam statków."),
+                    + "same liczby są na karcie „Atlas”. W hangarze karta jest niedostępna: nie ma tam statków."),
             } },
             { Lang.German, new[] {
                 new HelpSection("Was dieser Reiter tut",
@@ -103,7 +103,7 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "bleiben. Vor Zerstören und Löschen kommt ein Dialog mit der Anzahl; beides ist endgültig."),
                 new HelpSection("Infos zum Körper",
                     "Das „!“ neben einem Körper öffnet seine Karte: Höhe des niedrigen Orbits, Kosten des "
-                    + "Aufstiegs und wie man landet. Dieselben Zahlen stehen in Kerb Atlas. Im Editor ist der "
+                    + "Aufstiegs und wie man landet. Dieselben Zahlen stehen im Reiter „Atlas“. Im Editor ist der "
                     + "Reiter nicht verfügbar: dort gibt es keine Fahrzeuge."),
             } },
             { Lang.French, new[] {
@@ -129,7 +129,7 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "irréversible."),
                 new HelpSection("Fiche d'un corps",
                     "Le « ! » à côté d'un corps ouvre sa fiche : altitude d'orbite basse, coût du décollage et "
-                    + "façon d'atterrir. Les mêmes chiffres sont dans Kerb Atlas. Dans l'éditeur, l'onglet n'est "
+                    + "façon d'atterrir. Les mêmes chiffres sont dans «Atlas». Dans l'éditeur, l'onglet n'est "
                     + "pas disponible : il n'y a pas de véhicules."),
             } },
             { Lang.Spanish, new[] {
@@ -153,7 +153,7 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "destruir o borrar aparece un diálogo con el número; no se puede deshacer."),
                 new HelpSection("Ficha del cuerpo",
                     "El «!» junto a un cuerpo abre su ficha: altura de la órbita baja, coste del ascenso y cómo "
-                    + "aterrizar. Las mismas cifras están en Kerb Atlas. En el editor la pestaña no está "
+                    + "aterrizar. Las mismas cifras están en «Atlas». En el editor la pestaña no está "
                     + "disponible: allí no hay naves."),
             } },
             { Lang.Italian, new[] {
@@ -178,7 +178,7 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "eliminare appare una finestra con il numero; non si può annullare."),
                 new HelpSection("Scheda del corpo",
                     "Il «!» accanto a un corpo apre la sua scheda: quota dell'orbita bassa, costo del decollo e "
-                    + "come atterrare. Gli stessi numeri sono in Kerb Atlas. Nell'editor la scheda non è "
+                    + "come atterrare. Gli stessi numeri sono in «Atlante». Nell'editor la scheda non è "
                     + "disponibile: lì non ci sono veicoli."),
             } },
             { Lang.Portuguese, new[] {
@@ -202,7 +202,7 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "destruir ou apagar aparece uma janela com o número; não dá para desfazer."),
                 new HelpSection("Ficha do corpo",
                     "O «!» ao lado de um corpo abre a sua ficha: altitude da órbita baixa, custo da subida e como "
-                    + "pousar. Os mesmos números estão no Kerb Atlas. No editor a aba não está disponível: lá não "
+                    + "pousar. Os mesmos números estão no “Atlas”. No editor a aba não está disponível: lá não "
                     + "há naves."),
             } },
             { Lang.Japanese, new[] {
@@ -225,7 +225,7 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "元に戻せません。"),
                 new HelpSection("天体情報",
                     "天体の横の「!」で、その天体のカードを開きます：低軌道の高度、離陸のコスト、着陸方法。"
-                    + "同じ数値はKerb Atlasにもあります。エディターには機体がないため、このタブは使えません。"),
+                    + "同じ数値は「アトラス」にもあります。エディターには機体がないため、このタブは使えません。"),
             } },
             { Lang.Chinese, new[] {
                 new HelpSection("这个标签页做什么",
@@ -242,7 +242,7 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "的所有残骸，载有乘员的和附近的除外。带叉的软盘：删除本局的旧存档，保留自动存档、F5快速"
                     + "存档和最新的五个。摧毁和删除前会弹出显示数量的对话框，操作无法撤销。"),
                 new HelpSection("天体信息",
-                    "天体旁的「!」打开它的信息卡：低轨道高度、起飞代价和着陆方式。同样的数字也在 Kerb Atlas "
+                    "天体旁的「!」打开它的信息卡：低轨道高度、起飞代价和着陆方式。同样的数字也在“图集”"
                     + "中。编辑器里没有载具，因此此标签页不可用。"),
             } },
         };

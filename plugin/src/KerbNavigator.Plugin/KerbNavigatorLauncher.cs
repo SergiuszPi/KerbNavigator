@@ -192,6 +192,7 @@ namespace KerbNavigator
         /// </summary>
         private float[] _tabWidths;
         private float _tabWidthsFor;
+        private Lang _tabLangFor;
         private WindowStyles _tabStylesFor;
 
         /// <summary>Мельче ярлыки не ужимаются: дальше их не прочесть.</summary>
@@ -1265,18 +1266,20 @@ namespace KerbNavigator
         /// <summary>
         /// Ширины ярлыков под <paramref name="available"/>. Меряется жирным
         /// начертанием - им пишется открытая вкладка, и ярлык не должен
-        /// обрезаться, когда её открывают. Названия английские на всех языках,
-        /// так что от языка ширины не зависят.
+        /// обрезаться, когда её открывают. Названия на языке окна (с 2026-12-17), поэтому
+        /// при смене языка ширины пересчитываются.
         /// </summary>
         private void FitTabs(float available)
         {
-            if (_tabWidths != null && _tabStylesFor == _styles && Mathf.Approximately(_tabWidthsFor, available))
+            if (_tabWidths != null && _tabStylesFor == _styles && _tabLangFor == ModLanguage.Current
+                && Mathf.Approximately(_tabWidthsFor, available))
             {
                 return;
             }
 
             _tabStylesFor = _styles;
             _tabWidthsFor = available;
+            _tabLangFor = ModLanguage.Current;
             _tabWidths = new float[_tabs.Count];
 
             for (int size = _styles.Tab.fontSize; ; size--)

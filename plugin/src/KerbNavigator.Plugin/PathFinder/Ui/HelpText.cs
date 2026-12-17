@@ -57,7 +57,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Чего плагин не делает",
                     "Не учитывает гравитационные манёвры: перелёт к Jool через Eve заметно "
                     + "дешевле показанного.\n\n"
-                    + "Даты сам не выбирает: перелёт между планетами считается по ближайшему окну запуска, которое ищет вкладка Kerb Window Finder."),
+                    + "Даты сам не выбирает: перелёт между планетами считается по ближайшему окну запуска, которое ищет вкладка «Окна запуска»."),
                 new Section("Что делают галочки",
                     "Взлёт - маршрут начинается с поверхности. Снимите, если корабль или "
                     + "станция уже на орбите.\n\n"
@@ -109,10 +109,10 @@ namespace KerbNavigator.PathFinder.Ui
                     + "числа не применяются и всё считается заново."),
                 new Section("Перелёт между планетами - по окну запуска",
                     "Отлёт к другой планете - одна строка, «Разгон на перелёт». Выход из сферы влияния и сам перелёт - один импульс у низкой орбиты: карта Δv делит его на две строки, но жгут его разом.\n\n"
-                    + "Цены разгона и торможения берутся у окна запуска - того же, что показывает вкладка Kerb Window Finder: старт с круговой орбиты 0° на высоте низкой орбиты (у Кербина 80 км), поворот плоскости - вместе с разгоном, торможение - на низкую орбиту цели. Поэтому диапазона у такого перелёта нет.\n\n"
+                    + "Цены разгона и торможения берутся у окна запуска - того же, что показывает вкладка «Окна запуска»: старт с круговой орбиты 0° на высоте низкой орбиты (у Кербина 80 км), поворот плоскости - вместе с разгоном, торможение - на низкую орбиту цели. Поэтому диапазона у такого перелёта нет.\n\n"
                     + "Со спутника аппарат приходит к планете по вытянутой орбите: перицентр на низкой высоте. Скругляться незачем: разгон в перицентре меньше разгона окна на уже набранную скорость. У спутника Кербина или безатмосферной планеты строки захвата нет, разгон меньше на цену перехода к спутнику; у остальных захват на вытянутую орбиту остаётся строкой, а разгон меньше на долю «низкая ↔ вытянутая». Уход со спутника и этот разгон складываются в один импульс по ходу, атмосфера его не заменит, поэтому такой захват платный и с галочкой «Аэроторможение». К спутнику так же: торможение окна меньше на ту же долю, разгона с низкой орбиты нет.\n\n"
                     + "Окно - ближайшее. У обратного пути и следующих перелётов - первое окно после прилёта. Под таблицей подписано, по какому окну посчитан каждый перелёт и когда оно.\n\n"
-                    + "Пока окно ищется - это доли секунды - или если окна нет, строки считаются по карте Δv, с коррекцией наклонения диапазоном.\n\nA direct transfer between moons of one planet (Mun → Minmus, Laythe → Tylo) is priced the same way, by the window of that pair.\n\nA departure from a moon to another planet is costed by the same ejection plan as in Kerb Window Finder: the first burn goes into the moon’s row, the second, if there is one, into the transfer burn. While the plan is being computed, or if there is none, the map figures above are used. The “?” next to the aerobraking switch says where a zero is not quite true."),
+                    + "Пока окно ищется - это доли секунды - или если окна нет, строки считаются по карте Δv, с коррекцией наклонения диапазоном.\n\nA direct transfer between moons of one planet (Mun → Minmus, Laythe → Tylo) is priced the same way, by the window of that pair.\n\nA departure from a moon to another planet is costed by the same ejection plan as in «Окна запуска»: the first burn goes into the moon’s row, the second, if there is one, into the transfer burn. While the plan is being computed, or if there is none, the map figures above are used. The “?” next to the aerobraking switch says where a zero is not quite true."),
                 new Section("Почему у торможения диапазон",
                     "«От и до» даёт коррекция наклонения, и своей строкой она больше не "
                     + "показывается - она свёрнута в торможение у того же тела.\n\n"
@@ -184,7 +184,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("What this plugin does not do",
                     "It ignores gravity assists: a trip to Jool via Eve is noticeably cheaper "
                     + "than shown.\n\n"
-                    + "It does not pick dates itself: interplanetary transfers are costed by the nearest launch window found by the Kerb Window Finder tab."),
+                    + "It does not pick dates itself: interplanetary transfers are costed by the nearest launch window found by the Window Finder tab."),
                 new Section("What the checkboxes do",
                     "Ascent - the route starts from the surface. Uncheck it if your craft is "
                     + "already in orbit.\n\n"
@@ -237,10 +237,10 @@ namespace KerbNavigator.PathFinder.Ui
                     + "values no longer apply and everything is recomputed."),
                 new Section("Interplanetary transfer - by the launch window",
                     "Leaving for another planet is one line, “Transfer burn”. Escaping the sphere of influence and the transfer itself are one burn at low orbit: the Δv map splits it in two lines, but you fire it at once.\n\n"
-                    + "The ejection and capture costs come from the launch window - the same one the Kerb Window Finder tab shows: start from a circular 0° low orbit (80 km at Kerbin), the plane change folded into the ejection, capture into the target's low orbit. That is why such a transfer has no range.\n\n"
+                    + "The ejection and capture costs come from the launch window - the same one the Window Finder tab shows: start from a circular 0° low orbit (80 km at Kerbin), the plane change folded into the ejection, capture into the target's low orbit. That is why such a transfer has no range.\n\n"
                     + "From a moon the vessel comes to the planet on a stretched orbit with periapsis at low altitude. There is no need to circularize: the burn at periapsis is smaller than the window's by the speed it already has. For a moon of Kerbin or of a planet without an atmosphere there is no capture line, and the burn is smaller by the price of the transfer to that moon; for the others the capture onto the stretched orbit stays as a line, and the burn is smaller by the low ↔ stretched share. Leaving the moon and this burn add up to one prograde burn that the atmosphere cannot replace, so that capture is paid even with “Aerobraking” ticked. Flying to a moon works the same way: the window's capture is smaller by the same share, with no burn up from low orbit.\n\n"
                     + "The window is the nearest one. The return trip and later transfers use the first window after arrival. The lines under the table say which window each transfer uses and when it is.\n\n"
-                    + "While the window is being searched - a fraction of a second - or if there is none, the lines use the Δv map, with the plane change as a range.\n\nТак же, по окну своей пары, считается прямой перелёт между спутниками одной планеты (Муна → Минмус, Лейт → Тило).\n\nОтлёт со спутника к другой планете считается по тому же плану отлёта, что в Kerb Window Finder: первый разгон - в строке спутника, второй, если он есть, - в «Разгоне на перелёт». Пока план считается или если его нет, действует расчёт по карте, описанный выше. «?» рядом с аэроторможением говорит, где ноль не совсем верен."),
+                    + "While the window is being searched - a fraction of a second - or if there is none, the lines use the Δv map, with the plane change as a range.\n\nТак же, по окну своей пары, считается прямой перелёт между спутниками одной планеты (Муна → Минмус, Лейт → Тило).\n\nОтлёт со спутника к другой планете считается по тому же плану отлёта, что в Window Finder: первый разгон - в строке спутника, второй, если он есть, - в «Разгоне на перелёт». Пока план считается или если его нет, действует расчёт по карте, описанный выше. «?» рядом с аэроторможением говорит, где ноль не совсем верен."),
                 new Section("Why the capture shows a range",
                     "The range comes from the plane change, which no longer gets a row of "
                     + "its own: it is folded into the capture at the same body.\n\n"
@@ -314,7 +314,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Czego wtyczka nie robi",
                     "Nie uwzględnia asyst grawitacyjnych: lot do Joola przez Eve jest wyraźnie "
                     + "tańszy niż pokazano.\n\n"
-                    + "Sama nie wybiera dat: przelot międzyplanetarny liczy się według najbliższego okna startowego, które znajduje karta Kerb Window Finder."),
+                    + "Sama nie wybiera dat: przelot międzyplanetarny liczy się według najbliższego okna startowego, które znajduje karta „Okna startowe”."),
                 new Section("Co robią pola wyboru",
                     "Start - trasa zaczyna się na powierzchni. Odznacz, jeśli statek jest już "
                     + "na orbicie.\n\n"
@@ -363,10 +363,10 @@ namespace KerbNavigator.PathFinder.Ui
                     + "wartości przestają obowiązywać i wszystko liczone jest na nowo."),
                 new Section("Przelot międzyplanetarny - według okna startowego",
                     "Odlot do innej planety to jedna linia, „Rozpęd na przelot”. Wyjście ze strefy wpływów i sam przelot to jedno odpalenie na niskiej orbicie: mapa Δv dzieli je na dwie linie, ale wykonuje się je naraz.\n\n"
-                    + "Koszt rozpędu i hamowania pochodzi z okna startowego - tego samego, które pokazuje karta Kerb Window Finder: start z kołowej orbity 0° na wysokości niskiej orbity (przy Kerbinie 80 km), zmiana płaszczyzny razem z rozpędem, hamowanie na niską orbitę celu. Dlatego taki przelot nie ma zakresu.\n\n"
+                    + "Koszt rozpędu i hamowania pochodzi z okna startowego - tego samego, które pokazuje karta „Okna startowe”: start z kołowej orbity 0° na wysokości niskiej orbity (przy Kerbinie 80 km), zmiana płaszczyzny razem z rozpędem, hamowanie na niską orbitę celu. Dlatego taki przelot nie ma zakresu.\n\n"
                     + "Z księżyca statek dociera do planety po wydłużonej orbicie z perycentrum na niskiej wysokości. Kołowanie nie jest potrzebne: rozpęd w perycentrum jest mniejszy od rozpędu okna o już posiadaną prędkość. Przy księżycu Kerbina lub planety bez atmosfery nie ma linii przechwycenia, a rozpęd jest mniejszy o koszt przelotu do księżyca; przy pozostałych przechwycenie na orbitę wydłużoną zostaje osobną linią, a rozpęd jest mniejszy o udział „niska ↔ wydłużona”. Odlot z księżyca i ten rozpęd składają się na jedno odpalenie do przodu, którego atmosfera nie zastąpi, dlatego takie przechwycenie jest płatne także z zaznaczonym polem „Hamowanie aerodyn.”. Lot do księżyca wygląda tak samo: hamowanie okna jest mniejsze o ten sam udział, bez rozpędu z niskiej orbity.\n\n"
                     + "Okno jest najbliższe. Droga powrotna i kolejne przeloty liczą się od pierwszego okna po przylocie. Pod tabelą widać, według którego okna liczony jest każdy przelot i kiedy ono jest.\n\n"
-                    + "Dopóki okno jest szukane - to ułamek sekundy - albo gdy go nie ma, linie liczą się wg mapy Δv, z korektą nachylenia jako zakresem.\n\nTak samo, według okna danej pary, liczony jest bezpośredni przelot między księżycami jednej planety (Mun → Minmus, Laythe → Tylo).\n\nOdlot z księżyca ku innej planecie liczony jest według tego samego planu odlotu co w Kerb Window Finder: pierwszy rozpęd w wierszu księżyca, drugi, jeśli jest, w rozpędzie na przelot. Gdy plan jest liczony lub go nie ma, obowiązują opisane wyżej wartości z mapy. „?” przy hamowaniu aerodynamicznym mówi, gdzie zero nie jest całkiem prawdziwe."),
+                    + "Dopóki okno jest szukane - to ułamek sekundy - albo gdy go nie ma, linie liczą się wg mapy Δv, z korektą nachylenia jako zakresem.\n\nTak samo, według okna danej pary, liczony jest bezpośredni przelot między księżycami jednej planety (Mun → Minmus, Laythe → Tylo).\n\nOdlot z księżyca ku innej planecie liczony jest według tego samego planu odlotu co na karcie „Okna startowe”: pierwszy rozpęd w wierszu księżyca, drugi, jeśli jest, w rozpędzie na przelot. Gdy plan jest liczony lub go nie ma, obowiązują opisane wyżej wartości z mapy. „?” przy hamowaniu aerodynamicznym mówi, gdzie zero nie jest całkiem prawdziwe."),
                 new Section("Dlaczego hamowanie ma zakres",
                     "Zakres daje korekta nachylenia, która nie ma już własnego wiersza: "
                     + "jest wliczona w hamowanie przy tym samym ciele.\n\n"
@@ -429,7 +429,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Was dieses Plugin nicht tut",
                     "Es berücksichtigt keine Swing-by-Manöver: ein Flug zu Jool über Eve ist "
                     + "deutlich günstiger als angezeigt.\n\n"
-                    + "Es wählt keine Daten selbst: interplanetare Flüge werden nach dem nächsten Startfenster berechnet, das der Reiter Kerb Window Finder findet."),
+                    + "Es wählt keine Daten selbst: interplanetare Flüge werden nach dem nächsten Startfenster berechnet, das der Reiter „Startfenster“ findet."),
                 new Section("Was die Kontrollkästchen tun",
                     "Aufstieg - die Route beginnt an der Oberfläche. Abwählen, wenn das Schiff "
                     + "bereits im Orbit ist.\n\n"
@@ -482,10 +482,10 @@ namespace KerbNavigator.PathFinder.Ui
                     + "geprüften Werte nicht mehr und alles wird neu berechnet."),
                 new Section("Interplanetarer Flug - nach dem Startfenster",
                     "Der Abflug zu einem anderen Planeten ist eine Zeile, „Transferzündung“. Das Verlassen der Einflusssphäre und der Transfer selbst sind eine Zündung im niedrigen Orbit: die Δv-Karte teilt sie in zwei Zeilen, gezündet wird aber in einem Zug.\n\n"
-                    + "Die Kosten für Abflug und Einfangen stammen aus dem Startfenster - demselben, das der Reiter Kerb Window Finder zeigt: Start aus einem kreisförmigen 0°-Orbit in niedriger Höhe (bei Kerbin 80 km), die Bahnneigung in der Abflugzündung, Einfangen in den niedrigen Orbit des Ziels. Deshalb hat ein solcher Transfer keine Spanne.\n\n"
+                    + "Die Kosten für Abflug und Einfangen stammen aus dem Startfenster - demselben, das der Reiter „Startfenster“ zeigt: Start aus einem kreisförmigen 0°-Orbit in niedriger Höhe (bei Kerbin 80 km), die Bahnneigung in der Abflugzündung, Einfangen in den niedrigen Orbit des Ziels. Deshalb hat ein solcher Transfer keine Spanne.\n\n"
                     + "Von einem Mond kommt das Fahrzeug auf einem gestreckten Orbit mit Periapsis in niedriger Höhe zum Planeten. Zirkularisieren ist unnötig: die Zündung in der Periapsis ist um die bereits vorhandene Geschwindigkeit kleiner als die des Fensters. Bei einem Mond von Kerbin oder eines Planeten ohne Atmosphäre gibt es keine Einfangzeile, und die Zündung ist um den Preis des Übergangs zum Mond kleiner; bei den übrigen bleibt das Einfangen in den gestreckten Orbit eine eigene Zeile, und die Zündung ist um den Anteil „niedrig ↔ gestreckt“ kleiner. Der Abflug vom Mond und diese Zündung ergeben einen einzigen Schub in Flugrichtung, den die Atmosphäre nicht ersetzen kann, deshalb kostet dieses Einfangen auch mit dem Häkchen „Aerobremsung“. Der Flug zu einem Mond läuft genauso: das Einfangen des Fensters ist um denselben Anteil kleiner, ohne Zündung aus dem niedrigen Orbit.\n\n"
                     + "Das Fenster ist das nächste. Rückflug und weitere Transfers nehmen das erste Fenster nach der Ankunft. Unter der Tabelle steht, nach welchem Fenster jeder Transfer berechnet ist und wann es ist.\n\n"
-                    + "Solange das Fenster gesucht wird - Bruchteile einer Sekunde - oder wenn es keines gibt, gelten die Werte der Δv-Karte, mit der Bahnneigung als Spanne.\n\nGenauso, nach dem Fenster des jeweiligen Paars, wird ein direkter Flug zwischen Monden eines Planeten berechnet (Mun → Minmus, Laythe → Tylo).\n\nEin Abflug von einem Mond zu einem anderen Planeten wird nach demselben Abflugplan berechnet wie im Kerb Window Finder: die erste Zündung in der Zeile des Mondes, die zweite, falls vorhanden, in der Transferzündung. Solange der Plan berechnet wird oder keiner existiert, gelten die Kartenwerte von oben. Das „?“ bei der Aerobremsung sagt, wo eine Null nicht ganz stimmt."),
+                    + "Solange das Fenster gesucht wird - Bruchteile einer Sekunde - oder wenn es keines gibt, gelten die Werte der Δv-Karte, mit der Bahnneigung als Spanne.\n\nGenauso, nach dem Fenster des jeweiligen Paars, wird ein direkter Flug zwischen Monden eines Planeten berechnet (Mun → Minmus, Laythe → Tylo).\n\nEin Abflug von einem Mond zu einem anderen Planeten wird nach demselben Abflugplan berechnet wie im Reiter „Startfenster“: die erste Zündung in der Zeile des Mondes, die zweite, falls vorhanden, in der Transferzündung. Solange der Plan berechnet wird oder keiner existiert, gelten die Kartenwerte von oben. Das „?“ bei der Aerobremsung sagt, wo eine Null nicht ganz stimmt."),
                 new Section("Warum das Bremsen eine Spanne zeigt",
                     "Die Spanne kommt von der Bahnneigung, die keine eigene Zeile mehr "
                     + "hat: sie steckt im Bremsen beim selben Körper.\n\n"
@@ -557,7 +557,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Ce que ce plugin ne fait pas",
                     "Il ignore les assistances gravitationnelles : un vol vers Jool via Eve "
                     + "est nettement moins cher qu'affiché.\n\n"
-                    + "Il ne choisit pas les dates lui-même : les transferts interplanétaires sont chiffrés selon la prochaine fenêtre de tir trouvée par l'onglet Kerb Window Finder."),
+                    + "Il ne choisit pas les dates lui-même : les transferts interplanétaires sont chiffrés selon la prochaine fenêtre de tir trouvée par l'onglet «Fenêtres de tir»."),
                 new Section("Ce que font les cases à cocher",
                     "Ascension - le trajet part de la surface. Décochez si le vaisseau est "
                     + "déjà en orbite.\n\n"
@@ -610,10 +610,10 @@ namespace KerbNavigator.PathFinder.Ui
                     + "valeurs vérifiées ne s'appliquent plus et tout est recalculé."),
                 new Section("Transfert interplanétaire - selon la fenêtre de tir",
                     "Le départ vers une autre planète tient en une ligne, « Injection de transfert ». Sortir de la sphère d'influence et le transfert lui-même ne font qu'une poussée en orbite basse : la carte Δv la coupe en deux lignes, mais on l'exécute d'un seul coup.\n\n"
-                    + "Les coûts d'éjection et de capture viennent de la fenêtre de tir - celle que montre l'onglet Kerb Window Finder : départ d'une orbite basse circulaire à 0° (80 km à Kerbin), changement de plan inclus dans l'éjection, capture en orbite basse de la cible. C'est pourquoi un tel transfert n'a pas de plage.\n\n"
+                    + "Les coûts d'éjection et de capture viennent de la fenêtre de tir - celle que montre l'onglet «Fenêtres de tir» : départ d'une orbite basse circulaire à 0° (80 km à Kerbin), changement de plan inclus dans l'éjection, capture en orbite basse de la cible. C'est pourquoi un tel transfert n'a pas de plage.\n\n"
                     + "Depuis une lune, le véhicule arrive à la planète sur une orbite allongée, périapside à basse altitude. Inutile de circulariser : la poussée au périapside est plus faible que celle de la fenêtre de la vitesse déjà acquise. Pour une lune de Kerbin ou d'une planète sans atmosphère, il n'y a pas de ligne de capture et la poussée est plus faible du prix du transfert vers la lune ; pour les autres, la capture sur l'orbite allongée reste une ligne et la poussée est plus faible de la part « basse ↔ allongée ». Quitter la lune et cette poussée ne font qu'une seule poussée vers l'avant, que l'atmosphère ne peut pas remplacer : cette capture reste donc payante même avec « Aérofreinage » coché. Vers une lune, c'est pareil : la capture de la fenêtre est plus faible de la même part, sans poussée depuis l'orbite basse.\n\n"
                     + "La fenêtre est la prochaine. Le retour et les transferts suivants prennent la première fenêtre après l'arrivée. Les lignes sous le tableau indiquent quelle fenêtre sert à chaque transfert et quand elle tombe.\n\n"
-                    + "Tant que la fenêtre est cherchée - une fraction de seconde - ou s'il n'y en a pas, les lignes suivent la carte Δv, avec le changement de plan en plage.\n\nUn transfert direct entre les lunes d'une même planète (Mun → Minmus, Laythe → Tylo) est chiffré de même, selon la fenêtre de la paire.\n\nUn départ d’une lune vers une autre planète est chiffré selon le même plan de départ que dans Kerb Window Finder : la première poussée sur la ligne de la lune, la seconde, s’il y en a une, sur l’injection de transfert. Tant que le plan se calcule, ou s’il n’existe pas, les chiffres de la carte ci-dessus s’appliquent. Le « ? » près de l’aérofreinage indique où un zéro n’est pas tout à fait vrai."),
+                    + "Tant que la fenêtre est cherchée - une fraction de seconde - ou s'il n'y en a pas, les lignes suivent la carte Δv, avec le changement de plan en plage.\n\nUn transfert direct entre les lunes d'une même planète (Mun → Minmus, Laythe → Tylo) est chiffré de même, selon la fenêtre de la paire.\n\nUn départ d’une lune vers une autre planète est chiffré selon le même plan de départ que dans «Fenêtres de tir» : la première poussée sur la ligne de la lune, la seconde, s’il y en a une, sur l’injection de transfert. Tant que le plan se calcule, ou s’il n’existe pas, les chiffres de la carte ci-dessus s’appliquent. Le « ? » près de l’aérofreinage indique où un zéro n’est pas tout à fait vrai."),
                 new Section("Pourquoi le freinage affiche une plage",
                     "La plage vient du changement de plan, qui n a plus de ligne propre : "
                     + "il est fondu dans le freinage au même corps.\n\n"
@@ -684,7 +684,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Qué no hace este plugin",
                     "No tiene en cuenta las asistencias gravitatorias: un viaje a Jool vía Eve "
                     + "es bastante más barato de lo mostrado.\n\n"
-                    + "No elige fechas por sí mismo: las transferencias interplanetarias se calculan según la ventana de lanzamiento más próxima que encuentra la pestaña Kerb Window Finder."),
+                    + "No elige fechas por sí mismo: las transferencias interplanetarias se calculan según la ventana de lanzamiento más próxima que encuentra la pestaña «Ventanas»."),
                 new Section("Qué hacen las casillas",
                     "Ascenso - la ruta empieza en la superficie. Desmárquela si la nave ya "
                     + "está en órbita.\n\n"
@@ -733,10 +733,10 @@ namespace KerbNavigator.PathFinder.Ui
                     + "verificados dejan de aplicarse y todo se recalcula."),
                 new Section("Transferencia interplanetaria - según la ventana de lanzamiento",
                     "La salida hacia otro planeta es una sola línea, «Impulso de transferencia». Salir de la esfera de influencia y la transferencia misma son un solo encendido en órbita baja: el mapa Δv lo divide en dos líneas, pero se hace de una vez.\n\n"
-                    + "Los costes de eyección y captura salen de la ventana de lanzamiento, la misma que muestra la pestaña Kerb Window Finder: salida desde una órbita baja circular de 0° (80 km en Kerbin), cambio de plano dentro de la eyección, captura en la órbita baja del destino. Por eso esa transferencia no tiene rango.\n\n"
+                    + "Los costes de eyección y captura salen de la ventana de lanzamiento, la misma que muestra la pestaña «Ventanas»: salida desde una órbita baja circular de 0° (80 km en Kerbin), cambio de plano dentro de la eyección, captura en la órbita baja del destino. Por eso esa transferencia no tiene rango.\n\n"
                     + "Desde una luna la nave llega al planeta por una órbita alargada con periapsis a baja altura. No hace falta circularizar: el encendido en el periapsis es menor que el de la ventana en la velocidad que ya lleva. En una luna de Kerbin o de un planeta sin atmósfera no hay línea de captura y el encendido es menor en el coste de la transferencia a la luna; en las demás la captura a la órbita alargada sigue como línea y el encendido es menor en la parte «baja ↔ alargada». Salir de la luna y este encendido forman un solo impulso hacia adelante que la atmósfera no puede sustituir, por eso esa captura se paga aunque esté marcado «Aerofrenado». Hacia una luna es igual: la captura de la ventana es menor en la misma parte, sin encendido desde la órbita baja.\n\n"
                     + "La ventana es la más próxima. El regreso y las transferencias siguientes usan la primera ventana tras la llegada. Bajo la tabla se indica qué ventana usa cada transferencia y cuándo es.\n\n"
-                    + "Mientras se busca la ventana -una fracción de segundo- o si no la hay, las líneas siguen el mapa Δv, con el cambio de plano como rango.\n\nDel mismo modo, según la ventana de la pareja, se calcula la transferencia directa entre lunas de un mismo planeta (Mun → Minmus, Laythe → Tylo).\n\nLa salida de una luna hacia otro planeta se calcula con el mismo plan de salida que en Kerb Window Finder: el primer impulso en la fila de la luna y el segundo, si lo hay, en el impulso de transferencia. Mientras se calcula el plan, o si no lo hay, valen las cifras del mapa descritas arriba. El «?» junto al aerofrenado explica dónde un cero no es del todo cierto."),
+                    + "Mientras se busca la ventana -una fracción de segundo- o si no la hay, las líneas siguen el mapa Δv, con el cambio de plano como rango.\n\nDel mismo modo, según la ventana de la pareja, se calcula la transferencia directa entre lunas de un mismo planeta (Mun → Minmus, Laythe → Tylo).\n\nLa salida de una luna hacia otro planeta se calcula con el mismo plan de salida que en «Ventanas»: el primer impulso en la fila de la luna y el segundo, si lo hay, en el impulso de transferencia. Mientras se calcula el plan, o si no lo hay, valen las cifras del mapa descritas arriba. El «?» junto al aerofrenado explica dónde un cero no es del todo cierto."),
                 new Section("Por qué el frenado muestra un rango",
                     "El rango viene del cambio de plano, que ya no tiene fila propia: va "
                     + "incluido en el frenado del mismo cuerpo.\n\n"
@@ -803,7 +803,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Cosa questo plugin non fa",
                     "Non tiene conto delle fionde gravitazionali: un viaggio verso Jool "
                     + "passando per Eve è nettamente più economico di quanto mostrato.\n\n"
-                    + "Non sceglie le date da solo: i trasferimenti interplanetari sono calcolati secondo la finestra di lancio più vicina trovata dalla scheda Kerb Window Finder."),
+                    + "Non sceglie le date da solo: i trasferimenti interplanetari sono calcolati secondo la finestra di lancio più vicina trovata dalla scheda «Finestre»."),
                 new Section("Cosa fanno le caselle",
                     "Ascesa - la rotta parte dalla superficie. Deselezionala se il veicolo è "
                     + "già in orbita.\n\n"
@@ -854,10 +854,10 @@ namespace KerbNavigator.PathFinder.Ui
                     + "verificati non valgono più e tutto viene ricalcolato."),
                 new Section("Trasferimento interplanetario - secondo la finestra di lancio",
                     "La partenza verso un altro pianeta è una sola riga, «Accensione di trasferimento». Uscire dalla sfera d'influenza e il trasferimento stesso sono un'unica accensione in orbita bassa: la mappa Δv la divide in due righe, ma si esegue in una volta.\n\n"
-                    + "I costi di espulsione e cattura vengono dalla finestra di lancio, la stessa che mostra la scheda Kerb Window Finder: partenza da un'orbita bassa circolare a 0° (80 km a Kerbin), cambio di piano dentro l'espulsione, cattura nell'orbita bassa del bersaglio. Per questo un tale trasferimento non ha intervallo.\n\n"
+                    + "I costi di espulsione e cattura vengono dalla finestra di lancio, la stessa che mostra la scheda «Finestre»: partenza da un'orbita bassa circolare a 0° (80 km a Kerbin), cambio di piano dentro l'espulsione, cattura nell'orbita bassa del bersaglio. Per questo un tale trasferimento non ha intervallo.\n\n"
                     + "Da una luna il veicolo arriva al pianeta su un'orbita allungata con periasse a bassa quota. Non serve circolarizzare: l'accensione al periasse è minore di quella della finestra per la velocità già acquisita. Per una luna di Kerbin o di un pianeta senza atmosfera non c'è la riga di cattura e l'accensione è minore del costo del trasferimento verso la luna; per le altre la cattura sull'orbita allungata resta una riga e l'accensione è minore della quota «bassa ↔ allungata». Lasciare la luna e questa accensione formano un'unica spinta in avanti che l'atmosfera non può sostituire, perciò quella cattura si paga anche con «Aerofrenata» spuntata. Verso una luna è lo stesso: la cattura della finestra è minore della stessa quota, senza accensione dall'orbita bassa.\n\n"
                     + "La finestra è la più vicina. Il ritorno e i trasferimenti successivi usano la prima finestra dopo l'arrivo. Sotto la tabella è scritto quale finestra usa ogni trasferimento e quando cade.\n\n"
-                    + "Finché la finestra viene cercata - una frazione di secondo - o se non c'è, le righe seguono la mappa Δv, con il cambio di piano come intervallo.\n\nAllo stesso modo, secondo la finestra della coppia, è calcolato il trasferimento diretto tra lune dello stesso pianeta (Mun → Minmus, Laythe → Tylo).\n\nLa partenza da una luna verso un altro pianeta è calcolata con lo stesso piano di partenza di Kerb Window Finder: la prima accensione nella riga della luna, la seconda, se c’è, nell’accensione di trasferimento. Mentre il piano si calcola, o se manca, valgono i valori della mappa descritti sopra. Il «?» accanto all’aerofrenata dice dove uno zero non è del tutto vero."),
+                    + "Finché la finestra viene cercata - una frazione di secondo - o se non c'è, le righe seguono la mappa Δv, con il cambio di piano come intervallo.\n\nAllo stesso modo, secondo la finestra della coppia, è calcolato il trasferimento diretto tra lune dello stesso pianeta (Mun → Minmus, Laythe → Tylo).\n\nLa partenza da una luna verso un altro pianeta è calcolata con lo stesso piano di partenza di «Finestre»: la prima accensione nella riga della luna, la seconda, se c’è, nell’accensione di trasferimento. Mentre il piano si calcola, o se manca, valgono i valori della mappa descritti sopra. Il «?» accanto all’aerofrenata dice dove uno zero non è del tutto vero."),
                 new Section("Perché la frenata mostra un intervallo",
                     "L intervallo viene dal cambio di piano, che non ha più una riga "
                     + "propria: è compreso nella frenata allo stesso corpo.\n\n"
@@ -925,7 +925,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("O que este plugin não faz",
                     "Não considera assistências gravitacionais: uma viagem a Jool via Eve é "
                     + "bem mais barata do que o mostrado.\n\n"
-                    + "Não escolhe datas sozinho: as transferências interplanetárias são calculadas pela janela de lançamento mais próxima encontrada pela aba Kerb Window Finder."),
+                    + "Não escolhe datas sozinho: as transferências interplanetárias são calculadas pela janela de lançamento mais próxima encontrada pela aba “Janelas”."),
                 new Section("O que fazem as caixas de seleção",
                     "Subida - a rota começa na superfície. Desmarque se a nave já está em "
                     + "órbita.\n\n"
@@ -974,10 +974,10 @@ namespace KerbNavigator.PathFinder.Ui
                     + "verificados deixam de valer e tudo é recalculado."),
                 new Section("Transferência interplanetária - pela janela de lançamento",
                     "A partida para outro planeta é uma linha só, «Queima de transferência». Sair da esfera de influência e a própria transferência são uma única queima em órbita baixa: o mapa Δv a divide em duas linhas, mas ela é feita de uma vez.\n\n"
-                    + "Os custos de ejeção e captura vêm da janela de lançamento, a mesma que a aba Kerb Window Finder mostra: partida de uma órbita baixa circular de 0° (80 km em Kerbin), mudança de plano dentro da ejeção, captura na órbita baixa do destino. Por isso essa transferência não tem intervalo.\n\n"
+                    + "Os custos de ejeção e captura vêm da janela de lançamento, a mesma que a aba “Janelas” mostra: partida de uma órbita baixa circular de 0° (80 km em Kerbin), mudança de plano dentro da ejeção, captura na órbita baixa do destino. Por isso essa transferência não tem intervalo.\n\n"
                     + "De uma lua a nave chega ao planeta por uma órbita alongada com periapside em baixa altitude. Não é preciso circularizar: a queima no periapside é menor que a da janela pela velocidade que já tem. Numa lua de Kerbin ou de um planeta sem atmosfera não há linha de captura e a queima é menor pelo custo da transferência até a lua; nas demais a captura para a órbita alongada continua como linha e a queima é menor pela parcela «baixa ↔ alongada». Sair da lua e esta queima formam um único impulso para a frente que a atmosfera não substitui, por isso essa captura é paga mesmo com «Aerofrenagem» marcada. Rumo a uma lua é igual: a captura da janela é menor pela mesma parcela, sem queima a partir da órbita baixa.\n\n"
                     + "A janela é a mais próxima. O retorno e as transferências seguintes usam a primeira janela após a chegada. Sob a tabela está escrito qual janela cada transferência usa e quando ela é.\n\n"
-                    + "Enquanto a janela é procurada - uma fração de segundo - ou se não houver nenhuma, as linhas seguem o mapa Δv, com a mudança de plano como intervalo.\n\nDo mesmo modo, pela janela do par, é calculada a transferência direta entre luas do mesmo planeta (Mun → Minmus, Laythe → Tylo).\n\nA partida de uma lua para outro planeta é calculada pelo mesmo plano de partida do Kerb Window Finder: a primeira queima na linha da lua e a segunda, se houver, na queima de transferência. Enquanto o plano é calculado, ou se não houver, valem os valores do mapa descritos acima. O «?» ao lado da aerofrenagem diz onde um zero não é bem verdade."),
+                    + "Enquanto a janela é procurada - uma fração de segundo - ou se não houver nenhuma, as linhas seguem o mapa Δv, com a mudança de plano como intervalo.\n\nDo mesmo modo, pela janela do par, é calculada a transferência direta entre luas do mesmo planeta (Mun → Minmus, Laythe → Tylo).\n\nA partida de uma lua para outro planeta é calculada pelo mesmo plano de partida do “Janelas”: a primeira queima na linha da lua e a segunda, se houver, na queima de transferência. Enquanto o plano é calculado, ou se não houver, valem os valores do mapa descritos acima. O «?» ao lado da aerofrenagem diz onde um zero não é bem verdade."),
                 new Section("Por que a frenagem mostra intervalo",
                     "O intervalo vem da mudança de plano, que já não tem linha própria: "
                     + "está incluída na frenagem no mesmo corpo.\n\n"
@@ -1041,7 +1041,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "直接読み取ります。"),
                 new Section("このプラグインがしないこと",
                     "スイングバイを考慮しません。Eve 経由で Jool へ向かう飛行は表示より大幅に安く済みます。\n\n"
-                    + "日付は自分では選びません。惑星間の移動は、Kerb Window Finder タブが見つけた直近の打ち上げウィンドウで計算します。"),
+                    + "日付は自分では選びません。惑星間の移動は、「打ち上げ窓」タブが見つけた直近の打ち上げウィンドウで計算します。"),
                 new Section("チェックボックスの意味",
                     "上昇 - 経路が地表から始まります。機体がすでに軌道上にある場合は外してください。\n\n"
                     + "着陸 - 経路が低軌道ではなく目的地の地表で終わります。経由地には別のチェックボックスがあります。\n\n"
@@ -1082,10 +1082,10 @@ namespace KerbNavigator.PathFinder.Ui
                     + "すべて再計算されます。"),
                 new Section("惑星間の移動 - 打ち上げウィンドウで計算",
                     "別の惑星への出発は「遷移噴射」の1行です。重力圏からの離脱と遷移そのものは低軌道での1回の噴射で、Δv マップは2行に分けますが、実際は一度に噴きます。\n\n"
-                    + "離脱と捕獲のコストは打ち上げウィンドウ - Kerb Window Finder タブが示すのと同じもの - から取ります。出発は低軌道高度の傾斜 0° の円軌道(Kerbin なら 80 km)、軌道面の変更は離脱噴射に含め、捕獲は目的地の低軌道へ。そのためこの移動には幅がありません。\n\n"
+                    + "離脱と捕獲のコストは打ち上げウィンドウ -「打ち上げ窓」タブが示すのと同じもの - から取ります。出発は低軌道高度の傾斜 0° の円軌道(Kerbin なら 80 km)、軌道面の変更は離脱噴射に含め、捕獲は目的地の低軌道へ。そのためこの移動には幅がありません。\n\n"
                     + "衛星から来る機体は、近点が低軌道の高さにある細長い軌道で惑星に到達します。円軌道化は不要で、近点での噴射はウィンドウの噴射より既に持っている速度の分だけ小さくなります。Kerbin または大気のない惑星の衛星では捕獲の行がなく、噴射は衛星への遷移の分だけ小さくなります。それ以外では細長い軌道への捕獲が1行残り、噴射は「低軌道 ↔ 細長い軌道」の分だけ小さくなります。衛星からの離脱とこの噴射は進行方向への1回の噴射にまとまり、大気では代替できないため、この捕獲は「大気ブレーキ」をオンにしても Δv がかかります。衛星へ向かう場合も同じで、ウィンドウの捕獲は同じ分だけ小さくなり、低軌道からの噴射はありません。\n\n"
                     + "ウィンドウは直近のものです。帰路と以降の移動は到着後最初のウィンドウを使います。表の下に、各移動がどのウィンドウで計算されたか、それがいつかを表示します。\n\n"
-                    + "ウィンドウを探している間(一瞬です)やウィンドウがない場合は Δv マップの値で、傾斜補正は幅として表示します。\n\n同じ惑星の衛星どうしの直接遷移（Mun → Minmus、Laythe → Tylo）も、その組の打ち上げウィンドウで計算します。\n\n衛星から他の惑星への出発は、Kerb Window Finderと同じ出発プランで計算します。1回目の噴射は衛星の行、2回目があれば遷移噴射の行です。プランの計算中や、プランがない場合は、上記のマップの値を使います。大気ブレーキの横の「?」で、0が正確でない所を確認できます。"),
+                    + "ウィンドウを探している間(一瞬です)やウィンドウがない場合は Δv マップの値で、傾斜補正は幅として表示します。\n\n同じ惑星の衛星どうしの直接遷移（Mun → Minmus、Laythe → Tylo）も、その組の打ち上げウィンドウで計算します。\n\n衛星から他の惑星への出発は、「打ち上げ窓」と同じ出発プランで計算します。1回目の噴射は衛星の行、2回目があれば遷移噴射の行です。プランの計算中や、プランがない場合は、上記のマップの値を使います。大気ブレーキの横の「?」で、0が正確でない所を確認できます。"),
                 new Section("減速に幅がある理由",
                     "幅を生むのは軌道傾斜の補正です。独立した行としては表示されなくなり、"
                     + "同じ天体の減速にまとめられました。\n\n"
@@ -1143,7 +1143,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "支持任何行星包: 质量、轨道和地形都直接从你的游戏中读取。"),
                 new Section("本插件不做什么",
                     "不考虑引力弹弓: 经由 Eve 前往 Jool 的实际花费明显低于显示值。\n\n"
-                    + "不自行选择日期：星际转移按 Kerb Window Finder 标签页找到的最近发射窗口计算。"),
+                    + "不自行选择日期：星际转移按“发射窗口”标签页找到的最近发射窗口计算。"),
                 new Section("复选框的作用",
                     "上升 - 路线从地表开始。如果飞船已在轨道上，请取消勾选。\n\n"
                     + "着陆 - 路线终点在目标地表，而非低轨道。中途停留另有自己的复选框，见下。\n\n"
@@ -1180,10 +1180,10 @@ namespace KerbNavigator.PathFinder.Ui
                     + "如果模组改变了星系尺度 (JNSQ、Sigma Dimensions)，验证过的数值不再适用，全部重新计算。"),
                 new Section("星际转移-按发射窗口计算",
                     "前往另一颗行星只占一行：「转移点火」。离开引力范围和转移本身是在低轨道上的一次点火；Δv 图把它拆成两行，实际上一次完成。\n\n"
-                    + "逃逸和捕获的花费取自发射窗口-与 Kerb Window Finder 标签页显示的相同：从低轨道高度的 0° 圆轨道出发（Kerbin 为 80 km），轨道面变更并入逃逸点火，捕获到目标的低轨道。因此这种转移没有区间。\n\n"
+                    + "逃逸和捕获的花费取自发射窗口-与“发射窗口”标签页显示的相同：从低轨道高度的 0° 圆轨道出发（Kerbin 为 80 km），轨道面变更并入逃逸点火，捕获到目标的低轨道。因此这种转移没有区间。\n\n"
                     + "从卫星出发的载具沿大椭圆轨道到达行星，近拱点在低轨道高度。无需圆化：在近拱点的点火比窗口的点火少已有的那部分速度。Kerbin 或无大气行星的卫星没有捕获这一行，点火少的是转移到该卫星的花费；其他卫星保留到大椭圆轨道的捕获这一行，点火少「低轨道 ↔ 大椭圆轨道」这一份。离开卫星和这次点火合成一次朝前的点火，大气无法替代，所以即使勾选「大气制动」，这次捕获也要花费 Δv。前往卫星也一样：窗口的捕获少同样一份，不再从低轨道点火。\n\n"
                     + "窗口取最近的一个。返程和之后的转移使用到达后的第一个窗口。表格下方注明每段转移按哪个窗口计算以及它在何时。\n\n"
-                    + "在寻找窗口期间（不到一秒）或没有窗口时，各行按 Δv 图计算，倾角修正显示为区间。\n\n同一行星的卫星之间的直接转移（Mun → Minmus、Laythe → Tylo）也按这一对天体的发射窗口计算。\n\n从卫星前往其他行星的出发按与Kerb Window Finder相同的出发方案计算：第一次点火列在卫星行，若有第二次则列在转移点火行。方案计算中或没有方案时，使用上述地图数值。大气制动旁的“?”说明0在哪些地方并不完全准确。"),
+                    + "在寻找窗口期间（不到一秒）或没有窗口时，各行按 Δv 图计算，倾角修正显示为区间。\n\n同一行星的卫星之间的直接转移（Mun → Minmus、Laythe → Tylo）也按这一对天体的发射窗口计算。\n\n从卫星前往其他行星的出发按与“发射窗口”相同的出发方案计算：第一次点火列在卫星行，若有第二次则列在转移点火行。方案计算中或没有方案时，使用上述地图数值。大气制动旁的“?”说明0在哪些地方并不完全准确。"),
                 new Section("为何制动显示区间",
                     "区间来自变轨倾角的修正。它不再单独占一行，而是并入了同一天体的制动。\n\n"
                     + "这样更诚实。途中没有修正的倾角不会消失: 它会以多余的速度在抵达时出现，"
