@@ -1727,7 +1727,10 @@ namespace KerbNavigator.PathFinder
         private void AddCheaperNote(WindowLeg leg, string pair, double now, GameCalendar calendar)
         {
             IBodyData target = _graph.Bodies.ById(leg.ToId);
-            bool byAir = _route.Options != null && _route.Options.Aerobraking && target != null && target.CanAerobrake();
+            // Только _baseRoute: подписи пишутся изнутри WithWindows, когда _route ещё не присвоен. С _route 0.8.5
+            // падала, если окно к первому счёту уже было в хранилище, и вкладка рассыпалась (2026-12-18).
+            bool byAir = _baseRoute.Options != null && _baseRoute.Options.Aerobraking && target != null
+                && target.CanAerobrake();
             LaunchWindow cheaper = WindowStore.CheaperPlanets(leg.FromId, leg.ToId, now, calendar.Year, byAir);
             if (cheaper != null)
             {
