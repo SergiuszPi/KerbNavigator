@@ -156,6 +156,38 @@ namespace KerbNavigator.Domain.PathFinder
             }
         }
 
+        /// <summary>
+        /// Номер шага, раньше которого корабль быть уже не может: посадка на тело состоялась,
+        /// значит всё до неё позади.
+        /// <para>
+        /// Дома и в начале маршрута одной отметки мало (2026-12-22): там корабль рождается, и
+        /// отметка остаётся со старта. У станции автора стояло «садился на Кербин», а посадка на
+        /// Кербин - последний шаг обратного пути, и пройденным числилось всё, включая взлёт и
+        /// посадку на Минмусе, где станция не садилась. Такая посадка считается, только когда
+        /// учёт этапов сам довёл корабль до неё (<paramref name="ledgerPassed"/>) и он стоит.
+        /// </para>
+        /// </summary>
+        public static int LandingFloor(IReadOnlyList<Step> steps, Func<string, bool> landedOn,
+            string startBody, string homeBody, int ledgerPassed, bool grounded)
+        {
+            int floor = 0;
+            for (int i = 0; i < steps.Count; i++)
+            {
+                Step step = steps[i];
+                if (step.Kind != ManeuverKind.Descent || !landedOn(step.BodyId))
+                {
+                    continue;
+                }
+
+                bool born = step.BodyId == startBody || step.BodyId == homeBody;
+                if (!born || grounded && ledgerPassed >= i)
+                {
+                    floor = i + 1;
+                }
+            }
+            return floor;
+        }
+
         /// <summary>Слепок маршрута: манёвры и тела по порядку.</summary>
         public static string SignatureOf(IReadOnlyList<Step> steps)
         {
@@ -583,6 +615,14 @@ namespace KerbNavigator.Domain.PathFinder
                 {
                     ledger._done.Add(amount);
                 }
+            }
+
+            // Ни одного числа и начала текущего этапа тоже нет: терять нечего, учёт строится
+            // заново по тому, где корабль. Так чинятся записи, где из-за отметки о старте
+            // пройденным числился весь маршрут (2026-12-22).
+            if (ledger._start < 0.0 && ledger._done.Count > 0 && ledger._done.TrueForAll(v => v < 0.0))
+            {
+                return null;
             }
             return ledger;
         }

@@ -65,6 +65,7 @@ namespace KerbNavigator.PathFinder.Ui
         public GUIStyle WarningLabel { get; private set; }
         public GUIStyle PassedLabel { get; private set; }
         public GUIStyle PassedNote { get; private set; }
+        public GUIStyle WarningNote { get; private set; }
         public GUIStyle WindowNote { get; private set; }
         public GUIStyle MutedLabel { get; private set; }
         public GUIStyle InfoButton { get; private set; }
@@ -151,6 +152,10 @@ namespace KerbNavigator.PathFinder.Ui
             PassedNote = new GUIStyle(Label);
             PassedNote.normal.textColor = Passed;
             PassedNote.fontSize = SmallSize;
+
+            // Приписка в конце строки этапа - без переноса: перенесённая выше строки таблицы.
+            WarningNote = new GUIStyle(PassedNote);
+            WarningNote.normal.textColor = Warning;
 
             // Подпись под таблицей: по какому окну запуска посчитан перелёт.
             // Мельче строк и без жёлтого - это справка, а не предупреждение.

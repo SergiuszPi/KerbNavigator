@@ -94,6 +94,11 @@ namespace KerbNavigator.Checks
 
         private static string Plan(params string[] steps)
         {
+            return StageLedger.SignatureOf(Steps(steps));
+        }
+
+        private static List<Step> Steps(params string[] steps)
+        {
             var list = new List<Step>();
             foreach (string step in steps)
             {
@@ -101,7 +106,7 @@ namespace KerbNavigator.Checks
                 var kind = (ManeuverKind)Enum.Parse(typeof(ManeuverKind), parts[0]);
                 list.Add(new Step(kind, "e", parts[1], 0.0, 0.0, false, false));
             }
-            return StageLedger.SignatureOf(list);
+            return list;
         }
 
         private static readonly string[] MunAndBack =
@@ -256,6 +261,20 @@ namespace KerbNavigator.Checks
             Fact("после загрузки: посадка", f.At(3), 807.4);
             Fact("после загрузки: взлёт с Муны", f.At(4), 600.0);
             Fact("мусор вместо записи - не разбирается", StageLedger.Decode("1;2") == null ? 1.0 : 0.0, 1.0);
+
+            // Станция автора 2026-12-22: отметка «садился на Кербин» осталась со старта.
+            List<Step> trip = Steps("Ascent:kerbin", "Ejection:kerbin", "Capture:minmus", "Descent:minmus",
+                "Ascent:minmus", "Ejection:minmus", "Capture:kerbin", "Descent:kerbin");
+            Func<string, bool> pad = body => body == "kerbin";
+            Fact("отметка со старта на орбите Минмуса не считается",
+                StageLedger.LandingFloor(trip, pad, "kerbin", "kerbin", 2, false), 0.0);
+            Fact("и на столе тоже", StageLedger.LandingFloor(trip, pad, "kerbin", "kerbin", 0, true), 0.0);
+            Fact("вернулся и сел - пройдено всё", StageLedger.LandingFloor(trip, pad, "kerbin", "kerbin", 7, true), 8.0);
+            Fact("на сходе с орбиты - ещё нет", StageLedger.LandingFloor(trip, pad, "kerbin", "kerbin", 7, false), 0.0);
+            Fact("посадка на Минмус считается по отметке",
+                StageLedger.LandingFloor(trip, body => true, "kerbin", "kerbin", 0, false), 4.0);
+            Fact("запись без единого числа строится заново",
+                StageLedger.Decode("2|0:kerbin|2:kerbin|3:mun|1:mun|;-1;18381.5;-1;-1;1;0;kerbin;1;-1,-1") == null ? 1.0 : 0.0, 1.0);
 
             // Маршрут составлен на Муне посреди полёта: начала посадки никто не видел.
             f = new Flight(Plan(MunAndBack));

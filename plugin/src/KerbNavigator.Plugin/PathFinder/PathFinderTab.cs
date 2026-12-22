@@ -1088,6 +1088,14 @@ namespace KerbNavigator.PathFinder
                 return;
             }
 
+            // Стоянка на столе - не посадка: при распаковке корабль на кадр «отрывается» и
+            // касается снова (2026-12-22).
+            if (vessel.situation == Vessel.Situations.PRELAUNCH)
+            {
+                _wasLanded[vessel.id] = true;
+                return;
+            }
+
             bool landed = vessel.LandedOrSplashed;
             bool was;
             bool seen = _wasLanded.TryGetValue(vessel.id, out was);
@@ -1103,9 +1111,7 @@ namespace KerbNavigator.PathFinder
                 // Стартовый стол исключается явно, иначе взлёт с Кербина
                 // засчитался бы посадкой на него и весь маршрут разом стал бы
                 // пройденным.
-                if (landed
-                    && vessel.situation != Vessel.Situations.PRELAUNCH
-                    && !vessel.LandedInKSC)
+                if (landed && !vessel.LandedInKSC)
                 {
                     RecordLanding(vessel);
                 }
@@ -1137,28 +1143,21 @@ namespace KerbNavigator.PathFinder
             return vessel != null ? vessel.FindVesselModuleImplementing<LandingLog>() : null;
         }
 
-        /// <summary>
-        /// Номер шага, раньше которого корабль быть уже не может: посадка на
-        /// это тело состоялась, значит всё до неё позади.
-        /// </summary>
+        /// <summary>Шаги, позади которых состоявшаяся посадка, см. <see cref="StageLedger.LandingFloor"/>.</summary>
         private int LandingFloor()
         {
-            LandingLog log = Log(FlightGlobals.ActiveVessel);
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            LandingLog log = Log(vessel);
             if (log == null)
             {
                 return 0;
             }
 
-            int floor = 0;
-            for (int i = 0; i < _route.Steps.Count; i++)
-            {
-                Step step = _route.Steps[i];
-                if (step.Kind == ManeuverKind.Descent && log.Contains(step.BodyId))
-                {
-                    floor = i + 1;
-                }
-            }
-            return floor;
+            CelestialBody home = FlightGlobals.GetHomeBody();
+            return StageLedger.LandingFloor(_route.Steps, log.Contains, _route.From.BodyId,
+                home != null ? home.bodyName.ToLowerInvariant() : null,
+                log.Ledger != null && log.Ledger.Signature == _routeSignature ? log.Ledger.PassedSteps : 0,
+                vessel.LandedOrSplashed);
         }
 
         /// <summary>
@@ -1823,7 +1822,9 @@ namespace KerbNavigator.PathFinder
             _scrollSteps = GUILayout.BeginScrollView(_scrollSteps, _styles.Panel,
                 GUILayout.Height(_stepsDrawn));
 
-            float valueWidth = ValueColumnWidth();
+            float maneuverWidth, valueWidth, bodyWidth;
+            bool marks;
+            ColumnWidths(out maneuverWidth, out valueWidth, out bodyWidth, out marks);
             bool returnHeaderShown = false;
             bool partialAscent = false;
             for (int i = 0; i < _route.Steps.Count; i++)
@@ -1873,7 +1874,7 @@ namespace KerbNavigator.PathFinder
                 // отведённую ей высоту и начнёт прокручиваться.
                 GUILayout.BeginHorizontal(_picked.Contains(i) ? _styles.StepPicked : _styles.StepRow);
                 // Манёвр первым: читается как «что делаем - сколько стоит».
-                GUILayout.Label(ManeuverLabel(step.Kind), text, GUILayout.Width(235f));
+                GUILayout.Label(ManeuverLabel(step.Kind), text, GUILayout.Width(maneuverWidth));
                 GUILayout.Label(StepValue(i), value, GUILayout.Width(valueWidth));
 
                 // Значок сразу за числом: пояснение относится к диапазону, а
@@ -1881,15 +1882,18 @@ namespace KerbNavigator.PathFinder
                 // иначе на строках без значка столбцы правее разъезжались бы.
                 // По окну запуска поворот плоскости уже в разгоне: коррекция
                 // нулевая, диапазона нет - и пояснять нечего.
-                GUILayout.Label(
-                    merged != null && merged.DvMax > 0.0
-                        ? new GUIContent("?", Strings.T("planeChangeNote"))
-                        : GUIContent.none,
-                    _styles.HintMark, GUILayout.Width(20f));
+                if (marks)
+                {
+                    GUILayout.Label(
+                        merged != null && merged.DvMax > 0.0
+                            ? new GUIContent("?", Strings.T("planeChangeNote"))
+                            : GUIContent.none,
+                        _styles.HintMark, GUILayout.Width(20f));
+                }
 
                 // Ширина у названия тела фиксирована, чтобы столбец факта
                 // начинался на одном месте у всех строк.
-                GUILayout.Label(BodyName(step.BodyId), text, GUILayout.Width(110f));
+                GUILayout.Label(BodyName(step.BodyId), text, GUILayout.Width(bodyWidth));
 
                 if (passed)
                 {
@@ -1900,6 +1904,15 @@ namespace KerbNavigator.PathFinder
                             ? string.Format(Strings.T("actualSpent"), spent.Value)
                             : Strings.T("passed"),
                         _styles.PassedNote);
+                }
+                else if (step.Aerobraked && step.DvBeforeAerobraking >= HardAerobrake)
+                {
+                    // Цена двигателем - в конце строки, а не в столбце чисел: вместе с «0 (аэро)»
+                    // она раздувала столбец, и таблица получала горизонтальную прокрутку
+                    // (автор, 2026-12-22).
+                    GUILayout.Label(
+                        string.Format(Strings.T("aeroEngine"), step.DvBeforeAerobraking),
+                        _styles.WarningNote);
                 }
 
 
@@ -2482,24 +2495,34 @@ namespace KerbNavigator.PathFinder
         }
 
         /// <summary>
-        /// Ширина столбца чисел: 110, а если подпись длиннее - по самой
-        /// длинной. «0 – 1 510 (аэро)» в 110 не влезает и наехала бы на значок
-        /// и тело.
+        /// Ширина столбцов по самой длинной подписи в каждом: постоянные 235 и 110 вместе с
+        /// длинным числом не помещались в окно. «?» занимает место, только если он где-то есть.
         /// </summary>
-        private float ValueColumnWidth()
+        private void ColumnWidths(out float maneuver, out float value, out float body, out bool marks)
         {
-            float width = 110f;
+            maneuver = 0f;
+            value = 70f;
+            body = 0f;
+            marks = false;
             for (int i = 0; i < _route.Steps.Count; i++)
             {
                 if (MergesIntoNext(i)) continue;
-                float needed = _styles.ValueLabel.CalcSize(new GUIContent(StepValue(i))).x + 4f;
-                width = Mathf.Max(width, needed);
+                Step step = _route.Steps[i];
+                Step merged = MergedPlaneChange(i);
+                marks |= merged != null && merged.DvMax > 0.0;
+                maneuver = Mathf.Max(maneuver, TextWidth(_styles.Label, ManeuverLabel(step.Kind)));
+                value = Mathf.Max(value, TextWidth(_styles.ValueLabel, StepValue(i)));
+                body = Mathf.Max(body, TextWidth(_styles.Label, BodyName(step.BodyId)));
             }
-            return width;
+        }
+
+        private static float TextWidth(GUIStyle style, string text)
+        {
+            return style.CalcSize(new GUIContent(text)).x + 6f;
         }
 
         /// <summary>
-        /// Цена торможения двигателем, м/с, с которой рядом с «0 (аэро)» показывается и она.
+        /// Цена торможения двигателем, м/с, с которой в строке «0 (аэро)» показывается и она.
         /// У автора 2026-12-15: Дюна → Кербин 1 100 - аэроторможения хватило, Мохо → Кербин 2 700 - нет.
         /// </summary>
         private const double HardAerobrake = 1500.0;
@@ -2528,13 +2551,7 @@ namespace KerbNavigator.PathFinder
                 // (Дюна → Кербин, v∞ 1 000) хватает, при 5 км/с (Мохо → Кербин, v∞ 3 800) нет, и
                 // орбита остаётся вытянутой, а строка «0 (аэро)» не давала закладывать топливо
                 // на довод двигателем (автор, 2026-12-15). Поэтому при цене торможения двигателем
-                // от HardAerobrake рядом показана и она.
-                if (step.DvBeforeAerobraking >= HardAerobrake)
-                {
-                    return max > 0.0
-                        ? string.Format(Strings.T("aeroHardRange"), min, max, step.DvBeforeAerobraking)
-                        : string.Format(Strings.T("aeroHardZero"), step.DvBeforeAerobraking);
-                }
+                // от HardAerobrake в конце строки показана и она (см. DrawSteps).
                 return max > 0.0
                     ? string.Format(Strings.T("aeroRange"), min, max)
                     : Strings.T("aeroZero");
