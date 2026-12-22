@@ -33,6 +33,9 @@ namespace KerbNavigator.Domain.Spacecrafts
         /// таких аппаратов погашена, а не отказывает после нажатия.
         /// </summary>
         public bool CanFly;
+
+        /// <summary>Есть ли кто на борту - тогда в строке значок кербонавта.</summary>
+        public bool HasCrew;
     }
 
     /// <summary>

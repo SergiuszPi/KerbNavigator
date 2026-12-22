@@ -45,6 +45,7 @@ namespace KerbNavigator.Checks
             CheckFaceFit();
             CheckDebris();
             CheckSaves();
+            CheckCrewNames();
 
             Console.WriteLine(new string('=', 70));
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -565,6 +566,27 @@ namespace KerbNavigator.Checks
         private static string Names(List<SaveRecord> saves)
         {
             return string.Join(",", saves.ConvertAll(s => s.Name).ToArray());
+        }
+
+        /// <summary>Новое имя кербонавта: имя - ключ состава и строка в файле сохранения.</summary>
+        private static void CheckCrewNames()
+        {
+            Console.WriteLine("Имя кербонавта:");
+
+            Func<string, bool> taken = n => n == "Bill Kerman";
+            True("края и двойные пробелы убираются", CrewName.Clean("  Иван   Керман ") == "Иван Керман");
+            True("обычное имя годится", CrewName.Check("Иван Керман", "Bob Kerman", taken) == CrewNameError.None);
+            True("пустое - нет", CrewName.Check(CrewName.Clean("   "), "Bob Kerman", taken) == CrewNameError.Empty);
+            True("то же самое - не переименование",
+                CrewName.Check("Bob Kerman", "Bob Kerman", taken) == CrewNameError.Unchanged);
+            True("занятое - нет", CrewName.Check("Bill Kerman", "Bob Kerman", taken) == CrewNameError.Taken);
+            True("скобки разметки сохранения - нет", CrewName.Check("Bob {", "a", taken) == CrewNameError.BadSymbol);
+            True("знак равенства - нет", CrewName.Check("a=b", "a", taken) == CrewNameError.BadSymbol);
+            True("начало комментария - нет", CrewName.Check("Bob // x", "a", taken) == CrewNameError.BadSymbol);
+            True("48 знаков - можно", CrewName.Check(new string('a', 48), "a", taken) == CrewNameError.None);
+            True("49 - нельзя", CrewName.Check(new string('a', 49), "a", taken) == CrewNameError.TooLong);
+
+            Console.WriteLine();
         }
 
         private static void CheckFavorites()

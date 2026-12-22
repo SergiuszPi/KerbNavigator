@@ -41,7 +41,7 @@ namespace KerbNavigator.Spacecrafts.Bridge
     /// </para>
     /// </summary>
     [KSPScenario(ScenarioCreationOptions.AddToAllGames,
-        new[] { GameScenes.SPACECENTER, GameScenes.FLIGHT, GameScenes.TRACKSTATION })]
+        new[] { GameScenes.SPACECENTER, GameScenes.FLIGHT, GameScenes.TRACKSTATION, GameScenes.EDITOR })]
     public class KerbSpaceCraftsFinderScenario : ScenarioModule
     {
         private const string FavoriteKey = "favorite";
@@ -112,7 +112,8 @@ namespace KerbNavigator.Spacecrafts.Bridge
             // (сцена ещё не догрузилась) иначе стёрлось бы всё избранное разом.
             // А в сохранении, где судов действительно нет, и чистить нечего.
             List<Vessel> vessels = VesselScan.Ready ? FlightGlobals.Vessels : null;
-            if (vessels != null && vessels.Count > 0)
+            // В цехе и ангаре (модуль есть там с 2026-12-22) объектов аппаратов нет - не чистить.
+            if (!HighLogic.LoadedSceneIsEditor && vessels != null && vessels.Count > 0)
             {
                 var alive = new List<string>(vessels.Count);
                 foreach (Vessel v in vessels)

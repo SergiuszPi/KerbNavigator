@@ -32,7 +32,9 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "диалог с числом объектов; это необратимо."),
                 new HelpSection("Справка о теле",
                     "«!» у тела в колонке - высота низкой орбиты, цена взлёта и как садиться. Те же числа - в "
-                    + "вкладке «Атлас». В ангаре вкладка недоступна: аппаратов там нет."),
+                    + "вкладке «Атлас»."),
+                new HelpSection("Экипаж",
+                    "Значок кербонавта в строке (у аппаратов с экипажем) открывает список экипажа. Карандаш - переименовать: Enter или «OK» сохраняет, Escape или «Отмена» - нет. Того, кто записан в принятом контракте, переименовать нельзя. Назад - стрелкой в заголовке или кнопкой внизу. В цехе и ангаре переход, уничтожение, уборка мусора и переименование аппарата погашены."),
             } },
             { Lang.English, new[] {
                 new HelpSection("What this tab does",
@@ -55,8 +57,9 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "dialog with the count; they cannot be undone."),
                 new HelpSection("Body info",
                     "The “!” next to a body opens its card: low orbit altitude, ascent cost and how to land. "
-                    + "The same figures are in Atlas. The tab is unavailable in the editor: there are no "
-                    + "vessels there."),
+                    + "The same figures are in Atlas."),
+                new HelpSection("Crew",
+                    "The kerbal icon in a row (vessels with crew) opens the crew list. The pencil renames: Enter or “OK” saves, Escape or “Cancel” does not. A kerbal named in an active contract can't be renamed. Go back with the arrow in the title bar or the button below. In the editor, going to a vessel, terminating, debris cleanup and renaming a vessel are unavailable."),
             } },
             { Lang.Polish, new[] {
                 new HelpSection("Co robi ta karta",
@@ -79,7 +82,9 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "nie da się cofnąć."),
                 new HelpSection("Informacje o ciele",
                     "„!” przy ciele otwiera kartę: wysokość niskiej orbity, koszt startu i sposób lądowania. Te "
-                    + "same liczby są na karcie „Atlas”. W hangarze karta jest niedostępna: nie ma tam statków."),
+                    + "same liczby są na karcie „Atlas”."),
+                new HelpSection("Załoga",
+                    "Ikona kerbala w wierszu (statki z załogą) otwiera listę załogi. Ołówek zmienia imię: Enter lub „OK” zapisuje, Escape lub „Anuluj” nie. Kerbala wpisanego w aktywny kontrakt nie można przemianować. Powrót: strzałka w nagłówku lub przycisk na dole. W hangarze nie można przejść do statku, zniszczyć go, usuwać śmieci ani zmieniać jego nazwy."),
             } },
             { Lang.German, new[] {
                 new HelpSection("Was dieser Reiter tut",
@@ -103,8 +108,9 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "bleiben. Vor Zerstören und Löschen kommt ein Dialog mit der Anzahl; beides ist endgültig."),
                 new HelpSection("Infos zum Körper",
                     "Das „!“ neben einem Körper öffnet seine Karte: Höhe des niedrigen Orbits, Kosten des "
-                    + "Aufstiegs und wie man landet. Dieselben Zahlen stehen im Reiter „Atlas“. Im Editor ist der "
-                    + "Reiter nicht verfügbar: dort gibt es keine Fahrzeuge."),
+                    + "Aufstiegs und wie man landet. Dieselben Zahlen stehen im Reiter „Atlas“."),
+                new HelpSection("Besatzung",
+                    "Das Kerbal-Symbol in der Zeile (Fahrzeuge mit Besatzung) öffnet die Besatzungsliste. Der Stift benennt um: Enter oder „OK“ speichert, Escape oder „Abbrechen“ nicht. Ein Kerbal aus einem aktiven Auftrag kann nicht umbenannt werden. Zurück mit dem Pfeil in der Titelleiste oder der Schaltfläche unten. Im Editor sind Wechseln, Zerstören, Trümmer entfernen und das Umbenennen von Fahrzeugen nicht möglich."),
             } },
             { Lang.French, new[] {
                 new HelpSection("Ce que fait cet onglet",
@@ -129,8 +135,9 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "irréversible."),
                 new HelpSection("Fiche d'un corps",
                     "Le « ! » à côté d'un corps ouvre sa fiche : altitude d'orbite basse, coût du décollage et "
-                    + "façon d'atterrir. Les mêmes chiffres sont dans «Atlas». Dans l'éditeur, l'onglet n'est "
-                    + "pas disponible : il n'y a pas de véhicules."),
+                    + "façon d'atterrir. Les mêmes chiffres sont dans «Atlas»."),
+                new HelpSection("Équipage",
+                    "L'icône kerbal d'une ligne (véhicules avec équipage) ouvre la liste de l'équipage. Le crayon renomme : Entrée ou « OK » enregistre, Échap ou « Annuler » non. Un kerbal cité dans un contrat actif ne peut pas être renommé. Retour par la flèche du titre ou le bouton du bas. Dans l'éditeur, on ne peut ni rejoindre ni détruire un véhicule, ni nettoyer les débris, ni renommer un véhicule."),
             } },
             { Lang.Spanish, new[] {
                 new HelpSection("Qué hace esta pestaña",
@@ -153,8 +160,9 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "destruir o borrar aparece un diálogo con el número; no se puede deshacer."),
                 new HelpSection("Ficha del cuerpo",
                     "El «!» junto a un cuerpo abre su ficha: altura de la órbita baja, coste del ascenso y cómo "
-                    + "aterrizar. Las mismas cifras están en «Atlas». En el editor la pestaña no está "
-                    + "disponible: allí no hay naves."),
+                    + "aterrizar. Las mismas cifras están en «Atlas»."),
+                new HelpSection("Tripulación",
+                    "El icono de kerbal de una fila (naves con tripulación) abre la lista de la tripulación. El lápiz cambia el nombre: Intro o «OK» guarda, Escape o «Cancelar» no. No se puede renombrar a un kerbal que figura en un contrato activo. Vuelve con la flecha del título o el botón de abajo. En el editor no se puede ir a una nave, destruirla, limpiar escombros ni renombrar una nave."),
             } },
             { Lang.Italian, new[] {
                 new HelpSection("Cosa fa questa scheda",
@@ -178,8 +186,9 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "eliminare appare una finestra con il numero; non si può annullare."),
                 new HelpSection("Scheda del corpo",
                     "Il «!» accanto a un corpo apre la sua scheda: quota dell'orbita bassa, costo del decollo e "
-                    + "come atterrare. Gli stessi numeri sono in «Atlante». Nell'editor la scheda non è "
-                    + "disponibile: lì non ci sono veicoli."),
+                    + "come atterrare. Gli stessi numeri sono in «Atlante»."),
+                new HelpSection("Equipaggio",
+                    "L'icona del kerbal in una riga (veicoli con equipaggio) apre l'elenco dell'equipaggio. La matita rinomina: Invio o «OK» salva, Esc o «Annulla» no. Un kerbal citato in un contratto attivo non si può rinominare. Si torna con la freccia nel titolo o col pulsante in basso. Nell'editor non si può raggiungere o distruggere un veicolo, pulire i detriti o rinominare un veicolo."),
             } },
             { Lang.Portuguese, new[] {
                 new HelpSection("O que esta aba faz",
@@ -202,8 +211,9 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "destruir ou apagar aparece uma janela com o número; não dá para desfazer."),
                 new HelpSection("Ficha do corpo",
                     "O «!» ao lado de um corpo abre a sua ficha: altitude da órbita baixa, custo da subida e como "
-                    + "pousar. Os mesmos números estão no “Atlas”. No editor a aba não está disponível: lá não "
-                    + "há naves."),
+                    + "pousar. Os mesmos números estão no “Atlas”."),
+                new HelpSection("Tripulação",
+                    "O ícone de kerbal numa linha (naves com tripulação) abre a lista da tripulação. O lápis muda o nome: Enter ou “OK” salva, Esc ou “Cancelar” não. Um kerbal citado num contrato ativo não pode ser renomeado. Volte pela seta do título ou pelo botão de baixo. No editor não é possível ir a uma nave, destruí-la, limpar detritos nem renomear uma nave."),
             } },
             { Lang.Japanese, new[] {
                 new HelpSection("このタブでできること",
@@ -225,7 +235,9 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "元に戻せません。"),
                 new HelpSection("天体情報",
                     "天体の横の「!」で、その天体のカードを開きます：低軌道の高度、離陸のコスト、着陸方法。"
-                    + "同じ数値は「アトラス」にもあります。エディターには機体がないため、このタブは使えません。"),
+                    + "同じ数値は「アトラス」にもあります。"),
+                new HelpSection("乗員",
+                    "行のカーバルのアイコン（乗員のいる機体）で乗員一覧を開きます。鉛筆で名前を変更します。Enterか「OK」で保存、Escapeか「キャンセル」で取り消します。受注中の契約に名前があるカーバルは変更できません。タイトルの矢印か下のボタンで戻ります。エディターでは機体への移動、破棄、デブリの片付け、機体の名前変更はできません。"),
             } },
             { Lang.Chinese, new[] {
                 new HelpSection("这个标签页做什么",
@@ -243,7 +255,9 @@ namespace KerbNavigator.Spacecrafts.Ui
                     + "存档和最新的五个。摧毁和删除前会弹出显示数量的对话框，操作无法撤销。"),
                 new HelpSection("天体信息",
                     "天体旁的「!」打开它的信息卡：低轨道高度、起飞代价和着陆方式。同样的数字也在“图集”"
-                    + "中。编辑器里没有载具，因此此标签页不可用。"),
+                    + "中。"),
+                new HelpSection("乘员",
+                    "行中的坎巴拉人图标（有乘员的载具）打开乘员名单。铅笔用于改名：按回车或“OK”保存，按 Esc 或“取消”放弃。出现在进行中合同里的坎巴拉人不能改名。点标题栏的箭头或底部按钮返回。在编辑器中无法前往或摧毁载具、清理碎片，也不能给载具改名。"),
             } },
         };
     }

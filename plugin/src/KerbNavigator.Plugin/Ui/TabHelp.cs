@@ -59,6 +59,16 @@ namespace KerbNavigator.Ui
             get { return _open; }
         }
 
+        /// <summary>«Назад» на языке окна - и у панелей, что открываются как справка.</summary>
+        public static string BackText
+        {
+            get
+            {
+                string back;
+                return Back.TryGetValue(ModLanguage.Current, out back) ? back : Back[Lang.English];
+            }
+        }
+
         /// <summary>Открыть или закрыть со следующего <see cref="Update"/>.</summary>
         public void Request(bool open)
         {
@@ -103,9 +113,7 @@ namespace KerbNavigator.Ui
             GUILayout.EndScrollView();
 
             styles.DrawSeparator();
-            string back;
-            if (GUILayout.Button(Back.TryGetValue(ModLanguage.Current, out back) ? back : Back[Lang.English],
-                    styles.Button))
+            if (GUILayout.Button(BackText, styles.Button))
             {
                 Request(false);
             }

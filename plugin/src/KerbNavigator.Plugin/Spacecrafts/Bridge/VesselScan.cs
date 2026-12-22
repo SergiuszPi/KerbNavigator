@@ -44,6 +44,14 @@ namespace KerbNavigator.Spacecrafts.Bridge
         {
             byId.Clear();
             var result = new List<VesselRecord>();
+            // В цехе и ангаре игра не создаёт объектов аппаратов (сцена без планетария) - список из записей
+            // сохранения (2026-12-22).
+            if (HighLogic.LoadedSceneIsEditor)
+            {
+                SavedVessels(result);
+                return result;
+            }
+
             List<Vessel> vessels = Ready ? FlightGlobals.Vessels : null;
             if (vessels == null)
             {
@@ -73,9 +81,64 @@ namespace KerbNavigator.Spacecrafts.Bridge
                     BodyId = body.bodyName,
                     Loaded = v.loaded,
                     CanFly = CanFly(v),
+                    HasCrew = v.loaded ? v.GetVesselCrew().Count > 0 : HasCrew(v.protoVessel),
                 });
             }
             return result;
+        }
+
+        private static void SavedVessels(List<VesselRecord> result)
+        {
+            List<CelestialBody> bodies = Ready ? FlightGlobals.Bodies : null;
+            foreach (ProtoVessel pv in CrewRename.SavedVessels())
+            {
+                if (pv == null || pv.orbitSnapShot == null || bodies == null)
+                {
+                    continue;
+                }
+                int index = pv.orbitSnapShot.ReferenceBodyIndex;
+                if (index < 0 || index >= bodies.Count)
+                {
+                    continue;
+                }
+
+                DiscoveryLevels level = SavedLevel(pv);
+                CraftKind kind = Kind(pv.vesselType,
+                    (level & DiscoveryLevels.StateVectors) != DiscoveryLevels.None);
+                result.Add(new VesselRecord
+                {
+                    Id = pv.vesselID.ToString(),
+                    Name = pv.GetDisplayName(),
+                    Kind = kind,
+                    BodyId = bodies[index].bodyName,
+                    CanFly = level == DiscoveryLevels.Owned,
+                    HasCrew = HasCrew(pv),
+                });
+            }
+        }
+
+        private static DiscoveryLevels SavedLevel(ProtoVessel pv)
+        {
+            int state;
+            return pv.discoveryInfo != null && int.TryParse(pv.discoveryInfo.GetValue("state"), out state)
+                ? (DiscoveryLevels)state
+                : DiscoveryLevels.Owned;
+        }
+
+        private static bool HasCrew(ProtoVessel pv)
+        {
+            if (pv == null)
+            {
+                return false;
+            }
+            foreach (ProtoPartSnapshot part in pv.protoPartSnapshots)
+            {
+                if (part.protoCrewNames.Count > 0)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>
@@ -85,7 +148,12 @@ namespace KerbNavigator.Spacecrafts.Bridge
         /// </summary>
         public static CraftKind Kind(Vessel v)
         {
-            switch (v.vesselType)
+            return Kind(v.vesselType, v.vesselType == VesselType.SpaceObject && Tracked(v));
+        }
+
+        private static CraftKind Kind(VesselType type, bool tracked)
+        {
+            switch (type)
             {
                 case VesselType.Probe: return CraftKind.Probe;
                 case VesselType.Relay: return CraftKind.Relay;
@@ -97,7 +165,7 @@ namespace KerbNavigator.Spacecrafts.Bridge
                 case VesselType.Lander: return CraftKind.Lander;
                 case VesselType.EVA: return CraftKind.Eva;
                 case VesselType.SpaceObject:
-                    return Tracked(v) ? CraftKind.SpaceObject : CraftKind.Other;
+                    return tracked ? CraftKind.SpaceObject : CraftKind.Other;
                 default:
                     return CraftKind.Other;
             }

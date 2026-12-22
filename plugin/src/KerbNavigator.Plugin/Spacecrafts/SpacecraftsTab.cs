@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using KerbNavigator.Spacecrafts.Bridge;
+using KerbNavigator.Domain.Atlas;
 using KerbNavigator.Domain.Spacecrafts;
 using KerbNavigator.Spacecrafts.Ui;
 using KerbNavigator.Ui;
@@ -19,9 +20,8 @@ namespace KerbNavigator.Spacecrafts
     /// подсказки и справка о теле.
     /// </para>
     /// <para>
-    /// Доступна везде, КРОМЕ Сборочного цеха и ангара: вкладка нужна, чтобы
-    /// переходить между аппаратами, а в редакторе переходить не к чему. Там
-    /// её ярлык бледный.
+    /// Доступна во всех игровых сценах. В цехе и ангаре - с 2026-12-22: переходить там не к чему, и переход погашен,
+    /// но избранное и экипаж нужны и там.
     /// </para>
     /// <para>
     /// ГЛАВНОЕ ПРАВИЛО ОКНА: всё, что влияет на разметку, меняется в
@@ -288,6 +288,10 @@ namespace KerbNavigator.Spacecrafts
 
         private readonly TabHelp _help = new TabHelp(SpacecraftsHelp.Texts);
 
+        /// <summary>Экипаж аппарата - вместо списка, открывается значком кербонавта в строке (2026-12-22).</summary>
+        private readonly CrewPanel _crew = new CrewPanel();
+        private string _pendingCrew;
+
         public override bool HasHelp
         {
             get { return true; }
@@ -295,8 +299,24 @@ namespace KerbNavigator.Spacecrafts
 
         public override bool HelpOpen
         {
-            get { return _help.Open; }
-            set { _help.Request(value); }
+            // Панель экипажа закрывается той же стрелкой в заголовке, что и справка.
+            get { return _help.Open || _crew.Open; }
+            set
+            {
+                if (!value && !_help.Open && _crew.Open)
+                {
+                    _crew.RequestClose();
+                }
+                else
+                {
+                    _help.Request(value);
+                }
+            }
+        }
+
+        public override bool Typing
+        {
+            get { return _crew.Typing && Shown; }
         }
 
         /// <summary>
@@ -328,16 +348,18 @@ namespace KerbNavigator.Spacecrafts
             _pendingInfoDismiss = false;
             _listDirty = true;
             _iconCaptureDone = false;
+            _crew.Close();
             _iconCaptureNext = 0f;
         }
 
         /// <summary>
-        /// Везде, кроме редактора. Карта - не отдельная сцена, а режим полёта,
+        /// Во всех игровых сценах; в цехе и ангаре - с 2026-12-22, переход там погашен. Карта - режим полёта,
         /// поэтому здесь её нет: она входит во <c>FLIGHT</c>.
         /// </summary>
         public override bool AvailableIn(GameScenes scene)
         {
             return scene == GameScenes.SPACECENTER
+                   || scene == GameScenes.EDITOR
                    || scene == GameScenes.FLIGHT
                    || scene == GameScenes.TRACKSTATION;
         }
@@ -413,6 +435,13 @@ namespace KerbNavigator.Spacecrafts
             if (_listDirty || Time.unscaledTime >= _nextRefresh)
             {
                 Rebuild();
+            }
+
+            _crew.Update(_vessels);
+            if (_crew.Open)
+            {
+                _hoverId = null;
+                _tip = null;
             }
 
             UpdateTip();
@@ -576,6 +605,13 @@ namespace KerbNavigator.Spacecrafts
                 OpenRename(id);
             }
 
+            if (_pendingCrew != null)
+            {
+                _crew.Show(_pendingCrew);
+                _pendingCrew = null;
+                OpenInfo(null);
+            }
+
             if (_pendingTarget != null)
             {
                 string id = _pendingTarget;
@@ -728,9 +764,10 @@ namespace KerbNavigator.Spacecrafts
         /// Карандаш - только у своих аппаратов и не у кербалов на EVA: игра
         /// сама не предлагает переименовывать ни астероиды, ни кербалов.
         /// </summary>
-        private static bool Renamable(VesselRecord record)
+        private bool Renamable(VesselRecord record)
         {
-            return record.CanFly && record.Kind != CraftKind.Eva;
+            // Диалогу игры нужен объект аппарата, а в цехе и ангаре их нет.
+            return record.CanFly && record.Kind != CraftKind.Eva && _vessels.ContainsKey(record.Id);
         }
 
         private void Rebuild()
@@ -812,6 +849,13 @@ namespace KerbNavigator.Spacecrafts
             _terminateHint = Strings.T("terminate");
 
             Vessel v;
+            if (_selected != null && HighLogic.LoadedSceneIsEditor)
+            {
+                _goToHint = Strings.T("goToEditor");
+                _terminateHint = Strings.T("terminateEditor");
+                return;
+            }
+
             if (_selected == null || !_vessels.TryGetValue(_selected.Id, out v) || v == null)
             {
                 _goToHint = _terminateHint = Strings.T("selectFirst");
@@ -865,6 +909,13 @@ namespace KerbNavigator.Spacecrafts
         /// </summary>
         private void UpdateDebris()
         {
+            if (HighLogic.LoadedSceneIsEditor)
+            {
+                _debrisCount = 0;
+                _debrisHint = Strings.T("debrisEditor");
+                return;
+            }
+
             DebrisPlan plan = DebrisCleanup.Scan();
             _debrisCount = plan.Destroy.Count;
             if (_debrisCount > 0)
@@ -965,6 +1016,12 @@ namespace KerbNavigator.Spacecrafts
             }
 
             Vessel v;
+            if (HighLogic.LoadedSceneIsEditor)
+            {
+                BuildSavedTip();
+                return;
+            }
+
             if (_hoverId == _tipFailedId || !_vessels.TryGetValue(_hoverId, out v) || v == null)
             {
                 _tip = null;
@@ -1047,6 +1104,25 @@ namespace KerbNavigator.Spacecrafts
             Line("tipMission", tip.MissionTime < 0.0
                 ? Strings.T("notLaunched")
                 : KSPUtil.PrintDateDeltaCompact(tip.MissionTime, true, false, true));
+        }
+
+        /// <summary>Подсказка в цехе и ангаре - из записи сохранения: название, тело и экипаж.</summary>
+        private void BuildSavedTip()
+        {
+            VesselRecord record;
+            if (!_recordById.TryGetValue(_hoverId, out record))
+            {
+                _tip = null;
+                return;
+            }
+
+            _tip = new TipData { VesselId = _hoverId };
+            _tipAt = Time.unscaledTime;
+            _tipLines.Clear();
+            _tipTitle = record.Name;
+            Line("tipBody", BodyName(record.BodyId));
+            int crew = CrewRename.Crew(null, CrewRename.Saved(_hoverId)).Count;
+            Line("tipCrew", crew > 0 ? crew.ToString() : Strings.T("crewNone"));
         }
 
         private void Line(string key, string value)
@@ -1203,6 +1279,16 @@ namespace KerbNavigator.Spacecrafts
                     SetHover(null);
                 }
                 _help.Draw(_styles, Host);
+                return;
+            }
+
+            if (_crew.Open)
+            {
+                if (e.type == EventType.Repaint)
+                {
+                    SetHover(null);
+                }
+                _crew.Draw(_styles);
                 return;
             }
 
@@ -1451,10 +1537,12 @@ namespace KerbNavigator.Spacecrafts
             Rect name = GUILayoutUtility.GetRect(GUIContent.none, _styles.ListLabel,
                 GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
             // Место под прицел и карандаш берётся у всех строк, даже где их нет:
-            // иначе значки стояли бы не в одну колонку. Порядок - цель, правка,
+            // иначе значки стояли бы не в одну колонку. Порядок - цель, экипаж, правка,
             // избранное, скрыть.
             Rect target = GUILayoutUtility.GetRect(TargetIcon.Size, RowHeight - 6f,
                 GUILayout.Width(TargetIcon.Size + 6f), GUILayout.Height(RowHeight - 6f));
+            Rect crew = GUILayoutUtility.GetRect(StarIcon.Size, RowHeight - 6f,
+                GUILayout.Width(StarIcon.Size + 6f), GUILayout.Height(RowHeight - 6f));
             Rect pencil = GUILayoutUtility.GetRect(PencilIcon.Size, RowHeight - 6f,
                 GUILayout.Width(PencilIcon.Size + 6f), GUILayout.Height(RowHeight - 6f));
             Rect star = GUILayoutUtility.GetRect(StarIcon.Size, RowHeight - 6f,
@@ -1472,6 +1560,7 @@ namespace KerbNavigator.Spacecrafts
             bool overEye = eye.Contains(e.mousePosition);
             bool overPencil = renamable && pencil.Contains(e.mousePosition);
             bool overTarget = targetable && target.Contains(e.mousePosition);
+            bool overCrew = record.HasCrew && crew.Contains(e.mousePosition);
 
             if (e.type == EventType.Repaint)
             {
@@ -1495,6 +1584,12 @@ namespace KerbNavigator.Spacecrafts
                 {
                     GUI.DrawTexture(Centered(pencil, PencilIcon.Size),
                         overPencil && GUI.enabled ? PencilIcon.Hover : PencilIcon.Normal);
+                }
+
+                if (record.HasCrew)
+                {
+                    GUI.DrawTexture(Centered(crew, StarIcon.Size),
+                        VisitIcons.Get(Visit.Crew, false, overCrew && GUI.enabled));
                 }
 
                 Texture2D icon = favorite
@@ -1530,6 +1625,10 @@ namespace KerbNavigator.Spacecrafts
                 else if (overPencil)
                 {
                     _pendingRename = record.Id;
+                }
+                else if (overCrew)
+                {
+                    _pendingCrew = record.Id;
                 }
                 else if (overTarget)
                 {
