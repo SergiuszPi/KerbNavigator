@@ -286,10 +286,7 @@ namespace KerbNavigator.Maneuvers
                     + "цена и подойдёт ли точка сама. После "
                     + "схода - до трёх поправок, тоже узлами, пока промах по расчёту больше 50 м и до торможения "
                     + "больше 2,5 минуты. Расчёт места знает вращение тела, но рельеф по пути считает ровным, на "
-                    + "высоте точки: холм перед ней сдвинул бы остановку, поэтому в самом торможении тяга от 60 до 100 % целит остановку в точку, а если аппарат идёт дальше неё, торможение начинается раньше. Остаток добирает подлёт: остановившись рядом, "
-                    + "аппарат летит к точке на высоте около 30 м над рельефом и садится над ней. Подлёт - не дальше "
-                    + "1 км и не дальше, чем хватит половины оставшегося Δv: у Муны 1 км стоит 160 м/с, у Кербина - "
-                    + "почти 1 000 м/с. Под кнопкой - промах по расчёту, а после касания - сколько вышло до точки. Если тяги мало и с этой орбиты аппарат не успеет погасить скорость над грунтом, окно скажет это и назовёт апоцентр, с которого хватит: поднять его в перицентре дёшево, а сход оттуда оставляет высоту на торможение."),
+                    + "высоте точки: холм перед ней сдвинул бы остановку, поэтому в самом торможении тяга от 60 до 100 % целит остановку в точку, а если аппарат идёт дальше неё, торможение начинается раньше. Остаток промаха не добирается: после торможения аппарат садится там, где остановился, и к точке вбок не летит - это тратило бы топливо. Под кнопкой - промах по расчёту, а после касания - сколько вышло до точки. Если тяги мало и с этой орбиты аппарат не успеет погасить скорость над грунтом, окно скажет это и назовёт апоцентр, с которого хватит: поднять его в перицентре дёшево, а сход оттуда оставляет высоту на торможение."),
                 new HelpSection("Посадка в точку на теле с атмосферой",
                     "Ошибка сопротивления на 10 % сдвигает место на 15–30 км, поэтому расчёт сложнее. Сопротивление "
                     + "до входа считается по кубам деталей при носе против скорости, а в воздухе - по замеру. Сход - "
@@ -300,8 +297,8 @@ namespace KerbNavigator.Maneuvers
                     + "точки, это самая дорогая часть посадки. В верхней атмосфере, когда сопротивление замерено, - "
                     + "короткая тяга, обычно несколько м/с: против потока при перелёте, по потоку при недолёте, пока "
                     + "воздух ещё даёт развернуться. Ниже поправки почти не действуют, и при торможении тяга только "
-                    + "наклоняется к точке, до 12°. Остаток - подлёт, если хватает топлива. Парашюты в этом режиме "
-                    + "взводятся только ниже 3 км и отменяют подлёт: под куполом аппарат несёт, и точность - какая вышла "
+                    + "наклоняется к точке, до 12°. Парашюты в этом режиме "
+                    + "взводятся только ниже 3 км: под куполом аппарат несёт, и точность - какая вышла "
                     + "к этой высоте; для точной посадки снимите галочку. Аппарат должен держать нос против потока: "
                     + "если воздух его разворачивает, расчёт неверен. Нагрев расчёт не знает: аппарат, который не "
                     + "выдержит входа, точка не спасёт."),
@@ -714,24 +711,8 @@ namespace KerbNavigator.Maneuvers
                     + "the deorbit come up to three corrections, also as nodes, while the predicted "
                     + "miss is over 50 m and braking is more than 2.5 minutes away. The site calculation knows the "
                     + "body's rotation but takes the terrain along the way as flat, at the point's height: a hill "
-                    + "before it would move the stop, so during braking the thrust, 60 to 100%, aims the stop at the point, and braking starts earlier if the vessel is heading past it. The approach covers the rest: having stopped nearby, the "
-                    + "vessel flies to the point about 30 m above the terrain and lands over it. The approach goes no "
-                    + "farther than 1 km and no farther than half of the remaining Δv allows: 1 km costs 160 m/s at "
-                    + "the Mun and almost 1,000 m/s at Kerbin. Below the button: "
-                    + "the predicted miss, and after touchdown how far from the point it landed. If the thrust is too low to shed the speed above the ground from this orbit, the window says so and names the apoapsis that would be enough: raising it at periapsis is cheap, and a deorbit from there leaves height for braking."),
-                new HelpSection("Landing at a point on a body with an atmosphere",
-                    "A 10% error in drag moves the spot by 15–30 km, so the calculation is more involved. Before entry "
-                    + "drag comes from the parts' drag cubes with the nose against the velocity, and in the air from "
-                    + "measurement. The deorbit has no sideways part: the landing is almost half an orbit away, and a "
-                    + "sideways burn there does next to nothing. Instead the orbit is chosen on which the path passes "
-                    + "closest to the point, sometimes hours away: the executor warps time. The aim is beyond the point: "
-                    + "extra range is easy to kill and harder to add. A minute before entry comes a correction node, "
-                    + "which also removes the sideways miss: if the orbit passes far from the point, this is the most "
-                    + "expensive part of the landing. In the upper atmosphere, once drag is measured, comes a short "
-                    + "burn, usually a few m/s: against the airflow if long, along it if short, while the air still lets "
-                    + "the vessel turn. Lower down corrections do almost nothing, and during braking the thrust only "
-                    + "tilts toward the point, up to 12°. The approach covers the rest if there is fuel. In this mode "
-                    + "parachutes are armed only below 3 km and cancel the approach: under a canopy the vessel drifts, "
+                    + "before it would move the stop, so during braking the thrust, 60 to 100%, aims the stop at the point, and braking starts earlier if the vessel is heading past it. In this mode "
+                    + "parachutes are armed only below 3 km: under a canopy the vessel drifts, "
                     + "and the accuracy is whatever it was at that height; for a precise landing clear the checkbox. The "
                     + "vessel must hold its nose against the airflow: if the air turns it around, the calculation is "
                     + "wrong. The calculation knows nothing of heating: a point will not save a vessel that cannot "
@@ -1145,11 +1126,7 @@ namespace KerbNavigator.Maneuvers
                     + "się sam. Po zejściu - do trzech "
                     + "poprawek, też węzłami, dopóki obliczone chybienie przekracza 50 m, a do hamowania zostało "
                     + "ponad 2,5 minuty. Obliczenie miejsca zna obrót ciała, ale teren po drodze uznaje za płaski, "
-                    + "na wysokości punktu: wzgórze przed nim przesunęłoby zatrzymanie, dlatego przy hamowaniu ciąg od 60 do 100% celuje zatrzymaniem w punkt, a jeśli statek leci dalej niż punkt, hamowanie zaczyna się wcześniej. Resztę robi dolot: "
-                    + "zatrzymawszy się w pobliżu, statek leci do punktu ok. 30 m nad terenem i ląduje "
-                    + "nad nim. Dolot - nie dalej niż 1 km i nie dalej, niż starczy połowy pozostałego Δv: przy Munie "
-                    + "1 km kosztuje 160 m/s, przy Kerbinie prawie 1000 m/s. "
-                    + "Pod przyciskiem - obliczone chybienie, a po przyziemieniu - ile wyszło do punktu. Jeśli ciąg jest za mały, by z tej orbity wytracić prędkość nad gruntem, okno to powie i poda apocentrum, z którego wystarczy: podniesienie go w perycentrum jest tanie, a zejście stamtąd zostawia wysokość na hamowanie."),
+                    + "na wysokości punktu: wzgórze przed nim przesunęłoby zatrzymanie, dlatego przy hamowaniu ciąg od 60 do 100% celuje zatrzymaniem w punkt, a jeśli statek leci dalej niż punkt, hamowanie zaczyna się wcześniej. Reszta chybienia nie jest nadrabiana: po hamowaniu statek ląduje tam, gdzie się zatrzymał, i nie leci w bok do punktu - to zużywałoby paliwo. Pod przyciskiem - obliczone chybienie, a po przyziemieniu - ile wyszło do punktu. Jeśli ciąg jest za mały, by z tej orbity wytracić prędkość nad gruntem, okno to powie i poda apocentrum, z którego wystarczy: podniesienie go w perycentrum jest tanie, a zejście stamtąd zostawia wysokość na hamowanie."),
                 new HelpSection("Lądowanie w punkt na ciele z atmosferą",
                     "Błąd oporu o 10% przesuwa miejsce o 15–30 km, więc obliczenie jest bardziej złożone. Przed wejściem "
                     + "opór liczony jest z kostek oporu części przy dziobie przeciw prędkości, a w powietrzu - z pomiaru. "
@@ -1160,8 +1137,8 @@ namespace KerbNavigator.Maneuvers
                     + "orbita przechodzi daleko od punktu, to najdroższa część lądowania. W górnej atmosferze, gdy opór "
                     + "jest zmierzony, - krótki ciąg, zwykle kilka m/s: przeciw strumieniowi przy przelocie, z nim przy "
                     + "niedolocie, póki powietrze pozwala się obrócić. Niżej poprawki prawie nie działają, a przy hamowaniu "
-                    + "ciąg tylko pochyla się ku punktowi, do 12°. Resztę robi dolot, jeśli starczy paliwa. Spadochrony w "
-                    + "tym trybie są uzbrajane dopiero poniżej 3 km i wyłączają dolot: pod czaszą statek znosi, a dokładność "
+                    + "ciąg tylko pochyla się ku punktowi, do 12°. Spadochrony w "
+                    + "tym trybie są uzbrajane dopiero poniżej 3 km: pod czaszą statek znosi, a dokładność "
                     + "jest taka, jaka wyszła na tej wysokości; do dokładnego lądowania odznacz pole. Statek musi trzymać "
                     + "dziób przeciw strumieniowi: jeśli powietrze go obraca, obliczenie jest błędne. Obliczenie nie zna "
                     + "nagrzewania: statku, który nie przetrwa wejścia, punkt nie uratuje."),
@@ -1603,11 +1580,7 @@ namespace KerbNavigator.Maneuvers
                     + "Abstieg folgen bis zu drei Korrekturen, ebenfalls als "
                     + "Knoten, solange die berechnete Abweichung über 50 m liegt und bis zum Bremsen mehr als 2,5 "
                     + "Minuten bleiben. Die Berechnung kennt die Drehung des Körpers, nimmt das Gelände unterwegs "
-                    + "aber als eben in der Höhe des Punkts an: Ein Hügel davor würde den Halt verschieben, deshalb richtet beim Bremsen der Schub, 60 bis 100 %, den Halt auf den Punkt; würde das Fahrzeug darüber hinausfliegen, beginnt das Bremsen früher. Den Rest "
-                    + "übernimmt der Anflug: Hält das Fahrzeug in der Nähe an, fliegt es etwa 30 m über "
-                    + "dem Gelände zum Punkt und landet darüber. Der Anflug reicht höchstens 1 km und nur so weit wie "
-                    + "die Hälfte des verbleibenden Δv: 1 km kostet an der Mun 160 m/s, an Kerbin fast 1000 m/s. "
-                    + "Unter dem Knopf steht die berechnete Abweichung, nach dem Aufsetzen der Abstand zum Punkt. Reicht der Schub nicht, um von dieser Umlaufbahn aus die Geschwindigkeit über dem Boden abzubauen, sagt das Fenster das und nennt die Apoapsis, von der es reicht: Sie in der Periapsis anzuheben ist billig, und ein Abstieg von dort lässt Höhe zum Bremsen."),
+                    + "aber als eben in der Höhe des Punkts an: Ein Hügel davor würde den Halt verschieben, deshalb richtet beim Bremsen der Schub, 60 bis 100 %, den Halt auf den Punkt; würde das Fahrzeug darüber hinausfliegen, beginnt das Bremsen früher. Die verbleibende Abweichung wird nicht ausgeglichen: Nach dem Bremsen landet das Fahrzeug dort, wo es stehen geblieben ist, und fliegt nicht seitwärts zum Punkt - das würde Treibstoff kosten. Unter dem Knopf steht die berechnete Abweichung, nach dem Aufsetzen der Abstand zum Punkt. Reicht der Schub nicht, um von dieser Umlaufbahn aus die Geschwindigkeit über dem Boden abzubauen, sagt das Fenster das und nennt die Apoapsis, von der es reicht: Sie in der Periapsis anzuheben ist billig, und ein Abstieg von dort lässt Höhe zum Bremsen."),
                 new HelpSection("Landung auf einem Punkt bei Körpern mit Atmosphäre",
                     "Ein Fehler von 10 % beim Luftwiderstand verschiebt den Ort um 15–30 km, deshalb ist die Rechnung "
                     + "aufwendiger. Vor dem Eintritt kommt der Widerstand aus den Drag-Cubes der Teile mit der Nase gegen "
@@ -1620,8 +1593,7 @@ namespace KerbNavigator.Maneuvers
                     + "teuerste Teil der Landung. In der oberen Atmosphäre, sobald der Widerstand gemessen ist, folgt ein "
                     + "kurzer Schub, meist einige m/s: gegen die Strömung bei Überschuss, mit ihr bei Unterschuss, solange "
                     + "die Luft das Drehen noch zulässt. Weiter unten bewirken Korrekturen kaum noch etwas, und beim Bremsen "
-                    + "neigt sich der Schub nur zum Punkt, bis 12°. Den Rest übernimmt der Anflug, wenn der Treibstoff "
-                    + "reicht. Fallschirme werden in diesem Modus erst unter 3 km scharf gemacht und heben den Anflug auf: Am "
+                    + "neigt sich der Schub nur zum Punkt, bis 12°. Fallschirme werden in diesem Modus erst unter 3 km scharf gemacht: Am "
                     + "Schirm treibt das Fahrzeug, und die Genauigkeit ist die, die in dieser Höhe erreicht war; für eine "
                     + "genaue Landung das Häkchen entfernen. Das Fahrzeug muss die Nase gegen die Strömung halten: Dreht die "
                     + "Luft es herum, stimmt die Rechnung nicht. Erwärmung kennt die Rechnung nicht: Ein Fahrzeug, das den "
@@ -2075,10 +2047,7 @@ namespace KerbNavigator.Maneuvers
                     + "la désorbitation viennent jusqu'à trois "
                     + "corrections, aussi en nœuds, tant que l'écart calculé dépasse 50 m et que le freinage est à "
                     + "plus de 2,5 minutes. Le calcul connaît la rotation du corps mais prend le relief en chemin "
-                    + "pour plat, à la hauteur du point : une colline avant lui déplacerait l'arrêt ; pendant le freinage la poussée, de 60 à 100 %, vise donc le point, et le freinage commence plus tôt si le véhicule allait le dépasser. L'approche fait le "
-                    + "reste : arrêté à proximité, le véhicule vole vers le point à environ 30 m au-dessus du "
-                    + "relief et se pose au-dessus. L'approche ne va pas plus loin que 1 km ni que ce que permet la "
-                    + "moitié du Δv restant : 1 km coûte 160 m/s sur la Mun et près de 1 000 m/s sur Kerbin. Sous le "
+                    + "pour plat, à la hauteur du point : une colline avant lui déplacerait l'arrêt ; pendant le freinage la poussée, de 60 à 100 %, vise donc le point, et le freinage commence plus tôt si le véhicule allait le dépasser. Le reste de l'écart n'est pas rattrapé : après le freinage le véhicule se pose là où il s'est arrêté et ne vole pas de côté vers le point - cela coûterait du carburant. Sous le "
                     + "bouton : l'écart calculé, et après le contact, la distance au point. Si la poussée est trop faible pour perdre la vitesse au-dessus du sol depuis cette orbite, la fenêtre le dit et indique l'apoapside qui suffirait : la relever au périapside coûte peu, et une désorbitation depuis là laisse de la hauteur pour freiner."),
                 new HelpSection("Atterrissage sur un point sur un corps avec atmosphère",
                     "Une erreur de 10 % sur la traînée déplace le lieu de 15 à 30 km, le calcul est donc plus élaboré. "
@@ -2092,8 +2061,8 @@ namespace KerbNavigator.Maneuvers
                     + "atmosphère, une fois la traînée mesurée, vient une courte poussée, en général quelques m/s : contre "
                     + "le flux si c'est trop long, avec lui si c'est trop court, tant que l'air laisse encore pivoter. Plus "
                     + "bas, les corrections ne font presque plus rien, et au freinage la poussée s'incline seulement vers le "
-                    + "point, jusqu'à 12°. L'approche fait le reste s'il reste du carburant. Dans ce mode, les parachutes ne "
-                    + "sont armés que sous 3 km et annulent l'approche : sous la voile le véhicule dérive, et la précision "
+                    + "point, jusqu'à 12°. Dans ce mode, les parachutes ne "
+                    + "sont armés que sous 3 km : sous la voile le véhicule dérive, et la précision "
                     + "est celle atteinte à cette hauteur ; pour un atterrissage précis, décochez la case. Le véhicule doit "
                     + "garder le nez contre le flux : si l'air le retourne, le calcul est faux. Le calcul ignore "
                     + "l'échauffement : un véhicule qui ne survit pas à l'entrée, le point ne le sauvera pas."),
@@ -2535,9 +2504,7 @@ namespace KerbNavigator.Maneuvers
                     + "salida vienen hasta tres correcciones, también como nodos, mientras el error calculado supere "
                     + "50 m y falten más de 2,5 minutos para frenar. El cálculo conoce la rotación del cuerpo, pero "
                     + "toma el relieve del camino como llano, a la altura del punto: una colina antes de él desplazaría "
-                    + "la parada; por eso, al frenar, el empuje, del 60 al 100 %, apunta la parada al punto, y el frenado empieza antes si la nave iba a pasarlo. El acercamiento hace el resto: detenida cerca, la nave vuela al punto "
-                    + "unos 30 m sobre el relieve y aterriza encima. El acercamiento no pasa de 1 km ni de lo que permita "
-                    + "la mitad del Δv restante: 1 km cuesta 160 m/s en la Mun y casi 1000 m/s en Kerbin. Bajo el botón: "
+                    + "la parada; por eso, al frenar, el empuje, del 60 al 100 %, apunta la parada al punto, y el frenado empieza antes si la nave iba a pasarlo. El resto del error no se corrige: tras el frenado la nave aterriza donde se ha detenido y no vuela de lado hasta el punto - eso gastaría combustible. Bajo el botón: "
                     + "el error calculado y, tras el contacto, a qué distancia del punto quedó. Si el empuje no basta para perder la velocidad sobre el suelo desde esta órbita, la ventana lo dice e indica el apoapsis que bastaría: subirlo en el periapsis es barato, y la salida de órbita desde allí deja altura para frenar."),
                 new HelpSection("Aterrizaje en un punto en un cuerpo con atmósfera",
                     "Un error del 10 % en la resistencia mueve el lugar 15–30 km, así que el cálculo es más elaborado. "
@@ -2550,9 +2517,7 @@ namespace KerbNavigator.Maneuvers
                     + "lateral: si la órbita pasa lejos del punto, es la parte más cara del aterrizaje. En la atmósfera alta, "
                     + "con la resistencia ya medida, hay un empuje corto, normalmente unos pocos m/s: contra el flujo si se "
                     + "pasa, a favor si se queda corto, mientras el aire aún deje girar. Más abajo las correcciones casi no "
-                    + "actúan, y al frenar el empuje solo se inclina hacia el punto, hasta 12°. El acercamiento hace el resto "
-                    + "si hay combustible. En este modo los paracaídas se arman solo por debajo de 3 km y cancelan el "
-                    + "acercamiento: bajo el paracaídas la nave deriva, y la precisión es la que hubiera a esa altura; para un "
+                    + "actúan, y al frenar el empuje solo se inclina hacia el punto, hasta 12°. En este modo los paracaídas se arman solo por debajo de 3 km: bajo el paracaídas la nave deriva, y la precisión es la que hubiera a esa altura; para un "
                     + "aterrizaje preciso desmarque la casilla. La nave debe mantener la nariz contra el flujo: si el aire la "
                     + "gira, el cálculo es erróneo. El cálculo no conoce el calentamiento: a una nave que no sobreviva a la "
                     + "entrada no la salvará el punto."),
@@ -2988,11 +2953,7 @@ namespace KerbNavigator.Maneuvers
                     + "l'uscita seguono fino a tre correzioni, sempre come nodi, finché l'errore "
                     + "calcolato supera 50 m e alla frenata mancano più di 2,5 minuti. Il calcolo conosce la "
                     + "rotazione del corpo ma prende il terreno lungo la strada come piatto, alla quota del punto: "
-                    + "una collina prima di esso sposterebbe l'arresto, perciò in frenata la spinta, dal 60 al 100%, mira l'arresto sul punto, e la frenata inizia prima se il veicolo lo sta superando. Il resto lo fa l'avvicinamento: fermatosi nei pressi, "
-                    + "il veicolo vola verso il punto a circa 30 m sopra il terreno e atterra sopra di esso. "
-                    + "L'avvicinamento non va oltre 1 km né oltre quanto consente metà del Δv rimasto: 1 km costa 160 m/s "
-                    + "sulla Mun e quasi 1000 m/s su Kerbin. "
-                    + "Sotto il pulsante: l'errore calcolato e, dopo il contatto, la distanza dal punto. Se la spinta non basta a perdere la velocità sopra il suolo da questa orbita, la finestra lo dice e indica l'apoassi che basterebbe: alzarla al periassi costa poco, e l'uscita dall'orbita da lì lascia quota per frenare."),
+                    + "una collina prima di esso sposterebbe l'arresto, perciò in frenata la spinta, dal 60 al 100%, mira l'arresto sul punto, e la frenata inizia prima se il veicolo lo sta superando. L'errore rimasto non viene recuperato: dopo la frenata il veicolo atterra dove si è fermato e non vola di lato fino al punto - consumerebbe carburante. Sotto il pulsante: l'errore calcolato e, dopo il contatto, la distanza dal punto. Se la spinta non basta a perdere la velocità sopra il suolo da questa orbita, la finestra lo dice e indica l'apoassi che basterebbe: alzarla al periassi costa poco, e l'uscita dall'orbita da lì lascia quota per frenare."),
                 new HelpSection("Atterraggio in un punto su un corpo con atmosfera",
                     "Un errore del 10 % sulla resistenza sposta il luogo di 15–30 km, perciò il calcolo è più elaborato. "
                     + "Prima dell'ingresso la resistenza viene dai cubi di resistenza delle parti con il muso contro la "
@@ -3004,9 +2965,7 @@ namespace KerbNavigator.Maneuvers
                     + "lontano dal punto, è la parte più costosa dell'atterraggio. Nell'alta atmosfera, con la resistenza "
                     + "misurata, c'è una breve spinta, di solito pochi m/s: contro il flusso se si va lunghi, con il flusso "
                     + "se si va corti, finché l'aria lascia ancora girare. Più in basso le correzioni non fanno quasi nulla, "
-                    + "e in frenata la spinta si inclina solo verso il punto, fino a 12°. Il resto lo fa l'avvicinamento se "
-                    + "c'è carburante. In questa modalità i paracadute si armano solo sotto 3 km e annullano l'avvicinamento: "
-                    + "sotto la vela il veicolo deriva, e la precisione è quella raggiunta a quella quota; per un atterraggio "
+                    + "e in frenata la spinta si inclina solo verso il punto, fino a 12°. In questa modalità i paracadute si armano solo sotto 3 km: sotto la vela il veicolo deriva, e la precisione è quella raggiunta a quella quota; per un atterraggio "
                     + "preciso togli la spunta. Il veicolo deve tenere il muso contro il flusso: se l'aria lo gira, il calcolo "
                     + "è sbagliato. Il calcolo non conosce il riscaldamento: un veicolo che non sopravvive all'ingresso non lo "
                     + "salva il punto."),
@@ -3421,11 +3380,7 @@ namespace KerbNavigator.Maneuvers
                     + "até três correções, "
                     + "também como nós, enquanto o erro calculado passar de 50 m e faltarem mais de 2,5 minutos "
                     + "para a frenagem. O cálculo conhece a rotação do corpo, mas toma o relevo no caminho como "
-                    + "plano, na altura do ponto: um morro antes dele deslocaria a parada; por isso, na frenagem, o empuxo, de 60 a 100%, mira a parada no ponto, e a frenagem começa antes se a nave for passar dele. A aproximação faz o resto: "
-                    + "parada por perto, a nave voa até o ponto a uns 30 m acima do relevo e pousa sobre ele. "
-                    + "A aproximação não passa de 1 km nem do que a metade do Δv restante permite: 1 km custa 160 m/s na "
-                    + "Mun e quase 1000 m/s em Kerbin. "
-                    + "Abaixo do botão: o erro calculado e, depois do toque, a que distância do ponto ficou. Se o empuxo não basta para perder a velocidade acima do solo a partir desta órbita, a janela diz isso e indica o apoastro que bastaria: elevá-lo no periastro é barato, e a saída de órbita de lá deixa altura para frear."),
+                    + "plano, na altura do ponto: um morro antes dele deslocaria a parada; por isso, na frenagem, o empuxo, de 60 a 100%, mira a parada no ponto, e a frenagem começa antes se a nave for passar dele. O erro que sobra não é corrigido: depois da frenagem a nave pousa onde parou e não voa de lado até o ponto - isso gastaria combustível. Abaixo do botão: o erro calculado e, depois do toque, a que distância do ponto ficou. Se o empuxo não basta para perder a velocidade acima do solo a partir desta órbita, a janela diz isso e indica o apoastro que bastaria: elevá-lo no periastro é barato, e a saída de órbita de lá deixa altura para frear."),
                 new HelpSection("Pouso em um ponto em um corpo com atmosfera",
                     "Um erro de 10 % no arrasto desloca o local em 15–30 km, por isso o cálculo é mais elaborado. Antes da "
                     + "entrada o arrasto vem dos cubos de arrasto das peças com o nariz contra a velocidade e, no ar, da "
@@ -3436,8 +3391,7 @@ namespace KerbNavigator.Maneuvers
                     + "nó, que também tira o erro lateral: se a órbita passa longe do ponto, é a parte mais cara do pouso. Na "
                     + "alta atmosfera, com o arrasto medido, há um empuxo curto, em geral poucos m/s: contra o fluxo se "
                     + "passar, a favor se ficar curto, enquanto o ar ainda deixar girar. Mais abaixo as correções quase não "
-                    + "agem, e na frenagem o empuxo só se inclina para o ponto, até 12°. A aproximação faz o resto se houver "
-                    + "combustível. Neste modo os paraquedas são armados só abaixo de 3 km e cancelam a aproximação: sob o "
+                    + "agem, e na frenagem o empuxo só se inclina para o ponto, até 12°. Neste modo os paraquedas são armados só abaixo de 3 km: sob o "
                     + "velame a nave deriva, e a precisão é a que havia nessa altura; para um pouso preciso desmarque a caixa. "
                     + "A nave deve manter o nariz contra o fluxo: se o ar a virar, o cálculo está errado. O cálculo não conhece "
                     + "o aquecimento: o ponto não salva uma nave que não sobrevive à entrada."),
@@ -3809,9 +3763,7 @@ namespace KerbNavigator.Maneuvers
                     + "れば着陸は始まらず、ボタンの下に費用と、地点が自然に来るかどうかが表示されます。離脱後は、"
                     + "計算上の誤差が50 mを超え、減速まで2.5分以上ある間、最大3回までノードで修正します。地点の計算は"
                     + "天体の自転を考慮しますが、途中の地形は地点の高さで平らとみなします：手前の丘で停止位置がずれ"
-                    + "ます。残りは接近で詰めます：近くで止まれば、地形の約30 m上を地点まで飛び、その上に着陸"
-                    + "します。接近は1 kmまでで、残りΔvの半分で足りる範囲に限ります：1 kmあたりMunでは160 m/s、"
-                    + "Kerbinでは約1000 m/sかかります。ボタンの下に計算上の誤差、接地後は地点までの距離が表示されます。推力が弱くこの軌道から地面の上で速度を殺しきれない場合は、ウィンドウがそう表示し、足りる遠点高度を示します。近点で遠点を上げるのは安く、そこからの離脱なら減速に使える高度が残ります。"),
+                    + "ます。残った誤差は詰めません。減速のあと機体は止まった場所に着陸し、地点まで横に飛びません（燃料がかかるためです）。ボタンの下に計算上の誤差、接地後は地点までの距離が表示されます。推力が弱くこの軌道から地面の上で速度を殺しきれない場合は、ウィンドウがそう表示し、足りる遠点高度を示します。近点で遠点を上げるのは安く、そこからの離脱なら減速に使える高度が残ります。"),
                 new HelpSection("大気のある天体の指定地点への着陸",
                     "抵抗の誤差が10%あると着陸地点は15〜30 kmずれるので、計算はより複雑です。突入前の抵抗は機首を速度と"
                     + "逆に向けた状態の部品のドラッグキューブから、大気中では測定値から求めます。離脱に横方向成分はありません："
@@ -3820,8 +3772,7 @@ namespace KerbNavigator.Maneuvers
                     + "余分な飛距離は減らしやすく、足すのは困難だからです。突入の1分前にノードで修正し、横方向の誤差もここで"
                     + "消します：軌道が地点から遠ければ、ここが着陸で最も高くつく部分です。上層大気で抵抗を測定できたら短く噴射"
                     + "します（ふつう数m/s）：行き過ぎなら気流に逆らって、届かなければ気流の方向へ、ただし空気がまだ機体の回転を"
-                    + "許す間だけです。それより下では修正はほとんど効かず、減速中は推力を地点へ最大12°傾けるだけです。残りは燃料"
-                    + "があれば接近で詰めます。このモードではパラシュートは3 km以下でだけ準備し、接近は行いません：傘の下では機体"
+                    + "許す間だけです。それより下では修正はほとんど効かず、減速中は推力を地点へ最大12°傾けるだけです。このモードではパラシュートは3 km以下でだけ準備します：傘の下では機体"
                     + "が流され、精度はその高度に来たときのままです。正確に着陸するならチェックを外してください。機体は機首を気流"
                     + "と逆に保つ必要があります：空気で向きが変わると計算は外れます。計算は加熱を考慮しません：突入に耐えられない"
                     + "機体は地点指定でも救えません。"),
@@ -4122,9 +4073,7 @@ namespace KerbNavigator.Maneuvers
                     + "那里几乎总是转动轨道面。按钮下方显示阶段及其花费。若燃料不够转动和着陆，着陆不会开始，按钮下方"
                     + "显示花费以及该点是否会自行到来。离轨后，只要"
                     + "计算的偏差超过 50 m 且距减速还有 2.5 分钟以上，就最多再用节点修正三次。地点计算考虑天体自转，"
-                    + "但把途中的地形视为该点高度的平地：前方的山丘会改变停止位置，因此减速时推力在 60% 到 100% 之间调整，使停止点对准目标；若载具将越过该点，减速会提前开始。剩下的由接近完成：若停在附近，"
-                    + "载具会在地形上方约 30 m 飞到该点并在其上方着陆。接近距离不超过 1 km，也不超过剩余 Δv 的一半"
-                    + "所能及：1 km 在 Mun 需 160 m/s，在 Kerbin 需近 1000 m/s。按钮下方显示计算的偏差，接地后显示离"
+                    + "但把途中的地形视为该点高度的平地：前方的山丘会改变停止位置，因此减速时推力在 60% 到 100% 之间调整，使停止点对准目标；若载具将越过该点，减速会提前开始。剩余的偏差不再修正：减速结束后载具在停下处着陆，不会横向飞向该点（那样会浪费燃料）。按钮下方显示计算的偏差，接地后显示离"
                     + "该点的距离。若推力太小，从当前轨道无法在地面之上把速度减掉，窗口会说明并给出足够的远拱点高度：在近拱点抬高远拱点很便宜，从那里离轨可留出减速所需的高度。"),
                 new HelpSection("有大气天体上的定点着陆",
                     "阻力误差 10% 会使着陆点移动 15–30 km，因此计算更复杂。进入大气前，阻力按机头逆着速度时各部件的阻力立方体"
@@ -4132,7 +4081,7 @@ namespace KerbNavigator.Maneuvers
                     + "最接近该点的那一圈，有时要等几小时：时间由执行器加速。瞄准该点之后：多余的航程容易消去，增加则较难。进入"
                     + "大气前一分钟用节点修正，同时消除侧向偏差：若轨道离该点很远，这是着陆中最贵的部分。在高层大气测得阻力后进行"
                     + "短促点火，通常几 m/s：过远时逆气流，过近时顺气流，只在空气还允许转身时。再往下修正几乎不起作用，减速时推力"
-                    + "只向该点倾斜，最多 12°。剩下的在燃料够时由接近完成。此模式下降落伞只在 3 km 以下预备，并取消接近：伞下载具"
+                    + "只向该点倾斜，最多 12°。此模式下降落伞只在 3 km 以下预备：伞下载具"
                     + "会漂移，精度就是到达该高度时的精度；要精确着陆请取消勾选。载具必须保持机头逆着气流：若被空气转向，计算就不"
                     + "准。计算不考虑加热：载具若经不起进入大气，定点也救不了它。"),
                 new HelpSection("着陆：大气、着陆腿、降落伞",

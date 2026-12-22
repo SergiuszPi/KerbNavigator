@@ -148,21 +148,6 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Наклон тяги от вертикали при спуске - не больше, °.</summary>
         public const double MaxTilt = 25.0;
 
-        /// <summary>Подлёт к точке посадки: пока цель дальше <see cref="Near"/>, высота над рельефом держится около стольких метров.</summary>
-        public const double HoverHeight = 30.0;
-
-        /// <summary>Подлёт: ближе стольких метров к цели по горизонтали - садиться.</summary>
-        public const double Near = 5.0;
-
-        /// <summary>Подлёт к цели - не быстрее, м/с.</summary>
-        public const double MaxTranslate = 10.0;
-
-        /// <summary>Подлёт - не дальше, м; дальше - садиться, где остановился.</summary>
-        public const double MaxReach = 1000.0;
-
-        /// <summary>Подлёт: подниматься к высоте подлёта - не быстрее, м/с.</summary>
-        private const double HoverClimb = 2.0;
-
         /// <summary>Ось наклонена сильнее - тяга не растёт: косинус не меньше этого.</summary>
         private const double MinCos = 0.3;
 
@@ -638,7 +623,7 @@ namespace KerbNavigator.Domain.Maneuvers
         /// придётся на цель. Раньше тяга шла только по запасу над рельефом (<see cref="BrakeThrottle"/>).
         /// Расчёт схода считает, что <see cref="Share"/> тяги идёт с первой секунды, а по запасу она
         /// набиралась постепенно: аппарат проседал на 250 м ниже расчёта и на пологом пути улетал на
-        /// километры дальше. На Муне вышло 4,7 км мимо - дальше подлёта, и сел на крутом склоне.
+        /// километры дальше. На Муне вышло 4,7 км мимо, и сел на крутом склоне.
         /// Промах же самого схода во время торможения не исправлял никто.
         /// <para>
         /// До торможения: пора, когда подошёл запас, как раньше, или когда с <see cref="Share"/> тяги
@@ -718,32 +703,18 @@ namespace KerbNavigator.Domain.Maneuvers
         public static double Final(double height, double vertical, Vec3 horizontal, Vec3 up, Vec3 nose,
             double gravity, double dragUp, double maxAccel, double touchdown, out Vec3 direction)
         {
-            return Hover(vertical, horizontal, up, nose, gravity, dragUp, maxAccel,
-                -DescentSpeed(height, touchdown, maxAccel, gravity), new Vec3(), out direction);
-        }
-
-        /// <summary>
-        /// Тяга на малой скорости - как у <see cref="Final"/>, но к любой
-        /// вертикальной скорости <paramref name="wantVertical"/> (вверх - плюс) и
-        /// горизонтальной <paramref name="drift"/> - подлёт к точке посадки
-        /// (2026-10-31, <see cref="Approach"/>); у <see cref="Final"/> они -
-        /// скорость спуска и ноль.
-        /// </summary>
-        public static double Hover(double vertical, Vec3 horizontal, Vec3 up, Vec3 nose, double gravity,
-            double dragUp, double maxAccel, double wantVertical, Vec3 drift, out Vec3 direction)
-        {
             direction = up;
             if (maxAccel <= 0.0)
             {
                 return 0.0;
             }
-            double lift = gravity - dragUp + VerticalGain * (wantVertical - vertical);
+            double lift = gravity - dragUp + VerticalGain * (-DescentSpeed(height, touchdown, maxAccel, gravity) - vertical);
             if (lift <= 0.0)
             {
                 return 0.0;
             }
 
-            Vec3 side = (horizontal - drift) * -HorizontalGain;
+            Vec3 side = horizontal * -HorizontalGain;
             double room = Math.Tan(MaxTilt * Math.PI / 180.0) * lift;
             double length = side.Length;
             if (length > room)
@@ -754,39 +725,6 @@ namespace KerbNavigator.Domain.Maneuvers
             direction = thrust / thrust.Length;
             double cos = Math.Max(MinCos, Vec3.Dot(nose, up));
             return Math.Min(1.0, lift / (maxAccel * cos));
-        }
-
-        /// <summary>
-        /// Подлёт к точке посадки на плавном спуске (2026-10-31): горизонтальная
-        /// скорость - к цели, не быстрее <see cref="MaxTranslate"/> и так, чтобы
-        /// успеть её погасить к самой цели (√(a·d), a - четверть того, что даёт
-        /// наклон <see cref="MaxTilt"/> при тяжести); пока цель дальше
-        /// <see cref="Near"/> - высота держится около <see cref="HoverHeight"/>
-        /// над рельефом, ближе - обычный спуск <see cref="DescentSpeed"/>.
-        /// </summary>
-        /// <param name="offset">От аппарата до цели по горизонтали, м.</param>
-        public static void Approach(Vec3 offset, double height, double touchdown, double maxAccel, double gravity,
-            out Vec3 drift, out double wantVertical)
-        {
-            double distance = offset.Length;
-            double descend = DescentSpeed(height, touchdown, maxAccel, gravity);
-            double accel = 0.25 * gravity * Math.Tan(MaxTilt * Math.PI / 180.0);
-            double speed = Math.Min(MaxTranslate, Math.Sqrt(Math.Max(0.0, accel * distance)));
-            drift = distance > 1e-6 ? offset * (speed / distance) : new Vec3();
-            wantVertical = distance > Near
-                ? Math.Max(-descend, Math.Min(HoverClimb, DescentRate * (HoverHeight - height)))
-                : -descend;
-        }
-
-        /// <summary>
-        /// Докуда хватит подлёта, м (2026-11-03): на высоте тяга держит тяжесть, и лететь
-        /// d метров со скоростью <see cref="MaxTranslate"/> стоит g·d/v м/с. 1 км у Муны -
-        /// 163 м/с, у Кербина - почти 1 000. Поэтому дальность - по запасу
-        /// <paramref name="spare"/>, м/с, но не больше <see cref="MaxReach"/>.
-        /// </summary>
-        public static double ApproachReach(double spare, double gravity)
-        {
-            return gravity > 0.0 ? Math.Min(MaxReach, MaxTranslate * Math.Max(0.0, spare) / gravity) : MaxReach;
         }
 
         /// <summary>

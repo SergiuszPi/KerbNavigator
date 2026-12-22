@@ -481,10 +481,8 @@ namespace KerbNavigator.Maneuvers
                             : T("lndWatch");
                         break;
                     default:
-                        line = _pilot.Approaching
-                            ? string.Format(T("lndPointApproach"), Height(_pilot.PointDistance), Height(_pilot.Height))
-                            : string.Format(T("lndFinal"), Height(_pilot.Height), Speed(-_pilot.Vertical),
-                                Speed(_pilot.Horizontal));
+                        line = string.Format(T("lndFinal"), Height(_pilot.Height), Speed(-_pilot.Vertical),
+                            Speed(_pilot.Horizontal));
                         break;
                 }
                 if (_pilot.SlopeSeen && (_pilot.Current == LandingPilot.Phase.Coast || _pilot.Current == LandingPilot.Phase.Brake))

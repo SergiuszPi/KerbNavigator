@@ -2409,7 +2409,6 @@ namespace KerbNavigator.Checks
                 left), after < 50.0 && fix.Length < 5.0);
 
             // Подлёт: остановились в 50 м над грунтом, в 300 м от цели, вбок 2 м/с от неё.
-            CheckApproach();
             CheckPointLandingAir();
 
             CheckLandingPlane();
@@ -2959,11 +2958,6 @@ namespace KerbNavigator.Checks
             Near("у самого запаса - расчётная", Descent.PointThrottle(Descent.Reserve + 10.0, 75.0), Descent.Share, 1e-12);
             Near("ниже запаса на 25 м - полная", Descent.PointThrottle(Descent.Reserve - 25.0, 75.0), 1.0, 1e-12);
 
-            // Подлёт - докуда хватит топлива.
-            Near("подлёт у Муны: 200 м/с хватает на весь 1 км", Descent.ApproachReach(200.0, 1.63), Descent.MaxReach, 1e-9);
-            Near("подлёт у Кербина: 200 м/с - только 204 м", Descent.ApproachReach(200.0, 9.81), 203.9, 0.1);
-            Near("топлива нет - подлёта нет", Descent.ApproachReach(-5.0, 9.81), 0.0, 1e-12);
-
             // Скорость прошла через ноль в первой половине шага: раньше она металась около нуля
             // до предела времени, и запас скакал на километры.
             bool always = true;
@@ -3457,7 +3451,6 @@ namespace KerbNavigator.Checks
             var stopPoint = new Vec3();
             var trim = new AirTrim();
             int phase = 0;
-            bool approach = false;
             double endOfBrake = double.NaN;
             double trimUsed = 0.0;
             const double dt = 0.05;
@@ -3535,8 +3528,6 @@ namespace KerbNavigator.Checks
                 {
                     phase = 3;
                     endOfBrake = body.Radius * Math.Acos(Math.Min(1.0, Vec3.Dot(up, targetNow)));
-                    double spare = 0.5 * AirIsp * Burn.G0 * Math.Log(mass / (0.4 * AirMass));
-                    approach = endOfBrake <= Descent.ApproachReach(spare, gravity);
                 }
                 else if (phase == 2)
                 {
@@ -3550,18 +3541,7 @@ namespace KerbNavigator.Checks
                 {
                     double dragUp = truth * model * density * speed * -vz;
                     Vec3 direction;
-                    if (approach)
-                    {
-                        Vec3 drift;
-                        double wantVertical;
-                        Descent.Approach((targetNow - up * Vec3.Dot(targetNow, up)) * body.Radius, altitude - AirSite, touchdown, accel,
-                            gravity, out drift, out wantVertical);
-                        want = Descent.Hover(vz, flat, up, nose, gravity, dragUp, accel, wantVertical, drift, out direction);
-                    }
-                    else
-                    {
-                        want = Descent.Final(altitude - AirSite, vz, flat, up, nose, gravity, dragUp, accel, touchdown, out direction);
-                    }
+                    want = Descent.Final(altitude - AirSite, vz, flat, up, nose, gravity, dragUp, accel, touchdown, out direction);
                     desired = direction;
                 }
 
@@ -3583,51 +3563,9 @@ namespace KerbNavigator.Checks
             True(string.Format("{0}: касание {1:0.0} м/с, вбок {2:0.0}", title, down2, sideEnd), down2 < 2.0 && sideEnd < 1.0);
             True(string.Format("{0}: подрезание {1:0.0} м/с - меньше 50", title, trimUsed), trimUsed < 50.0);
             True(string.Format("{0}: к концу торможения {1:0} м от цели - ближе 1 км", title, endOfBrake), endOfBrake < 1000.0);
-            True(string.Format("{0}: сел в {1:0.0} м от цели - ближе 5", title, miss), miss < 5.0);
-        }
-
-        /// <summary>
-        /// Подлёт к точке на плавном спуске: 50 м над ровным грунтом, цель в
-        /// 300 м, скорость 2 м/с от цели и 5 м/с вниз; тяга 6 м/с², тяжесть
-        /// Муны 1,63. Ось поворачивается не быстрее 20°/с, тяга растёт за 2 с.
-        /// </summary>
-        private static void CheckApproach()
-        {
-            var up = new Vec3(0.0, 0.0, 1.0);
-            var position = new Vec3(0.0, 0.0, 50.0);
-            var aim = new Vec3(300.0, 0.0, 0.0);
-            var velocity = new Vec3(-2.0, 0.0, -5.0);
-            Vec3 nose = up;
-            double throttle = 0.0;
-            double lowest = double.PositiveInfinity;
-            double time = 0.0;
-            const double dt = 0.02;
-            const double gravity = 1.63;
-            while (position.Z > 0.0 && time < 300.0)
-            {
-                var offset = new Vec3(aim.X - position.X, aim.Y - position.Y, 0.0);
-                Vec3 drift, direction;
-                double wantVertical;
-                Descent.Approach(offset, position.Z, 1.0, 6.0, gravity, out drift, out wantVertical);
-                double want = Descent.Hover(velocity.Z, new Vec3(velocity.X, velocity.Y, 0.0), up, nose, gravity, 0.0, 6.0,
-                    wantVertical, drift, out direction);
-                nose = Turn(nose, direction, 20.0 * dt);
-                throttle = Burn.Rise(throttle, want, dt);
-                velocity = velocity + (nose * (throttle * 6.0) + up * -gravity) * dt;
-                position = position + velocity * dt;
-                if (offset.Length > Descent.Near)
-                {
-                    lowest = Math.Min(lowest, position.Z);
-                }
-                time += dt;
-            }
-            double distance = new Vec3(aim.X - position.X, aim.Y - position.Y, 0.0).Length;
-            True(string.Format("подлёт: сел в {0:0.0} м от цели - ближе 3", distance), distance < 3.0);
-            True(string.Format("подлёт: касание {0:0.00} м/с - около 1", -velocity.Z), Math.Abs(-velocity.Z - 1.0) <= 0.5);
-            True(string.Format("подлёт: вбок при касании {0:0.00} м/с", new Vec3(velocity.X, velocity.Y, 0.0).Length),
-                new Vec3(velocity.X, velocity.Y, 0.0).Length < 0.5);
-            True(string.Format("подлёт: над грунтом не ниже {0:0} м, пока цель далеко", lowest), lowest > 15.0);
-            True(string.Format("подлёт: за {0:0} с", time), time < 150.0);
+            // 2026-12-22: после торможения вбок не летят - садятся, где остановились.
+            True(string.Format("{0}: сел в {1:0} м от цели - там, где кончил торможение ({2:0} м)", title, miss, endOfBrake),
+                Math.Abs(miss - endOfBrake) < 100.0);
         }
 
         /// <summary>Точка поверхности: широта и долгота в правых осях с полюсом по Z.</summary>

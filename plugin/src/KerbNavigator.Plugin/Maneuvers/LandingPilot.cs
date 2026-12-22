@@ -108,9 +108,9 @@ namespace KerbNavigator.Maneuvers
     /// сход - узлом, который исполняет «Выполнить манёвр», в такой момент и с
     /// таким боком, чтобы аппарат остановился у цели; после него - поправки
     /// тоже узлами, пока промах больше <see cref="PointTolerance"/> и до
-    /// торможения не меньше <see cref="CorrectionStop"/>; на плавном спуске -
-    /// подлёт к цели на высоте (<see cref="Descent.Approach"/>), докуда хватит
-    /// топлива (<see cref="Descent.ApproachReach"/>).
+    /// торможения не меньше <see cref="CorrectionStop"/>. После торможения аппарат
+    /// садится там, где остановился (2026-12-22): прежде он летел к цели на высоте
+    /// 30 м, и это тратило топливо почти севшего аппарата ради метров.
     /// </para>
     /// <para>
     /// В точку с воздухом (2026-11-03, <see cref="LandingAtmosphere"/>): место считается с
@@ -119,7 +119,7 @@ namespace KerbNavigator.Maneuvers
     /// <see cref="EntryLead"/> до входа; в верхней атмосфере - короткая тяга
     /// (<see cref="Phase.Trim"/>, <see cref="PointLanding.Trim"/>); торможение наклоняется к
     /// цели (<see cref="PointLanding.BrakeDirection"/>). Парашюты взводятся только ниже
-    /// <see cref="ChuteHeight"/> и отменяют подлёт: под куполом аппарат не управляется.
+    /// <see cref="ChuteHeight"/>: под куполом аппарат не управляется.
     /// Всё это только в этом режиме: посадка «где придётся» считает как прежде.
     /// </para>
     /// <para>
@@ -150,10 +150,10 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Сход и поправки в точку - не раньше чем через столько секунд: исполнителю развернуть аппарат.</summary>
         private const double NodeLead = 90.0;
 
-        /// <summary>Поправки - пока до торможения дольше стольких секунд; ближе - только подлёт.</summary>
+        /// <summary>Поправки - пока до торможения дольше стольких секунд; ближе - уже никаких.</summary>
         private const double CorrectionStop = 150.0;
 
-        /// <summary>Промах меньше - поправок не нужно, м: остальное доберёт подлёт.</summary>
+        /// <summary>Промах меньше - поправок не нужно, м: топливо на них не окупится.</summary>
         private const double PointTolerance = 50.0;
 
         /// <summary>Поправок подряд - не больше.</summary>
@@ -363,9 +363,6 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Сколько поправок уже было.</summary>
         private int _corrections;
 
-        /// <summary>Подлетать к цели на плавном спуске: хватало топлива, когда он начался (<see cref="Reach"/>).</summary>
-        private bool _approach;
-
         /// <summary>Воздух для расчёта места: в точку на теле с атмосферой; иначе <c>null</c>.</summary>
         private LandingAtmosphere _atmosphere;
 
@@ -441,12 +438,6 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>От аппарата до цели по поверхности, м - на плавном спуске и после касания.</summary>
         public double PointDistance { get; private set; }
-
-        /// <summary>Подлетаем к цели на плавном спуске.</summary>
-        public bool Approaching
-        {
-            get { return Current == Phase.Final && _approach; }
-        }
 
         /// <summary>Почему исполнитель не выполнил узел посадки - его ключ строки.</summary>
         public string ExecError { get; private set; }
@@ -808,7 +799,6 @@ namespace KerbNavigator.Maneuvers
                 engines ? (thrust > 0.0 ? string.Empty : ", двигатели включит ступень") : ", без двигателей - на парашютах"));
 
             _corrections = 0;
-            _approach = false;
             _atmosphere = null;
             _ahead = 0.0;
             _trim = new AirTrim();
@@ -1260,25 +1250,6 @@ namespace KerbNavigator.Maneuvers
             return SurfaceThrust(pressure, out isp);
         }
 
-        /// <summary>
-        /// Докуда хватит подлёта на плавном спуске, м: половина оставшегося Δv
-        /// (<see cref="Descent.ApproachReach"/>). Игра ещё не посчитала Δv - как есть.
-        /// </summary>
-        private double Reach(double gravity)
-        {
-            List<BurnStage> stages = ManeuverExecutor.Stages(_vessel);
-            if (stages == null)
-            {
-                return Descent.MaxReach;
-            }
-            double left = 0.0;
-            foreach (BurnStage stage in stages)
-            {
-                left += stage.DeltaV;
-            }
-            return Descent.ApproachReach(0.5 * left, gravity);
-        }
-
         /// <summary>От аппарата до площадки цели по горизонтали, мировые оси.</summary>
         private Vector3d PointOffset(Vector3d up)
         {
@@ -1649,12 +1620,8 @@ namespace KerbNavigator.Maneuvers
                         {
                             Vector3d up = (_vessel.CoMD - _body.position).normalized;
                             PointDistance = PointOffset(up).magnitude;
-                            double reach = Reach(_body.gravParameter / (_vessel.CoMD - _body.position).sqrMagnitude);
-                            // Под куполом подлёта нет: аппарат несёт, а тяга борется с парашютом.
-                            _approach = PointDistance <= reach && !(_atmosphere != null && ChutesArmed);
                             Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                                "[KerbNavigator] посадка в точку: до цели {0:0} м, топлива на {1:0} м - {2}", PointDistance, reach,
-                                _approach ? "подлетаю на высоте" : "дальше подлёта, сажусь здесь"));
+                                "[KerbNavigator] посадка в точку: до цели {0:0} м - сажусь здесь", PointDistance));
                         }
                     }
                     break;
@@ -1785,22 +1752,8 @@ namespace KerbNavigator.Maneuvers
                 {
                     Vec3 direction;
                     double dragUp = _density != null ? _dragK * Density(_vessel.altitude) * speed * -vertical : 0.0;
-                    if (_approach)
-                    {
-                        // К цели на высоте, над ней - вниз (Descent.Approach).
-                        Vector3d offset = PointOffset(up);
-                        PointDistance = offset.magnitude;
-                        Vec3 drift;
-                        double wantVertical;
-                        Descent.Approach(V(offset), Height, _settings.Touchdown, accel, gravity, out drift, out wantVertical);
-                        _want = Descent.Hover(vertical, V(horizontal), V(up), V(nose), gravity, dragUp, accel, wantVertical,
-                            drift, out direction);
-                    }
-                    else
-                    {
-                        _want = Descent.Final(Height, vertical, V(horizontal), V(up), V(nose), gravity, dragUp, accel,
-                            _settings.Touchdown, out direction);
-                    }
+                    _want = Descent.Final(Height, vertical, V(horizontal), V(up), V(nose), gravity, dragUp, accel,
+                        _settings.Touchdown, out direction);
                     desired = W(direction);
                     // Нос далеко от нужного: тяга ушла бы вбок (Descent.NoseShare).
                     _want *= Descent.NoseShare(Vector3d.Angle(nose, desired), _quiet);
