@@ -1225,22 +1225,21 @@ namespace KerbNavigator.Maneuvers
                 built.SecondDv = plans[1].DeltaV.Length;
             }
             _built = built;
-            if (built.Apsis == "apKept" || built.Apsis == "peKept")
+            // Поле сделало своё, снова за орбитой (2026-11-04): иначе на новой орбите 62,4 × 62,4 км то же
+            // «62» попросило бы ещё два узла, уже ради самой разницы.
+            if (built.Apsis == "apKept")
             {
-                // Поле сделало своё, снова за орбитой (2026-11-04): иначе на новой орбите 62,4 × 62,4 км то же
-                // «62» попросило бы ещё два узла, уже ради самой разницы. Под фокусом поле не заполняется
-                // (Prefill), а клик по кнопке фокус не снимает.
-                if (built.Apsis == "apKept")
-                {
-                    _apoapsis = string.Empty;
-                }
-                else
-                {
-                    _periapsis = string.Empty;
-                }
-                GUIUtility.keyboardControl = 0;
-                _typing = false;
+                _apoapsis = string.Empty;
             }
+            else if (built.Apsis == "peKept")
+            {
+                _periapsis = string.Empty;
+            }
+            // Под фокусом поля не заполняются (Prefill), а клик по кнопке фокус не снимает. 2026-12-22, снимок
+            // автора: ввёл апоцентр ниже перицентра, построил узлы, а «Перицентр» сменился только от клика мимо
+            // поля, будто его переписал этот клик.
+            GUIUtility.keyboardControl = 0;
+            _typing = false;
             if (built.TurnBody != null)
             {
                 // Без поворота плоскости встречи не будет - как у цепочки, подряд.
@@ -2652,6 +2651,13 @@ namespace KerbNavigator.Maneuvers
                         _note += " " + string.Format(T(ap ? "apKeptExact" : "peKeptExact"), asked);
                     }
                 }
+                else if (best.Rounded)
+                {
+                    // 2026-12-22, автор: задал апоцентр ниже перицентра, а окно писало «как в полях», хотя
+                    // перицентр в поле оставался прежним. Что изменится и он, было видно только после постройки.
+                    _note = string.Format(T(double.IsNaN(periapsis) ? "heightsAlsoPe" : "heightsAlsoAp"),
+                        Km(best.Periapsis - radius));
+                }
                 return null;
             }
             return _heightsWhen == Moment.Best || best.Trouble == PlanTrouble.Crossed
@@ -3486,6 +3492,13 @@ namespace KerbNavigator.Maneuvers
             }
             GUI.enabled = was;
             GUILayout.EndScrollView();
+            Rect area = GUILayoutUtility.GetLastRect();
+            if (_page == Page.Rendezvous)
+            {
+                GUI.enabled = was && locked == null;
+                _rendezvousPage.DrawFooter(width, _styles, Host);
+                GUI.enabled = was;
+            }
 
             if (Event.current.type == EventType.Repaint)
             {
@@ -3493,7 +3506,7 @@ namespace KerbNavigator.Maneuvers
 
                 // Почему закрыто и как открыть - у курсора: над ярлыком или над самой подвкладкой.
                 string tip = _tabTip;
-                if (tip == null && locked != null && GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition))
+                if (tip == null && locked != null && area.Contains(Event.current.mousePosition))
                 {
                     tip = locked;
                 }
@@ -4049,6 +4062,28 @@ namespace KerbNavigator.Maneuvers
                 Debug.Log(string.Format(CultureInfo.InvariantCulture,
                     "{0} «Остановить», {1}: ускорение времени снято, было {2:0.##}x, ступень {3}", Tag, who, rate, index));
             }
+        }
+
+        /// <summary>Как <see cref="DrawField"/>, с "?" после подписи; <paramref name="info"/> - нажата.</summary>
+        internal static string DrawInfoField(WindowStyles styles, string name, string label, string value, string unit,
+            float width, out bool info)
+        {
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUILayout.Label(label, styles.Label, GUILayout.ExpandWidth(false), GUILayout.Height(OptionHeight));
+            GUILayout.Space(6f);
+            // Пояснение открывается и тогда, когда поле заперто: на ходу или наукой.
+            bool was = GUI.enabled;
+            GUI.enabled = true;
+            info = GUILayout.Button("?", styles.Button, GUILayout.Width(26f), GUILayout.Height(OptionHeight));
+            GUI.enabled = was;
+            GUILayout.FlexibleSpace();
+            GUI.SetNextControlName(FieldPrefix + name);
+            string result = GUILayout.TextField(value, 12, styles.TextField, GUILayout.Width(FieldWidth),
+                GUILayout.Height(OptionHeight));
+            MarkFocus(styles, name);
+            GUILayout.Label(unit, styles.Label, GUILayout.Width(28f), GUILayout.Height(OptionHeight));
+            GUILayout.EndHorizontal();
+            return result;
         }
 
         /// <summary>Подпись, поле числа и единица - одной строкой.</summary>

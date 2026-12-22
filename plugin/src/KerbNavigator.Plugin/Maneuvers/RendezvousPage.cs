@@ -16,18 +16,18 @@ namespace KerbNavigator.Maneuvers
     /// <para>
     /// С 2026-11-01 (просьба автора) - по этапам: «Сблизиться» раскладывает
     /// сближение на этапы с ценой и сроком (<see cref="RendezvousPilot.Stages"/>),
-    /// под ними - «Выполнить» и «Выполнить все этапы».
+    /// под ними - «Выполнить все этапы»; кнопки с 2026-12-22 - внизу окна (<see cref="DrawFooter"/>).
     /// «Выполнить» исполняет следующий этап; с галочкой - все подряд, как
     /// прежде «Сблизиться». Список пересчитывается от настоящего положения,
     /// когда автопилот берётся за этап и когда останавливается.
     /// </para>
     /// <para>
-    /// «Остановить» и «Свернуть» (2026-11-03) - в ряду с «Сблизиться», над этапами, а не под ними:
-    /// этапы на ходу пересчитываются и кнопка прыгала бы, а план, который перестал считаться
-    /// (<see cref="RendezvousPilot.PlanBlocker"/>), прятал её вместе с собой, хотя автопилот работал.
+    /// «Остановить» и «Свернуть» - в том же ряду внизу окна: план, который перестал считаться
+    /// (<see cref="RendezvousPilot.PlanBlocker"/>), их не прячет. Описание (2026-12-22, снимок автора: занимало
+    /// пол-окна) - короткое и под "?", подробности - в справке.
     /// </para>
     /// <para>
-    /// «Напомнить» (2026-11-10, просьба автора) - под рядом с «Сблизиться», если снята «Выполнить все этапы», а до манёвра
+    /// «Напомнить» (2026-11-10, просьба автора) - в ряду кнопок, если снята «Выполнить все этапы», а до манёвра
     /// следующего этапа больше двух минут: пауза игры за минуту до начала манёвра (<see cref="NodeReminder"/>). Пока этап
     /// ждёт разгона - к его узлу; с 2026-11-11 и между этапами (автор: «была во время первого этапа, а после нет»), к
     /// следующему этапу по плану (<see cref="NextStage"/>): его узла ещё нет. Кнопка общая с «Построить манёвр» и
@@ -48,6 +48,10 @@ namespace KerbNavigator.Maneuvers
         private string _standoff = "50";
 
         private bool _pendingPlan;
+
+        /// <summary>Пояснение под "?" у «Подойти на»: по умолчанию скрыто.</summary>
+        private bool _note;
+        private bool _pendingNote;
         private readonly PilotButtons _buttons = new PilotButtons();
         private bool? _pendingAll;
         private string _target;
@@ -197,6 +201,11 @@ namespace KerbNavigator.Maneuvers
         /// </summary>
         public void Update(string busy, string execStatus, Func<double, string> duration)
         {
+            if (_pendingNote)
+            {
+                _pendingNote = false;
+                _note = !_note;
+            }
             if (_pendingAll.HasValue)
             {
                 _pilot.All = _pendingAll.Value;
@@ -481,18 +490,6 @@ namespace KerbNavigator.Maneuvers
                 : ManeuversTab.Km(meters);
         }
 
-        /// <summary>Встают ли в ряд все пять кнопок хода: «Сблизиться», «Напомнить», «Остановить», «Свернуть», «Закрыть».</summary>
-        private static bool RowFits(WindowStyles styles, float width)
-        {
-            GUIStyle button = styles.Button;
-            float sum = 0f;
-            foreach (string key in new[] { "rdvGo", "remind", "stop", "collapse", "close" })
-            {
-                sum += button.CalcSize(new GUIContent(T(key))).x + button.margin.horizontal;
-            }
-            return sum <= width;
-        }
-
         private static string Speed(double value)
         {
             return string.Format(Numbers, T("speed"), value);
@@ -514,24 +511,66 @@ namespace KerbNavigator.Maneuvers
             bool was = GUI.enabled;
             GUI.enabled = was && !_pilot.Running;
             string unit = T("meters").Replace("{0:N0}", string.Empty).Trim();
-            _standoff = ManeuversTab.DrawField(styles, "rdvStandoff", T("rdvStandoff"), _standoff, unit, width);
+            bool info;
+            _standoff = ManeuversTab.DrawInfoField(styles, "rdvStandoff", T("rdvStandoff"), _standoff, unit, width,
+                out info);
             GUI.enabled = was;
-
-            GUILayout.Space(4f);
-            GUILayout.Label(T("rdvNote"), styles.MutedLabel, GUILayout.Width(width));
-            styles.DrawSeparator();
-
-            // «Напомнить» - в одном ряду с остальными кнопками (2026-12-09, просьба автора; прежде - своим рядом
-            // под ними). На ходу кнопок пять, по-русски около 580 точек при 560 у окна: тогда бледную на ходу
-            // «Сблизиться» не рисуем, чтобы ряд не вылез за край. Есть ли «Напомнить», решает вкладка
-            // (ManeuversTab.RemindTarget).
-            GUILayout.BeginHorizontal(GUILayout.Width(width));
-            if (!(Underway && _remind.Visible && !RowFits(styles, width)))
+            if (info)
             {
-                GUI.enabled = was && !_pilot.Running && _planHint == null;
+                _pendingNote = true;
+            }
+
+            if (_note)
+            {
+                GUILayout.Label(T("rdvNote"), styles.MutedLabel, GUILayout.Width(width));
+            }
+
+            if (_stages != null)
+            {
+                styles.DrawSeparator();
+                foreach (string stage in _stageLines)
+                {
+                    GUILayout.Label(stage, styles.Paragraph, GUILayout.Width(width));
+                }
+                GUILayout.Space(4f);
+                bool all = styles.Check(_pilot.All, T("rdvAll"), width);
+                if (all != _pilot.All)
+                {
+                    _pendingAll = all;
+                }
+            }
+
+            if (_status != null)
+            {
+                GUILayout.Label(_status, styles.MutedLabel, GUILayout.Width(width));
+            }
+            _remind.DrawLine(styles, width);
+        }
+
+        /// <summary>
+        /// Все кнопки одним рядом внизу окна, под прокруткой (2026-12-22, просьба автора): над этапами и под ними их
+        /// было два ряда. Внизу окна пересчёт этапов кнопки не двигает. На ходу «Сблизиться» и «Выполнить» не
+        /// работают и не рисуются - иначе ряд не встаёт в ширину.
+        /// </summary>
+        public void DrawFooter(float width, WindowStyles styles, KerbNavigatorLauncher host)
+        {
+            bool was = GUI.enabled;
+            styles.DrawSeparator();
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            if (!Underway)
+            {
+                GUI.enabled = was && _planHint == null;
                 if (GUILayout.Button(T("rdvGo"), styles.Button))
                 {
                     _pendingPlan = true;
+                }
+                if (_stages != null)
+                {
+                    GUI.enabled = was && PilotButtons.CanStart(Underway, _hint);
+                    if (GUILayout.Button(T("rdvRun"), styles.Button))
+                    {
+                        _buttons.PressStart();
+                    }
                 }
                 GUI.enabled = was;
             }
@@ -550,37 +589,6 @@ namespace KerbNavigator.Maneuvers
             GUILayout.FlexibleSpace();
             ManeuversTab.DrawClose(styles, host);
             GUILayout.EndHorizontal();
-
-            if (_stages != null)
-            {
-                GUILayout.Space(4f);
-                foreach (string stage in _stageLines)
-                {
-                    GUILayout.Label(stage, styles.Paragraph, GUILayout.Width(width));
-                }
-                GUILayout.Space(4f);
-                GUILayout.BeginHorizontal(GUILayout.Width(width));
-                GUI.enabled = was && PilotButtons.CanStart(Underway, _hint);
-                if (GUILayout.Button(T("rdvRun"), styles.Button))
-                {
-                    _buttons.PressStart();
-                }
-                GUI.enabled = was;
-                GUILayout.Space(12f);
-                bool all = styles.Check(_pilot.All, T("rdvAll"), width);
-                if (all != _pilot.All)
-                {
-                    _pendingAll = all;
-                }
-                GUILayout.FlexibleSpace();
-                GUILayout.EndHorizontal();
-            }
-
-            if (_status != null)
-            {
-                GUILayout.Label(_status, styles.MutedLabel, GUILayout.Width(width));
-            }
-            _remind.DrawLine(styles, width);
         }
 
         private static string T(string key)
