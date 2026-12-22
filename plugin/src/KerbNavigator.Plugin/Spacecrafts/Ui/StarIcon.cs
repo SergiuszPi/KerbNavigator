@@ -39,6 +39,15 @@ namespace KerbNavigator.Spacecrafts.Ui
         }
 
         /// <summary>
+        /// Сплошная звезда для крупной кнопки (окно оценки): растянутая из 20 пикселей мылится. Каждый вызов
+        /// создаёт новую текстуру, хранит её вызывающий.
+        /// </summary>
+        public static Texture2D BigFilled(int size)
+        {
+            return Make(true, Yellow, size);
+        }
+
+        /// <summary>
         /// Пересоздаёт текстуру, если её не стало. Страховка того же рода, что
         /// <c>WindowStyles.IsStale</c>: объект Unity сравнивается с null
         /// по-своему и после уничтожения становится «null».
@@ -52,14 +61,14 @@ namespace KerbNavigator.Spacecrafts.Ui
             return texture;
         }
 
-        private static Texture2D Make(bool filled, Color color)
+        private static Texture2D Make(bool filled, Color color, int size = Size)
         {
-            Vector2[] star = Points();
-            var tex = new Texture2D(Size, Size, TextureFormat.ARGB32, false);
+            Vector2[] star = Points(size);
+            var tex = new Texture2D(size, size, TextureFormat.ARGB32, false);
 
-            for (int x = 0; x < Size; x++)
+            for (int x = 0; x < size; x++)
             {
-                for (int y = 0; y < Size; y++)
+                for (int y = 0; y < size; y++)
                 {
                     var p = new Vector2(x + 0.5f, y + 0.5f);
                     bool inside = Inside(p, star);
@@ -93,11 +102,12 @@ namespace KerbNavigator.Spacecrafts.Ui
         /// Десять вершин пятиконечной звезды, начиная с верхнего луча. У
         /// текстуры ось Y смотрит вверх, поэтому верхний луч - угол 90°.
         /// </summary>
-        private static Vector2[] Points()
+        private static Vector2[] Points(int size)
         {
-            const float outer = 9.2f;
-            const float inner = 3.9f;
-            var centre = new Vector2(Size / 2f, Size / 2f - 0.4f);
+            float scale = size / (float)Size;
+            float outer = 9.2f * scale;
+            float inner = 3.9f * scale;
+            var centre = new Vector2(size / 2f, size / 2f - 0.4f * scale);
             var points = new Vector2[10];
 
             for (int i = 0; i < 10; i++)

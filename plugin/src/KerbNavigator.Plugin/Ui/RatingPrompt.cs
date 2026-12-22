@@ -82,6 +82,12 @@ namespace KerbNavigator.Ui
         private const string AsksKey = "ratingAsks";
         private const string LastAskKey = "ratingAskLaunch";
 
+        /// <summary>
+        /// Кнопка звезды квадратная: спрайт растягивается на всю кнопку, и при 52 × 32 звезда выходила
+        /// сплющенной (замечание автора 2026-12-22).
+        /// </summary>
+        private const float StarSize = 44f;
+
         private static Sprite _star;
         private static bool _rateRequested;
 
@@ -118,7 +124,7 @@ namespace KerbNavigator.Ui
                     LocalSettings.SetInt(StateKey, RatingPolicy.Rated);
                     Open(score);
                     done();
-                }, 52f, 32f, true));
+                }, StarSize, StarSize, true));
             }
 
             var dialog = new MultiOptionDialog(
@@ -205,7 +211,7 @@ namespace KerbNavigator.Ui
         {
             if (_star == null)
             {
-                Texture2D tex = StarIcon.Filled;
+                Texture2D tex = StarIcon.BigFilled(88);
                 _star = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f));
             }
             return _star;
