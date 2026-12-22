@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLSczZB93BL6ELL_tLooTIHG3L9gC73SxAOoF-fOVQehtrc9XAQ/viewform?usp=pp_url&entry.1815963409=0.8.6&hl=pl"><span aria-hidden="true">&#9733;</span> Oceń wtyczkę</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLSczZB93BL6ELL_tLooTIHG3L9gC73SxAOoF-fOVQehtrc9XAQ/viewform?usp=pp_url&entry.1815963409=0.8.7&hl=pl"><span aria-hidden="true">&#9733;</span> Oceń wtyczkę</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Wesprzyj</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>Jedno okno, w którym zaplanujesz lot i go wykonasz: statki, trasy w delta-v, okna startowe, manewry z autopilotami i atlas ciał.</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSczZB93BL6ELL_tLooTIHG3L9gC73SxAOoF-fOVQehtrc9XAQ/viewform?usp=pp_url&entry.1815963409=0.8.6&hl=pl"><span aria-hidden="true">&#9733;</span> Oceń wtyczkę</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSczZB93BL6ELL_tLooTIHG3L9gC73SxAOoF-fOVQehtrc9XAQ/viewform?usp=pp_url&entry.1815963409=0.8.7&hl=pl"><span aria-hidden="true">&#9733;</span> Oceń wtyczkę</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Pobierz</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Informacje</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Co nowego w wersji 0.8.6?</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Co nowego w wersji 0.8.7?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Instalacja</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Zapytaj AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Pomoc</label>
@@ -100,7 +100,7 @@
         <article class="tab" id="mod-spacecrafts">
           <div>
             <h3>Szukaj statków</h3>
-            <p>Lista twoich statków z wyszukiwarką, przejściem do wybranego statku oraz sprzątaniem śmieci kosmicznych i starych zapisów.</p>
+            <p>Lista twoich statków z wyszukiwarką, przejściem do wybranego statku oraz sprzątaniem śmieci kosmicznych i starych zapisów. Ikona kerbala w wierszu pojazdu pokazuje załogę i pozwala zmienić imię każdego kerbala.</p>
           </div>
           <figure class="shot"><img src="../img/pl/spacecrafts.png" alt="Zakładka Szukaj statków" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -172,35 +172,27 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Co nowego w wersji 0.8.6</h2>
+      <h2>Co nowego w wersji 0.8.7</h2>
       <div class="cols">
         <div class="card">
-          <h3>Autopilot samolotu</h3>
-          <p>Dla samolotów odrzutowych: start, utrzymanie wysokości, kursu i prędkości, lot po trasie i lądowanie na pasie z odejściem na drugi krąg, gdy podejście się nie uda. „Transport” → „Samolot”.</p>
+          <h3>Zmiana imion kerbali</h3>
+          <p>Ikona kerbala w wierszu pojazdu na zakładce wyszukiwania statków otwiera załogę: każdemu kerbalowi można nadać nowe imię. Zakładka działa teraz także w VAB i SPH. Kerbal wpisany w aktywny kontrakt zachowuje imię.</p>
         </div>
         <div class="card">
-          <h3>Autopilot śmigłowca</h3>
-          <p>Dla śmigłowców z wirnikami współosiowymi oraz z wirnikiem głównym i ogonowym: rozpędzenie, start, zawis, lot po punktach do 50 m/s i lądowanie. Po utracie łączności hamuje i ląduje, sprawdza nachylenie i wodę. Wymaga Breaking Ground.</p>
+          <h3>Powrót na planetę</h3>
+          <p>Przy powrocie z księżyca jest teraz tabela wariantów od szybkiego do najtańszego: czas do wejścia w strefę planety, Δv i dopłata.</p>
         </div>
         <div class="card">
-          <h3>Punkty trasy na terenie</h3>
-          <p>Dla łazika, śmigłowca i samolotu: przycisk „Na terenie” i każde kliknięcie w grunt dodaje punkt. Śmigłowiec przyjmuje też dachy.</p>
+          <h3>Zapytaj AI z atlasu</h3>
+          <p>Przycisk obok tytułu artykułu dołącza to ciało do pytania razem z trasą i oknem startowym.</p>
         </div>
         <div class="card">
-          <h3>Okna startowe</h3>
-          <p>Wiersz celu pokazuje najbliższe okno; jeśli w ciągu roku jest okno tańsze o 300 m/s lub więcej, pod nim pojawia się drugi wiersz. W wierszu następnego okna widać hamowanie, a odlot z księżyców jest liczony według tego samego planu, który stawia węzeł.</p>
-        </div>
-        <div class="card">
-          <h3>Trasy i start</h3>
-          <p>Hamowanie w atmosferze liczy się też w bezpośrednich przelotach między księżycami, a przy dużej prędkości wejścia obok widać koszt silnikiem. Autopilot startu odrzuca wypalone silniki na paliwo stałe i pomija zmiany płaszczyzny poniżej 20 m/s. Rzadka atmosfera (poniżej 1 kPa) nie liczy się już jako hamulec, a pod tabelą trasy pojawia się podpowiedź, gdy w ciągu roku jest okno tańsze od najbliższego.</p>
-        </div>
-        <div class="card">
-          <h3>Ocena wtyczki</h3>
-          <p>Po kilku uruchomieniach gry pojawia się okno z pięcioma gwiazdkami, a ten sam formularz otwiera się z ustawień („Oceń wtyczkę”). Opinia jest opcjonalna: formularz otwiera się w przeglądarce w Twoim języku i nic nie jest wysyłane, dopóki nie klikniesz tam „Wyślij”.</p>
+          <h3>Dokładniejsze manewry</h3>
+          <p>Węzeł jest wykonywany do reszty 0,02 m/s zamiast 0,1, więc chybienia przy spotkaniu są znacznie mniejsze. Lądowanie w punkcie nie spala już paliwa na lot w bok po hamowaniu.</p>
         </div>
         <div class="card">
           <h3>Poprawki</h3>
-          <p>Odlot z księżyca nie wbija się już w niego. Kontrakty turystyczne pokazują nagrodę. Zablokowany przycisk odzyskania pojazdu znów działa. Tryb debugowania wyłącza się przy starcie gry. Zakładka tras nie psuje już okna, gdy okno startowe jest już znane.</p>
+          <p>Zakładka tras nie oznacza już jako ukończonych etapów, których nie było, a jej tabela mieści się bez poziomego przewijania. Przyciski spotkania są w jednym rzędzie. Pola wysokości orbity odświeżają się od razu po utworzeniu węzła. Gwiazdki w oknie oceny nie są już spłaszczone.</p>
         </div>
       </div>
     </section>
@@ -280,10 +272,10 @@
             <div><dt>Licencja</dt><dd>GPL-3.0</dd></div>
             <div><dt>Wersja gry</dt><dd>1.12.5</dd></div>
             <div><dt>Autor</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Wersja moda</dt><dd>0.8.6</dd></div>
+            <div><dt>Wersja moda</dt><dd>0.8.7</dd></div>
             <div><dt>Kod źródłowy</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Języki</dt><dd>10</dd></div>
-            <div><dt>Wesprzyj moda</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Postaw autorowi kawę</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSczZB93BL6ELL_tLooTIHG3L9gC73SxAOoF-fOVQehtrc9XAQ/viewform?usp=pp_url&entry.1815963409=0.8.6&hl=pl"><span aria-hidden="true">&#9733;</span> Oceń wtyczkę</a></dd></div>
+            <div><dt>Wesprzyj moda</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Postaw autorowi kawę</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSczZB93BL6ELL_tLooTIHG3L9gC73SxAOoF-fOVQehtrc9XAQ/viewform?usp=pp_url&entry.1815963409=0.8.7&hl=pl"><span aria-hidden="true">&#9733;</span> Oceń wtyczkę</a></dd></div>
             <div><dt>Zależności</dt><dd>Wymagane: HarmonyKSP<br>Opcjonalnie: Breaking Ground</dd></div>
           </dl>
         </section>

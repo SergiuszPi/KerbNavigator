@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.8.6&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.8.7&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Поддержать</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>Одно окно, чтобы спланировать полёт и выполнить его: аппараты, маршруты в Δv, пусковые окна, манёвры с автопилотами и справочник по телам.</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.8.6&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.8.7&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Скачать</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Обзор</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Что нового в версии 0.8.6?</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Что нового в версии 0.8.7?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Установка</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Спросить ИИ</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Помощь</label>
@@ -100,7 +100,7 @@
         <article class="tab" id="mod-spacecrafts">
           <div>
             <h3>Поиск кораблей</h3>
-            <p>Список ваших аппаратов с поиском, переходом к аппарату и уборкой мусора и старых сохранений.</p>
+            <p>Список ваших аппаратов с поиском, переходом к аппарату и уборкой мусора и старых сохранений. Значок кербонавта в строке аппарата показывает экипаж, и там любого кербонавта можно переименовать.</p>
           </div>
           <figure class="shot"><img src="../img/ru/spacecrafts.png" alt="Вкладка Поиск кораблей" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -172,35 +172,27 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Что нового в версии 0.8.6</h2>
+      <h2>Что нового в версии 0.8.7</h2>
       <div class="cols">
         <div class="card">
-          <h3>Автопилот самолёта</h3>
-          <p>Для реактивных самолётов: взлёт, удержание высоты, курса и скорости, полёт по маршруту и посадка на полосу с уходом на второй круг, если заход не получился. «Транспорт» → «Самолёт».</p>
+          <h3>Переименование кербонавтов</h3>
+          <p>Значок кербонавта в строке аппарата на вкладке «Поиск кораблей» открывает экипаж: любому кербонавту можно дать новое имя. Вкладка теперь работает и в VAB с SPH. Кербонавт, записанный в принятом контракте, остаётся со своим именем.</p>
         </div>
         <div class="card">
-          <h3>Автопилот вертолёта</h3>
-          <p>Для соосных вертолётов и для схемы с несущим и хвостовым винтом: раскрутка, взлёт, висение, полёт по точкам до 50 м/с и посадка. При потере связи тормозит и садится, перед посадкой проверяет уклон и воду. Нужен Breaking Ground.</p>
+          <h3>Возврат к планете</h3>
+          <p>При возврате с луны теперь есть таблица вариантов от быстрого до самого дешёвого: время до входа в сферу планеты, Δv и переплата.</p>
         </div>
         <div class="card">
-          <h3>Точки маршрута на местности</h3>
-          <p>Для ровера, вертолёта и самолёта: кнопка «На местности», и каждый клик по земле добавляет точку. Вертолёту можно ставить точку и на крышу.</p>
+          <h3>Спросить ИИ из Атласа</h3>
+          <p>Кнопка рядом с названием статьи прикладывает это тело к вопросу вместе с маршрутом и окном запуска.</p>
         </div>
         <div class="card">
-          <h3>Окна запуска</h3>
-          <p>В строке цели - ближайшее окно; если в пределах года есть окно дешевле на 300 м/с и больше, под ним появляется вторая строчка. В строке следующего окна видно торможение, а вылет от спутников считается по тому же плану, по которому ставится узел.</p>
-        </div>
-        <div class="card">
-          <h3>Маршруты и взлёт</h3>
-          <p>Аэроторможение теперь учитывается в прямых перелётах между спутниками, а при большой скорости входа рядом видна цена двигателем. Взлёт сбрасывает выгоревшие твердотопливные ускорители и не делает поворотов плоскости дешевле 20 м/с. Разреженная атмосфера (меньше 1 кПа) больше не считается тормозом, а под таблицей маршрута появляется подсказка, если в пределах года есть окно дешевле ближайшего.</p>
-        </div>
-        <div class="card">
-          <h3>Оценка плагина</h3>
-          <p>После нескольких запусков игры появляется окно с пятью звёздами, а эта же форма открывается из настроек («Оценить плагин»). Отзыв необязателен: форма открывается в браузере на вашем языке, и пока вы не нажмёте там «Отправить», ничего не уходит.</p>
+          <h3>Манёвры точнее</h3>
+          <p>Узел дожимается до остатка 0,02 м/с вместо 0,1, поэтому промахи при сближении намного меньше. Посадка в точку после торможения больше не тратит топливо на полёт вбок.</p>
         </div>
         <div class="card">
           <h3>Исправления</h3>
-          <p>Вылет от спутника больше не уходит в сам спутник. У туристических контрактов видна награда. Зависшая кнопка возврата аппарата оживает. Отладка выключается при запуске игры. Вкладка маршрутов больше не ломает окно, когда окно запуска уже найдено.</p>
+          <p>Вкладка маршрутов больше не помечает пройденными этапы, которых не было, а её таблица помещается без горизонтальной прокрутки. Кнопки сближения стоят в один ряд. Поля высоты орбиты обновляются сразу после постройки узла. Звёзды в окне оценки больше не сплющены.</p>
         </div>
       </div>
     </section>
@@ -280,10 +272,10 @@
             <div><dt>Лицензия</dt><dd>GPL-3.0</dd></div>
             <div><dt>Версия игры</dt><dd>1.12.5</dd></div>
             <div><dt>Автор</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Версия мода</dt><dd>0.8.6</dd></div>
+            <div><dt>Версия мода</dt><dd>0.8.7</dd></div>
             <div><dt>Исходный код</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Языков</dt><dd>10</dd></div>
-            <div><dt>Поддержать мод</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Угостить автора кофе</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.8.6&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a></dd></div>
+            <div><dt>Поддержать мод</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Угостить автора кофе</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.8.7&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a></dd></div>
             <div><dt>Зависимости</dt><dd>Обязательно: HarmonyKSP<br>По желанию: Breaking Ground</dd></div>
           </dl>
         </section>

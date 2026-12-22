@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 応援</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>飛行の計画から実行までをひとつのウィンドウで。機体、Δv ルート、打ち上げウィンドウ、オートパイロット付きマニューバ、天体アトラス。</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">ダウンロード</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">概要</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">バージョン 0.8.6 の新機能は？</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">バージョン 0.8.7 の新機能は？</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">インストール</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">AI に聞く</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">ヘルプ</label>
@@ -100,7 +100,7 @@
         <article class="tab" id="mod-spacecrafts">
           <div>
             <h3>機体検索</h3>
-            <p>検索、機体へのジャンプ、デブリや古いセーブの整理ができる機体リスト。</p>
+            <p>検索、機体へのジャンプ、デブリや古いセーブの整理ができる機体リスト。機体の行にあるカーバルのアイコンで乗員を表示し、そこでカーバルの名前を変更できます。</p>
           </div>
           <figure class="shot"><img src="../img/ja/spacecrafts.png" alt="機体検索 タブ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -172,35 +172,27 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>バージョン 0.8.6 の更新内容</h2>
+      <h2>バージョン 0.8.7 の更新内容</h2>
       <div class="cols">
         <div class="card">
-          <h3>飛行機のオートパイロット</h3>
-          <p>ジェット機用です。離陸、高度・方位・速度の保持、ルート飛行、滑走路への着陸ができ、進入がうまくいかなければ着陸をやり直します。「乗り物」→「飛行機」。</p>
+          <h3>カーバルの改名</h3>
+          <p>「機体検索」タブの機体の行にあるカーバルのアイコンで乗員一覧が開き、どのカーバルにも新しい名前を付けられます。このタブはVABとSPHでも使えるようになりました。受諾中の契約に名前があるカーバルは改名できません。</p>
         </div>
         <div class="card">
-          <h3>ヘリコプターのオートパイロット</h3>
-          <p>同軸反転式と、主ローター＋テールローター式に対応します。ローターの始動、離陸、ホバリング、最大 50 m/s のルート飛行、着陸。通信が途切れると減速して着陸し、傾斜と水面も確認します。Breaking Ground が必要です。</p>
+          <h3>惑星への帰還</h3>
+          <p>衛星からの帰還で、速いものから最も安いものまでの選択肢を表で示します。惑星の勢力圏に入るまでの時間、Δv、追加コストが分かります。</p>
         </div>
         <div class="card">
-          <h3>地面でルートを指定</h3>
-          <p>ローバー、ヘリコプター、飛行機で使えます。「地面で選択」を押すと、地面をクリックするたびに地点が追加されます。ヘリコプターは屋根も指定できます。</p>
+          <h3>アトラスからAIに質問</h3>
+          <p>記事タイトルの横のボタンで、その天体を経路と打ち上げ窓と一緒に質問に添付できます。</p>
         </div>
         <div class="card">
-          <h3>打ち上げ窓</h3>
-          <p>各行には直近のウィンドウが表示され、1年以内に300 m/s以上安いウィンドウがあれば、その下に2行目が現れます。次のウィンドウの行には減速が表示され、衛星からの出発はノードを置くのと同じ計画で計算されます。</p>
+          <h3>より正確なマニューバ</h3>
+          <p>ノードは残り0.1m/sではなく0.02m/sまで実行するため、ランデブーのずれがかなり小さくなりました。地点着陸は減速後の横移動で燃料を使わなくなりました。</p>
         </div>
         <div class="card">
-          <h3>経路と上昇</h3>
-          <p>衛星から衛星への直接移動でも空力ブレーキを考慮し、突入速度が高いときは横にエンジンでのコストを表示します。上昇では燃え尽きた固体ブースターを分離し、20 m/s 未満の面変更は行いません。薄い大気（1 kPa 未満）はブレーキとして扱わなくなりました。1 年以内に直近より安いウィンドウがあると、経路の表の下に案内が出ます。</p>
-        </div>
-        <div class="card">
-          <h3>プラグインの評価</h3>
-          <p>ゲームを数回起動すると星5つの評価ウィンドウが表示され、同じフォームは設定（「プラグインを評価」）からも開けます。レビューは任意です。フォームはお使いの言語でブラウザに開き、そこで「送信」を押すまで何も送られません。</p>
-        </div>
-        <div class="card">
-          <h3>不具合の修正</h3>
-          <p>衛星からの出発がその衛星に向かって噴射しなくなりました。観光客の依頼に報酬が表示されます。押せないままの回収ボタンが直ります。デバッグはゲーム起動時にオフになります。打ち上げ窓が計算済みのときに、経路タブでウィンドウの表示が崩れる不具合を直しました。</p>
+          <h3>修正</h3>
+          <p>経路タブで、飛んでいない区間が通過済みになることはなくなり、表は横スクロールなしで収まります。ランデブーのボタンは1列になりました。軌道高度の欄はノード作成直後に更新されます。評価ウィンドウの星がつぶれなくなりました。</p>
         </div>
       </div>
     </section>
@@ -280,10 +272,10 @@
             <div><dt>ライセンス</dt><dd>GPL-3.0</dd></div>
             <div><dt>ゲームのバージョン</dt><dd>1.12.5</dd></div>
             <div><dt>作者</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>MOD のバージョン</dt><dd>0.8.6</dd></div>
+            <div><dt>MOD のバージョン</dt><dd>0.8.7</dd></div>
             <div><dt>ソースコード</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>対応言語数</dt><dd>10</dd></div>
-            <div><dt>MOD を応援</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> コーヒーをごちそうする</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a></dd></div>
+            <div><dt>MOD を応援</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> コーヒーをごちそうする</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a></dd></div>
             <div><dt>依存関係</dt><dd>必須: HarmonyKSP<br>任意: Breaking Ground</dd></div>
           </dl>
         </section>

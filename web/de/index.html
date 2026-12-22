@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.8.6&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.8.7&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Unterstützen</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>Ein Fenster, um Flüge zu planen und auszuführen: Raumschiffe, Delta-v-Routen, Startfenster, Manöver mit Autopiloten und ein Himmelskörper-Atlas.</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.8.6&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.8.7&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Herunterladen</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Übersicht</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Was ist neu in Version 0.8.6?</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Was ist neu in Version 0.8.7?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Installation</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">KI fragen</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Hilfe</label>
@@ -100,7 +100,7 @@
         <article class="tab" id="mod-spacecrafts">
           <div>
             <h3>Raumschiffe</h3>
-            <p>Eine Liste deiner Raumschiffe mit Suche, Sprung zum Schiff und Aufräumen von Trümmern und alten Spielständen.</p>
+            <p>Eine Liste deiner Raumschiffe mit Suche, Sprung zum Schiff und Aufräumen von Trümmern und alten Spielständen. Das Kerbal-Symbol in der Zeile eines Schiffs zeigt die Besatzung, und dort lässt sich jeder Kerbal umbenennen.</p>
           </div>
           <figure class="shot"><img src="../img/de/spacecrafts.png" alt="Reiter Raumschiffe" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -172,35 +172,27 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Neu in Version 0.8.6</h2>
+      <h2>Neu in Version 0.8.7</h2>
       <div class="cols">
         <div class="card">
-          <h3>Flugzeug-Autopilot</h3>
-          <p>Für Düsenflugzeuge: Start, Halten von Höhe, Kurs und Geschwindigkeit, Flug über eine Route und Landung auf einer Piste mit Durchstarten, wenn der Anflug misslingt. „Transport“ → „Flugzeug“.</p>
+          <h3>Kerbals umbenennen</h3>
+          <p>Das Kerbal-Symbol in der Zeile eines Schiffs im Tab „Raumschiffe“ öffnet die Besatzung: Jeder Kerbal kann einen neuen Namen bekommen. Der Tab funktioniert jetzt auch im VAB und SPH. Ein Kerbal, der in einem aktiven Auftrag genannt ist, behält seinen Namen.</p>
         </div>
         <div class="card">
-          <h3>Hubschrauber-Autopilot</h3>
-          <p>Für koaxiale Hubschrauber und für Haupt- mit Heckrotor: Hochdrehen, Start, Schweben, Flug über Punkte mit bis zu 50 m/s und Landung. Bei Funkverlust bremst er und landet, Hang und Wasser werden geprüft. Braucht Breaking Ground.</p>
+          <h3>Rückkehr zum Planeten</h3>
+          <p>Bei der Rückkehr von einem Mond gibt es nun eine Tabelle von schnell bis am günstigsten: Zeit bis zum Eintritt in die Sphäre, Δv und Aufpreis.</p>
         </div>
         <div class="card">
-          <h3>Routenpunkte im Gelände</h3>
-          <p>Für Rover, Hubschrauber und Flugzeug: „Im Gelände“ drücken, jeder Klick auf den Boden setzt einen Punkt. Der Hubschrauber nimmt auch Dächer.</p>
+          <h3>KI aus dem Atlas fragen</h3>
+          <p>Ein Knopf neben dem Artikeltitel hängt diesen Körper samt Route und Startfenster an die Frage an.</p>
         </div>
         <div class="card">
-          <h3>Startfenster</h3>
-          <p>Jede Zeile zeigt das nächste Fenster; ist eines binnen eines Jahres um 300 m/s oder mehr günstiger, erscheint darunter eine zweite Zeile. Die Zeile zum folgenden Fenster zeigt das Bremsen, und Abflüge von Monden werden nach demselben Plan berechnet, der den Knoten setzt.</p>
-        </div>
-        <div class="card">
-          <h3>Routen und Aufstieg</h3>
-          <p>Aerobremsen zählt nun auch bei direkten Flügen von Mond zu Mond, und bei hoher Eintrittsgeschwindigkeit stehen die Triebwerkskosten daneben. Der Aufstieg wirft leere Feststoffbooster ab und lässt Ebenendrehungen unter 20 m/s aus. Dünne Atmosphären (unter 1 kPa) zählen nicht mehr als Bremse, und unter der Routentabelle erscheint ein Hinweis, wenn ein Fenster innerhalb eines Jahres günstiger ist als das nächste.</p>
-        </div>
-        <div class="card">
-          <h3>Plugin bewerten</h3>
-          <p>Nach einigen Spielstarts erscheint ein Fenster mit fünf Sternen, und dasselbe Formular öffnet sich über die Einstellungen („Plugin bewerten“). Eine Rezension ist optional: Das Formular öffnet sich im Browser in Ihrer Sprache, und gesendet wird erst, wenn Sie dort auf „Senden“ klicken.</p>
+          <h3>Genauere Manöver</h3>
+          <p>Ein Knoten wird bis auf 0,02 m/s statt 0,1 ausgeführt, Rendezvous verfehlen das Ziel viel weniger. Die Punktlandung verbraucht nach dem Bremsen keinen Treibstoff mehr für den Flug zur Seite.</p>
         </div>
         <div class="card">
           <h3>Fehlerbehebungen</h3>
-          <p>Abflüge von einem Mond brennen nicht mehr in ihn hinein. Touristenaufträge zeigen ihre Belohnung. Eine hängende Bergungstaste wird wieder frei. Der Debugmodus wird beim Spielstart abgeschaltet. Der Routen-Tab zerstört das Fenster nicht mehr, wenn das Startfenster schon bekannt ist.</p>
+          <p>Der Routen-Tab markiert keine nicht geflogenen Etappen mehr als erledigt, und seine Tabelle passt ohne waagerechtes Scrollen. Die Rendezvous-Knöpfe stehen in einer Reihe. Die Felder zur Bahnhöhe aktualisieren sich direkt nach dem Setzen des Knotens. Die Sterne im Bewertungsfenster sind nicht mehr gestaucht.</p>
         </div>
       </div>
     </section>
@@ -280,10 +272,10 @@
             <div><dt>Lizenz</dt><dd>GPL-3.0</dd></div>
             <div><dt>Spielversion</dt><dd>1.12.5</dd></div>
             <div><dt>Autor</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Mod-Version</dt><dd>0.8.6</dd></div>
+            <div><dt>Mod-Version</dt><dd>0.8.7</dd></div>
             <div><dt>Quellcode</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Sprachen</dt><dd>10</dd></div>
-            <div><dt>Mod unterstützen</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Einen Kaffee spendieren</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.8.6&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a></dd></div>
+            <div><dt>Mod unterstützen</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Einen Kaffee spendieren</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.8.7&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a></dd></div>
             <div><dt>Abhängigkeiten</dt><dd>Erforderlich: HarmonyKSP<br>Optional: Breaking Ground</dd></div>
           </dl>
         </section>

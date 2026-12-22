@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 支持</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>一个窗口，从规划飞行到执行飞行：载具、Δv 航线、发射窗口、带自动驾驶的机动和天体图鉴。</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">下载</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">介绍</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">版本 0.8.6 有什么新内容？</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">版本 0.8.7 有什么新内容？</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">安装</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">询问 AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">帮助</label>
@@ -100,7 +100,7 @@
         <article class="tab" id="mod-spacecrafts">
           <div>
             <h3>载具查找</h3>
-            <p>你的载具列表，支持搜索、跳转到载具，以及清理残骸和旧存档。</p>
+            <p>你的载具列表，支持搜索、跳转到载具，以及清理残骸和旧存档。载具行中的小绿人图标会显示乘员，可在那里给任意小绿人改名。</p>
           </div>
           <figure class="shot"><img src="../img/zh/spacecrafts.png" alt="载具查找 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -172,35 +172,27 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>版本 0.8.6 更新内容</h2>
+      <h2>版本 0.8.7 更新内容</h2>
       <div class="cols">
         <div class="card">
-          <h3>飞机自动驾驶</h3>
-          <p>适用于喷气机：起飞，保持高度、航向和速度，按航线飞行，在跑道着陆，进近不理想时复飞。“载具”→“飞机”。</p>
+          <h3>给小绿人改名</h3>
+          <p>在“载具查找”页的载具行点击小绿人图标即可打开乘员列表，给任意小绿人起新名字。该页现在在 VAB 和 SPH 中也可使用。已接合同中点名的小绿人不能改名。</p>
         </div>
         <div class="card">
-          <h3>直升机自动驾驶</h3>
-          <p>适用于共轴直升机和主旋翼加尾桨的布局：起转、起飞、悬停、最高 50 m/s 的航点飞行和着陆。失去信号时减速并降落，还会检查坡度和水面。需要 Breaking Ground。</p>
+          <h3>返回行星</h3>
+          <p>从卫星返回时现在提供从最快到最省的方案表：进入行星引力范围的时间、Δv 和额外消耗。</p>
         </div>
         <div class="card">
-          <h3>在地面选航点</h3>
-          <p>漫游车、直升机和飞机都可用：按“在地面上选”，每点一次地面就增加一个航点。直升机也可以选屋顶。</p>
+          <h3>从图集向 AI 提问</h3>
+          <p>文章标题旁的按钮会把该天体连同路线和发射窗口附加到问题中。</p>
         </div>
         <div class="card">
-          <h3>发射窗口</h3>
-          <p>每一行显示最近的窗口；如果一年内有至少省 300 m/s 的窗口，下方会出现第二行。下一个窗口一行显示减速量，从卫星出发按放置节点的同一方案计算。</p>
-        </div>
-        <div class="card">
-          <h3>路线与起飞</h3>
-          <p>卫星到卫星的直接转移现在计入大气制动，进入速度很高时旁边显示发动机代价。起飞会抛掉燃尽的固体助推器，低于 20 m/s 的变轨道面会跳过。稀薄大气（低于 1 kPa）不再视为制动，如果一年内有比最近窗口更省的窗口，路线表格下方会给出提示。</p>
-        </div>
-        <div class="card">
-          <h3>评价插件</h3>
-          <p>启动游戏几次后会出现带五颗星的评分窗口，同一表单也可从设置（“评价插件”）打开。评论可选：表单会以您的语言在浏览器中打开，点击“提交”之前不会发送任何内容。</p>
+          <h3>机动更精确</h3>
+          <p>节点执行到剩余 0.02 m/s（原为 0.1），交会偏差小得多。定点着陆在减速后不再耗费燃料横向飞行。</p>
         </div>
         <div class="card">
           <h3>修复</h3>
-          <p>从卫星出发不再朝它本身点火。观光合同会显示报酬。卡住的回收按钮恢复可用。调试模式在游戏启动时关闭。发射窗口已算出时，路线标签页不再使插件窗口显示错乱。</p>
+          <p>路线页不再把没飞过的阶段标记为已完成，表格无需横向滚动。交会按钮排成一行。轨道高度输入框在建立节点后立即更新。评分窗口中的星星不再被压扁。</p>
         </div>
       </div>
     </section>
@@ -280,10 +272,10 @@
             <div><dt>许可证</dt><dd>GPL-3.0</dd></div>
             <div><dt>游戏版本</dt><dd>1.12.5</dd></div>
             <div><dt>作者</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>模组版本</dt><dd>0.8.6</dd></div>
+            <div><dt>模组版本</dt><dd>0.8.7</dd></div>
             <div><dt>源代码</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>语言数量</dt><dd>10</dd></div>
-            <div><dt>支持模组</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 请作者喝杯咖啡</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a></dd></div>
+            <div><dt>支持模组</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 请作者喝杯咖啡</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a></dd></div>
             <div><dt>依赖</dt><dd>必需：HarmonyKSP<br>可选：Breaking Ground</dd></div>
           </dl>
         </section>

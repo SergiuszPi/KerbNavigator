@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Support</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>One window for planning flights and flying them: vessels, delta-v routes, launch windows, maneuvers with autopilots and a body atlas.</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Download</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Information</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">What's new in version 0.8.6?</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">What's new in version 0.8.7?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Install</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Ask AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Help</label>
@@ -100,7 +100,7 @@
         <article class="tab" id="mod-spacecrafts">
           <div>
             <h3>Spacecrafts Finder</h3>
-            <p>A list of your vessels with search, a jump to the vessel, and cleanup of debris and old saves.</p>
+            <p>A list of your vessels with search, a jump to the vessel, and cleanup of debris and old saves. The kerbal icon in a vessel row shows the crew, and every kerbal can be renamed there.</p>
           </div>
           <figure class="shot"><img src="img/en/spacecrafts.png" alt="Spacecrafts Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -172,35 +172,27 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>What's new in version 0.8.6</h2>
+      <h2>What's new in version 0.8.7</h2>
       <div class="cols">
         <div class="card">
-          <h3>Airplane autopilot</h3>
-          <p>For jet aircraft: takeoff, holding altitude, heading and speed, flying a route of points and landing on a runway with a go-around if the approach is bad. It is under "Transport" → "Airplane".</p>
+          <h3>Rename your kerbals</h3>
+          <p>Press the kerbal icon in a vessel row on the Spacecrafts Finder tab to see the crew and give any kerbal a new name. The tab now also works in the VAB and SPH. A kerbal named in an active contract keeps the name.</p>
         </div>
         <div class="card">
-          <h3>Helicopter autopilot</h3>
-          <p>For coaxial helicopters and for a main rotor with a tail rotor: spin-up, takeoff, hover, flight along points at up to 50 m/s and landing. It brakes and lands on signal loss and checks the slope and water below. Needs Breaking Ground.</p>
+          <h3>Return to a planet</h3>
+          <p>Returning from a moon now offers a table of options from fast to cheapest, with the time to the sphere entry, the delta-v and the extra cost.</p>
         </div>
         <div class="card">
-          <h3>Route points on the ground</h3>
-          <p>For the rover, helicopter and airplane: press "On the ground" and click the terrain, every click adds a point. The helicopter also takes roofs.</p>
+          <h3>Ask AI from the Atlas</h3>
+          <p>A button next to the article title attaches that body to your question, together with the route and the launch window.</p>
         </div>
         <div class="card">
-          <h3>Window Finder</h3>
-          <p>Each row shows the nearest window; if one within a year is cheaper by 300 m/s or more, a second line appears under it. The next window line shows braking, and departures from moons are priced by the same plan that places the node.</p>
-        </div>
-        <div class="card">
-          <h3>Path Finder and ascent</h3>
-          <p>Aerobraking now counts on direct moon-to-moon transfers, and at high entry speed the engine cost is shown next to it. Ascent drops spent solid boosters and skips plane turns under 20 m/s. Thin atmospheres (below 1 kPa) no longer count as brakes, and under the route table a note appears when a window within a year is cheaper than the nearest one.</p>
-        </div>
-        <div class="card">
-          <h3>Rate the plugin</h3>
-          <p>A short window with five stars appears after a few launches of the game, and the same form opens from the settings (“Rate the plugin”). A review is optional: the form opens in your browser in your language, and nothing is sent until you press Submit there.</p>
+          <h3>More precise maneuvers</h3>
+          <p>A node is finished at 0.02 m/s left instead of 0.1, so rendezvous misses are much smaller. Landing at a point no longer spends fuel on hovering sideways after braking.</p>
         </div>
         <div class="card">
           <h3>Fixes</h3>
-          <p>Departures from a moon no longer burn into it. Tourist contracts show their reward. A stuck "Recover Vessel" button is released. Debug mode is turned off at game start. The Path Finder tab no longer breaks the window when a launch window is already known.</p>
+          <p>Path Finder no longer marks steps you have not flown as passed, and its table fits without horizontal scrolling. Rendezvous buttons are in one row. Orbit height fields update right after the node is built. The stars in the rating window are no longer squashed.</p>
         </div>
       </div>
     </section>
@@ -280,10 +272,10 @@
             <div><dt>License</dt><dd>GPL-3.0</dd></div>
             <div><dt>Game version</dt><dd>1.12.5</dd></div>
             <div><dt>Author</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Mod version</dt><dd>0.8.6</dd></div>
+            <div><dt>Mod version</dt><dd>0.8.7</dd></div>
             <div><dt>Source code</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Languages</dt><dd>10</dd></div>
-            <div><dt>Support this mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Buy me a coffee</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a></dd></div>
+            <div><dt>Support this mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Buy me a coffee</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a></dd></div>
             <div><dt>Dependencies</dt><dd>Required: HarmonyKSP<br>Optional: Breaking Ground</dd></div>
           </dl>
         </section>

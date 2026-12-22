@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=fr"><span aria-hidden="true">&#9733;</span> Noter le plugin</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=fr"><span aria-hidden="true">&#9733;</span> Noter le plugin</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Soutenir</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>Une seule fenêtre pour planifier les vols et les piloter : vaisseaux, trajets en delta-v, fenêtres de lancement, manœuvres avec autopilotes et atlas des corps célestes.</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=fr"><span aria-hidden="true">&#9733;</span> Noter le plugin</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=fr"><span aria-hidden="true">&#9733;</span> Noter le plugin</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Télécharger</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Présentation</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Quoi de neuf dans la version 0.8.6 ?</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Quoi de neuf dans la version 0.8.7 ?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Installation</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Demander à l'IA</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Aide</label>
@@ -100,7 +100,7 @@
         <article class="tab" id="mod-spacecrafts">
           <div>
             <h3>Vaisseaux</h3>
-            <p>La liste de vos vaisseaux avec recherche, saut vers le vaisseau et nettoyage des débris et des anciennes sauvegardes.</p>
+            <p>La liste de vos vaisseaux avec recherche, saut vers le vaisseau et nettoyage des débris et des anciennes sauvegardes. L'icône de kerbal sur la ligne d'un vaisseau affiche l'équipage, où chaque kerbal peut être renommé.</p>
           </div>
           <figure class="shot"><img src="../img/fr/spacecrafts.png" alt="Onglet Vaisseaux" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -172,35 +172,27 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Nouveautés de la version 0.8.6</h2>
+      <h2>Nouveautés de la version 0.8.7</h2>
       <div class="cols">
         <div class="card">
-          <h3>Pilote automatique d'avion</h3>
-          <p>Pour les avions à réaction : décollage, tenue d'altitude, de cap et de vitesse, vol sur une route et atterrissage sur piste avec remise des gaz si l'approche est mauvaise. « Transport » → « Avion ».</p>
+          <h3>Renommer les kerbals</h3>
+          <p>L'icône de kerbal sur la ligne d'un vaisseau, dans l'onglet des vaisseaux, ouvre l'équipage : chaque kerbal peut recevoir un nouveau nom. L'onglet fonctionne aussi dans le VAB et le SPH. Un kerbal cité dans un contrat actif garde son nom.</p>
         </div>
         <div class="card">
-          <h3>Pilote automatique d'hélicoptère</h3>
-          <p>Pour les hélicoptères coaxiaux et à rotor principal avec rotor de queue : mise en rotation, décollage, stationnaire, vol par points jusqu'à 50 m/s et atterrissage. En cas de perte de signal il freine et se pose ; il vérifie la pente et l'eau. Breaking Ground requis.</p>
+          <h3>Retour vers une planète</h3>
+          <p>Au retour d'une lune, un tableau propose des options de la plus rapide à la moins chère : temps avant l'entrée dans la sphère, Δv et surcoût.</p>
         </div>
         <div class="card">
-          <h3>Points de route sur le terrain</h3>
-          <p>Pour le rover, l'hélicoptère et l'avion : « Sur le terrain », puis chaque clic au sol ajoute un point. L'hélicoptère accepte aussi les toits.</p>
+          <h3>Demander à l'IA depuis l'atlas</h3>
+          <p>Un bouton à côté du titre de l'article joint ce corps à la question, avec le trajet et la fenêtre de tir.</p>
         </div>
         <div class="card">
-          <h3>Fenêtres de tir</h3>
-          <p>Chaque ligne montre la fenêtre la plus proche ; si, dans l’année, une autre est moins chère d’au moins 300 m/s, une seconde ligne apparaît dessous. La ligne de la fenêtre suivante montre le freinage, et les départs depuis une lune sont chiffrés par le même plan qui place le nœud.</p>
-        </div>
-        <div class="card">
-          <h3>Trajets et décollage</h3>
-          <p>L'aérofreinage compte désormais sur les trajets directs de lune à lune, et à grande vitesse d'entrée le coût au moteur est affiché à côté. Le décollage largue les boosters à poudre vides et ignore les changements de plan de moins de 20 m/s. Une atmosphère trop fine (moins de 1 kPa) ne compte plus comme frein, et sous le tableau du trajet une note signale une fenêtre moins chère que la plus proche dans l'année.</p>
-        </div>
-        <div class="card">
-          <h3>Noter le plugin</h3>
-          <p>Après quelques lancements du jeu, une fenêtre avec cinq étoiles apparaît, et le même formulaire s'ouvre depuis les réglages (« Noter le plugin »). L'avis est facultatif : le formulaire s'ouvre dans le navigateur dans votre langue, et rien n'est envoyé tant que vous n'avez pas cliqué sur « Envoyer ».</p>
+          <h3>Manœuvres plus précises</h3>
+          <p>Un nœud est exécuté jusqu'à 0,02 m/s restants au lieu de 0,1, les rendez-vous ratent beaucoup moins. L'atterrissage sur un point ne dépense plus de carburant pour se déplacer de côté après le freinage.</p>
         </div>
         <div class="card">
           <h3>Corrections</h3>
-          <p>Un départ d'une lune ne pousse plus vers elle. Les contrats touristiques affichent leur récompense. Un bouton de récupération bloqué est débloqué. Le mode débogage est coupé au lancement du jeu. L'onglet des trajets ne casse plus la fenêtre quand la fenêtre de tir est déjà connue.</p>
+          <p>L'onglet des trajets ne marque plus comme franchies des étapes jamais volées, et son tableau tient sans défilement horizontal. Les boutons de rendez-vous sont sur une seule ligne. Les champs d'altitude d'orbite se mettent à jour dès la création du nœud. Les étoiles de la fenêtre de notation ne sont plus écrasées.</p>
         </div>
       </div>
     </section>
@@ -280,10 +272,10 @@
             <div><dt>Licence</dt><dd>GPL-3.0</dd></div>
             <div><dt>Version du jeu</dt><dd>1.12.5</dd></div>
             <div><dt>Auteur</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Version du mod</dt><dd>0.8.6</dd></div>
+            <div><dt>Version du mod</dt><dd>0.8.7</dd></div>
             <div><dt>Code source</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Langues</dt><dd>10</dd></div>
-            <div><dt>Soutenir le mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Offrir un café</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=fr"><span aria-hidden="true">&#9733;</span> Noter le plugin</a></dd></div>
+            <div><dt>Soutenir le mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Offrir un café</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=fr"><span aria-hidden="true">&#9733;</span> Noter le plugin</a></dd></div>
             <div><dt>Dépendances</dt><dd>Obligatoire : HarmonyKSP<br>Facultatif : Breaking Ground</dd></div>
           </dl>
         </section>

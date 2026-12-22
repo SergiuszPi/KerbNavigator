@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=es"><span aria-hidden="true">&#9733;</span> Valorar el plugin</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=es"><span aria-hidden="true">&#9733;</span> Valorar el plugin</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Apoyar</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>Una sola ventana para planificar los vuelos y realizarlos: naves, rutas en delta-v, ventanas de lanzamiento, maniobras con autopilotos y un atlas de cuerpos celestes.</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=es"><span aria-hidden="true">&#9733;</span> Valorar el plugin</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=es"><span aria-hidden="true">&#9733;</span> Valorar el plugin</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Descargar</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Información</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">¿Qué hay de nuevo en la versión 0.8.6?</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">¿Qué hay de nuevo en la versión 0.8.7?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Instalación</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Preguntar a la IA</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Ayuda</label>
@@ -100,7 +100,7 @@
         <article class="tab" id="mod-spacecrafts">
           <div>
             <h3>Naves</h3>
-            <p>Una lista de tus naves con búsqueda, salto a la nave y limpieza de escombros y partidas guardadas antiguas.</p>
+            <p>Una lista de tus naves con búsqueda, salto a la nave y limpieza de escombros y partidas guardadas antiguas. El icono de kerbal en la fila de una nave muestra la tripulación, y allí se puede cambiar el nombre de cada kerbal.</p>
           </div>
           <figure class="shot"><img src="../img/es/spacecrafts.png" alt="Pestaña Naves" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
         </article>
@@ -172,35 +172,27 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Novedades de la versión 0.8.6</h2>
+      <h2>Novedades de la versión 0.8.7</h2>
       <div class="cols">
         <div class="card">
-          <h3>Piloto automático de avión</h3>
-          <p>Para aviones a reacción: despegue, mantener altitud, rumbo y velocidad, volar una ruta y aterrizar en pista con motor y al aire si la aproximación sale mal. «Transporte» → «Avión».</p>
+          <h3>Cambiar el nombre a los kerbals</h3>
+          <p>El icono de kerbal en la fila de una nave, en la pestaña de naves, abre la tripulación: a cada kerbal se le puede poner un nombre nuevo. La pestaña funciona ahora también en el VAB y el SPH. Un kerbal citado en un contrato activo conserva su nombre.</p>
         </div>
         <div class="card">
-          <h3>Piloto automático de helicóptero</h3>
-          <p>Para helicópteros coaxiales y de rotor principal con rotor de cola: arranque, despegue, estacionario, ruta hasta 50 m/s y aterrizaje. Si pierde la señal frena y aterriza; comprueba la pendiente y el agua. Requiere Breaking Ground.</p>
+          <h3>Regreso a un planeta</h3>
+          <p>Al volver desde una luna hay ahora una tabla de opciones, de la rápida a la más barata: tiempo hasta entrar en la esfera, Δv y sobrecoste.</p>
         </div>
         <div class="card">
-          <h3>Puntos de ruta en el terreno</h3>
-          <p>Para el róver, el helicóptero y el avión: pulsa «En el terreno» y cada clic en el suelo añade un punto. El helicóptero admite también tejados.</p>
+          <h3>Preguntar a la IA desde el atlas</h3>
+          <p>Un botón junto al título del artículo adjunta ese cuerpo a la pregunta, con la ruta y la ventana de lanzamiento.</p>
         </div>
         <div class="card">
-          <h3>Ventanas</h3>
-          <p>Cada fila muestra la ventana más cercana; si dentro de un año hay otra al menos 300 m/s más barata, aparece debajo una segunda línea. La línea de la ventana siguiente muestra el frenado, y las salidas desde lunas se calculan con el mismo plan que coloca el nodo.</p>
-        </div>
-        <div class="card">
-          <h3>Rutas y ascenso</h3>
-          <p>El aerofrenado cuenta ahora en los viajes directos de luna a luna, y a gran velocidad de entrada se ve al lado el coste con motor. El ascenso suelta los propulsores sólidos agotados y omite giros de plano de menos de 20 m/s. Una atmósfera tenue (menos de 1 kPa) ya no cuenta como freno, y bajo la tabla de la ruta aparece un aviso si hay en un año una ventana más barata que la más próxima.</p>
-        </div>
-        <div class="card">
-          <h3>Valorar el plugin</h3>
-          <p>Tras unos cuantos inicios del juego aparece una ventana con cinco estrellas, y el mismo formulario se abre desde los ajustes («Valorar el plugin»). La reseña es opcional: el formulario se abre en el navegador en su idioma y no se envía nada hasta que pulse «Enviar» allí.</p>
+          <h3>Maniobras más precisas</h3>
+          <p>Un nodo se ejecuta hasta que quedan 0,02 m/s en lugar de 0,1, así que los encuentros fallan mucho menos. El aterrizaje en un punto ya no gasta combustible en desplazarse de lado tras frenar.</p>
         </div>
         <div class="card">
           <h3>Correcciones</h3>
-          <p>La salida desde una luna ya no empuja contra ella. Los contratos turísticos muestran su recompensa. Un botón de recuperación bloqueado vuelve a funcionar. La depuración se apaga al iniciar el juego. La pestaña de rutas ya no rompe la ventana cuando la ventana de lanzamiento ya se conoce.</p>
+          <p>La pestaña de rutas ya no marca como superadas etapas que no se volaron, y su tabla cabe sin desplazamiento horizontal. Los botones de encuentro están en una sola fila. Los campos de altura de órbita se actualizan nada más crear el nodo. Las estrellas de la ventana de valoración ya no salen aplastadas.</p>
         </div>
       </div>
     </section>
@@ -280,10 +272,10 @@
             <div><dt>Licencia</dt><dd>GPL-3.0</dd></div>
             <div><dt>Versión del juego</dt><dd>1.12.5</dd></div>
             <div><dt>Autor</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Versión del mod</dt><dd>0.8.6</dd></div>
+            <div><dt>Versión del mod</dt><dd>0.8.7</dd></div>
             <div><dt>Código fuente</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Idiomas</dt><dd>10</dd></div>
-            <div><dt>Apoyar el mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Invitar un café</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.6&hl=es"><span aria-hidden="true">&#9733;</span> Valorar el plugin</a></dd></div>
+            <div><dt>Apoyar el mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Invitar un café</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=es"><span aria-hidden="true">&#9733;</span> Valorar el plugin</a></dd></div>
             <div><dt>Dependencias</dt><dd>Obligatorio: HarmonyKSP<br>Opcional: Breaking Ground</dd></div>
           </dl>
         </section>
