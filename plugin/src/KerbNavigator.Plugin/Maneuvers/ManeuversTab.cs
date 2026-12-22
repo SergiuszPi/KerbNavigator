@@ -3493,13 +3493,9 @@ namespace KerbNavigator.Maneuvers
             GUI.enabled = was;
             GUILayout.EndScrollView();
             Rect area = GUILayoutUtility.GetLastRect();
-            if (_page == Page.Rendezvous)
-            {
-                GUI.enabled = was && locked == null;
-                _rendezvousPage.DrawFooter(width, _styles, Host);
-                GUI.enabled = was;
-            }
-
+            GUI.enabled = was && locked == null;
+            DrawFooter(width + Host.ScrollbarWidth + 2f);
+            GUI.enabled = was;
             if (Event.current.type == EventType.Repaint)
             {
                 _typing = GUI.GetNameOfFocusedControl().StartsWith(FieldPrefix, StringComparison.Ordinal);
@@ -3772,6 +3768,43 @@ namespace KerbNavigator.Maneuvers
             return fits;
         }
 
+        /// <summary>Кнопки подвкладки внизу окна, под прокруткой: <paramref name="width"/> - вся ширина, с местом полосы прокрутки.</summary>
+        private void DrawFooter(float width)
+        {
+            switch (_page)
+            {
+                case Page.Build:
+                    DrawButtons(width);
+                    break;
+                case Page.Ascent:
+                    _ascentPage.DrawFooter(width, _styles, Host);
+                    break;
+                case Page.Landing:
+                    _landingPage.DrawFooter(width, _styles, Host);
+                    break;
+                case Page.Rendezvous:
+                    _rendezvousPage.DrawFooter(width, _styles, Host);
+                    break;
+                case Page.Docking:
+                    _dockingPage.DrawFooter(width, _styles, Host);
+                    break;
+                default:
+                    if (_vehicle == Vehicle.Rover)
+                    {
+                        _roverPage.DrawFooter(width, _styles, Host);
+                    }
+                    else if (_vehicle == Vehicle.Helicopter)
+                    {
+                        _heliPage.DrawFooter(width, _styles, Host);
+                    }
+                    else
+                    {
+                        _planePage.DrawFooter(width, _styles, Host);
+                    }
+                    break;
+            }
+        }
+
         private void DrawBuild(float width)
         {
             if (_orbitLine != null)
@@ -3800,7 +3833,7 @@ namespace KerbNavigator.Maneuvers
 
             GUILayout.Space(6f);
             _styles.DrawSeparator();
-            DrawButtons(width);
+            DrawBuildNotes(width);
         }
 
         private void DrawParameters(float width)
@@ -4290,13 +4323,13 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Кнопки в два ряда: «Построить узел» и «Выполнить манёвр», под ними
+        /// Кнопки в два ряда внизу окна: «Построить узел» и «Выполнить манёвр», под ними
         /// «Удалить узлы» и «Напомнить» (2026-11-01; с 2026-11-10 - у любого узла
         /// дальше двух минут, без «Выполнять все узлы подряд»); столбцы - по самой
         /// длинной подписи в них, не влезли - столбиком. «Закрыть» - справа в нижнем
         /// ряду и по своей подписи, как на остальных страницах вкладки (2026-11-01,
         /// по просьбе автора: была шириной с «Выполнить манёвр» и стояла вторым
-        /// столбцом). Ниже - «Выполнять все узлы подряд» и строка итогов: ход
+        /// столбцом). Над ними, под прокруткой, - «Выполнять все узлы подряд» и строка итогов: ход
         /// исполнения, почему бледна кнопка под курсором, что вышло после нажатия;
         /// если и этого нет и бледны обе кнопки первого ряда - почему не построить
         /// узел. Под ней - строка своего напоминания. На ходу под «Выполнить манёвр» -
@@ -4304,10 +4337,11 @@ namespace KerbNavigator.Maneuvers
         /// </summary>
         private void DrawButtons(float width)
         {
+            _styles.DrawSeparator();
             GUILayout.Space(4f);
             string execute = _executor.Running ? T("stop") : T("execute");
             var labels = new[] { T("createNode"), execute, T("removeNodes"), T("close"), T("remind"), T("collapse") };
-            var hints = new[] { _createHint, _executor.Running ? null : _executeHint, _removeHint, null, _remind.Hint, null };
+            string[] hints = Hints();
 
             // Что под «Выполнить манёвр»; -1 - ничего. На ходу там «Свернуть», а «Напомнить» - за ней (next).
             int under = _executor.Running ? 5 : _remind.Visible ? 4 : -1;
@@ -4376,6 +4410,16 @@ namespace KerbNavigator.Maneuvers
                 GUILayout.EndHorizontal();
             }
 
+            if (Event.current.type == EventType.Repaint)
+            {
+                _hovered = hovered;
+            }
+        }
+
+        /// <summary>Что под параметрами «Построить манёвр»: переключатели, строка итогов и напоминания. Кнопки - внизу окна (<see cref="DrawButtons"/>).</summary>
+        private void DrawBuildNotes(float width)
+        {
+            string[] hints = Hints();
             DrawExecAll(_styles, width);
             DrawSafeTurn(_styles, width);
 
@@ -4409,10 +4453,15 @@ namespace KerbNavigator.Maneuvers
 
             if (Event.current.type == EventType.Repaint)
             {
-                _hovered = hovered;
                 _correctHovered = _correctUnder;
                 _correctUnder = false;
             }
+        }
+
+        /// <summary>Почему бледны кнопки «Построить манёвр», по номерам <see cref="DrawButton"/>.</summary>
+        private string[] Hints()
+        {
+            return new[] { _createHint, _executor.Running ? null : _executeHint, _removeHint, null, _remind.Hint, null };
         }
 
         /// <summary>«Выполнять все узлы подряд»: исполнитель читает её в конце каждого узла, поэтому менять можно и на ходу.</summary>

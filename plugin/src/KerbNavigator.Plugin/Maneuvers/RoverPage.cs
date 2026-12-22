@@ -817,29 +817,6 @@ namespace KerbNavigator.Maneuvers
 
             GUILayout.Space(4f);
             GUILayout.Label(T("rvrNote"), styles.MutedLabel, GUILayout.Width(width));
-            styles.DrawSeparator();
-
-            GUILayout.BeginHorizontal(GUILayout.Width(width));
-            GUI.enabled = was && PilotButtons.CanStart(Underway, _hint);
-            if (GUILayout.Button(T("rvrDrive"), styles.Button))
-            {
-                _buttons.PressStart();
-            }
-            GUI.enabled = was;
-            if (Underway)
-            {
-                if (ManeuversTab.DrawStop(styles, host))
-                {
-                    _buttons.PressStop();
-                }
-                if (GUILayout.Button(T("collapse"), styles.Button))
-                {
-                    _collapse();
-                }
-            }
-            GUILayout.FlexibleSpace();
-            ManeuversTab.DrawClose(styles, host);
-            GUILayout.EndHorizontal();
 
             string line = _status ?? (_pilot.Running ? null : _hint);
             if (line != null)
@@ -949,6 +926,34 @@ namespace KerbNavigator.Maneuvers
                 Altitude = altitude;
                 Number = number;
             }
+        }
+
+        /// <summary>Ряд кнопок внизу окна, под прокруткой, во всю ширину (2026-12-22, просьба автора): «Закрыть» - по правому краю ярлыков.</summary>
+        public void DrawFooter(float width, WindowStyles styles, KerbNavigatorLauncher host)
+        {
+            bool was = GUI.enabled;
+            styles.DrawSeparator();
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUI.enabled = was && PilotButtons.CanStart(Underway, _hint);
+            if (GUILayout.Button(T("rvrDrive"), styles.Button))
+            {
+                _buttons.PressStart();
+            }
+            GUI.enabled = was;
+            if (Underway)
+            {
+                if (ManeuversTab.DrawStop(styles, host))
+                {
+                    _buttons.PressStop();
+                }
+                if (GUILayout.Button(T("collapse"), styles.Button))
+                {
+                    _collapse();
+                }
+            }
+            GUILayout.FlexibleSpace();
+            ManeuversTab.DrawClose(styles, host);
+            GUILayout.EndHorizontal();
         }
     }
 }

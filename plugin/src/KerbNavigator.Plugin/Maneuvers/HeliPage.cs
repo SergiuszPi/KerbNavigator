@@ -583,23 +583,6 @@ namespace KerbNavigator.Maneuvers
                     GUILayout.EndHorizontal();
                 }
             }
-            styles.DrawSeparator();
-
-            GUILayout.BeginHorizontal(GUILayout.Width(width));
-            GUI.enabled = was && !Underway;
-            if (GUILayout.Button(T("heliGo"), styles.Button))
-            {
-                _buttons.PressStart();
-            }
-            DrawFlightButtons(styles, was);
-            GUI.enabled = was;
-            if (Underway && GUILayout.Button(T("collapse"), styles.Button))
-            {
-                _collapse();
-            }
-            GUILayout.FlexibleSpace();
-            ManeuversTab.DrawClose(styles, host);
-            GUILayout.EndHorizontal();
 
             // Что не так с нажатием, видно и в полёте, где строка состояния занята.
             if (_message != null)
@@ -668,6 +651,28 @@ namespace KerbNavigator.Maneuvers
         private static string T(string key)
         {
             return ManeuverStrings.T(key);
+        }
+
+        /// <summary>Ряд кнопок внизу окна, под прокруткой, во всю ширину (2026-12-22, просьба автора): «Закрыть» - по правому краю ярлыков.</summary>
+        public void DrawFooter(float width, WindowStyles styles, KerbNavigatorLauncher host)
+        {
+            bool was = GUI.enabled;
+            styles.DrawSeparator();
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUI.enabled = was && !Underway;
+            if (GUILayout.Button(T("heliGo"), styles.Button))
+            {
+                _buttons.PressStart();
+            }
+            DrawFlightButtons(styles, was);
+            GUI.enabled = was;
+            if (Underway && GUILayout.Button(T("collapse"), styles.Button))
+            {
+                _collapse();
+            }
+            GUILayout.FlexibleSpace();
+            ManeuversTab.DrawClose(styles, host);
+            GUILayout.EndHorizontal();
         }
     }
 }

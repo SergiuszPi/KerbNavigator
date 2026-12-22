@@ -671,8 +671,28 @@ namespace KerbNavigator.Maneuvers
 
             GUILayout.Space(4f);
             GUILayout.Label(T("lndNote"), styles.MutedLabel, GUILayout.Width(width));
-            styles.DrawSeparator();
 
+            string line = _status ?? (_pilot.Running ? null : _hint);
+            if (!_pilot.Running && _previewLine != null)
+            {
+                line = line != null ? _previewLine + "\n" + line : _previewLine;
+            }
+            if (line != null)
+            {
+                GUILayout.Label(line, styles.MutedLabel, GUILayout.Width(width));
+            }
+        }
+
+        private static string T(string key)
+        {
+            return ManeuverStrings.T(key);
+        }
+
+        /// <summary>Ряд кнопок внизу окна, под прокруткой, во всю ширину (2026-12-22, просьба автора): «Закрыть» - по правому краю ярлыков.</summary>
+        public void DrawFooter(float width, WindowStyles styles, KerbNavigatorLauncher host)
+        {
+            bool was = GUI.enabled;
+            styles.DrawSeparator();
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && PilotButtons.CanStart(Underway, _hint);
             if (GUILayout.Button(T("lndCalc"), styles.Button))
@@ -699,21 +719,6 @@ namespace KerbNavigator.Maneuvers
             GUILayout.FlexibleSpace();
             ManeuversTab.DrawClose(styles, host);
             GUILayout.EndHorizontal();
-
-            string line = _status ?? (_pilot.Running ? null : _hint);
-            if (!_pilot.Running && _previewLine != null)
-            {
-                line = line != null ? _previewLine + "\n" + line : _previewLine;
-            }
-            if (line != null)
-            {
-                GUILayout.Label(line, styles.MutedLabel, GUILayout.Width(width));
-            }
-        }
-
-        private static string T(string key)
-        {
-            return ManeuverStrings.T(key);
         }
     }
 }

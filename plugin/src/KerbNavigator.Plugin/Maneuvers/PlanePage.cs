@@ -652,35 +652,8 @@ namespace KerbNavigator.Maneuvers
             _altitude = ManeuversTab.DrawField(styles, "planeAltitude", T("planeAltitude"), _altitude, "", width);
             _heading = ManeuversTab.DrawField(styles, "planeHeading", T("planeHeading"), _heading, "°", width);
             _speed = ManeuversTab.DrawField(styles, "planeSpeed", T("rvrSpeed"), _speed, unit, width);
-            styles.DrawSeparator();
 
             bool was = GUI.enabled;
-            GUILayout.BeginHorizontal(GUILayout.Width(width));
-            GUI.enabled = was && !Underway && _onGround;
-            if (GUILayout.Button(T("heliGo"), styles.Button))
-            {
-                _buttons.PressStart();
-            }
-            // 2026-12-15 (замечание автора): во время посадки «Удерживать» неактивна, снова активна после «Остановить».
-            GUI.enabled = was && _pilot.Phase == null && (_holdKey == null || _holdKey != FieldsKey());
-            if (GUILayout.Button(T("planeHold"), styles.Button))
-            {
-                _pendingHold = true;
-            }
-            GUI.enabled = was && Underway;
-            if (GUILayout.Button(T("stop"), styles.Button))
-            {
-                _buttons.PressStop();
-            }
-            GUI.enabled = was;
-            if (Underway && GUILayout.Button(T("collapse"), styles.Button))
-            {
-                _collapse();
-            }
-            GUILayout.FlexibleSpace();
-            ManeuversTab.DrawClose(styles, host);
-            GUILayout.EndHorizontal();
-
             if (_hint != null)
             {
                 GUILayout.Label(T(_hint), styles.MutedLabel, GUILayout.Width(width));
@@ -741,6 +714,38 @@ namespace KerbNavigator.Maneuvers
         private static string T(string key)
         {
             return ManeuverStrings.T(key);
+        }
+
+        /// <summary>Ряд кнопок внизу окна, под прокруткой, во всю ширину (2026-12-22, просьба автора): «Закрыть» - по правому краю ярлыков.</summary>
+        public void DrawFooter(float width, WindowStyles styles, KerbNavigatorLauncher host)
+        {
+            bool was = GUI.enabled;
+            styles.DrawSeparator();
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUI.enabled = was && !Underway && _onGround;
+            if (GUILayout.Button(T("heliGo"), styles.Button))
+            {
+                _buttons.PressStart();
+            }
+            // 2026-12-15 (замечание автора): во время посадки «Удерживать» неактивна, снова активна после «Остановить».
+            GUI.enabled = was && _pilot.Phase == null && (_holdKey == null || _holdKey != FieldsKey());
+            if (GUILayout.Button(T("planeHold"), styles.Button))
+            {
+                _pendingHold = true;
+            }
+            GUI.enabled = was && Underway;
+            if (GUILayout.Button(T("stop"), styles.Button))
+            {
+                _buttons.PressStop();
+            }
+            GUI.enabled = was;
+            if (Underway && GUILayout.Button(T("collapse"), styles.Button))
+            {
+                _collapse();
+            }
+            GUILayout.FlexibleSpace();
+            ManeuversTab.DrawClose(styles, host);
+            GUILayout.EndHorizontal();
         }
     }
 }
