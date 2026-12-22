@@ -42,7 +42,13 @@ namespace KerbNavigator.Ui
         private List<BodyRow> _bodies = new List<BodyRow>();
         private readonly List<BodyName> _bodyNames = new List<BodyName>();
 
-        /// <summary>Тела, названные в вопросе; не названо ни одного - то, у которого корабль.</summary>
+        /// <summary>Тело из статьи Атласа, откуда открыли панель; держится, пока панель не закрыта.</summary>
+        private string _chosen;
+        private string _pendingChosen;
+
+        /// <summary>
+        /// Выбранное в Атласе и названные в вопросе; нет ни того, ни другого - то, у которого корабль.
+        /// </summary>
         private readonly List<IBodyData> _targets = new List<IBodyData>();
 
         /// <summary>Вопрос, по которому собраны <see cref="_targets"/>; <c>null</c> - собрать заново.</summary>
@@ -80,6 +86,13 @@ namespace KerbNavigator.Ui
             _help.Request(false);
         }
 
+        /// <summary>Открыть панель с этим телом во вложениях: кнопка в статье Атласа.</summary>
+        public void Ask(string body)
+        {
+            _pendingChosen = body;
+            Request(true);
+        }
+
         /// <summary>Справка панели по «?».</summary>
         public bool HelpOpen
         {
@@ -91,6 +104,7 @@ namespace KerbNavigator.Ui
         public void Close()
         {
             _pendingOpen = null;
+            _pendingChosen = null;
             if (_open)
             {
                 _open = false;
@@ -105,6 +119,7 @@ namespace KerbNavigator.Ui
         private void Forget()
         {
             _question = string.Empty;
+            _chosen = null;
             _preview = null;
             _copied = false;
             _edited = false;
@@ -147,6 +162,12 @@ namespace KerbNavigator.Ui
                     Forget();
                 }
                 _open = open;
+            }
+            if (_pendingChosen != null)
+            {
+                _chosen = _pendingChosen;
+                _pendingChosen = null;
+                _targetsFor = null;
             }
             _help.Update();
             if (_open)
@@ -348,7 +369,7 @@ namespace KerbNavigator.Ui
             }
             _targetsFor = _question;
             _targets.Clear();
-            foreach (string id in BodyMentions.Find(_question, _bodyNames))
+            foreach (string id in BodyMentions.WithChosen(_chosen, BodyMentions.Find(_question, _bodyNames)))
             {
                 IBodyData body = _set.ById(id.ToLowerInvariant());
                 if (body != null && _targets.Count < MaxBodies)

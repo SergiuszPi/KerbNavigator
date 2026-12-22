@@ -653,7 +653,16 @@ namespace KerbNavigator.Atlas
             else
             {
                 AtlasLang lang = Language;
-                GUILayout.Label(_title, _styles.SectionHeader, GUILayout.Width(TextWidth));
+                // Кнопка справа от названия (2026-12-22, место нарисовал автор): тело статьи уходит к вопросу ИИ, и
+                // называть его словами не надо.
+                GUILayout.BeginHorizontal(GUILayout.Width(TextWidth));
+                GUILayout.Label(_title, _styles.SectionHeader);
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button(AiStrings.T("title"), _styles.Button, GUILayout.ExpandWidth(false)))
+                {
+                    Host.AskAi(_builtFor);
+                }
+                GUILayout.EndHorizontal();
 
                 // Первый абзац - основные параметры: таблица, а не текст, чтобы
                 // нужная цифра находилась взглядом.

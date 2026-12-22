@@ -45,6 +45,22 @@ namespace KerbNavigator.Domain.Ai
             { "Eeloo", new[] { "Иилу", "Элу" } },
         };
 
+        /// <summary>
+        /// Тело, выбранное кнопкой в статье Атласа, встаёт первым, за ним названные в вопросе (2026-12-22, просьба
+        /// автора: спросил про топливо на перелёт, цель до ИИ не дошла). Без повторов.
+        /// </summary>
+        /// <param name="chosen"><c>null</c> - кнопкой ничего не выбрано.</param>
+        public static List<string> WithChosen(string chosen, List<string> named)
+        {
+            if (string.IsNullOrEmpty(chosen))
+            {
+                return named;
+            }
+            var list = new List<string> { chosen };
+            list.AddRange(named.Where(id => id != chosen));
+            return list;
+        }
+
         /// <returns>Id названных тел в порядке первого упоминания, без повторов.</returns>
         public static List<string> Find(string question, IEnumerable<BodyName> bodies)
         {

@@ -114,6 +114,11 @@ namespace KerbNavigator.Checks
             Mentions("Czy dolecę na Dunę?", "Duna", "польский падеж");
             Mentions("能飞到月球吗", "Mun", "китайский без пробелов");
             Mentions("а если вынесу ракету на площадку?", "", "тел не названо");
+
+            var named = new List<string> { "Mun", "Duna" };
+            Same(string.Join(",", BodyMentions.WithChosen("Duna", named)), "Duna,Mun", "тело из Атласа - первым, без повтора");
+            Same(string.Join(",", BodyMentions.WithChosen("Eve", new List<string>())), "Eve", "из Атласа, в вопросе тел нет");
+            Same(string.Join(",", BodyMentions.WithChosen(null, named)), "Mun,Duna", "кнопкой ничего не выбрано");
         }
 
         private static void Mentions(string question, string expected, string what)
