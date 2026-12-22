@@ -844,14 +844,17 @@ namespace KerbNavigator.Spacecrafts
             UpdateSaves();
 
             _goToEnabled = false;
-            _goToHint = Strings.T("goTo");
+            // Кербонавт за бортом - тоже аппарат для игры, но не для игрока:
+            // «перейти к аппарату» при выбранном Вале читалось как ошибка (2026-12-22).
+            bool kerbal = _selected != null && _selected.Kind == CraftKind.Eva;
+            _goToHint = Strings.T(kerbal ? "goToKerbal" : "goTo");
             _terminate = TerminateAction.None;
             _terminateHint = Strings.T("terminate");
 
             Vessel v;
             if (_selected != null && HighLogic.LoadedSceneIsEditor)
             {
-                _goToHint = Strings.T("goToEditor");
+                _goToHint = Strings.T(kerbal ? "goToEditorKerbal" : "goToEditor");
                 _terminateHint = Strings.T("terminateEditor");
                 return;
             }
@@ -868,7 +871,7 @@ namespace KerbNavigator.Spacecrafts
             }
             else if (HighLogic.LoadedSceneIsFlight && v == FlightGlobals.ActiveVessel)
             {
-                _goToHint = Strings.T("goToCurrent");
+                _goToHint = Strings.T(kerbal ? "goToCurrentKerbal" : "goToCurrent");
             }
             else
             {
