@@ -384,8 +384,13 @@ namespace KerbNavigator.Domain.Launch
     /// </summary>
     public sealed class BurnWatch
     {
-        /// <summary>Остаток, при котором разгон кончен, м/с.</summary>
-        public const double DoneRemaining = 0.1;
+        /// <summary>
+        /// Остаток, при котором разгон кончен, м/с. Было 0,1 (до 2026-12-22): при сближении такой
+        /// остаток перехода за полчаса перелёта уводил встречу на сотни метров (406 м вместо сотни у
+        /// Igni-Harvester-v1), и промах добирали лишние узлы. Меньше 0,02 не нужно: минимальная тяга
+        /// <see cref="Burn.MinThrottle"/> за шаг физики даёт столько же.
+        /// </summary>
+        public const double DoneRemaining = 0.02;
 
         /// <summary>Секунд работы без продвижения до стопа.</summary>
         public const double StallTime = 30.0;

@@ -63,6 +63,7 @@ namespace KerbNavigator.Checks
             CheckNodeRefused();
             CheckSurface();
             CheckBurnTail();
+            CheckTransferLeftover();
             CheckWarpTurn();
             CheckBurnSides();
             CheckSwingMeter();
@@ -4534,6 +4535,52 @@ namespace KerbNavigator.Checks
         }
 
         /// <summary>
+        /// Промах после перехода (2026-12-22, вопрос автора: «почему при сближении постоянно мелкие
+        /// промахи»). У Igni-Harvester-v1 переход 6,97 м/с вышел на 406 м вместо сотни: исполнитель
+        /// кончал узел с остатком 0,1 м/с, а за полчаса перелёта это сотни метров. Разгон здесь -
+        /// настоящий <see cref="BurnWatch"/> с тягой <see cref="Burn.Throttle"/>, 4 м/с² полной
+        /// тяги, как у того аппарата; остальное - конические сечения.
+        /// </summary>
+        private static void CheckTransferLeftover()
+        {
+            Console.WriteLine("Промах от остатка перехода:");
+            foreach (double height in new[] { 700000.0, 720000.0, 760000.0 })
+            {
+                OrbitState low = Circle(680000.0, 0.0, 0.0);
+                OrbitState high = Circle(height, 2.0 * (height > 710000.0 ? 1.0 : 0.3), 0.0);
+                RendezvousPlan transfer = Rendezvous.Next(low, high, KerbinMu, 0.0, 670000.0,
+                    Rendezvous.DefaultStandoff, 0.0, double.NaN, false);
+                Same("к " + height / 1000.0 + " км: переход", transfer.Step, RendezvousStep.Transfer);
+
+                Vec3 dv = transfer.Node.DeltaV;
+                Vec3 axis = dv / dv.Length;
+                Vec3 left = dv;
+                var watch = new BurnWatch(dv.Length);
+                double throttle = 0.0;
+                for (int i = 0; i < 100000 && watch.Step(left, axis, throttle, 0.02) == BurnVerdict.Burning; i++)
+                {
+                    throttle = Burn.Throttle(Vec3.Dot(left, axis), 4.0);
+                    left = left - axis * (4.0 * throttle * 0.02);
+                }
+
+                Vec3 r, v;
+                low(transfer.Node.Time, out r, out v);
+                double epoch = transfer.Node.Time;
+                double exact, short_;
+                Vec3 planned = v + dv;
+                Vec3 flown = planned - left;
+                Rendezvous.ClosestApproach((double t, out Vec3 p, out Vec3 q) =>
+                    Conic.Propagate(r, planned, KerbinMu, t - epoch, out p, out q), high, epoch,
+                    transfer.Meet + 120.0, out exact);
+                Rendezvous.ClosestApproach((double t, out Vec3 p, out Vec3 q) =>
+                    Conic.Propagate(r, flown, KerbinMu, t - epoch, out p, out q), high, epoch,
+                    transfer.Meet + 120.0, out short_);
+                True(string.Format("к {0} км, перелёт {1:0} с: остаток {2:0.000} м/с уводит сближение с {3:0} на {4:0} м",
+                    height / 1000.0, transfer.Meet - epoch, left.Length, exact, short_), Math.Abs(short_ - exact) < 100.0);
+            }
+        }
+
+        /// <summary>
         /// Хвост разгона (2026-10-30): станция встала в 0,2 м/с от конца с
         /// остатком почти поперёк оси - тяга по углу стояла на нуле, а стоп её
         /// не считал. В модели хвоста ось неподвижна - SAS не успевает, - а
@@ -4543,16 +4590,16 @@ namespace KerbNavigator.Checks
         {
             Console.WriteLine("Хвост разгона:");
 
-            // Случай со скриншота: 0,2 м/с, вдоль оси - 0,05.
+            // Случай со скриншота: 0,2 м/с почти поперёк, вдоль оси - меньше порога.
             Same("0,2 м/с почти поперёк оси - выполнен, а не ждать разворота",
-                new BurnWatch(1000.0).Step(new Vec3(0.05, 0.19, 0.0), Axis, 0.0, 0.02), BurnVerdict.Done);
+                new BurnWatch(1000.0).Step(new Vec3(0.01, 0.19, 0.0), Axis, 0.0, 0.02), BurnVerdict.Done);
             Same("в хвосте вдоль оси ещё 0,5 м/с - тянуть дальше",
                 new BurnWatch(1000.0).Step(new Vec3(0.5, 0.1, 0.0), Axis, 0.05, 0.02), BurnVerdict.Burning);
             Same("3 м/с вбок - ещё не хвост: ждать, пока SAS развернёт",
                 new BurnWatch(1000.0).Step(new Vec3(0.05, 3.0, 0.0), Axis, 0.0, 0.02), BurnVerdict.Burning);
 
             // Хвост 0,8 м/с, вбок 0,15 (10°), 2 м/с² полной тяги: вдоль оси
-            // выбирается до 0,1 м/с, вбок остаётся.
+            // выбирается до 0,02 м/с, вбок остаётся.
             const double accel = 2.0;
             const double dt = 0.02;
             var tail = new BurnWatch(1000.0);
@@ -4569,7 +4616,7 @@ namespace KerbNavigator.Checks
             }
             Same("хвост 0,8 м/с при 10° вбок - выполнен", verdict, BurnVerdict.Done);
             True(string.Format("хвост выбран за {0:0.0} с", time), time < 5.0);
-            Near("остаток после хвоста - вбок 0,15 и вдоль до 0,1, м/с", left.Length, 0.18, 0.02);
+            Near("остаток после хвоста - вбок 0,15 и вдоль до 0,02, м/с", left.Length, 0.151, 0.005);
 
             // Двигатель не слушается малой тяги - 10 с без продвижения, и конец.
             var stuck = new BurnWatch(1000.0);
