@@ -100,11 +100,19 @@ namespace KerbNavigator.Ui
 
         private static bool IgniBodyExists()
         {
-            if (All.Length == 0 || FlightGlobals.fetch == null || FlightGlobals.Bodies == null)
+            if (All.Length == 0)
             {
                 return false;
             }
-            foreach (CelestialBody body in FlightGlobals.Bodies)
+            // В цехе FlightGlobals может не быть, а панель деталей Игни нужна именно там (2026-12-22): тогда тела
+            // берутся у PSystemManager, он живёт во всех сценах.
+            var bodies = FlightGlobals.fetch != null ? FlightGlobals.Bodies
+                : PSystemManager.Instance != null ? PSystemManager.Instance.localBodies : null;
+            if (bodies == null)
+            {
+                return false;
+            }
+            foreach (CelestialBody body in bodies)
             {
                 if (body != null && body.bodyName == "Igni")
                 {
@@ -129,6 +137,7 @@ namespace KerbNavigator.Ui
                 Add(found, settings, "VolcanoPanel", "igniVolcano");
                 Add(found, settings, "CrystalPanel", "igniCrystal");
                 Add(found, settings, "FountainPanel", "igniFountain");
+                Add(found, settings, "PartsPanel", "igniParts");
                 break;
             }
             return found.ToArray();
