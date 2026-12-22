@@ -290,9 +290,9 @@ namespace KerbNavigator.Maneuvers
         private string _homePe = string.Empty;
         private string _homePeFor;
 
-        /// <summary>Выбранный срок - доля года планеты; <c>NaN</c> - предложенный (<see cref="PlanetReturn.Balanced"/>).</summary>
-        private double _homeShare = double.NaN;
-        private double? _pendingHomeShare;
+        /// <summary>Выбранная строка возврата; <c>null</c> - предложенная (<see cref="PlanetReturn.Default"/>).</summary>
+        private HomeKind? _homeKind;
+        private HomeKind? _pendingHomeKind;
 
         /// <summary>Варианты и для чего посчитаны: перебор - десятки миллисекунд, поэтому раз в 30 с или при смене полей.</summary>
         private List<HomeOption> _homeOptions;
@@ -989,10 +989,10 @@ namespace KerbNavigator.Maneuvers
                 _pendingReturnFlat = null;
                 _dirty = true;
             }
-            if (_pendingHomeShare.HasValue)
+            if (_pendingHomeKind.HasValue)
             {
-                _homeShare = _pendingHomeShare.Value;
-                _pendingHomeShare = null;
+                _homeKind = _pendingHomeKind;
+                _pendingHomeKind = null;
                 _dirty = true;
             }
             if (_pendingSafeTurnHelp)
@@ -2884,7 +2884,7 @@ namespace KerbNavigator.Maneuvers
             };
         }
 
-        /// <summary>Вариант выбранного срока, а не выбран или такого уже нет - предложенный; вариантов нет - <c>null</c>.</summary>
+        /// <summary>Выбранная строка, а не выбрана или такой уже нет - предложенная; вариантов нет - <c>null</c>.</summary>
         private HomeOption Chosen(List<HomeOption> options)
         {
             if (options == null || options.Count == 0)
@@ -2893,12 +2893,12 @@ namespace KerbNavigator.Maneuvers
             }
             foreach (HomeOption option in options)
             {
-                if (option.Share == _homeShare)
+                if (option.Kind == _homeKind)
                 {
                     return option;
                 }
             }
-            return options[PlanetReturn.Balanced(options)];
+            return options[PlanetReturn.Default(options)];
         }
 
         private string AfterError(Moment moment)
@@ -3897,13 +3897,18 @@ namespace KerbNavigator.Maneuvers
                     HomeOption chosen = Chosen(_homeOptions);
                     if (chosen != null)
                     {
-                        // Строка на срок - короткая, как выбор момента; подробности выбранной - ниже.
+                        // Таблица: до 2026-12-22 строками были сроки «53 д», и
+                        // их читали как время возврата.
                         GUILayout.Label(T("homeWhen"), _styles.Label, GUILayout.Width(width));
+                        DrawHomeRow(null, false, width, T("homeColKind"), T("homeColEntry"), T("homeColDv"),
+                            T("homeColExtra"));
                         foreach (HomeOption option in _homeOptions)
                         {
-                            double share = option.Share;
-                            DrawOption(string.Format(T("homeRow"), Duration(option.Horizon), FineDv(option.DeltaV.Length)),
-                                option == chosen, () => _pendingHomeShare = share, width);
+                            HomeKind kind = option.Kind;
+                            DrawHomeRow(() => _pendingHomeKind = kind, option == chosen, width,
+                                T("home" + kind), Duration(option.Entry - Planetarium.GetUniversalTime()),
+                                Dv(option.DeltaV.Length),
+                                kind == HomeKind.Cheapest ? "-" : "+" + Dv(option.Extra));
                         }
                         double now = Planetarium.GetUniversalTime();
                         GUILayout.Label(string.Format(T("homeChosen"), Duration(chosen.BurnTime - now),
@@ -3919,6 +3924,28 @@ namespace KerbNavigator.Maneuvers
             {
                 GUILayout.Space(4f);
                 GUILayout.Label(_note, _styles.MutedLabel, GUILayout.Width(width));
+            }
+        }
+
+        /// <summary>Доли ширины колонок таблицы возврата: вариант, вход, Δv, переплата.</summary>
+        private static readonly float[] HomeColumns = { 0.31f, 0.33f, 0.18f, 0.18f };
+
+        /// <summary>Строка таблицы возврата; без <paramref name="pick"/> - шапка.</summary>
+        private void DrawHomeRow(Action pick, bool active, float width, params string[] cells)
+        {
+            Rect row = GUILayoutUtility.GetRect(width, OptionHeight, GUILayout.Width(width));
+            if (pick != null && GUI.Button(row, GUIContent.none, active ? _styles.BodyItemActive : _styles.BodyItem)
+                && !active)
+            {
+                pick();
+            }
+            float x = row.x + 4f;
+            for (int i = 0; i < cells.Length; i++)
+            {
+                float cell = (row.width - 4f) * HomeColumns[i];
+                GUI.Label(new Rect(x, row.y + 3f, cell, row.height - 3f), cells[i],
+                    pick != null ? _styles.Label : _styles.MutedLabel);
+                x += cell;
             }
         }
 

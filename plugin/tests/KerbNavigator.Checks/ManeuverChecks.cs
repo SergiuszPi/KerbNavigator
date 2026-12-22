@@ -5964,28 +5964,21 @@ namespace KerbNavigator.Checks
             watch.Stop();
             True(string.Format("вариантов {0}, расчёт {1} мс", options.Count, watch.ElapsedMilliseconds),
                 options.Count >= 2);
-            double previous = double.MaxValue;
-            foreach (HomeOption option in options)
-            {
-                Vec3 r, v;
-                station.StateAt(option.BurnTime, out r, out v);
-                double along = Vec3.Dot(option.DeltaV, v / v.Length);
-                True(string.Format("за {0:0} сут: {1:0.0} м/с (по ходу {2:0.0}), узел через {3:0.0} сут, вход в сферу "
-                                   + "через {4:0.0} сут, скорость там {5:0} м/с, перицентр {6:0.00} км",
-                        option.Horizon / day, option.DeltaV.Length, along, (option.BurnTime - earliest) / day,
-                        (option.Entry - earliest) / day, option.Speed, (option.Periapsis - KerbinRadius) / 1000.0),
-                    option.Aimed && option.Entry - earliest <= option.Horizon && option.Entry > option.BurnTime + day
-                    && option.DeltaV.Length < previous && along > 0.0);
-                previous = option.DeltaV.Length;
-            }
+            CheckHomeRows(leg, station, earliest, options);
             HomeOption cheap = options[options.Count - 1];
             True(string.Format("самый дешёвый - {0:0} м/с, около 300, как нашёл автор", cheap.DeltaV.Length),
-                cheap.DeltaV.Length > 200.0 && cheap.DeltaV.Length < 400.0);
-            int balanced = PlanetReturn.Balanced(options);
-            True(string.Format("по умолчанию - за {0:0} сут: не дороже самого дешёвого на 5 %",
-                    options[balanced].Horizon / day),
-                options[balanced].DeltaV.Length <= cheap.DeltaV.Length * 1.05
-                && (balanced == 0 || options[balanced - 1].DeltaV.Length > cheap.DeltaV.Length * 1.05));
+                cheap.Kind == HomeKind.Cheapest && cheap.DeltaV.Length > 200.0 && cheap.DeltaV.Length < 400.0);
+
+            // Случай 2026-12-22: только что вышел из сферы, узел через полчаса.
+            // Строками были сроки «53 суток», хотя вход - через часы, и быстрее
+            // не предлагалось ничего.
+            double soon = now + 1934.0;
+            List<HomeOption> close = PlanetReturn.Plan(leg, soon);
+            CheckHomeRows(leg, station, soon, close);
+            True(string.Format("у границы сферы строк {0}, средняя входит через {1:0.0} ч после узла",
+                    close.Count, (close[1].Entry - soon) / 3600.0),
+                close.Count == 4 && close[1].Kind == HomeKind.Middle && PlanetReturn.Default(close) == 1
+                && close[1].Entry - soon < 2.0 * 3600.0 && close[0].Entry - soon < 3600.0);
 
             // Центр - не обязательно Солнце: аппарат вокруг Кербина в 0,4 рад
             // впереди Муны, на орбите чуть выше её, - назад к Муне на 20 км.
@@ -6010,7 +6003,7 @@ namespace KerbNavigator.Checks
             foreach (HomeOption option in munOptions)
             {
                 aimed &= option.Aimed && Math.Abs(option.Periapsis - back.Periapsis) <= 1e-3 * back.Periapsis;
-                list += string.Format(" {0:0.0} ч - {1:0.0} м/с;", option.Horizon / 3600.0, option.DeltaV.Length);
+                list += string.Format(" {0:0.0} ч - {1:0.0} м/с;", (option.Entry - 60.0) / 3600.0, option.DeltaV.Length);
             }
             True("к Муне вокруг Кербина:" + list, aimed);
         }
@@ -6047,6 +6040,28 @@ namespace KerbNavigator.Checks
                 ready = watch.Step(0.02);
             }
             return ready;
+        }
+
+        /// <summary>Строки возврата: каждая следующая позже и дешевле, в своём пределе цены, входит в сферу с заданным перицентром.</summary>
+        private static void CheckHomeRows(HomeLeg leg, KeplerOrbit station, double earliest, List<HomeOption> options)
+        {
+            double cheapest = options[options.Count - 1].DeltaV.Length;
+            HomeOption previous = null;
+            foreach (HomeOption option in options)
+            {
+                Vec3 r, v;
+                station.StateAt(option.BurnTime, out r, out v);
+                double limit = option.Kind == HomeKind.Cheapest
+                    ? cheapest
+                    : cheapest * (1.0 + PlanetReturn.Overpay[(int)option.Kind]);
+                True(string.Format("{0}: {1:0.0} м/с (+{2:0}), узел через {3:0.0} ч, вход через {4:0.0} ч, скорость там "
+                                   + "{5:0} м/с, перицентр {6:0.00} км",
+                        option.Kind, option.DeltaV.Length, option.Extra, (option.BurnTime - earliest) / 3600.0,
+                        (option.Entry - earliest) / 3600.0, option.Speed, (option.Periapsis - KerbinRadius) / 1000.0),
+                    option.Aimed && option.Entry > option.BurnTime && option.DeltaV.Length <= limit + 1e-9
+                    && (previous == null || option.Entry > previous.Entry && option.DeltaV.Length < previous.DeltaV.Length));
+                previous = option;
+            }
         }
 
         /// <summary>

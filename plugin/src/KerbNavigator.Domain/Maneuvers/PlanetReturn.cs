@@ -23,12 +23,22 @@ namespace KerbNavigator.Domain.Maneuvers
         public double Periapsis;
     }
 
-    /// <summary>Вариант возврата: прибыть не позже срока (<see cref="PlanetReturn.Plan"/>).</summary>
+    /// <summary>Строка таблицы возврата: от быстрого и дорогого к самому дешёвому.</summary>
+    public enum HomeKind
+    {
+        Fast,
+        Middle,
+        Thrifty,
+        Cheapest,
+    }
+
+    /// <summary>Вариант возврата (<see cref="PlanetReturn.Plan"/>).</summary>
     public sealed class HomeOption
     {
-        /// <summary>Срок - доля года планеты; он же в секундах от самого раннего узла.</summary>
-        public double Share;
-        public double Horizon;
+        public HomeKind Kind;
+
+        /// <summary>Дороже самого дешёвого на столько, м/с.</summary>
+        public double Extra;
 
         /// <summary>Узел: когда и импульс в осях орбит, м/с.</summary>
         public double BurnTime;
@@ -73,10 +83,13 @@ namespace KerbNavigator.Domain.Maneuvers
     public static class PlanetReturn
     {
         /// <summary>
-        /// Сроки - доли года планеты: у Кербина 53, 107, 213 и 320 суток -
-        /// Ламбертом; полтора и два с четвертью года - через один и два витка.
+        /// Где искать самое дешёвое - доли года планеты: у Кербина 53, 107, 213
+        /// и 320 суток - Ламбертом; полтора и два с четвертью года - через один
+        /// и два витка. До 2026-12-22 это были и строки окна: «53 суток» читалось
+        /// как время возврата, хотя вход в сферу мог быть через 46 минут, а
+        /// быстрых вариантов дороже на десятки м/с не было вовсе.
         /// </summary>
-        public static readonly double[] Shares = { 0.125, 0.25, 0.5, 0.75, 1.25, 2.25 };
+        private static readonly double[] Shares = { 0.125, 0.25, 0.5, 0.75, 1.25, 2.25 };
 
         /// <summary>Сроки до этой доли года - Ламбертом; дальше - через витки (<see cref="Lap"/>).</summary>
         private const double LambertShare = 0.75;
@@ -86,8 +99,23 @@ namespace KerbNavigator.Domain.Maneuvers
         private const int LapSamples = 12;
         private const int LapSteps = 20;
 
-        /// <summary>Вариант дороже самого дешёвого не больше чем на эту долю - предлагается по умолчанию: раньше, почти даром.</summary>
-        public const double Overpay = 0.05;
+        /// <summary>
+        /// На какую долю строка может быть дороже самого дешёвого, по порядку
+        /// <see cref="HomeKind"/>: в своём пределе берётся самый ранний вход.
+        /// Выделена по умолчанию <see cref="HomeKind.Middle"/> (выбор автора).
+        /// </summary>
+        public static readonly double[] Overpay = { 0.6, 0.25, 0.05 };
+
+        /// <summary>Поиск быстрых вариантов: сроки перелёта по логарифму от часа и деления отрезка.</summary>
+        private const int QuickFlights = 40;
+        private const double QuickShortest = 3600.0;
+        private const int QuickHalves = 14;
+
+        /// <summary>Наведённая цена выше Ламбертовой не больше чем в столько раз - наводить стоит.</summary>
+        private const double AimMargin = 1.15;
+
+        /// <summary>Строки с входом ближе этого, с, - одна и та же.</summary>
+        private const double SameEntry = 60.0;
 
         /// <summary>Перицентр точнее этой доли - сошлось: у Кербина 635 м.</summary>
         public const double Precision = 1e-3;
@@ -102,7 +130,7 @@ namespace KerbNavigator.Domain.Maneuvers
         private const int Steps = 12;
         private const double Probe = 0.01;
 
-        /// <summary>Дольше лететь, а дешевле меньше чем на столько, м/с, - такой срок не предлагается.</summary>
+        /// <summary>Цены, различающиеся меньше чем на столько, м/с, равны: из них берётся ранний вход.</summary>
         private const double WorthWaiting = 1.0;
 
         private struct Cell
@@ -113,8 +141,8 @@ namespace KerbNavigator.Domain.Maneuvers
         }
 
         /// <summary>
-        /// Варианты по срокам, от быстрого к дешёвому: каждый следующий
-        /// дешевле предыдущего хотя бы на <see cref="WorthWaiting"/>. Пусто - к
+        /// Строки таблицы, от быстрой к самой дешёвой (<see cref="HomeKind"/>).
+        /// Строка, которая входит не раньше следующей, не показывается. Пусто - к
         /// планете не навестись.
         /// </summary>
         public static List<HomeOption> Plan(HomeLeg leg, double earliest)
@@ -181,35 +209,126 @@ namespace KerbNavigator.Domain.Maneuvers
             }
 
             double cheapest = double.MaxValue;
-            for (int k = 0; k < Shares.Length; k++)
+            foreach (HomeOption candidate in candidates)
             {
-                HomeOption pick = null;
-                foreach (HomeOption candidate in candidates)
-                {
-                    if (candidate.Entry - earliest <= Shares[k] * year
-                        && (pick == null || candidate.DeltaV.Length < pick.DeltaV.Length))
-                    {
-                        pick = candidate;
-                    }
-                }
-                if (pick == null || pick.DeltaV.Length > cheapest - WorthWaiting)
+                cheapest = Math.Min(cheapest, candidate.DeltaV.Length);
+            }
+            if (cheapest >= double.MaxValue)
+            {
+                return options;
+            }
+
+            // Самое дешёвое: из равных по цене - ранний вход.
+            HomeOption next = Earliest(candidates, cheapest + WorthWaiting);
+            next.Kind = HomeKind.Cheapest;
+            options.Add(next);
+            for (int kind = Overpay.Length - 1; kind >= 0; kind--)
+            {
+                double limit = cheapest * (1.0 + Overpay[kind]);
+                HomeOption pick = Earliest(candidates, limit);
+                HomeOption quick = Quick(leg, earliest, limit, pick);
+                if (quick.Entry > next.Entry - SameEntry)
                 {
                     continue;
                 }
-                options.Add(new HomeOption
+                // Копия: тот же кандидат мог уже стать другой строкой.
+                next = new HomeOption
                 {
-                    Share = Shares[k],
-                    Horizon = Shares[k] * year,
-                    BurnTime = pick.BurnTime,
-                    DeltaV = pick.DeltaV,
-                    Entry = pick.Entry,
-                    Periapsis = pick.Periapsis,
-                    Speed = pick.Speed,
+                    Kind = (HomeKind)kind,
+                    BurnTime = quick.BurnTime,
+                    DeltaV = quick.DeltaV,
+                    Entry = quick.Entry,
+                    Periapsis = quick.Periapsis,
+                    Speed = quick.Speed,
                     Aimed = true,
-                });
-                cheapest = pick.DeltaV.Length;
+                };
+                options.Insert(0, next);
+            }
+            foreach (HomeOption option in options)
+            {
+                option.Extra = Math.Max(0.0, option.DeltaV.Length - cheapest);
             }
             return options;
+        }
+
+        private static HomeOption Earliest(List<HomeOption> candidates, double limit)
+        {
+            HomeOption pick = null;
+            foreach (HomeOption candidate in candidates)
+            {
+                if (candidate.DeltaV.Length <= limit && (pick == null || candidate.Entry < pick.Entry))
+                {
+                    pick = candidate;
+                }
+            }
+            return pick;
+        }
+
+        /// <summary>
+        /// Самый ранний вход не дороже <paramref name="limit"/>: по моментам узла
+        /// (они же, что у сетки) - сроки перелёта от коротких, первый
+        /// уложившийся в цену уточняется делением. Узел позже уже найденного входа
+        /// не нужен - так у только что вышедшего из сферы перебирается один узел.
+        /// </summary>
+        private static HomeOption Quick(HomeLeg leg, double earliest, double limit, HomeOption best)
+        {
+            double year = leg.PlanetPeriod;
+            double burnStep = DepartureShare * year / Departures;
+            double growth = Math.Pow(LambertShare * year / QuickShortest, 1.0 / QuickFlights);
+            for (int i = 0; i <= Departures; i++)
+            {
+                double burn = earliest + i * burnStep;
+                if (burn >= best.Entry)
+                {
+                    break;
+                }
+                double shorter = 0.0;
+                double flight = QuickShortest;
+                for (int j = 0; j <= QuickFlights; j++, shorter = flight, flight *= growth)
+                {
+                    HomeOption found = Within(leg, burn, flight, limit);
+                    if (found == null)
+                    {
+                        continue;
+                    }
+                    double lo = shorter;
+                    double hi = flight;
+                    for (int half = 0; half < QuickHalves; half++)
+                    {
+                        double mid = 0.5 * (lo + hi);
+                        HomeOption closer = Within(leg, burn, mid, limit);
+                        if (closer == null)
+                        {
+                            lo = mid;
+                        }
+                        else
+                        {
+                            hi = mid;
+                            found = closer;
+                        }
+                    }
+                    if (found.Entry < best.Entry)
+                    {
+                        best = found;
+                    }
+                    break;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Наведённый вариант с этими узлом и сроком, если он не дороже <paramref name="limit"/>, иначе <c>null</c>.</summary>
+        private static HomeOption Within(HomeLeg leg, double burn, double flight, double limit)
+        {
+            Vec3 dv;
+            if (flight <= 0.0 || Cost(leg, burn, flight, out dv) > limit * AimMargin)
+            {
+                return null;
+            }
+            Vec3 r1, v1;
+            leg.Vessel(burn, out r1, out v1);
+            HomeOption option = Finish(leg, burn, burn + flight, r1, v1, dv);
+            return option != null && option.Aimed && option.DeltaV.Length <= limit ? option : null;
         }
 
         private static void Add(List<HomeOption> candidates, HomeOption option)
@@ -336,29 +455,21 @@ namespace KerbNavigator.Domain.Maneuvers
             };
         }
 
-        /// <summary>
-        /// Какой вариант предложить: самый ранний из тех, что дороже самого
-        /// дешёвого не больше чем на <see cref="Overpay"/>. Пусто - −1.
-        /// </summary>
-        public static int Balanced(List<HomeOption> options)
+        /// <summary>Какая строка выделена сразу: средняя, а её нет - следующая дешевле. Пусто - −1.</summary>
+        public static int Default(List<HomeOption> options)
         {
-            if (options == null || options.Count == 0)
+            if (options == null)
             {
                 return -1;
             }
-            double cheapest = double.MaxValue;
-            foreach (HomeOption option in options)
-            {
-                cheapest = Math.Min(cheapest, option.DeltaV.Length);
-            }
             for (int i = 0; i < options.Count; i++)
             {
-                if (options[i].DeltaV.Length <= cheapest * (1.0 + Overpay))
+                if (options[i].Kind >= HomeKind.Middle)
                 {
                     return i;
                 }
             }
-            return options.Count - 1;
+            return -1;
         }
 
         /// <summary>
