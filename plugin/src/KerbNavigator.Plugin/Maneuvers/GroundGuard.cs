@@ -104,7 +104,7 @@ namespace KerbNavigator.Maneuvers
                     Debug.Log(Tag + ": упаковка: " + State(vessel));
                 }
                 double clearance = Clearance(vessel);
-                if (_watch.KeepOnGround(vessel.LandedOrSplashed, vessel.srfSpeed, clearance, Reach(vessel)))
+                if (_watch.KeepOnGround(vessel.LandedOrSplashed, vessel.srfSpeed, clearance, Reach(vessel), FlightGlobals.overrideOrbit))
                 {
                     if (_inWater)
                     {

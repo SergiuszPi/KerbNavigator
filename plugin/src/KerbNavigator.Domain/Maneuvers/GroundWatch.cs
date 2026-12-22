@@ -60,9 +60,17 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>
         /// Игра упаковывает аппарат, а флаг снят: держать на месте, если только что стоял, медленный и у земли. Иначе
         /// он уйдёт на орбиту, которая сразу под рельефом.
+        /// <paramref name="moved"/> - игра сама переносит аппарат (<c>FlightGlobals.overrideOrbit</c>: читы «Задать орбиту» и
+        /// «Задать положение», сближение): флаг она сняла нарочно. 2026-12-22: его вернули роверу на старте Кербина, которому
+        /// задали орбиту Игни, и он распаковался «на земле» у самой лавы и разрушился. Прошлое после переноса забывается.
         /// </summary>
-        public bool KeepOnGround(bool landed, double speed, double clearance, double reach)
+        public bool KeepOnGround(bool landed, double speed, double clearance, double reach, bool moved = false)
         {
+            if (moved)
+            {
+                Forget();
+                return false;
+            }
             return !landed && _sinceLanded <= Memory && speed <= CalmSpeed && clearance <= Limit(reach);
         }
 

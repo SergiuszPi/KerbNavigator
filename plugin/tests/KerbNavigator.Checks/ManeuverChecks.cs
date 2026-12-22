@@ -4758,6 +4758,11 @@ namespace KerbNavigator.Checks
             watch.Step(true, dt);
             watch.Forget();
             True("другой аппарат - память не его", !watch.KeepOnGround(false, 0.45, rootHeight, reach));
+            watch.Step(true, dt);
+            watch.Step(false, dt);
+            True("игра переносит аппарат читом - не держать, хотя только что стоял",
+                !watch.KeepOnGround(false, 0.45, rootHeight, reach, true));
+            True("после переноса прошлое забыто", !watch.KeepOnGround(false, 0.45, rootHeight, reach));
 
             Near("предел просвета: два размаха и запас", GroundWatch.Limit(reach), 50.0, 1e-9);
             Near("просвет лучом, если он нашёл землю: на крыше 15 м, хотя рельеф в 80 м", GroundWatch.Clearance(15.0, 5300.0, 5220.0), 15.0, 1e-9);
