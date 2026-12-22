@@ -19,11 +19,14 @@ namespace KerbNavigator.Domain
         /// <summary>«Больше не спрашивать».</summary>
         public const int Declined = 2;
 
-        /// <summary>С какого запуска игры впервые спрашивать: после блока «Поддержать автора» (с 5-го), не рядом с ним.</summary>
-        public const int FirstAskLaunch = 10;
+        /// <summary>
+        /// С какого запуска игры впервые спрашивать. Прежде с 10-го, чтобы не рядом с блоком «Поддержать автора»
+        /// (с 5-го); 2026-12-22 автор перенёс на 5-й: блок лежит в справке и настройках и окну не мешает.
+        /// </summary>
+        public const int FirstAskLaunch = 5;
 
         /// <summary>Через сколько запусков после «Не сейчас» спросить снова.</summary>
-        public const int RepeatAfterLaunches = 20;
+        public const int RepeatAfterLaunches = 10;
 
         /// <summary>Сколько раз всего спросить: после третьего «Не сейчас» окно больше не приходит.</summary>
         public const int MaxAsks = 3;

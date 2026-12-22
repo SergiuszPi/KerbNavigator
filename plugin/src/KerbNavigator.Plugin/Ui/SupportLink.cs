@@ -102,7 +102,7 @@ namespace KerbNavigator.Ui
             {
                 RequestOpen();
             }
-            // 2026-12-17, просьба автора: рядом с кофе кнопка оценки. Блок виден с 5-го запуска, окно оценки - с 10-го,
+            // 2026-12-17, просьба автора: рядом с кофе кнопка оценки. Блок виден с 5-го запуска, окно оценки - тоже с 5-го,
             // но форма открывается и раньше: кнопка только открывает страницу (RatingPrompt.RequestRate), как в настройках.
             if (RatingPrompt.Configured
                 && GUILayout.Button(SettingsStrings.T("rateButton"), button, GUILayout.ExpandWidth(false)))

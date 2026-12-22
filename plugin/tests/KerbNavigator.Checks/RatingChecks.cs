@@ -15,12 +15,12 @@ namespace KerbNavigator.Checks
             Console.WriteLine(new string('=', 70));
 
             const int O = RatingPolicy.Open;
-            True("новичок на 9-м запуске: рано", !RatingPolicy.ShouldAsk(9, O, 0, 0));
-            True("10-й запуск, ещё не спрашивали: спросить", RatingPolicy.ShouldAsk(10, O, 0, 0));
-            True("после «Не сейчас» на 10-м: на 11-м не спрашивать", !RatingPolicy.ShouldAsk(11, O, 1, 10));
-            True("после «Не сейчас» на 10-м: на 29-м ещё рано", !RatingPolicy.ShouldAsk(29, O, 1, 10));
-            True("после «Не сейчас» на 10-м: на 30-м снова", RatingPolicy.ShouldAsk(30, O, 1, 10));
-            True("после второго «Не сейчас» на 30-м: на 50-м в третий раз", RatingPolicy.ShouldAsk(50, O, 2, 30));
+            True("новичок на 4-м запуске: рано", !RatingPolicy.ShouldAsk(4, O, 0, 0));
+            True("5-й запуск, ещё не спрашивали: спросить", RatingPolicy.ShouldAsk(5, O, 0, 0));
+            True("после «Не сейчас» на 5-м: на 6-м не спрашивать", !RatingPolicy.ShouldAsk(6, O, 1, 5));
+            True("после «Не сейчас» на 5-м: на 14-м ещё рано", !RatingPolicy.ShouldAsk(14, O, 1, 5));
+            True("после «Не сейчас» на 5-м: на 15-м снова", RatingPolicy.ShouldAsk(15, O, 1, 5));
+            True("после второго «Не сейчас» на 15-м: на 25-м в третий раз", RatingPolicy.ShouldAsk(25, O, 2, 15));
             True("три раза спрашивали: больше никогда", !RatingPolicy.ShouldAsk(500, O, 3, 50));
             True("оценка поставлена: не спрашивать", !RatingPolicy.ShouldAsk(100, RatingPolicy.Rated, 1, 10));
             True("«Больше не спрашивать»: не спрашивать", !RatingPolicy.ShouldAsk(100, RatingPolicy.Declined, 1, 10));
