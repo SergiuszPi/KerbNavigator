@@ -3386,7 +3386,11 @@ namespace KerbNavigator.Checks
         /// за минуту до входа с ошибкой 1 %, замер сопротивления, поправка тягой, наклон при
         /// торможении, подлёт. Настоящее сопротивление - в <paramref name="truth"/> раз больше, чем
         /// по кубам; шум замера - <paramref name="noise"/>, м/с². Ось поворачивается не быстрее 10°/с
-        /// (на спуске 20°/с), тяга растёт за 2 с. Шаг 50 мс.
+        /// (на спуске 20°/с), тяга растёт за 2 с. Шаг 20 мс - как физика игры, положение - с ½·a·dt².
+        /// <para>
+        /// До 2026-12-22 шаг был 50 мс, а положение - по уже новой скорости. На входе в 3 км/с эта ошибка
+        /// самой модели копилась в сотни метров, и на Еве выходило «590 м мимо», которых автопилот не делал.
+        /// </para>
         /// </summary>
         private static void FlyAir(AirBody body, double k, double truth, double noise)
         {
@@ -3453,7 +3457,7 @@ namespace KerbNavigator.Checks
             int phase = 0;
             double endOfBrake = double.NaN;
             double trimUsed = 0.0;
-            const double dt = 0.05;
+            const double dt = 0.02;
             const double touchdown = 1.0;
             double end = time + 3000.0;
             Func<double, double> ground = x => AirSite;
@@ -3548,8 +3552,8 @@ namespace KerbNavigator.Checks
                 nose = Turn(nose, desired, (phase == 3 ? 20.0 : 10.0) * dt);
                 throttle = Burn.Rise(throttle, Math.Max(0.0, Math.Min(1.0, want)), dt);
                 Vec3 a = up * -gravity + nose * (throttle * accel) - (speed > 1e-6 ? surface * (drag / speed) : new Vec3());
+                r = r + v * dt + a * (0.5 * dt * dt);
                 v = v + a * dt;
-                r = r + v * dt;
                 mass -= throttle * body.Thrust / (AirIsp * Burn.G0) * dt;
                 time += dt;
             }
@@ -3562,7 +3566,7 @@ namespace KerbNavigator.Checks
             double sideEnd = (surfaceEnd - upEnd * Vec3.Dot(surfaceEnd, upEnd)).Length;
             True(string.Format("{0}: касание {1:0.0} м/с, вбок {2:0.0}", title, down2, sideEnd), down2 < 2.0 && sideEnd < 1.0);
             True(string.Format("{0}: подрезание {1:0.0} м/с - меньше 50", title, trimUsed), trimUsed < 50.0);
-            True(string.Format("{0}: к концу торможения {1:0} м от цели - ближе 1 км", title, endOfBrake), endOfBrake < 1000.0);
+            True(string.Format("{0}: к концу торможения {1:0} м от цели - ближе 200 м", title, endOfBrake), endOfBrake < 200.0);
             // 2026-12-22: после торможения вбок не летят - садятся, где остановились.
             True(string.Format("{0}: сел в {1:0} м от цели - там, где кончил торможение ({2:0} м)", title, miss, endOfBrake),
                 Math.Abs(miss - endOfBrake) < 100.0);
