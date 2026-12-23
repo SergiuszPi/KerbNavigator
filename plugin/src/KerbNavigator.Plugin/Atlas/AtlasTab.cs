@@ -265,7 +265,7 @@ namespace KerbNavigator.Atlas
             if (_story != null && Time.unscaledTime >= _nextStoryCheck)
             {
                 _nextStoryCheck = Time.unscaledTime + 1f;
-                _dirty |= IgniLink.StoryStage() != _storyStage;
+                _dirty |= RelicLink.StoryStage() != _storyStage;
             }
 
             if (_dirty || _builtLang != ModLanguage.Current || _builtFor != _selected)
@@ -398,7 +398,7 @@ namespace KerbNavigator.Atlas
                 // У Игни вместо пометки - история из её мода (2026-12-23, просьба автора).
                 if (profile.Id == IgniLink.BodyId)
                 {
-                    _storyStage = IgniLink.StoryStage();
+                    _storyStage = RelicLink.StoryStage();
                     _story = IgniLink.Story();
                 }
                 if (_story == null)
