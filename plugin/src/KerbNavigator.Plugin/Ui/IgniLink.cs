@@ -121,6 +121,25 @@ namespace KerbNavigator.Ui
         private static PropertyInfo _storyRemaining;
 
         /// <summary>
+        /// Стоит ли сам мод. Для значка на панели: он рисуется ещё в главном меню, где тел нет, а подвкладки
+        /// настроек ему не нужны.
+        /// </summary>
+        public static bool Installed
+        {
+            get
+            {
+                foreach (AssemblyLoader.LoadedAssembly loaded in AssemblyLoader.loadedAssemblies)
+                {
+                    if (loaded.assembly.GetName().Name == "KerbIgni")
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Есть и мод, и планета: без планеты (сломан Kopernicus или конфиг) настраивать нечего. Тела появляются после
         /// загрузки сохранения, поэтому ответ не запоминается.
         /// </summary>

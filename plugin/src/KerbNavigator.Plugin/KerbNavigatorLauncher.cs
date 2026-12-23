@@ -715,7 +715,7 @@ namespace KerbNavigator
         {
             if (_icon == null)
             {
-                _icon = ModIcon.Create();
+                _icon = ModIcon.Create(IgniLink.Installed);
             }
             return _icon;
         }
