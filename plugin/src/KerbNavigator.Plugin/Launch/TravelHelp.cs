@@ -45,7 +45,7 @@ namespace KerbNavigator.Launch
                 + "Быстрее меньше чем на 10 % или не хватает запаса - показан экономный перелёт, и рядом сказано почему. Пока работает двигатель, "
                 + "предел не меняется; потом - если запас изменился больше чем на 5 %.\n\n"
                 + "Быстрый прилёт - это большая скорость у цели. Аэроторможение на ней может сжечь корабль: мод этого не проверяет. "
-                + "При торможении двигателем с 5 км/с и больше перицентр подлёта берите не ниже 100 км, а орбиту после торможения проверьте сразу: она может задеть поверхность.",
+                + "«Выполнить манёвр» сам подбирает начало и направление торможения, чтобы орбита вышла по узлу. Если оно длится дольше 10 минут, запаса на ошибку мало: берите перицентр подлёта не ниже 100 км и проверьте орбиту сразу после.",
                 "Что входит в Δv",
                 "«Окна запуска»: отлёт с поворотом плоскости и захват на низкую орбиту цели. У спутника - ещё уход с него или переход к нему и захват там. "
                 + "Не входят взлёт, посадка, коррекции и возврат. Но из запаса корабля в быстрых режимах взлёт, посадка и {0} % на коррекции вычтены.\n\n"
@@ -65,7 +65,7 @@ namespace KerbNavigator.Launch
                 + "If the gain is under 10 % or the stock is too small, the cheapest transfer is shown, with the reason. While the engine runs "
                 + "the limit does not change; afterwards it does if the stock changed by more than 5 %.\n\n"
                 + "A fast arrival means high speed at the target. Aerobraking at that speed may burn the ship up: the mod does not check it. "
-                + "When braking with the engine from 5 km/s or more, keep the approach periapsis at 100 km or higher and check the orbit right after the burn: it may cross the surface.",
+                + "“Execute maneuver” picks the start and direction of the braking burn itself, so that the orbit comes out as the node planned. If the burn lasts over 10 minutes there is little room for error: keep the approach periapsis at 100 km or higher and check the orbit right after.",
                 "What Δv includes",
                 "Launch Windows: departure with the plane change and capture into low orbit at the target. For a moon also leaving it, or the transfer to it and capture there. "
                 + "Ascent, landing, corrections and return are not included. In the fast modes, though, the ascent, the landing and {0} % for corrections are taken off the ship's stock.\n\n"
@@ -85,7 +85,7 @@ namespace KerbNavigator.Launch
                 + "Gdy zysk jest mniejszy niż 10 % albo zapas nie wystarcza, pokazany jest najtańszy przelot i powód. Gdy silnik pracuje, "
                 + "limit się nie zmienia; potem zmienia się, jeśli zapas zmienił się o ponad 5 %.\n\n"
                 + "Szybki przylot to duża prędkość u celu. Hamowanie aerodynamiczne może wtedy spalić statek: mod tego nie sprawdza. "
-                + "Hamując silnikiem od 5 km/s wzwyż, zostaw perycentrum podejścia na co najmniej 100 km i od razu po hamowaniu sprawdź orbitę: może zahaczać o powierzchnię.",
+                + "„Wykonaj manewr” sam dobiera początek i kierunek hamowania, by orbita wyszła zgodnie z węzłem. Jeśli trwa ono ponad 10 minut, zapas na błąd jest mały: zostaw perycentrum podejścia na co najmniej 100 km i od razu potem sprawdź orbitę.",
                 "Co obejmuje Δv",
                 "Okna startowe: odlot ze zmianą płaszczyzny i przechwycenie na niską orbitę celu. Przy księżycu także odlot z niego albo przelot do niego i przechwycenie. "
                 + "Bez startu, lądowania, korekt i powrotu. W szybkich trybach start, lądowanie i {0} % na korekty są jednak odjęte od zapasu statku.\n\n"
@@ -105,7 +105,7 @@ namespace KerbNavigator.Launch
                 + "Liegt der Gewinn unter 10 % oder reicht der Vorrat nicht, wird der günstigste Transfer mit dem Grund gezeigt. Während das Triebwerk läuft, "
                 + "ändert sich die Grenze nicht; danach nur, wenn sich der Vorrat um mehr als 5 % geändert hat.\n\n"
                 + "Schnelle Ankunft heißt hohe Geschwindigkeit am Ziel. Eine Aerobremsung kann das Schiff dann verglühen lassen: Die Mod prüft das nicht. "
-                + "Beim Bremsen mit dem Triebwerk ab 5 km/s sollte die Periapsis des Anflugs mindestens 100 km hoch liegen; prüfe den Orbit gleich danach, er kann die Oberfläche schneiden.",
+                + "„Manöver ausführen“ wählt Beginn und Richtung der Bremsung selbst, damit der Orbit dem Knoten entspricht. Dauert sie über 10 Minuten, bleibt wenig Spielraum: Die Periapsis des Anflugs sollte mindestens 100 km hoch liegen; prüfe den Orbit gleich danach.",
                 "Was Δv enthält",
                 "Startfenster: Abflug samt Ebenenwechsel und Einfangen in den niedrigen Orbit am Ziel. Bei einem Mond auch das Verlassen des Mondes oder der Weg zu ihm und das Einfangen dort. "
                 + "Aufstieg, Landung, Korrekturen und Rückkehr fehlen. In den schnellen Modi sind Aufstieg, Landung und {0} % für Korrekturen aber vom Vorrat abgezogen.\n\n"
@@ -125,7 +125,7 @@ namespace KerbNavigator.Launch
                 + "Si le gain est inférieur à 10 % ou si la réserve ne suffit pas, le transfert le moins cher est affiché avec la raison. Tant que le moteur tourne, "
                 + "la limite ne change pas ; ensuite, seulement si la réserve a varié de plus de 5 %.\n\n"
                 + "Arriver vite, c'est arriver avec une grande vitesse. L'aérofreinage peut alors brûler le vaisseau : le mod ne le vérifie pas. "
-                + "Pour freiner au moteur depuis 5 km/s ou plus, gardez le périapse d'approche à 100 km au moins et vérifiez l'orbite aussitôt après : elle peut couper la surface.",
+                + "«Exécuter la manœuvre» choisit lui-même le début et la direction du freinage pour que l'orbite soit celle du nœud. S'il dure plus de 10 minutes, la marge d'erreur est faible : gardez le périapse d'approche à 100 km au moins et vérifiez l'orbite aussitôt après.",
                 "Ce que compte Δv",
                 "Fenêtres de tir : le départ avec changement de plan et la capture en orbite basse de la cible. Pour une lune, aussi le départ de celle-ci, ou le transfert vers elle et la capture. "
                 + "Ascension, atterrissage, corrections et retour ne sont pas comptés. Dans les modes rapides, l'ascension, l'atterrissage et {0} % pour les corrections sont pourtant retirés de la réserve.\n\n"
@@ -145,7 +145,7 @@ namespace KerbNavigator.Launch
                 + "Si la ganancia es menor del 10 % o la reserva no alcanza, se muestra el traslado más barato y el motivo. Con el motor encendido "
                 + "el límite no cambia; después, solo si la reserva cambió más del 5 %.\n\n"
                 + "Llegar rápido es llegar con mucha velocidad. El aerofrenado puede quemar entonces la nave: el mod no lo comprueba. "
-                + "Al frenar con el motor desde 5 km/s o más, deja el periapsis de llegada a 100 km o más y revisa la órbita justo después: puede cortar la superficie.",
+                + "«Ejecutar maniobra» elige el inicio y la dirección del frenado para que la órbita salga según el nodo. Si dura más de 10 minutos, el margen de error es pequeño: deja el periapsis de llegada a 100 km o más y revisa la órbita justo después.",
                 "Qué incluye Δv",
                 "Ventanas de lanzamiento: la salida con cambio de plano y la captura en órbita baja del destino. Con una luna, también salir de ella o el traslado a ella y la captura allí. "
                 + "No incluye ascenso, aterrizaje, correcciones ni regreso. Aun así, en los modos rápidos el ascenso, el aterrizaje y el {0} % para correcciones se descuentan de la reserva.\n\n"
@@ -165,7 +165,7 @@ namespace KerbNavigator.Launch
                 + "Se il guadagno è sotto il 10 % o la riserva non basta, è mostrato il trasferimento più economico con il motivo. A motore acceso "
                 + "il limite non cambia; dopo, solo se la riserva è cambiata di più del 5 %.\n\n"
                 + "Arrivare in fretta vuol dire arrivare veloci. L'aerofrenata può allora bruciare la nave: la mod non lo controlla. "
-                + "Frenando col motore da 5 km/s in su, tieni il periapside di arrivo ad almeno 100 km e controlla subito dopo l'orbita: può tagliare la superficie.",
+                + "«Esegui manovra» sceglie da sé l'inizio e la direzione della frenata, così l'orbita viene come da nodo. Se dura più di 10 minuti il margine d'errore è piccolo: tieni il periapside di arrivo ad almeno 100 km e controlla subito dopo l'orbita.",
                 "Che cosa comprende Δv",
                 "Finestre di lancio: partenza con cambio di piano e cattura in orbita bassa della destinazione. Per una luna anche la partenza da essa, o il trasferimento verso di essa e la cattura. "
                 + "Non comprende ascesa, atterraggio, correzioni e ritorno. Nelle modalità veloci però ascesa, atterraggio e {0} % per le correzioni sono tolti dalla riserva.\n\n"
@@ -185,7 +185,7 @@ namespace KerbNavigator.Launch
                 + "Se o ganho for menor que 10 % ou a reserva não bastar, aparece a transferência mais barata e o motivo. Com o motor ligado "
                 + "o limite não muda; depois, só se a reserva mudou mais de 5 %.\n\n"
                 + "Chegar rápido é chegar com muita velocidade. A aerofrenagem pode então queimar a nave: o mod não verifica isso. "
-                + "Ao frear com o motor a partir de 5 km/s, deixe o periapse da chegada em 100 km ou mais e confira a órbita logo depois: ela pode cortar a superfície.",
+                + "“Executar manobra” escolhe o início e a direção da frenagem para que a órbita saia conforme o nó. Se ela durar mais de 10 minutos, a margem de erro é pequena: deixe o periapse da chegada em 100 km ou mais e confira a órbita logo depois.",
                 "O que Δv inclui",
                 "Janelas de lançamento: partida com mudança de plano e captura na órbita baixa do destino. Para uma lua, também a saída dela, ou a transferência até ela e a captura lá. "
                 + "Não inclui subida, pouso, correções nem retorno. Nos modos rápidos, porém, a subida, o pouso e {0} % para correções são descontados da reserva.\n\n"
@@ -205,7 +205,7 @@ namespace KerbNavigator.Launch
                 + "短縮が10 %未満か残量が足りないときは、最も安い遷移を理由とともに表示します。エンジンの作動中は"
                 + "上限が変わらず、その後は残量が5 %を超えて変わったときだけ変わります。\n\n"
                 + "速い到着とは、目的地での速度が大きいことです。その速度での大気ブレーキは機体を燃やすおそれがあり、MODは確認しません。"
-                + "5 km/s以上からエンジンで減速するときは、接近の近点を100 km以上にし、減速後すぐに軌道を確認してください。地表と交わることがあります。",
+                + "「マニューバーを実行」は、軌道がノードどおりになるよう減速の開始と向きを自動で選びます。減速が10分を超えると誤差の余裕が小さいので、接近の近点を100 km以上にし、直後に軌道を確認してください。",
                 "Δvに含まれるもの",
                 "打ち上げウィンドウ: 軌道面変更を含む出発と、目的地の低軌道への捕獲。衛星では、そこからの離脱、またはそこへの遷移と捕獲も含みます。"
                 + "上昇、着陸、修正、帰還は含みません。ただし高速の各モードでは、上昇、着陸、修正用の{0} %が残量から差し引かれています。\n\n"
@@ -225,7 +225,7 @@ namespace KerbNavigator.Launch
                 + "若缩短不到10 %或余量不足，则显示最省的转移并说明原因。发动机工作时"
                 + "上限不变；之后仅当余量变化超过5 %时才改变。\n\n"
                 + "快速到达意味着在目标处速度很大。此时大气制动可能烧毁飞船，本模组不检查这一点。"
-                + "用发动机从5 km/s以上减速时，请把接近的近拱点保持在100 km以上，并在减速后立即检查轨道: 它可能与地表相交。",
+                + "“执行机动”会自行选择减速的开始时刻和方向，使轨道符合节点计划。若减速超过10分钟，误差余量很小: 请把接近的近拱点保持在100 km以上，并在之后立即检查轨道。",
                 "Δv 包括什么",
                 "发射窗口: 含轨道面变更的出发和进入目标低轨道的捕获。对于卫星，还包括离开它，或转移到它并在那里捕获。"
                 + "不包括上升、着陆、修正和返回。但在快速模式中，上升、着陆和用于修正的{0} %已从飞船余量中扣除。\n\n"

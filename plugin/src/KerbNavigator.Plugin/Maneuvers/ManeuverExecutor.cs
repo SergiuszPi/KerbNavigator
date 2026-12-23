@@ -57,6 +57,8 @@ namespace KerbNavigator.Maneuvers
     /// узла, а по модели (<see cref="LongBurn.Plan"/>) - так, чтобы орбита
     /// после разгона смотрела «вдаль» туда же, куда план: иначе выход станции
     /// ушёл бы вперёд на 49°.</item>
+    /// <item>Долгое торможение с гиперболы (2026-12-23) - по <see cref="CaptureBurn"/>: начало и угол тяги по модели, в
+    /// разгоне угол уточняется раз в 5 с.</item>
     /// <item>Ступени: посреди разгона выгорели все двигатели под общим
     /// рычагом - переключает ступень сам, с запретами: не сбрасывает
     /// работающие и ещё не включённые двигатели, не
@@ -168,6 +170,30 @@ namespace KerbNavigator.Maneuvers
         /// такой узел не исполняется (<see cref="SurfaceBlocker"/>). Ставит автопилот на время <see cref="Start"/>.
         /// </summary>
         public bool AllowSurface { get; set; }
+        /// <summary>
+        /// Долгое торможение с гиперболы (2026-12-23, <see cref="CaptureBurn"/>): угол тяги от направления узла относительно
+        /// орбиты и скорость его изменения. До разгона вместе с углом подбирается начало, в разгоне угол пересчитывается
+        /// раз в <see cref="CaptureEvery"/> из настоящего положения.
+        /// </summary>
+        private bool _capture;
+        private OrbitShape _capturePlan;
+        private List<BurnStage> _captureStages;
+        private double _captureStart;
+        private double _captureTime;
+
+        /// <summary>
+        /// Для чего торможение посчитано: Δv и время узла, запас Δv, орбита. Не изменились - расчёт тот же: он идёт десятки
+        /// миллисекунд на Mono, а оценка до разгона повторяется раз в несколько секунд.
+        /// </summary>
+        private string _captureFor;
+        private double _pitch;
+        private double _pitchRate;
+        private double _pitchAt;
+        private double _correctAt;
+
+        /// <summary>Как часто пересчитывать угол торможения, секунды игрового времени.</summary>
+        private const double CaptureEvery = 5.0;
+
         private Vec3 _turnNormal;
         private double _turnEnergy;
         private double _turnMomentum;
@@ -432,6 +458,8 @@ namespace KerbNavigator.Maneuvers
             double deltaV = burn.magnitude;
             Long = false;
             _turn = false;
+            _capture = false;
+            _captureFor = null;
             _staged = false;
             _startedAt = Time.realtimeSinceStartup;
             Estimate(deltaV);
@@ -560,6 +588,8 @@ namespace KerbNavigator.Maneuvers
                 Igniting = false;
                 Long = false;
                 _turn = false;
+                _capture = false;
+                _captureFor = null;
                 if (Active == this)
                 {
                     Active = null;
@@ -814,6 +844,9 @@ namespace KerbNavigator.Maneuvers
                             // 80 × 8 963 км отлёт показал «осталось 3 032 м/с» при
                             // узле 1 774 и 1 709 на навболе (2026-10-30).
                             _nodeSpeed = _vessel.orbit.getOrbitalVelocityAtUT(_node.UT).magnitude;
+                            _pitchRate = 0.0;
+                            _pitchAt = now;
+                            _correctAt = now;
                         }
                         ThrustReference.Take(this, _vessel);
                         BurnProbe.Start(_vessel, Remaining, Angle);
@@ -847,6 +880,11 @@ namespace KerbNavigator.Maneuvers
                     break;
 
                 case Phase.Burn:
+                    if (_capture && now >= _correctAt)
+                    {
+                        _correctAt = now + CaptureEvery;
+                        CorrectCapture(now);
+                    }
                     if (DebugMode.On && now >= _probeAt)
                     {
                         _probeAt = now + 1.0;
@@ -1305,7 +1343,7 @@ namespace KerbNavigator.Maneuvers
         /// Угловая скорость аппарата у узла, рад/с: |r × v| / r². У вытянутой
         /// орбиты в перицентре она в десятки раз больше средней по витку - по
         /// ней, а не по периоду, разгон в перицентре и долгий. У незамкнутой
-        /// орбиты - <c>NaN</c>: долгим разгон там не считается, как прежде.
+        /// орбиты - <c>NaN</c>: долгое торможение с неё - своё (<see cref="EstimateCapture"/>, 2026-12-23).
         /// </summary>
         private double NodeRate()
         {
@@ -1422,6 +1460,116 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
+        /// Долгое торможение с гиперболы (2026-12-23): начало и угол по модели (<see cref="CaptureBurn.Plan"/>). Прежде такой
+        /// разгон долгим не считался, начинался за половину Δv и тянул по остатку узла: с 6 км/с у Дреса вместо круговой
+        /// 100 км выходило 48 × 209. Не подобрать - остаётся как прежде, причина в журнале. Пока аппарат не вошёл в сферу
+        /// тела, у которого узел, считать не от чего.
+        /// </summary>
+        private void EstimateCapture(List<BurnStage> stages)
+        {
+            PlanCapture(stages);
+            if (_capture)
+            {
+                BurnStart = _captureStart;
+                Duration = _captureTime;
+            }
+        }
+
+        private void PlanCapture(List<BurnStage> stages)
+        {
+            Orbit after = _node.nextPatch;
+            if (after == null || _node.patch == null || after.referenceBody != _vessel.mainBody
+                || _node.patch.referenceBody != _vessel.mainBody)
+            {
+                return;
+            }
+            double now = Planetarium.GetUniversalTime();
+            double mu = _vessel.mainBody.gravParameter;
+            Orbit orbit = _vessel.orbit;
+            OrbitShape shape = OrbitShape.Of(V(orbit.getRelativePositionAtUT(now)), V(orbit.getOrbitalVelocityAtUT(now)), mu, now);
+            OrbitShape plan = OrbitShape.Of(V(after.getRelativePositionAtUT(_node.UT)), V(after.getOrbitalVelocityAtUT(_node.UT)),
+                mu, _node.UT);
+            if (!CaptureBurn.Applies(shape, plan)
+                || !_capture && !Burn.IsLong(Burn.LongerSide(_node.UT - BurnStart, Duration), CaptureBurn.Rate(plan)))
+            {
+                return;
+            }
+
+            double stock = 0.0;
+            foreach (BurnStage stage in stages)
+            {
+                stock += stage.DeltaV;
+            }
+            string key = string.Format(CultureInfo.InvariantCulture, "{0:0.0} {1:0} {2:0} {3:0} {4:0.0000}",
+                _node.DeltaV.magnitude, _node.UT, stock, shape.Periapsis / 100.0, shape.Eccentricity);
+            if (key == _captureFor)
+            {
+                return;
+            }
+            _captureFor = key;
+
+            double start, pitch;
+            CaptureBurn.End end;
+            string why;
+            if (CaptureBurn.Plan(shape, plan, V(_node.DeltaV), stages, BurnStart, out start, out pitch, out end, out why))
+            {
+                double lag = Burn.SpoolLag(end.Duration);
+                _capturePlan = plan;
+                _captureStages = stages;
+                _captureStart = start - lag;
+                _captureTime = end.Duration + lag;
+                _pitch = pitch;
+                _pitchRate = 0.0;
+                Predicted = end.Used;
+                Arc = end.Arc * 180.0 / Math.PI;
+                if (!_capture)
+                {
+                    Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                        "[KerbNavigator] торможение с гиперболы: начало за {0:0} с до узла (за половину Δv - {1:0}), длится {2:0} с, "
+                        + "угол {3:0.0}°, потратит {4:0} м/с при узле {5:0}, пройдёт {6:0}°, не ниже {7:0.0} км",
+                        _node.UT - _captureStart, _node.UT - BurnStart, _captureTime, pitch * 180.0 / Math.PI, end.Used,
+                        _node.DeltaV.magnitude, Arc, (end.Lowest - _vessel.mainBody.Radius) / 1000.0));
+                    // Как в CheckLong: разворот с этой минуты - к другой цели.
+                    _capture = true;
+                    Long = true;
+                    _alignFrom = double.NaN;
+                    _aligned = false;
+                }
+            }
+            else
+            {
+                // Уже подобранное раньше остаётся: ступени и орбита те же, не сошёлся только этот раз.
+                SayLongWhy(why);
+            }
+        }
+
+        /// <summary>
+        /// Угол торможения заново из настоящего положения: ступени - те, что были в начале, за вычетом отданного (расчёт игры
+        /// после каждой ступени какое-то время не готов).
+        /// </summary>
+        private void CorrectCapture(double now)
+        {
+            double pitch = _pitch + _pitchRate * (now - _pitchAt);
+            double rate = _pitchRate;
+            double left;
+            Orbit orbit = _vessel.orbit;
+            bool found = CaptureBurn.Correct(V(orbit.getRelativePositionAtUT(now)), V(orbit.getOrbitalVelocityAtUT(now)),
+                _capturePlan, V(_node.DeltaV), Burn.After(_captureStages, Delivered), ref pitch, ref rate, out left);
+            if (found)
+            {
+                _pitch = pitch;
+                _pitchRate = rate;
+                _pitchAt = now;
+            }
+            if (DebugMode.On)
+            {
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] торможение: угол {0:0.0}°, {1:0.000}°/с, ещё {2:0} с{3}", pitch * 180.0 / Math.PI,
+                    rate * 180.0 / Math.PI, left, found ? string.Empty : ", угол прежний"));
+            }
+        }
+
+        /// <summary>
         /// Почему модели долгого разгона нет (2026-12-06): «потратит NaN м/с» в строке запуска ничего не объясняло. Оценка
         /// повторяется раз в несколько секунд, поэтому строка - только когда причина новая.
         /// </summary>
@@ -1432,7 +1580,7 @@ namespace KerbNavigator.Maneuvers
                 return;
             }
             _longWhy = why;
-            Debug.Log("[KerbNavigator] долгий разгон: модели нет, начало по половине Δv - " + why);
+            Debug.Log("[KerbNavigator] долгий разгон: модели нет, начало " + (_capture ? "прежнее" : "по половине Δv") + " - " + why);
         }
 
         private static Vec3 V(Vector3d v)
@@ -1576,6 +1724,12 @@ namespace KerbNavigator.Maneuvers
             Vector3d r = _vessel.orbit.getRelativePositionAtUT(ut);
             Vector3d v = _vessel.orbit.getOrbitalVelocityAtUT(ut);
             Vector3d node = _node.DeltaV;
+            if (_capture)
+            {
+                double pitch = _pitch + (Current == Phase.Burn ? _pitchRate * (now - _pitchAt) : 0.0);
+                Vec3 brake = CaptureBurn.Aim(V(r), V(v), V(node), pitch);
+                return new Vector3d(brake.X, brake.Z, brake.Y).normalized;
+            }
             Vec3 d = Ejection.FromNode(new Vec3(r.x, r.y, r.z), new Vec3(v.x, v.y, v.z), new Vec3(node.x, node.y, node.z));
             return new Vector3d(d.X, d.Z, d.Y).normalized;
         }
@@ -1671,6 +1825,8 @@ namespace KerbNavigator.Maneuvers
             Staging = null;
             Long = false;
             _turn = false;
+            _capture = false;
+            _captureFor = null;
             _vessel = null;
             _node = null;
             _throttle = 0f;
@@ -1728,12 +1884,20 @@ namespace KerbNavigator.Maneuvers
             {
                 CheckLong();
             }
-            Predicted = double.NaN;
-            if (Long && !_turn && stages != null)
+            if (!_capture)
+            {
+                Predicted = double.NaN;
+                Arc = Duration * NodeRate() * 180.0 / Math.PI;
+            }
+            if (_capture || !Long && staged)
+            {
+                EstimateCapture(stages);
+            }
+            else if (Long && !_turn && stages != null)
             {
                 EstimateLong(stages);
+                Arc = Duration * NodeRate() * 180.0 / Math.PI;
             }
-            Arc = Duration * NodeRate() * 180.0 / Math.PI;
         }
 
         /// <summary>

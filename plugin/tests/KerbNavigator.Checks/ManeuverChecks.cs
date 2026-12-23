@@ -58,6 +58,7 @@ namespace KerbNavigator.Checks
             CheckRendezvous();
             CheckDocking();
             CheckLongBurn();
+            CheckCapture();
             CheckPlaneBurn();
             CheckAscentNodes();
             CheckNodeRefused();
