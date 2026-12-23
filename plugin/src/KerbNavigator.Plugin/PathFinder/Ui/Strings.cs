@@ -106,7 +106,6 @@ namespace KerbNavigator.PathFinder.Ui
                 { "exportDone", "Path Finder: bodies exported to GameData/KerbNavigator/PluginData" },
                 { "exportFailed", "Export failed: " },
                 { "close", "Close" }, { "backToRoute", "Back to route" },
-                { "logFolder", "Flight log folder" },
                 { "mps", "m/s" }, { "km", "km" },
             } },
 
@@ -157,7 +156,6 @@ namespace KerbNavigator.PathFinder.Ui
                 { "exportDone", "«Маршруты»: набор тел выгружен в GameData/KerbNavigator/PluginData" },
                 { "exportFailed", "Ошибка выгрузки: " },
                 { "close", "Закрыть" }, { "backToRoute", "Назад к расчёту" },
-                { "logFolder", "Папка с журналом" },
                 { "mps", "м/с" }, { "km", "км" },
             } },
 
@@ -207,7 +205,6 @@ namespace KerbNavigator.PathFinder.Ui
                 { "exportDone", "„Trasy”: dane zapisane w GameData/KerbNavigator/PluginData" },
                 { "exportFailed", "Błąd zapisu: " },
                 { "close", "Zamknij" }, { "backToRoute", "Powrót do trasy" },
-                { "logFolder", "Folder dziennika" },
                 { "mps", "m/s" }, { "km", "km" },
             } },
 
@@ -257,7 +254,6 @@ namespace KerbNavigator.PathFinder.Ui
                 { "exportDone", "„Routen“: Daten nach GameData/KerbNavigator/PluginData exportiert" },
                 { "exportFailed", "Export fehlgeschlagen: " },
                 { "close", "Schließen" }, { "backToRoute", "Zurück zur Route" },
-                { "logFolder", "Ordner des Logbuchs" },
                 { "mps", "m/s" }, { "km", "km" },
             } },
 
@@ -307,7 +303,6 @@ namespace KerbNavigator.PathFinder.Ui
                 { "exportDone", "«Trajets» : données exportées vers GameData/KerbNavigator/PluginData" },
                 { "exportFailed", "Échec de l'export : " },
                 { "close", "Fermer" }, { "backToRoute", "Retour au trajet" },
-                { "logFolder", "Dossier du journal" },
                 { "mps", "m/s" }, { "km", "km" },
             } },
 
@@ -357,7 +352,6 @@ namespace KerbNavigator.PathFinder.Ui
                 { "exportDone", "«Rutas»: datos exportados a GameData/KerbNavigator/PluginData" },
                 { "exportFailed", "Error al exportar: " },
                 { "close", "Cerrar" }, { "backToRoute", "Volver a la ruta" },
-                { "logFolder", "Carpeta del registro" },
                 { "mps", "m/s" }, { "km", "km" },
             } },
 
@@ -407,7 +401,6 @@ namespace KerbNavigator.PathFinder.Ui
                 { "exportDone", "«Percorsi»: dati esportati in GameData/KerbNavigator/PluginData" },
                 { "exportFailed", "Esportazione fallita: " },
                 { "close", "Chiudi" }, { "backToRoute", "Torna alla rotta" },
-                { "logFolder", "Cartella del registro" },
                 { "mps", "m/s" }, { "km", "km" },
             } },
 
@@ -457,7 +450,6 @@ namespace KerbNavigator.PathFinder.Ui
                 { "exportDone", "“Rotas”: dados exportados para GameData/KerbNavigator/PluginData" },
                 { "exportFailed", "Falha na exportação: " },
                 { "close", "Fechar" }, { "backToRoute", "Voltar à rota" },
-                { "logFolder", "Pasta do registro" },
                 { "mps", "m/s" }, { "km", "km" },
             } },
 
@@ -507,7 +499,6 @@ namespace KerbNavigator.PathFinder.Ui
                 { "exportDone", "「経路」: GameData/KerbNavigator/PluginData に出力しました" },
                 { "exportFailed", "出力に失敗: " },
                 { "close", "閉じる" }, { "backToRoute", "計算に戻る" },
-                { "logFolder", "記録のフォルダ" },
                 { "mps", "m/s" }, { "km", "km" },
             } },
 
@@ -557,7 +548,6 @@ namespace KerbNavigator.PathFinder.Ui
                 { "exportDone", "“路线”: 数据已导出到 GameData/KerbNavigator/PluginData" },
                 { "exportFailed", "导出失败: " },
                 { "close", "关闭" }, { "backToRoute", "返回路线" },
-                { "logFolder", "日志文件夹" },
                 { "mps", "m/s" }, { "km", "km" },
             } },
         };

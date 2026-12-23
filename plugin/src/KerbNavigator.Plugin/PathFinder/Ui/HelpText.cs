@@ -159,7 +159,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Журнал полётов",
                     "Каждый завершённый этап дописывается в файл\n"
                     + "GameData/KerbNavigator/PluginData/flight-log.csv: дата, корабль, "
-                    + "маршрут, манёвр, план и факт. Кнопка внизу окна открывает эту папку.\n\n"
+                    + "маршрут, манёвр, план и факт.\n\n"
                     + "Пишется сразу, а не по кнопке: вылет игры не должен уносить "
                     + "накопленное. Формат - CSV с точкой с запятой, открывается таблицей.\n\n"
                     + "Зачем это нужно. Числа для стоковых тел выверены сообществом на "
@@ -288,8 +288,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Flight log",
                     "Every finished step is appended to\n"
                     + "GameData/KerbNavigator/PluginData/flight-log.csv: date, vessel, "
-                    + "route, maneuver, plan and actual. The button at the bottom of the "
-                    + "window opens that folder.\n\n"
+                    + "route, maneuver, plan and actual.\n\n"
                     + "It is written immediately rather than on a button: a game crash "
                     + "should not take the collected data with it. The format is "
                     + "semicolon-separated CSV, opens in any spreadsheet.\n\n"
@@ -407,7 +406,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Dziennik lotów",
                     "Każdy ukończony etap dopisywany jest do pliku\n"
                     + "GameData/KerbNavigator/PluginData/flight-log.csv: data, statek, "
-                    + "trasa, manewr, plan i fakt. Przycisk na dole okna otwiera ten folder.\n\n"
+                    + "trasa, manewr, plan i fakt.\n\n"
                     + "Zapisywany od razu, nie na przycisk: awaria gry nie powinna zabierać "
                     + "zebranych danych. Format to CSV ze średnikami.\n\n"
                     + "Po co. Wartości dla ciał podstawowych sprawdziła społeczność, a dla "
@@ -532,8 +531,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Flugbuch",
                     "Jede abgeschlossene Etappe wird an\n"
                     + "GameData/KerbNavigator/PluginData/flight-log.csv angehängt: Datum, "
-                    + "Schiff, Route, Manöver, Plan und Ist. Der Knopf unten im Fenster "
-                    + "öffnet diesen Ordner.\n\n"
+                    + "Schiff, Route, Manöver, Plan und Ist.\n\n"
                     + "Geschrieben wird sofort, nicht auf Knopfdruck: ein Absturz soll die "
                     + "gesammelten Daten nicht mitnehmen. Format ist CSV mit Semikolon.\n\n"
                     + "Wozu. Werte für Standardkörper sind von der Community geprüft, die "
@@ -660,8 +658,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Journal de vol",
                     "Chaque étape terminée est ajoutée au fichier\n"
                     + "GameData/KerbNavigator/PluginData/flight-log.csv : date, vaisseau, "
-                    + "trajet, manœuvre, plan et réel. Le bouton en bas de la fenêtre ouvre "
-                    + "ce dossier.\n\n"
+                    + "trajet, manœuvre, plan et réel.\n\n"
                     + "L écriture est immédiate et non sur bouton : un plantage ne doit pas "
                     + "emporter les données. Le format est un CSV à point-virgule.\n\n"
                     + "À quoi bon. Les chiffres des corps d origine sont vérifiés par la "
@@ -780,7 +777,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Registro de vuelos",
                     "Cada etapa terminada se añade al archivo\n"
                     + "GameData/KerbNavigator/PluginData/flight-log.csv: fecha, nave, ruta, "
-                    + "maniobra, plan y real. El botón al pie de la ventana abre esa carpeta.\n\n"
+                    + "maniobra, plan y real.\n\n"
                     + "Se escribe al momento y no con un botón: un cierre inesperado no debe "
                     + "llevarse lo reunido. El formato es CSV con punto y coma.\n\n"
                     + "Para qué. Las cifras de los cuerpos originales están verificadas por "
@@ -901,8 +898,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Registro dei voli",
                     "Ogni tappa conclusa viene aggiunta al file\n"
                     + "GameData/KerbNavigator/PluginData/flight-log.csv: data, nave, "
-                    + "percorso, manovra, piano e reale. Il pulsante in fondo alla finestra "
-                    + "apre quella cartella.\n\n"
+                    + "percorso, manovra, piano e reale.\n\n"
                     + "Si scrive subito e non su pulsante: un crash non deve portarsi via "
                     + "quanto raccolto. Il formato è CSV con punto e virgola.\n\n"
                     + "A che serve. Le cifre dei corpi di base sono verificate dalla "
@@ -1020,7 +1016,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("Registro de voos",
                     "Cada etapa concluída é acrescentada ao arquivo\n"
                     + "GameData/KerbNavigator/PluginData/flight-log.csv: data, nave, rota, "
-                    + "manobra, plano e real. O botão no rodapé da janela abre essa pasta.\n\n"
+                    + "manobra, plano e real.\n\n"
                     + "É gravado na hora e não por botão: uma queda do jogo não deve levar "
                     + "o que foi reunido. O formato é CSV com ponto e vírgula.\n\n"
                     + "Para quê. Os números dos corpos originais são verificados pela "
@@ -1123,8 +1119,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("飛行記録",
                     "完了した段階はそのつど\n"
                     + "GameData/KerbNavigator/PluginData/flight-log.csv に追記されます。"
-                    + "日付、機体、経路、マニューバ、計画値と実績値。"
-                    + "ウィンドウ下部のボタンでそのフォルダが開きます。\n\n"
+                    + "日付、機体、経路、マニューバ、計画値と実績値。\n\n"
                     + "ボタンではなく即座に書き込みます。ゲームが落ちても集めた記録を"
                     + "失わないためです。形式はセミコロン区切りの CSV です。\n\n"
                     + "何のために。標準天体の数値はコミュニティが多数の飛行で検証済みですが、"
@@ -1216,7 +1211,7 @@ namespace KerbNavigator.PathFinder.Ui
                 new Section("飞行日志",
                     "每个完成的阶段都会追加写入\n"
                     + "GameData/KerbNavigator/PluginData/flight-log.csv: 日期、飞船、航线、"
-                    + "机动、计划值与实际值。窗口底部的按钮可以打开该文件夹。\n\n"
+                    + "机动、计划值与实际值。\n\n"
                     + "写入是即时的，而不是靠按钮: 游戏崩溃不应带走已积累的记录。"
                     + "格式为分号分隔的 CSV。\n\n"
                     + "为什么需要它。原版天体的数值经社区大量飞行验证，"

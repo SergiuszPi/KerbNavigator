@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using KerbNavigator.Atlas;
 using KerbNavigator.Domain.Atlas;
 using KerbNavigator.Domain.Launch;
@@ -1212,15 +1211,6 @@ namespace KerbNavigator.PathFinder
             Rect footerTop = repaint ? GUILayoutUtility.GetLastRect() : new Rect();
 
             GUILayout.BeginHorizontal();
-
-            // Журнал дописывается сам, поэтому кнопка не «выгрузить», а
-            // «показать, где лежит»: выгружать нечего, всё уже на диске.
-            if (File.Exists(MissionLog.Path)
-                && GUILayout.Button(Strings.T("logFolder"), _styles.Button,
-                    GUILayout.Height(global::KerbNavigator.Ui.WindowStyles.CloseHeight), GUILayout.Width(220f)))
-            {
-                Application.OpenURL("file:///" + BodyExport.Folder.Replace('\\', '/'));
-            }
 
             // Справа и своей ширины, а не растянутой на остаток ряда: как на остальных вкладках.
             GUILayout.FlexibleSpace();
