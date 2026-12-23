@@ -222,7 +222,7 @@ namespace KerbNavigator.Maneuvers
             styles.DrawSeparator();
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && PilotButtons.CanStart(Underway, _hint);
-            if (GUILayout.Button(T("dckGo"), styles.Button))
+            if (GUILayout.Button(T("dckGo"), styles.FooterButton))
             {
                 _buttons.PressStart();
             }
@@ -233,7 +233,7 @@ namespace KerbNavigator.Maneuvers
                 {
                     _buttons.PressStop();
                 }
-                if (GUILayout.Button(T("collapse"), styles.Button))
+                if (GUILayout.Button(T("collapse"), styles.FooterButton))
                 {
                     _collapse();
                 }

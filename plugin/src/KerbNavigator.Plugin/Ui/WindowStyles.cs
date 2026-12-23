@@ -85,6 +85,9 @@ namespace KerbNavigator.Ui
         public GUIStyle Button { get; private set; }
         public GUIStyle RowButton { get; private set; }
 
+        /// <summary>Кнопка в ряду с «Закрыть»: той же высоты, иначе низ ряда неровный (2026-12-23, просьба автора).</summary>
+        public GUIStyle FooterButton { get; private set; }
+
         /// <summary>Кнопка "?" вплотную к подписи: без полей, знак по центру.</summary>
         public GUIStyle InfoButton { get; private set; }
 
@@ -306,6 +309,9 @@ namespace KerbNavigator.Ui
             Button.font = font;
             Button.fontSize = BodySize;
             Button.padding = new RectOffset(12, 12, 5, 5);
+
+            FooterButton = new GUIStyle(Button);
+            FooterButton.fixedHeight = CloseHeight;
 
             // Ряд из пяти кнопок самолёта на всю ширину окна (2026-12-16): шрифт и поля меньше обычных, иначе не помещаются.
             RowButton = new GUIStyle(Button);

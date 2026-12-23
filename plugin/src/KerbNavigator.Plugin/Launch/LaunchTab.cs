@@ -1518,7 +1518,7 @@ namespace KerbNavigator.Launch
                 string locked = ResearchGate.Hint(PluginFeature.Nodes);
                 bool was = GUI.enabled;
                 GUI.enabled = was && _buildHint == null && locked == null;
-                if (GUILayout.Button(T("build"), _styles.Button))
+                if (GUILayout.Button(T("build"), _styles.FooterButton))
                 {
                     _pendingBuild = true;
                 }

@@ -112,7 +112,7 @@ namespace KerbNavigator.Maneuvers
         public void DrawCompactButtons(WindowStyles styles)
         {
             bool was = GUI.enabled;
-            DrawFlightButtons(styles, was);
+            DrawFlightButtons(styles.Button, was);
             GUI.enabled = was;
         }
 
@@ -129,22 +129,22 @@ namespace KerbNavigator.Maneuvers
         /// «Лететь», «Стоп», «Сесть» - в основном и компактном окне. Видны всегда, активны те, что сейчас что-то
         /// сделают.
         /// </summary>
-        private void DrawFlightButtons(WindowStyles styles, bool was)
+        private void DrawFlightButtons(GUIStyle style, bool was)
         {
             GUI.enabled = was && _pilot.CanFly && !_pilot.Moving && !_pilot.NoSignal;
-            if (GUILayout.Button(T("heliFlyTo"), styles.Button))
+            if (GUILayout.Button(T("heliFlyTo"), style))
             {
                 _pendingFly = true;
             }
             GUI.enabled = was && _pilot.CanFly && !_pilot.NoSignal && (_pilot.Moving || _pilot.Stage == HeliStage.Land);
-            if (GUILayout.Button(T("heliStop"), styles.Button))
+            if (GUILayout.Button(T("heliStop"), style))
             {
                 _pendingStop = true;
             }
             // «Сесть» активна и на раскрутке: ею отменяют взлёт. Над водой и склоном - тоже: второе нажатие сажает.
             GUI.enabled = was && Underway && (_pilot.Stage != HeliStage.Land || _pilot.Refused && !_pilot.NoSignal)
                 && _pilot.Stage != HeliStage.Settle && _pilot.Stage != HeliStage.SpinDown;
-            if (GUILayout.Button(T("heliLand"), styles.Button))
+            if (GUILayout.Button(T("heliLand"), style))
             {
                 _buttons.PressStop();
             }
@@ -660,13 +660,13 @@ namespace KerbNavigator.Maneuvers
             styles.DrawSeparator();
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && !Underway;
-            if (GUILayout.Button(T("heliGo"), styles.Button))
+            if (GUILayout.Button(T("heliGo"), styles.FooterButton))
             {
                 _buttons.PressStart();
             }
-            DrawFlightButtons(styles, was);
+            DrawFlightButtons(styles.FooterButton, was);
             GUI.enabled = was;
-            if (Underway && GUILayout.Button(T("collapse"), styles.Button))
+            if (Underway && GUILayout.Button(T("collapse"), styles.FooterButton))
             {
                 _collapse();
             }

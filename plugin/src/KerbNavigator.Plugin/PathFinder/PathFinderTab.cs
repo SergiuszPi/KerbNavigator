@@ -1217,7 +1217,7 @@ namespace KerbNavigator.PathFinder
             // «показать, где лежит»: выгружать нечего, всё уже на диске.
             if (File.Exists(MissionLog.Path)
                 && GUILayout.Button(Strings.T("logFolder"), _styles.Button,
-                    GUILayout.Width(220f)))
+                    GUILayout.Height(global::KerbNavigator.Ui.WindowStyles.CloseHeight), GUILayout.Width(220f)))
             {
                 Application.OpenURL("file:///" + BodyExport.Folder.Replace('\\', '/'));
             }

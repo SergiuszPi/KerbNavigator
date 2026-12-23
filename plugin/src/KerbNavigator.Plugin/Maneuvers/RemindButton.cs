@@ -52,7 +52,7 @@ namespace KerbNavigator.Maneuvers
         {
             bool was = GUI.enabled;
             GUI.enabled = was && Hint == null;
-            if (GUILayout.Button(ManeuverStrings.T("remind"), styles.Button))
+            if (GUILayout.Button(ManeuverStrings.T("remind"), styles.FooterButton))
             {
                 Press();
             }

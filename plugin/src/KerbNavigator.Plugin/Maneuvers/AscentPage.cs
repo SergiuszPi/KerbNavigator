@@ -884,12 +884,12 @@ namespace KerbNavigator.Maneuvers
             styles.DrawSeparator();
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && PilotButtons.CanStart(Underway, _hint);
-            if (GUILayout.Button(T("lndCalc"), styles.Button))
+            if (GUILayout.Button(T("lndCalc"), styles.FooterButton))
             {
                 _pendingCalc = true;
             }
             GUI.enabled = was && PilotButtons.CanStart(Underway, _hint) && _calcLine != null && _calcEnough;
-            if (GUILayout.Button(T("lndRun"), styles.Button))
+            if (GUILayout.Button(T("lndRun"), styles.FooterButton))
             {
                 _buttons.PressStart();
             }
@@ -902,7 +902,7 @@ namespace KerbNavigator.Maneuvers
                 {
                     _buttons.PressStop();
                 }
-                if (GUILayout.Button(T("collapse"), styles.Button))
+                if (GUILayout.Button(T("collapse"), styles.FooterButton))
                 {
                     _collapse();
                 }

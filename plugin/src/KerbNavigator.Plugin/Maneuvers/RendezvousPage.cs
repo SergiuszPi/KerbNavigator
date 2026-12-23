@@ -560,14 +560,14 @@ namespace KerbNavigator.Maneuvers
             if (!Underway)
             {
                 GUI.enabled = was && _planHint == null;
-                if (GUILayout.Button(T("rdvGo"), styles.Button))
+                if (GUILayout.Button(T("rdvGo"), styles.FooterButton))
                 {
                     _pendingPlan = true;
                 }
                 if (_stages != null)
                 {
                     GUI.enabled = was && PilotButtons.CanStart(Underway, _hint);
-                    if (GUILayout.Button(T("rdvRun"), styles.Button))
+                    if (GUILayout.Button(T("rdvRun"), styles.FooterButton))
                     {
                         _buttons.PressStart();
                     }
@@ -581,7 +581,7 @@ namespace KerbNavigator.Maneuvers
                 {
                     _buttons.PressStop();
                 }
-                if (GUILayout.Button(T("collapse"), styles.Button))
+                if (GUILayout.Button(T("collapse"), styles.FooterButton))
                 {
                     _collapse();
                 }

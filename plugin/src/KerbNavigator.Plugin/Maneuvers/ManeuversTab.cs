@@ -4045,8 +4045,7 @@ namespace KerbNavigator.Maneuvers
         {
             bool was = GUI.enabled;
             GUI.enabled = !host.MenuOpen;
-            bool pressed = GUILayout.Button(T("close"), styles.Button, GUILayout.Height(WindowStyles.CloseHeight),
-                GUILayout.MinWidth(WindowStyles.CloseWidth));
+            bool pressed = GUILayout.Button(T("close"), styles.FooterButton, GUILayout.MinWidth(WindowStyles.CloseWidth));
             if (pressed)
             {
                 host.Close();
@@ -4063,7 +4062,7 @@ namespace KerbNavigator.Maneuvers
         {
             bool was = GUI.enabled;
             GUI.enabled = !host.MenuOpen;
-            bool pressed = GUILayout.Button(T("stop"), styles.Button);
+            bool pressed = GUILayout.Button(T("stop"), styles.FooterButton);
             GUI.enabled = was;
             return pressed;
         }
@@ -4532,11 +4531,10 @@ namespace KerbNavigator.Maneuvers
             // «Закрыть» работает и на закрытой наукой подвкладке: окно должно закрываться всегда.
             GUI.enabled = i == 3 ? !Host.MenuOpen : was && hints[i] == null;
             bool pressed = i == 3
-                ? GUILayout.Button(labels[i], _styles.Button, GUILayout.Height(WindowStyles.CloseHeight),
-                    GUILayout.MinWidth(WindowStyles.CloseWidth))
+                ? GUILayout.Button(labels[i], _styles.FooterButton, GUILayout.MinWidth(WindowStyles.CloseWidth))
                 : buttonWidth > 0f
-                ? GUILayout.Button(labels[i], _styles.Button, GUILayout.Width(buttonWidth))
-                : GUILayout.Button(labels[i], _styles.Button);
+                ? GUILayout.Button(labels[i], _styles.FooterButton, GUILayout.Width(buttonWidth))
+                : GUILayout.Button(labels[i], _styles.FooterButton);
             if (pressed)
             {
                 Press(i);
