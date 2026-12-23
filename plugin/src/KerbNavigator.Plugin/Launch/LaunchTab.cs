@@ -1352,6 +1352,11 @@ namespace KerbNavigator.Launch
 
             GUILayout.EndScrollView();
 
+            // Подвал - под прокруткой, а не в ней (2026-12-23, замечание автора: «Закрыть» уезжала вместе со списком).
+            // Ширина - с местом полосы прокрутки, как у Kerb Maneuvers.
+            _styles.DrawSeparator();
+            DrawBuild(width + Host.ScrollbarWidth + 2f);
+
             if (Event.current.type == EventType.Repaint)
             {
                 if (_buildTip != null && GUI.enabled)
@@ -1471,7 +1476,6 @@ namespace KerbNavigator.Launch
             if (_formMessage != null)
             {
                 GUILayout.Label(_formMessage, _styles.MutedLabel, GUILayout.Width(width));
-                DrawBuild(width);
                 return;
             }
 
@@ -1494,8 +1498,6 @@ namespace KerbNavigator.Launch
             }
             GUILayout.EndVertical();
 
-            DrawBuild(width);
-
             foreach (string note in _notes)
             {
                 GUILayout.Label(note, _styles.MutedLabel, GUILayout.Width(width));
@@ -1503,13 +1505,12 @@ namespace KerbNavigator.Launch
         }
 
         /// <summary>
-        /// Кнопки под подробностями: «Построить манёвр» - только у формы
+        /// Кнопки внизу окна, под прокруткой: «Построить манёвр» - только у формы
         /// перелёта - и «Закрыть». Первая открывает Kerb Maneuvers и строит
         /// узел там (2026-10-29); бледная - под рядом почему.
         /// </summary>
         private void DrawBuild(float width)
         {
-            GUILayout.Space(4f);
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             if (_buildVisible)
             {
@@ -1529,7 +1530,8 @@ namespace KerbNavigator.Launch
                 }
             }
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button(T("close"), _styles.Button))
+            if (GUILayout.Button(T("close"), _styles.Button, GUILayout.Height(WindowStyles.CloseHeight),
+                    GUILayout.MinWidth(WindowStyles.CloseWidth)))
             {
                 Host.Close();
             }

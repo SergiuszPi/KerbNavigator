@@ -1222,7 +1222,11 @@ namespace KerbNavigator.PathFinder
                 Application.OpenURL("file:///" + BodyExport.Folder.Replace('\\', '/'));
             }
 
-            if (GUILayout.Button(Strings.T("close"), _styles.Button))
+            // Справа и своей ширины, а не растянутой на остаток ряда: как на остальных вкладках.
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button(Strings.T("close"), _styles.Button,
+                    GUILayout.Height(global::KerbNavigator.Ui.WindowStyles.CloseHeight),
+                    GUILayout.MinWidth(global::KerbNavigator.Ui.WindowStyles.CloseWidth)))
             {
                 Host.Close();
             }

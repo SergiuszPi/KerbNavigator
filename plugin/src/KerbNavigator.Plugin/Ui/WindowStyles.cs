@@ -16,6 +16,13 @@ namespace KerbNavigator.Ui
     /// </summary>
     public sealed class WindowStyles
     {
+        /// <summary>
+        /// «Закрыть» - одного размера на всех вкладках (2026-12-23, просьба автора): эталон - кнопка Kerb Spacecrafts
+        /// Finder, высотой со значки его подвала.
+        /// </summary>
+        public const float CloseWidth = 110f;
+        public const float CloseHeight = 40f;
+
         // Цвета сняты с игровых окон.
         /// <summary>Заголовок окна и разделов.</summary>
         private static readonly Color Header = new Color(1f, 0.60f, 0.10f, 1f);

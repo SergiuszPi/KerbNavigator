@@ -1775,7 +1775,7 @@ namespace KerbNavigator.Spacecrafts
             // корзиной читался бы как «удалить».
             GUILayout.Space(14f);
             if (GUILayout.Button(Strings.T("close"), _styles.Button,
-                    GUILayout.Height(IconButtonSize), GUILayout.MinWidth(110f)))
+                    GUILayout.Height(WindowStyles.CloseHeight), GUILayout.MinWidth(WindowStyles.CloseWidth)))
             {
                 _pendingClose = true;
             }

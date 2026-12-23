@@ -63,9 +63,6 @@ namespace KerbNavigator.Atlas
         /// <summary>Между колонкой тел и статьёй.</summary>
         private const float ColumnGap = 8f;
 
-        /// <summary>Наименьшая ширина «Закрыть» - та же, что у Kerb Spacecrafts Finder.</summary>
-        private const float CloseWidth = 110f;
-
         /// <summary>
         /// Подсказка значка появляется не сразу - как подсказка аппарата у Kerb
         /// Spacecrafts Finder: значки стоят столбиками, и курсор, идущий вдоль
@@ -436,7 +433,8 @@ namespace KerbNavigator.Atlas
             _styles.DrawSeparator();
             GUILayout.BeginHorizontal();
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button(AtlasText.T(Language, "close"), _styles.Button, GUILayout.MinWidth(CloseWidth)))
+            if (GUILayout.Button(AtlasText.T(Language, "close"), _styles.Button, GUILayout.Height(WindowStyles.CloseHeight),
+                    GUILayout.MinWidth(WindowStyles.CloseWidth)))
             {
                 Host.Close();
             }

@@ -11,7 +11,7 @@ namespace KerbNavigator.ContractList
     {
         public string Search, Archive, Name, Reward, NoActive, NothingFound, CareerOnly, Loading;
         public string Tasks, Optional, Funds, Advance, Science, Reputation, Deadline;
-        public string Completed, Failed, Cancelled, Expired;
+        public string Completed, Failed, Cancelled, Expired, Close;
 
         public static ContractsStrings Current
         {
@@ -30,7 +30,7 @@ namespace KerbNavigator.ContractList
                 CareerOnly = "Contracts exist only in career mode.", Loading = "The game is still loading contracts.",
                 Tasks = "Objectives", Optional = "optional", Funds = "Funds", Advance = "Advance",
                 Science = "Science", Reputation = "Reputation", Deadline = "Deadline",
-                Completed = "Completed", Failed = "Failed", Cancelled = "Cancelled", Expired = "Expired",
+                Completed = "Completed", Failed = "Failed", Cancelled = "Cancelled", Expired = "Expired", Close = "Close",
             } },
             { Lang.Russian, new ContractsStrings {
                 Search = "Поиск:", Archive = "Показать архив", Name = "Контракт", Reward = "Деньги",
@@ -38,7 +38,7 @@ namespace KerbNavigator.ContractList
                 CareerOnly = "Контракты есть только в режиме карьеры.", Loading = "Игра ещё загружает контракты.",
                 Tasks = "Задачи", Optional = "по желанию", Funds = "Деньги", Advance = "Аванс",
                 Science = "Наука", Reputation = "Репутация", Deadline = "Срок",
-                Completed = "Выполнен", Failed = "Провален", Cancelled = "Отменён", Expired = "Просрочен",
+                Completed = "Выполнен", Failed = "Провален", Cancelled = "Отменён", Expired = "Просрочен", Close = "Закрыть",
             } },
             { Lang.Polish, new ContractsStrings {
                 Search = "Szukaj:", Archive = "Pokaż archiwum", Name = "Kontrakt", Reward = "Fundusze",
@@ -46,7 +46,7 @@ namespace KerbNavigator.ContractList
                 CareerOnly = "Kontrakty są tylko w trybie kariery.", Loading = "Gra jeszcze wczytuje kontrakty.",
                 Tasks = "Zadania", Optional = "opcjonalne", Funds = "Fundusze", Advance = "Zaliczka",
                 Science = "Nauka", Reputation = "Reputacja", Deadline = "Termin",
-                Completed = "Wykonany", Failed = "Nieudany", Cancelled = "Anulowany", Expired = "Przeterminowany",
+                Completed = "Wykonany", Failed = "Nieudany", Cancelled = "Anulowany", Expired = "Przeterminowany", Close = "Zamknij",
             } },
             { Lang.German, new ContractsStrings {
                 Search = "Suche:", Archive = "Archiv zeigen", Name = "Vertrag", Reward = "Geld",
@@ -54,7 +54,7 @@ namespace KerbNavigator.ContractList
                 CareerOnly = "Verträge gibt es nur im Karrieremodus.", Loading = "Das Spiel lädt die Verträge noch.",
                 Tasks = "Ziele", Optional = "optional", Funds = "Geld", Advance = "Vorschuss",
                 Science = "Wissenschaft", Reputation = "Ruf", Deadline = "Frist",
-                Completed = "Erfüllt", Failed = "Gescheitert", Cancelled = "Abgebrochen", Expired = "Abgelaufen",
+                Completed = "Erfüllt", Failed = "Gescheitert", Cancelled = "Abgebrochen", Expired = "Abgelaufen", Close = "Schließen",
             } },
             { Lang.French, new ContractsStrings {
                 Search = "Recherche :", Archive = "Afficher les archives", Name = "Contrat", Reward = "Fonds",
@@ -63,7 +63,7 @@ namespace KerbNavigator.ContractList
                 Loading = "Le jeu charge encore les contrats.",
                 Tasks = "Objectifs", Optional = "facultatif", Funds = "Fonds", Advance = "Avance",
                 Science = "Science", Reputation = "Réputation", Deadline = "Échéance",
-                Completed = "Réussi", Failed = "Échoué", Cancelled = "Annulé", Expired = "Expiré",
+                Completed = "Réussi", Failed = "Échoué", Cancelled = "Annulé", Expired = "Expiré", Close = "Fermer",
             } },
             { Lang.Spanish, new ContractsStrings {
                 Search = "Buscar:", Archive = "Ver archivo", Name = "Contrato", Reward = "Fondos",
@@ -72,7 +72,7 @@ namespace KerbNavigator.ContractList
                 Loading = "El juego aún está cargando los contratos.",
                 Tasks = "Objetivos", Optional = "opcional", Funds = "Fondos", Advance = "Anticipo",
                 Science = "Ciencia", Reputation = "Reputación", Deadline = "Plazo",
-                Completed = "Cumplido", Failed = "Fallido", Cancelled = "Cancelado", Expired = "Vencido",
+                Completed = "Cumplido", Failed = "Fallido", Cancelled = "Cancelado", Expired = "Vencido", Close = "Cerrar",
             } },
             { Lang.Italian, new ContractsStrings {
                 Search = "Cerca:", Archive = "Mostra archivio", Name = "Contratto", Reward = "Fondi",
@@ -81,7 +81,7 @@ namespace KerbNavigator.ContractList
                 Loading = "Il gioco sta ancora caricando i contratti.",
                 Tasks = "Obiettivi", Optional = "facoltativo", Funds = "Fondi", Advance = "Anticipo",
                 Science = "Scienza", Reputation = "Reputazione", Deadline = "Scadenza",
-                Completed = "Completato", Failed = "Fallito", Cancelled = "Annullato", Expired = "Scaduto",
+                Completed = "Completato", Failed = "Fallito", Cancelled = "Annullato", Expired = "Scaduto", Close = "Chiudi",
             } },
             { Lang.Portuguese, new ContractsStrings {
                 Search = "Buscar:", Archive = "Mostrar arquivo", Name = "Contrato", Reward = "Fundos",
@@ -90,7 +90,7 @@ namespace KerbNavigator.ContractList
                 Loading = "O jogo ainda está carregando os contratos.",
                 Tasks = "Objetivos", Optional = "opcional", Funds = "Fundos", Advance = "Adiantamento",
                 Science = "Ciência", Reputation = "Reputação", Deadline = "Prazo",
-                Completed = "Cumprido", Failed = "Falhou", Cancelled = "Cancelado", Expired = "Expirado",
+                Completed = "Cumprido", Failed = "Falhou", Cancelled = "Cancelado", Expired = "Expirado", Close = "Fechar",
             } },
             { Lang.Japanese, new ContractsStrings {
                 Search = "検索:", Archive = "アーカイブも表示", Name = "契約", Reward = "資金",
@@ -98,7 +98,7 @@ namespace KerbNavigator.ContractList
                 CareerOnly = "契約はキャリアモードにしかありません。", Loading = "契約を読み込み中です。",
                 Tasks = "目標", Optional = "任意", Funds = "資金", Advance = "前金",
                 Science = "サイエンス", Reputation = "評判", Deadline = "期限",
-                Completed = "達成", Failed = "失敗", Cancelled = "取消", Expired = "期限切れ",
+                Completed = "達成", Failed = "失敗", Cancelled = "取消", Expired = "期限切れ", Close = "閉じる",
             } },
             { Lang.Chinese, new ContractsStrings {
                 Search = "搜索:", Archive = "显示存档合同", Name = "合同", Reward = "资金",
@@ -106,7 +106,7 @@ namespace KerbNavigator.ContractList
                 CareerOnly = "只有生涯模式才有合同。", Loading = "游戏仍在载入合同。",
                 Tasks = "目标", Optional = "可选", Funds = "资金", Advance = "预付款",
                 Science = "科学点", Reputation = "声望", Deadline = "期限",
-                Completed = "已完成", Failed = "已失败", Cancelled = "已取消", Expired = "已过期",
+                Completed = "已完成", Failed = "已失败", Cancelled = "已取消", Expired = "已过期", Close = "关闭",
             } },
         };
     }

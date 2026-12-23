@@ -292,6 +292,17 @@ namespace KerbNavigator.ContractList
             }
             GUILayout.EndScrollView();
 
+            // «Закрыть» внизу, как у Kerb Atlas (2026-12-23, просьба автора).
+            _styles.DrawSeparator();
+            GUILayout.BeginHorizontal();
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button(s.Close, _styles.Button, GUILayout.Height(WindowStyles.CloseHeight),
+                    GUILayout.MinWidth(WindowStyles.CloseWidth)))
+            {
+                Host.Close();
+            }
+            GUILayout.EndHorizontal();
+
             if (e.type == EventType.Repaint)
             {
                 _typing = GUI.GetNameOfFocusedControl() == SearchField;
