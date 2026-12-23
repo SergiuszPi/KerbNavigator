@@ -20,7 +20,7 @@ namespace KerbNavigator.Ui
 
     /// <summary>
     /// Связь с модом «Игни» (2026-12-23, просьба автора): его ползунки - во вкладке настроек, его история - в «Атласе».
-    /// Ссылки на его сборку нет, и сам он об этом не знает: классы и методы ищутся по именам, рисует страницы он сам.
+    /// Ссылки на его сборку нет: классы и методы ищутся по именам, рисует страницы он сам.
     /// Прежняя связь (<c>IgniDebug</c>, 2026-12-16) включала его отдельные окна и умерла вместе с ними: класса
     /// <c>IgniSettings</c> у Игни больше нет. Чего-то не нашлось (другая версия) - вкладки нет, в журнале строка.
     /// </summary>
@@ -29,6 +29,7 @@ namespace KerbNavigator.Ui
         public const string BodyId = "Igni";
 
         private const string Tag = "[KerbNavigator]";
+        private const string HideKey = "igniHidden";
         private const string StoryPrefix = "#LOC_KerbIgni_Story_";
 
         /// <summary>Начало имён полей ввода у деталей Игни (<c>PartTuner.FocusPrefix</c>).</summary>
@@ -112,32 +113,15 @@ namespace KerbNavigator.Ui
         private static PropertyInfo _skinStale;
         private static object _skin;
         private static FieldInfo _surfaceOpened;
-        private static MethodInfo _teleport;
-        private static PropertyInfo _teleportReady;
+        private static Action _shipDraw;
+        private static Func<bool> _shipDialog;
+        private static bool _windowYields;
         private static PropertyInfo _storyInstance;
         private static FieldInfo _storyFound;
         private static FieldInfo _storyStudied;
         private static PropertyInfo _storyStudying;
         private static PropertyInfo _storyRemaining;
 
-        /// <summary>
-        /// Стоит ли сам мод. Для значка на панели: он рисуется ещё в главном меню, где тел нет, а подвкладки
-        /// настроек ему не нужны.
-        /// </summary>
-        public static bool Installed
-        {
-            get
-            {
-                foreach (AssemblyLoader.LoadedAssembly loaded in AssemblyLoader.loadedAssemblies)
-                {
-                    if (loaded.assembly.GetName().Name == "KerbIgni")
-                    {
-                        return true;
-                    }
-                }
-                return false;
-            }
-        }
 
         /// <summary>
         /// Есть и мод, и планета: без планеты (сломан Kopernicus или конфиг) настраивать нечего. Тела появляются после
@@ -153,11 +137,40 @@ namespace KerbNavigator.Ui
         }
 
         /// <summary>
-        /// Есть ли подвкладка сейчас. Числа деталей меняют баланс, поэтому только под отладкой, как в окне самого Игни.
+        /// Можно ли предложить убрать кнопку Игни с панели: здесь есть всё, что в его окне, - ползунки, голос, история и
+        /// справка, - и эта версия Игни умеет кнопку убирать.
+        /// </summary>
+        public static bool CanReplaceWindow
+        {
+            get
+            {
+                return Available && _voiceFound && _shipDraw != null && _windowYields && _storyInstance != null
+                    && Text("Help2Text") != null;
+            }
+        }
+
+        /// <summary>Настройка игрока «Убрать кнопку Игни», общая для всех сохранений; сначала выключена.</summary>
+        public static bool HideWindow
+        {
+            get { return LocalSettings.Get(HideKey); }
+            set { LocalSettings.Set(HideKey, value); }
+        }
+
+        /// <summary>
+        /// Кнопки Игни на панели нет, и её заменяет наша, со спутником. Читает и сам Игни, по имени (2026-12-23), раз в
+        /// полсекунды, поэтому <b>не переименовывать</b> ни класс, ни свойство.
+        /// </summary>
+        public static bool ReplacesWindow
+        {
+            get { return HideWindow && CanReplaceWindow; }
+        }
+
+        /// <summary>
+        /// Есть ли подвкладка: голос появился у Игни позже остального. Под отладкой вся вкладка «Игни» целиком.
         /// </summary>
         public static bool Shown(IgniPage page)
         {
-            return page == IgniPage.Parts ? DebugMode.On : page != IgniPage.Voice || _voiceFound;
+            return page != IgniPage.Voice || _voiceFound;
         }
 
         /// <summary>
@@ -183,10 +196,18 @@ namespace KerbNavigator.Ui
                 // Стиль Игни создаётся до смены GUI.skin: его основа - обычный скин Unity.
                 GUI.skin = Skin();
                 tuner.Draw(current);
-                // Кнопки диалогов раскрывают сюжет.
-                if (page == IgniPage.Voice && DebugMode.On && _voiceTest != null)
+                if (page == IgniPage.Voice)
                 {
-                    _voiceTest();
+                    GUILayout.Space(8f);
+                    if (_voiceTest != null)
+                    {
+                        _voiceTest();
+                    }
+                    if (_shipDraw != null)
+                    {
+                        GUILayout.Space(6f);
+                        _shipDraw();
+                    }
                 }
                 return null;
             }
@@ -225,28 +246,17 @@ namespace KerbNavigator.Ui
             get { return GUI.GetNameOfFocusedControl().StartsWith(FieldPrefix, StringComparison.Ordinal); }
         }
 
-        /// <summary>Перенос к звездолёту (2026-12-17): активен в полёте на Игни.</summary>
-        public static bool TeleportAvailable
+        /// <summary>Игни спрашивает о телепорте или новом месте звездолёта: IMGUI рисуется поверх диалогов игры.</summary>
+        public static bool DialogOpen
         {
-            get
-            {
-                Search();
-                return _teleport != null && _teleportReady != null && (bool)_teleportReady.GetValue(null, null);
-            }
-        }
-
-        public static void Teleport()
-        {
-            if (TeleportAvailable)
-            {
-                _teleport.Invoke(null, null);
-            }
+            get { return _shipDialog != null && _shipDialog(); }
         }
 
         /// <summary>
         /// История для «Атласа»: заголовок и текст по разделам, на языке игры - тексты лежат в переводах Игни. О
         /// звездолёте ни слова, пока его не нашли, и не больше, чем открыто в этом сохранении: правила те же, что в окне
-        /// Игни. <c>null</c> - мода или текстов нет.
+        /// Игни. В конце справка из того же окна: своей кнопки у Игни рядом с нами нет, и подсказку, с чего начинается
+        /// история, прочитать больше негде. <c>null</c> - мода или текстов нет.
         /// </summary>
         public static List<KeyValuePair<string, string>> Story()
         {
@@ -261,6 +271,10 @@ namespace KerbNavigator.Ui
             object story = StoryState();
             if (story == null || !(bool)_storyFound.GetValue(story))
             {
+                Add(parts, "Route");
+                // Где искать; после находки не нужно.
+                Add(parts, "Help2");
+                Add(parts, "Help3");
                 return parts;
             }
             Add(parts, "Ship", 1, 1);
@@ -276,6 +290,16 @@ namespace KerbNavigator.Ui
                     parts.Add(new KeyValuePair<string, string>(null, wait));
                 }
             }
+            Add(parts, "Route");
+            Add(parts, "Help3");
+            return parts;
+        }
+
+        /// <summary>Справка о ползунках и о том, где лежат их числа: в «Атласе» ей не место, она под самими ползунками.</summary>
+        public static List<KeyValuePair<string, string>> TunerHelp()
+        {
+            var parts = new List<KeyValuePair<string, string>>();
+            Add(parts, "Help", 4, 5);
             return parts;
         }
 
@@ -315,11 +339,16 @@ namespace KerbNavigator.Ui
         {
             for (int i = from; i <= to; i++)
             {
-                string text = Text(prefix + i + "Text");
-                if (text != null)
-                {
-                    parts.Add(new KeyValuePair<string, string>(Text(prefix + i + "Title"), text));
-                }
+                Add(parts, prefix + i);
+            }
+        }
+
+        private static void Add(List<KeyValuePair<string, string>> parts, string key)
+        {
+            string text = Text(key + "Text");
+            if (text != null)
+            {
+                parts.Add(new KeyValuePair<string, string>(Text(key + "Title"), text));
             }
         }
 
@@ -419,12 +448,18 @@ namespace KerbNavigator.Ui
             Type surface = assembly.GetType("KerbIgni.SurfaceTuner");
             _surfaceOpened = surface != null ? surface.GetField("Opened", Members) : null;
 
-            Type teleport = assembly.GetType("KerbIgni.RuinsTeleport");
-            if (teleport != null)
+            // Телепорт и новое место звездолёта: кнопки и вопросы рисует Игни. Без вопроса кнопок нет: они портят игру.
+            Type ship = assembly.GetType("KerbIgni.ShipControls");
+            MethodInfo shipDraw = ship != null ? ship.GetMethod("Draw", Statics, null, Type.EmptyTypes, null) : null;
+            PropertyInfo shipDialog = ship != null ? ship.GetProperty("DialogOpen", Statics) : null;
+            if (shipDraw != null && shipDialog != null)
             {
-                _teleport = teleport.GetMethod("Teleport", Statics, null, Type.EmptyTypes, null);
-                _teleportReady = teleport.GetProperty("Available", Statics);
+                _shipDraw = (Action)Delegate.CreateDelegate(typeof(Action), shipDraw);
+                _shipDialog = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), shipDialog.GetGetMethod(true));
             }
+
+            Type window = assembly.GetType("KerbIgni.IgniWindow");
+            _windowYields = window != null && window.GetMethod("NavigatorReplaces", Statics) != null;
 
             Type story = assembly.GetType("KerbIgni.KerbIgniStory");
             if (story != null)

@@ -18,7 +18,8 @@ namespace KerbNavigator.Ui
     /// (<see cref="Sdf"/>).
     /// </para>
     /// <para>
-    /// С установленным модом «Игни» (2026-12-23, просьба автора) буква не
+    /// Когда кнопка мода «Игни» убрана настройкой
+    /// (<see cref="IgniLink.ReplacesWindow"/>, 2026-12-23, просьба автора), буква не
     /// прорезана, а залита лавой со светлой точкой-кратером, и справа
     /// спутником нарисован Игни - та же планета, что на кнопке самого мода
     /// (<c>tools/MapGen/WindowIcons.cs</c> в KerbIgni). Спутник стоит так,
@@ -51,7 +52,7 @@ namespace KerbNavigator.Ui
         private const float MoonRadius = 7.8f;
         private const float MoonGap = 1.6f;
 
-        /// <param name="igni">Установлен мод «Игни»: вид со спутником.</param>
+        /// <param name="igni">Кнопка «Игни» убрана: вид со спутником.</param>
         public static Texture2D Create(bool igni)
         {
             var icon = new Texture2D(Size, Size, TextureFormat.ARGB32, false);

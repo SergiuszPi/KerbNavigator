@@ -18,7 +18,7 @@ namespace KerbNavigator.Ui
     /// намерения, применяет <see cref="Update"/>.
     /// </para>
     /// <para>
-    /// С 2026-12-23 - вкладками (просьба автора): «Общие», «Отладка» и, если стоит мод «Игни», «Игни» с подвкладками
+    /// С 2026-12-23 - вкладками (просьба автора): «Общие», «Отладка» и, если стоит мод «Игни» и включена отладка, «Игни» с подвкладками
     /// его ползунков (<see cref="IgniLink"/>). Одной лентой они не читались бы.
     /// </para>
     /// </summary>
@@ -61,7 +61,7 @@ namespace KerbNavigator.Ui
         private bool _toggleTours;
         private bool _toggleDebug;
         private bool _downloadLogs;
-        private bool _teleportIgni;
+        private bool _toggleIgniButton;
         private WindowPlace? _pendingPlace;
         private Page? _pendingPage;
         private IgniPage? _pendingIgniPage;
@@ -70,8 +70,11 @@ namespace KerbNavigator.Ui
         private Page _page;
         private IgniPage _igniPage;
 
-        /// <summary>Мод «Игни» есть. Меняется в Update: между проходами кадра число вкладок меняться не должно.</summary>
+        /// <summary>Мод «Игни» есть, и включена отладка (просьба автора 2026-12-23). Меняется в Update: между проходами кадра число вкладок меняться не должно.</summary>
         private bool _igni;
+
+        /// <summary>Игни умеет убирать свою кнопку с панели.</summary>
+        private bool _igniButton;
 
         public static WindowPlace WindowPlace
         {
@@ -83,10 +86,10 @@ namespace KerbNavigator.Ui
             get { return _open; }
         }
 
-        /// <summary>Открыт вопрос о смене науки или денег.</summary>
+        /// <summary>Открыт вопрос о смене науки или денег или о звездолёте Игни.</summary>
         public bool HidesWindow
         {
-            get { return _cheats.DialogOpen; }
+            get { return _cheats.DialogOpen || IgniLink.DialogOpen; }
         }
 
         public bool Typing
@@ -125,10 +128,10 @@ namespace KerbNavigator.Ui
                 _toggleDebug = false;
                 DebugMode.On = !DebugMode.On;
             }
-            if (_teleportIgni)
+            if (_toggleIgniButton)
             {
-                _teleportIgni = false;
-                IgniLink.Teleport();
+                _toggleIgniButton = false;
+                IgniLink.HideWindow = !IgniLink.HideWindow;
             }
             if (_downloadLogs)
             {
@@ -152,7 +155,7 @@ namespace KerbNavigator.Ui
             _logs.Update();
         }
 
-        /// <summary>Смена вкладок и то, что исчезло само: мод без планеты, «Детали» после выключения отладки.</summary>
+        /// <summary>Смена вкладок и то, что исчезло само: мод без планеты, вкладка «Игни» после выключения отладки.</summary>
         private void UpdatePages()
         {
             if (_pendingPage.HasValue || _pendingIgniPage.HasValue)
@@ -169,7 +172,8 @@ namespace KerbNavigator.Ui
             {
                 return;
             }
-            _igni = IgniLink.Available;
+            _igni = DebugMode.On && IgniLink.Available;
+            _igniButton = IgniLink.CanReplaceWindow;
             if (_page == Page.Igni && !_igni)
             {
                 _page = Page.General;
@@ -291,20 +295,15 @@ namespace KerbNavigator.Ui
             {
                 GUILayout.Label(note, styles.MutedLabel, GUILayout.Width(width));
             }
-            if (_igniPage != IgniPage.Parts)
+            if (_igniPage < IgniPage.Voice)
             {
-                return;
+                styles.DrawSeparator();
+                foreach (KeyValuePair<string, string> part in IgniLink.TunerHelp())
+                {
+                    GUILayout.Label(part.Key, styles.SectionHeader, GUILayout.Width(width));
+                    GUILayout.Label(part.Value, styles.Paragraph, GUILayout.Width(width));
+                }
             }
-
-            // Раскрывает сюжет, поэтому рядом с деталями, под отладкой; бледная, пока аппарат не в полёте на Игни.
-            styles.DrawSeparator();
-            bool was = GUI.enabled;
-            GUI.enabled = was && IgniLink.TeleportAvailable;
-            if (GUILayout.Button(SettingsStrings.T("igniTeleport"), styles.Button, GUILayout.ExpandWidth(false)))
-            {
-                _teleportIgni = true;
-            }
-            GUI.enabled = was;
         }
 
         private void DrawGeneral(WindowStyles styles, float width)
@@ -347,6 +346,17 @@ namespace KerbNavigator.Ui
                     GUILayout.EndHorizontal();
                 }
                 GUILayout.EndHorizontal();
+            }
+
+            // Не под отладкой: лишнюю кнопку убирает обычный игрок.
+            if (_igniButton)
+            {
+                styles.DrawSeparator();
+                if (styles.Check(IgniLink.HideWindow, SettingsStrings.T("igniHide"), width) != IgniLink.HideWindow)
+                {
+                    _toggleIgniButton = true;
+                }
+                Note(styles, SettingsStrings.T("igniHideHint"), width);
             }
 
             if (RatingPrompt.Configured && !SupportLink.Visible)

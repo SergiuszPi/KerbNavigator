@@ -127,6 +127,9 @@ namespace KerbNavigator
 
         private ApplicationLauncherButton _button;
         private Texture2D _icon;
+        private Texture2D _igniIcon;
+        private bool _iconWithIgni;
+        private float _nextIconCheck;
         private WindowStyles _styles;
 
         private bool _windowOpen;
@@ -713,11 +716,37 @@ namespace KerbNavigator
 
         private Texture2D Icon()
         {
+            _iconWithIgni = IgniLink.ReplacesWindow;
+            if (_iconWithIgni)
+            {
+                if (_igniIcon == null)
+                {
+                    _igniIcon = ModIcon.Create(true);
+                }
+                return _igniIcon;
+            }
             if (_icon == null)
             {
-                _icon = ModIcon.Create(IgniLink.Installed);
+                _icon = ModIcon.Create(false);
             }
             return _icon;
+        }
+
+        /// <summary>
+        /// Значок со спутником - только пока кнопки Игни на панели нет (просьба автора 2026-12-23): иначе Игни на ней
+        /// нарисован дважды. Настройку меняют на ходу, поэтому проверка раз в полсекунды, как у самого Игни.
+        /// </summary>
+        private void UpdateIcon()
+        {
+            if (_button == null || Time.unscaledTime < _nextIconCheck)
+            {
+                return;
+            }
+            _nextIconCheck = Time.unscaledTime + 0.5f;
+            if (IgniLink.ReplacesWindow != _iconWithIgni)
+            {
+                _button.SetTexture(Icon());
+            }
         }
 
         // -------------------------------------------------------------------
@@ -727,6 +756,7 @@ namespace KerbNavigator
         private void Update()
         {
             _loadingNow = Loading;
+            UpdateIcon();
 
             // Закрытие - первым: что бы ещё ни нажали в том же кадре, окна уже нет.
             if (_pendingClose)
