@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using KerbNavigator.Spacecrafts.Ui;
 using UnityEngine;
 
@@ -26,6 +28,11 @@ namespace KerbNavigator.Ui
     /// чтобы букву не закрывать: первые два места резали её ножку. Картинку
     /// мода не берём: там планета во всю кнопку, а здесь нужна вдвое меньше.
     /// </para>
+    /// <para>
+    /// Мод KerbRelic - контур его звездолёта с разломом (2026-12-23, просьба автора), правило то же: только когда
+    /// кнопка самого мода убрана. Один он стоит справа, на месте Игни; вдвоём - слева вверху и мельче. Обвод тот же,
+    /// что на кнопке мода (<c>tools/Icons</c> в KerbRelic), цвета - металл и медь самого корабля.
+    /// </para>
     /// </summary>
     internal static class ModIcon
     {
@@ -52,15 +59,46 @@ namespace KerbNavigator.Ui
         private const float MoonRadius = 7.8f;
         private const float MoonGap = 1.6f;
 
+        private static readonly Color ShipOutline = new Color(0.96f, 0.95f, 0.90f, 1f);
+        private static readonly Color ShipHull = new Color(0.50f, 0.52f, 0.56f, 1f);
+        private static readonly Color ShipEngine = new Color(0.90f, 0.52f, 0.28f, 1f);
+        private static readonly Color ShipLetter = new Color(0.22f, 0.24f, 0.30f, 1f);
+
+        /// <summary>Звездолёт: наклон носа вправо и зазор до остального. Метров в половине длины - вместе с двигателями.</summary>
+        private const float ShipTilt = 20f;
+        private const float ShipGap = 1.4f;
+        private const float ShipHalfMetres = 91f;
+
+        /// <summary>Место звездолёта на значке; половина длины и ширина контура в пикселях.</summary>
+        private sealed class ShipPlace
+        {
+            public ShipPlace(float x, float y, float half, float line)
+            {
+                Centre = new Vector2(x, y);
+                Half = half;
+                Line = line;
+            }
+
+            public readonly Vector2 Centre;
+            public readonly float Half;
+            public readonly float Line;
+        }
+
+        private static readonly ShipPlace ShipAlone = new ShipPlace(29.6f, 18.5f, 14.5f, 1.1f);
+        private static readonly ShipPlace ShipWithIgni = new ShipPlace(8.2f, 28.4f, 10.6f, 0.9f);
+
+        private static readonly List<Vector2[]> ShipParts = BuildShip();
+
         /// <param name="igni">Кнопка «Игни» убрана: вид со спутником.</param>
-        public static Texture2D Create(bool igni)
+        /// <param name="relic">Кнопка KerbRelic убрана: вид со звездолётом.</param>
+        public static Texture2D Create(bool igni, bool relic)
         {
             var icon = new Texture2D(Size, Size, TextureFormat.ARGB32, false);
             for (int x = 0; x < Size; x++)
             {
                 for (int y = 0; y < Size; y++)
                 {
-                    icon.SetPixel(x, y, Pixel(new Vector2(x + 0.5f, y + 0.5f), igni));
+                    icon.SetPixel(x, y, Pixel(new Vector2(x + 0.5f, y + 0.5f), igni, relic));
                 }
             }
 
@@ -71,8 +109,9 @@ namespace KerbNavigator.Ui
             return icon;
         }
 
-        private static Color Pixel(Vector2 p, bool igni)
+        private static Color Pixel(Vector2 p, bool igni, bool relic)
         {
+            ShipPlace ship = !relic ? null : igni ? ShipWithIgni : ShipAlone;
             // Точка в осях кольца: ось X - вдоль большой полуоси.
             float tilt = RingTilt * Mathf.Deg2Rad;
             float cos = Mathf.Cos(tilt);
@@ -94,6 +133,11 @@ namespace KerbNavigator.Ui
                 c = Over(c, Lava, Cover(Letter(p)));
                 c = Over(c, Crater, Cover((p - new Vector2(Centre.x, 25f)).magnitude - 1.05f));
             }
+            else if (relic)
+            {
+                c = Over(c, ShipLetter, Cover(Letter(p)));
+                c = Over(c, ShipOutline, Cover((p - new Vector2(Centre.x, 25f)).magnitude - 1.05f));
+            }
             else
             {
                 c = Cut(c, Cover(Letter(p)));
@@ -110,7 +154,21 @@ namespace KerbNavigator.Ui
                 {
                     c = Cut(c, Cover((p - MoonCentre).magnitude - MoonRadius - MoonGap));
                 }
-                c = Moon(c, p);
+                c = Sampled(c, p, MoonPoint);
+            }
+            if (ship != null)
+            {
+                float distance = ShipDistance(p, ship);
+                // Как у спутника: букву зазор не режет.
+                if (Letter(p) > 0.5f)
+                {
+                    c = Cut(c, Cover(distance - ShipGap));
+                }
+                // Только у корабля и на нём: по всем точкам значок считался 0,4 с, и игра замирала бы.
+                if (distance < 0.8f)
+                {
+                    c = Sampled(c, p, at => ShipPoint(at, ship));
+                }
             }
             return c;
         }
@@ -123,8 +181,117 @@ namespace KerbNavigator.Ui
             return Mathf.Min(stem, dot);
         }
 
-        /// <summary>Игни поверх значка: среднее по 6×6 точкам пикселя.</summary>
-        private static Color Moon(Color under, Vector2 p)
+        private static Color MoonPoint(Vector2 p)
+        {
+            // Рисунок Игни задан с осью Y вниз.
+            return Igni((p.x - MoonCentre.x) / MoonRadius, (MoonCentre.y - p.y) / MoonRadius);
+        }
+
+        /// <summary>
+        /// Обвод звездолёта сверху по его модели (<c>ShipModel</c>), в метрах: X вбок, Y к носу. Нос, корма и три
+        /// двигателя - отдельные фигуры. Край разлома упрощён: в значке метр - меньше пятой доли пикселя.
+        /// </summary>
+        private static List<Vector2[]> BuildShip()
+        {
+            var bow = new List<Vector2>();
+            for (int z = 2; z <= 82; z += 4)
+            {
+                bow.Add(new Vector2(ShipHalfWidth(z), z));
+            }
+            for (int z = 82; z >= 2; z -= 4)
+            {
+                bow.Add(new Vector2(-ShipHalfWidth(z), z));
+            }
+            bow.AddRange(new[] { new Vector2(-24f, 9f), new Vector2(-8f, -3f), new Vector2(9f, 8f), new Vector2(25f, -2f) });
+
+            var stern = new List<Vector2>
+            {
+                new Vector2(40f, -17f), new Vector2(25f, -19f), new Vector2(9f, -9f),
+                new Vector2(-8f, -20f), new Vector2(-24f, -8f), new Vector2(-40f, -17f)
+            };
+            for (int z = -18; z >= -70; z -= 4)
+            {
+                stern.Add(new Vector2(-ShipHalfWidth(z), z));
+            }
+            for (int z = -70; z <= -18; z += 4)
+            {
+                stern.Add(new Vector2(ShipHalfWidth(z), z));
+            }
+
+            var parts = new List<Vector2[]> { bow.ToArray(), stern.ToArray() };
+            for (int x = -20; x <= 20; x += 20)
+            {
+                parts.Add(new[] { new Vector2(x - 4f, -76f), new Vector2(x + 4f, -76f), new Vector2(x + 8f, -100f), new Vector2(x - 8f, -100f) });
+            }
+            return parts;
+        }
+
+        private static float ShipHalfWidth(float z)
+        {
+            if (z > 34f)
+            {
+                return 40f * Mathf.Max(0.02f, Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow((z - 34f) / 48f, 1.65f)), 0.82f));
+            }
+            return z < -40f ? 40f * (1f - 0.236f * Mathf.SmoothStep(0f, 1f, (-40f - z) / 30f)) : 40f;
+        }
+
+        /// <summary>Точка значка в метрах корабля. Его середина с двигателями - на 9 м ближе к корме, чем ноль модели.</summary>
+        private static Vector2 ShipLocal(Vector2 p, ShipPlace place)
+        {
+            float tilt = ShipTilt * Mathf.Deg2Rad;
+            float cos = Mathf.Cos(tilt);
+            float sin = Mathf.Sin(tilt);
+            Vector2 d = (p - place.Centre) * (ShipHalfMetres / place.Half);
+            return new Vector2(d.x * cos - d.y * sin, d.x * sin + d.y * cos - 9f);
+        }
+
+        /// <summary>Расстояние до звездолёта в пикселях, внутри меньше нуля.</summary>
+        private static float ShipDistance(Vector2 p, ShipPlace place)
+        {
+            Vector2 local = ShipLocal(p, place);
+            float best = float.MaxValue;
+            foreach (Vector2[] part in ShipParts)
+            {
+                best = Mathf.Min(best, Polygon(local, part));
+            }
+            return best * place.Half / ShipHalfMetres;
+        }
+
+        private static Color ShipPoint(Vector2 p, ShipPlace place)
+        {
+            float distance = ShipDistance(p, place);
+            if (distance > 0f)
+            {
+                return Color.clear;
+            }
+            if (ShipLocal(p, place).y < -73f)
+            {
+                return ShipEngine;
+            }
+            return distance > -place.Line ? ShipOutline : ShipHull;
+        }
+
+        private static float Polygon(Vector2 p, Vector2[] shape)
+        {
+            float best = float.MaxValue;
+            bool inside = false;
+            for (int i = 0, j = shape.Length - 1; i < shape.Length; j = i++)
+            {
+                Vector2 a = shape[i];
+                Vector2 edge = shape[j] - a;
+                float length = edge.sqrMagnitude;
+                float t = length > 0f ? Mathf.Clamp01(Vector2.Dot(p - a, edge) / length) : 0f;
+                best = Mathf.Min(best, (p - a - edge * t).sqrMagnitude);
+                if (a.y > p.y != shape[j].y > p.y && p.x < edge.x * (p.y - a.y) / edge.y + a.x)
+                {
+                    inside = !inside;
+                }
+            }
+            return inside ? -Mathf.Sqrt(best) : Mathf.Sqrt(best);
+        }
+
+        /// <summary>Рисунок поверх значка: среднее по 6×6 точкам пикселя.</summary>
+        private static Color Sampled(Color under, Vector2 p, Func<Vector2, Color> picture)
         {
             const int sub = 6;
             float r = 0f, g = 0f, b = 0f, a = 0f;
@@ -132,9 +299,7 @@ namespace KerbNavigator.Ui
             {
                 for (int j = 0; j < sub; j++)
                 {
-                    Vector2 d = p - MoonCentre + new Vector2((i + 0.5f) / sub - 0.5f, (j + 0.5f) / sub - 0.5f);
-                    // Рисунок Игни задан с осью Y вниз.
-                    Color s = Igni(d.x / MoonRadius, -d.y / MoonRadius);
+                    Color s = picture(p + new Vector2((i + 0.5f) / sub - 0.5f, (j + 0.5f) / sub - 0.5f));
                     r += s.r * s.a;
                     g += s.g * s.a;
                     b += s.b * s.a;

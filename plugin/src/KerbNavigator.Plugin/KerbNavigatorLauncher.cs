@@ -126,9 +126,8 @@ namespace KerbNavigator
         private static KerbNavigatorLauncher _instance;
 
         private ApplicationLauncherButton _button;
-        private Texture2D _icon;
-        private Texture2D _igniIcon;
-        private bool _iconWithIgni;
+        private readonly Texture2D[] _icons = new Texture2D[4];
+        private int _iconKind;
         private float _nextIconCheck;
         private WindowStyles _styles;
 
@@ -716,24 +715,31 @@ namespace KerbNavigator
 
         private Texture2D Icon()
         {
-            _iconWithIgni = IgniLink.ReplacesWindow;
-            if (_iconWithIgni)
+            _iconKind = IconKind;
+            if (_icons[_iconKind] == null)
             {
-                if (_igniIcon == null)
-                {
-                    _igniIcon = ModIcon.Create(true);
-                }
-                return _igniIcon;
+                _icons[_iconKind] = ModIcon.Create((_iconKind & 1) != 0, (_iconKind & 2) != 0);
             }
-            if (_icon == null)
-            {
-                _icon = ModIcon.Create(false);
-            }
-            return _icon;
+            return _icons[_iconKind];
+        }
+
+        /// <summary>Чьи кнопки убраны с панели и нарисованы на нашей: 1 - Игни, 2 - KerbRelic, 3 - обе.</summary>
+        private static int IconKind
+        {
+            get { return (IgniLink.ReplacesWindow ? 1 : 0) | (RelicReplaced ? 2 : 0); }
         }
 
         /// <summary>
-        /// Значок со спутником - только пока кнопки Игни на панели нет (просьба автора 2026-12-23): иначе Игни на ней
+        /// Убрана ли кнопка KerbRelic. На 2026-12-23 у мода нет ни окна, ни кнопки, и убирать нечего: появятся - здесь
+        /// настройка игрока, как <see cref="IgniLink.ReplacesWindow"/>. Рисунки уже готовы.
+        /// </summary>
+        private static bool RelicReplaced
+        {
+            get { return false; }
+        }
+
+        /// <summary>
+        /// Значок с чужим модом - только пока кнопки этого мода на панели нет (просьба автора 2026-12-23): иначе он на ней
         /// нарисован дважды. Настройку меняют на ходу, поэтому проверка раз в полсекунды, как у самого Игни.
         /// </summary>
         private void UpdateIcon()
@@ -743,7 +749,7 @@ namespace KerbNavigator
                 return;
             }
             _nextIconCheck = Time.unscaledTime + 0.5f;
-            if (IgniLink.ReplacesWindow != _iconWithIgni)
+            if (IconKind != _iconKind)
             {
                 _button.SetTexture(Icon());
             }
