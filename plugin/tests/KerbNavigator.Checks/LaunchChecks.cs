@@ -43,6 +43,7 @@ namespace KerbNavigator.Checks
             CheckAim();
             CheckMoonToMoon();
             CheckLaunchBudget();
+            CheckTravel();
 
             Console.WriteLine(new string('=', 70));
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));

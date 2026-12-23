@@ -85,7 +85,7 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>
-        /// Поставить узлы отлёта в окно: один или цепочку (<see cref="Build(TransferRoute, double, double, out KickChain)"/>).
+        /// Поставить узлы отлёта в окно: один или цепочку (<see cref="Build(TransferRoute, double, double, out KickChain, double, WindowCost)"/>).
         /// <c>null</c> - поставлены, иначе ключ строки ошибки. Предусловия -
         /// <see cref="Blocker"/>; вызывать из Update.
         /// </summary>
@@ -94,9 +94,9 @@ namespace KerbNavigator.Maneuvers
             double earliest = Planetarium.GetUniversalTime() + Lead;
             double departure = Math.Max(window.Departure, earliest);
             double arrival = departure + (departure > window.Departure
-                ? WindowFinder.FlightTimeAt(LaunchScan.Leg(route), departure, WindowCost.Total)
+                ? WindowFinder.FlightTimeAt(LaunchScan.Leg(route), departure, window.Limit, window.LimitBy)
                 : window.FlightTime);
-            return Build(route, departure, arrival, out chain);
+            return Build(route, departure, arrival, out chain, window.Limit, window.LimitBy);
         }
 
         /// <summary>
@@ -107,8 +107,11 @@ namespace KerbNavigator.Maneuvers
         /// по расчёту игры, как у исполнителя; апоцентр - ниже сфер спутников
         /// (<see cref="ApoapsisLimit"/>). Вкладка зовёт это и после каждого
         /// разгона цепочки - перенацелить её по фактической орбите.
+        /// <paramref name="limit"/> и <paramref name="by"/> - предел быстрого окна (<see cref="LaunchWindow.Limit"/>):
+        /// отлёт сдвинется, и прилёт под него - снова самый ранний за эту цену, а не самый дешёвый (2026-12-23).
         /// </summary>
-        public static string Build(TransferRoute route, double departure, double arrival, out KickChain chain)
+        public static string Build(TransferRoute route, double departure, double arrival, out KickChain chain,
+            double limit, WindowCost by)
         {
             chain = null;
 
@@ -143,7 +146,7 @@ namespace KerbNavigator.Maneuvers
             Func<double, double> arrivalAt = null;
             if (flight != null)
             {
-                arrivalAt = leaves => leaves + WindowFinder.FlightTimeAt(flight, leaves, WindowCost.Total);
+                arrivalAt = leaves => leaves + WindowFinder.FlightTimeAt(flight, leaves, limit, by);
             }
 
             EjectionTrouble trouble;
@@ -251,7 +254,7 @@ namespace KerbNavigator.Maneuvers
             double earliest = now + Lead;
             double departure = Math.Max(window.Departure, earliest);
             double arrival = departure + (departure > window.Departure
-                ? WindowFinder.FlightTimeAt(LaunchScan.Leg(route), departure, WindowCost.Total)
+                ? WindowFinder.FlightTimeAt(LaunchScan.Leg(route), departure, window.Limit, window.LimitBy)
                 : window.FlightTime);
 
             var others = new List<Satellite>();

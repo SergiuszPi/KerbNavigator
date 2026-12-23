@@ -43,6 +43,9 @@ namespace KerbNavigator.Launch
 
             /// <summary>Когда считали - по часам игры.</summary>
             public double ComputedAt;
+
+            /// <summary>У быстрого окна - экономное, от которого его искали: сменилось то - искать заново.</summary>
+            public LaunchWindow Economy;
         }
 
         /// <summary>Поиск окна одной пары в пуле потоков.</summary>
@@ -55,6 +58,8 @@ namespace KerbNavigator.Launch
             public double Start;
             public double Clock;
             public bool Later;
+            public LaunchWindow Economy;
+            public double Limit;
             public LaunchWindow Result;
             public string Error;
 
@@ -70,7 +75,9 @@ namespace KerbNavigator.Launch
             {
                 try
                 {
-                    Result = WindowFinder.Later(Leg, Clock, Start, Cost);
+                    Result = Economy == null
+                        ? WindowFinder.Later(Leg, Clock, Start, Cost)
+                        : WindowFinder.Fast(Leg, Clock, Start, Economy, new[] { Limit }, Cost)[0];
                 }
                 catch (Exception e)
                 {
@@ -163,7 +170,10 @@ namespace KerbNavigator.Launch
                 {
                     Debug.LogWarning(Tag + " окно " + job.Key + " не посчиталось: " + job.Error);
                 }
-                Windows[job.Key] = new Entry { Window = job.Result, Later = job.Later, ComputedAt = job.Clock };
+                Windows[job.Key] = new Entry
+                {
+                    Window = job.Result, Later = job.Later, ComputedAt = job.Clock, Economy = job.Economy,
+                };
                 Version++;
             }
         }
@@ -220,6 +230,76 @@ namespace KerbNavigator.Launch
             Jobs.Add(job);
             ThreadPool.QueueUserWorkItem(job.Run);
             return false;
+        }
+
+        /// <summary>
+        /// Ключ быстрого окна (2026-12-23): ключ экономного и предел. Предел - вниз до десятка м/с: иначе каждое дрожание
+        /// цены на доли метра было бы новым поиском.
+        /// </summary>
+        public static string FastKey(string economyKey, double limit, WindowCost by)
+        {
+            return economyKey + "~" + RoundLimit(limit).ToString(CultureInfo.InvariantCulture)
+                   + (by == WindowCost.Ejection ? "e" : "");
+        }
+
+        private static double RoundLimit(double limit)
+        {
+            return 10.0 * Math.Floor(limit / 10.0);
+        }
+
+        /// <summary>
+        /// Самый короткий перелёт не дороже <paramref name="limit"/>. <c>true</c> - посчитан, окно - в
+        /// <paramref name="entry"/>; его окно <c>null</c> - заметно быстрее экономного не долететь.
+        /// </summary>
+        public static bool WantFast(string key, TransferRoute route, LaunchWindow economy, double limit, WindowCost by,
+            double now, double notBefore, out Entry entry)
+        {
+            Pump();
+            if (Windows.TryGetValue(key, out entry) && entry.Economy == economy && Fresh(entry, now))
+            {
+                return true;
+            }
+            entry = null;
+            if (Jobs.Count >= Threads || Jobs.Exists(j => j.Key == key && j.Generation == _generation))
+            {
+                return false;
+            }
+            TransferLeg leg = LaunchScan.Leg(route);
+            if (leg == null)
+            {
+                return false;
+            }
+
+            bool later = notBefore > now;
+            var job = new Job
+            {
+                Key = key, Generation = _generation, Leg = leg, Cost = by, Economy = economy, Limit = RoundLimit(limit),
+                Start = later ? notBefore : now, Clock = now, Later = later,
+            };
+            Jobs.Add(job);
+            ThreadPool.QueueUserWorkItem(job.Run);
+            return false;
+        }
+
+        /// <summary>То же для Kerb Path Finder: тела именами в нижнем регистре, аргументы как у <see cref="Planets"/>.</summary>
+        public static bool FastPlanets(string fromId, string toId, double now, double notBefore, LaunchWindow economy,
+            double limit, WindowCost by, out LaunchWindow window)
+        {
+            window = null;
+            Dictionary<string, LaunchBody> bodies = Bodies();
+            string from, to;
+            if (bodies == null || !_ids.TryGetValue(fromId, out from) || !_ids.TryGetValue(toId, out to))
+            {
+                return bodies != null;
+            }
+            TransferRoute route = TransferRoute.Resolve(bodies, from, to);
+            Entry entry;
+            if (!WantFast(FastKey(Key(route, now, notBefore), limit, by), route, economy, limit, by, now, notBefore, out entry))
+            {
+                return false;
+            }
+            window = entry.Window;
+            return true;
         }
 
         /// <summary>
@@ -356,7 +436,8 @@ namespace KerbNavigator.Launch
                 ? "low"
                 : vessel.id + "|" + Math.Round(orbit.semiMajorAxis / 100.0) + "|" + Math.Round(orbit.eccentricity, 4)
                   + "|" + Math.Round(orbit.inclination, 2);
-            string slot = moonName + "|" + route.To.Id + "|" + Math.Round(window.Departure);
+            string slot = moonName + "|" + route.To.Id + "|" + Math.Round(window.Departure) + "|"
+                + Math.Round(window.FlightTime);
 
             return cache.Find(slot, signature, LaunchScan.Now, Time.realtimeSinceStartup, () =>
             {

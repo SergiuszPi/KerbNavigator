@@ -93,7 +93,7 @@ namespace KerbNavigator.Launch
         private const string Tag = "[KerbNavigator]";
 
         /// <summary>Выше справочника: список, форма и подробности окна - без прокрутки на обычном экране.</summary>
-        private const float WindowHeight = 660f;
+        private const float WindowHeight = 740f;
 
         private const float RowHeight = 28f;
 
@@ -106,6 +106,9 @@ namespace KerbNavigator.Launch
         /// </summary>
         private const float WhenWidth = 343f;
         private const float DvWidth = 100f;
+
+        /// <summary>В быстрых режимах у срока отнимается столбец «В пути» (2026-12-23): там важно, насколько короче.</summary>
+        private const float FlightWidth = 110f;
 
         /// <summary>Столбец названий в подробностях окна - как в справочнике.</summary>
         private const float LabelWidth = 200f;
@@ -133,6 +136,19 @@ namespace KerbNavigator.Launch
             public Route ChainBase;
             // Окон у пары несколько (ближайшее, по разгону, дешёвое), и с одним запомненным они вытесняли бы друг друга.
             public readonly Dictionary<LaunchWindow, Route> Priced = new Dictionary<LaunchWindow, Route>();
+
+            // Быстрый перелёт: что просить у хранилища и что показано, пока новое ищется.
+            public string FastKey;
+            public LaunchWindow FastFrom;
+            public double FastLimit;
+            public Entry Last;
+            public string LastKey;
+            public TravelMode LastMode;
+
+            // Сколько снять с предела, если цена по маршруту вышла выше доли, и для какого счёта это снято.
+            public double Cut;
+            public int Cuts;
+            public string CutFor;
         }
 
         /// <summary>Строка списка - готовые надписи: отрисовка только читает.</summary>
@@ -147,6 +163,15 @@ namespace KerbNavigator.Launch
 
             /// <summary><see cref="When"/> влезает в столбец - меряет отрисовка, раз на строку.</summary>
             public bool? Fits;
+
+            /// <summary>Время в пути - только в быстрых режимах.</summary>
+            public string Flight;
+
+            /// <summary>Под строкой: почему показан экономный перелёт. Обычно <c>null</c>.</summary>
+            public string Note;
+
+            /// <summary>Не долететь вовсе: строка серая.</summary>
+            public bool Grey;
 
             public string Dv;
             public bool Lit;
@@ -238,6 +263,10 @@ namespace KerbNavigator.Launch
         // --- Цены со спутника по плану отлёта (2026-12-16, MoonPrice): считаются по одной за кадр.
         private readonly MoonPriceCache _moonPrices = new MoonPriceCache();
         private int _moonVersion;
+        private int _travelVersion = -1;
+
+        /// <summary>По какому режиму собраны надписи: столбцы меняются вместе со строками, а не посреди кадра.</summary>
+        private TravelMode _shownMode;
 
         private string _formMessage;
         private string _headerNote;
@@ -393,6 +422,12 @@ namespace KerbNavigator.Launch
                 _storeVersion = WindowStore.Version;
                 _dirty = true;
             }
+            TravelState.Update();
+            if (TravelState.Version != _travelVersion)
+            {
+                _travelVersion = TravelState.Version;
+                _dirty = true;
+            }
             Schedule(now);
 
             if (Shown && !_help.Open)
@@ -520,6 +555,17 @@ namespace KerbNavigator.Launch
                 WindowStore.Want(pair.Key, pair.Route, WindowCost.Total, now);
             }
 
+            if (TravelState.Mode != TravelMode.Economy)
+            {
+                // Быстрые - после экономных: ищутся от них. Следующее и дешёвое окно в этих режимах не показаны.
+                WantFast(_formPair, now);
+                foreach (Pair pair in _listPairs)
+                {
+                    WantFast(pair, now);
+                }
+                return;
+            }
+
             double after;
             string nextKey = NextKey(now, out after);
             if (nextKey != null)
@@ -536,6 +582,117 @@ namespace KerbNavigator.Launch
             {
                 Series(pair, now, true);
             }
+        }
+
+        private void WantFast(Pair pair, double now)
+        {
+            if (pair == null || pair.FastKey == null || pair.FastFrom == null)
+            {
+                return;
+            }
+            Entry found;
+            WindowStore.WantFast(pair.FastKey, pair.Route, pair.FastFrom, pair.FastLimit, WindowCost.Total, now, now, out found);
+        }
+
+        /// <summary>
+        /// Окно пары по режиму «Лететь» (2026-12-23) и его ключ. Предел - доля остатка (запас без коррекций, взлёта и
+        /// посадки на эту цель); у пары со спутником в него входит и остальная дорога, поэтому окну достаётся разница
+        /// между долей и ценой экономного маршрута сверх цены его окна. Не уложиться или выигрыша нет - экономное, а
+        /// почему - в <paramref name="verdict"/>. <c>null</c> - ещё ищется, <paramref name="searching"/>.
+        /// </summary>
+        private Entry Pick(Pair pair, double now, out string key, out TravelVerdict verdict, out double shortage,
+            out bool searching)
+        {
+            key = pair.Key;
+            verdict = TravelVerdict.Chosen;
+            shortage = 0.0;
+            searching = false;
+            pair.FastKey = null;
+            TravelMode mode = TravelState.Mode;
+            Entry cheap = Find(pair);
+            if (mode == TravelMode.Economy || !Usable(cheap, now))
+            {
+                return cheap;
+            }
+
+            double rest = TravelState.Budget.Rest(TravelState.Surface(pair.TargetId));
+            double allowed = TravelBudget.Share(mode) * rest;
+            double price = Price(pair, cheap.Window);
+            verdict = TravelChoice.Check(price, allowed, rest, out shortage);
+            if (verdict != TravelVerdict.Chosen)
+            {
+                return cheap;
+            }
+
+            string state = mode + "|" + Math.Round(allowed) + "|" + Math.Round(cheap.Window.Departure);
+            if (pair.CutFor != state)
+            {
+                pair.CutFor = state;
+                pair.Cut = 0.0;
+                pair.Cuts = 0;
+            }
+
+            double limit = cheap.Window.Cost + allowed - price - pair.Cut;
+            if (limit <= cheap.Window.Cost)
+            {
+                verdict = TravelVerdict.NoFaster;
+                return cheap;
+            }
+            string fastKey = WindowStore.FastKey(pair.Key, limit, WindowCost.Total);
+            pair.FastKey = fastKey;
+            pair.FastFrom = cheap.Window;
+            pair.FastLimit = limit;
+            Entry fast = Find(fastKey);
+            bool ready = fast != null && fast.Economy == cheap.Window
+                         && (fast.Window == null || !LaunchClock.Stale(fast.Window, now));
+            if (ready && !TravelChoice.Faster(fast.Window, cheap.Window))
+            {
+                verdict = TravelVerdict.NoFaster;
+                return cheap;
+            }
+            if (ready)
+            {
+                // Отлёт со спутника считает план, и с ростом скорости его цена расходится с ценой окна: вышло дороже
+                // доли - предел меньше.
+                double over = Price(pair, fast.Window) - allowed;
+                if (over <= 1.0)
+                {
+                    pair.Last = fast;
+                    pair.LastKey = fastKey;
+                    pair.LastMode = mode;
+                    key = fastKey;
+                    return fast;
+                }
+                if (pair.Cuts >= MaxCuts)
+                {
+                    verdict = TravelVerdict.NoFaster;
+                    return cheap;
+                }
+                pair.Cuts++;
+                pair.Cut += over + 10.0;
+                _dirty = true;
+            }
+
+            // Пока ищется - прежние числа того же режима: запас меняется после каждого разгона.
+            if (pair.LastMode == mode && Usable(pair.Last, now))
+            {
+                key = pair.LastKey;
+                return pair.Last;
+            }
+            searching = true;
+            return null;
+        }
+
+        /// <summary>Сколько раз снижать предел, если дорога вышла дороже доли.</summary>
+        private const int MaxCuts = 3;
+
+        /// <summary>Цена дороги для сравнения с запасом - верх диапазона, если он есть.</summary>
+        private double Price(Pair pair, LaunchWindow window)
+        {
+            MoonDeparturePlan plan;
+            bool ship, waiting;
+            Route chain = Chain(pair, window, out plan, out ship, out waiting);
+            return chain != null ? chain.TotalMax : window.Cost;
         }
 
         /// <summary>
@@ -595,6 +752,7 @@ namespace KerbNavigator.Launch
             _dirty = false;
             _shownSecond = second;
             _shownLang = ModLanguage.Current;
+            _shownMode = TravelState.Mode;
 
             RefreshList(now);
             RefreshForm(now);
@@ -639,7 +797,11 @@ namespace KerbNavigator.Launch
             var windows = new List<LaunchWindow>(_listPairs.Count);
             foreach (Pair pair in _listPairs)
             {
-                Entry entry = Find(pair);
+                string pickedKey;
+                TravelVerdict verdict;
+                double shortage;
+                bool searching;
+                Entry entry = Pick(pair, now, out pickedKey, out verdict, out shortage, out searching);
                 bool lit;
                 string whenShort;
                 var row = new Row
@@ -650,10 +812,13 @@ namespace KerbNavigator.Launch
                     WhenShort = whenShort,
                     Lit = lit,
                     Dv = Usable(entry, now) ? RowDv(pair, entry.Window) : string.Empty,
+                    Flight = Usable(entry, now) ? Duration(entry.Window.FlightTime) : string.Empty,
+                    Note = searching ? TravelStrings.T("searching") : TravelBar.Verdict(verdict, shortage, false),
+                    Grey = verdict == TravelVerdict.TooFar,
                 };
 
-                string cheaperKey;
-                Entry cheaper = Cheaper(pair, now, out cheaperKey);
+                string cheaperKey = null;
+                Entry cheaper = _shownMode == TravelMode.Economy ? Cheaper(pair, now, out cheaperKey) : null;
                 if (Usable(cheaper, now))
                 {
                     row.CheaperWhen = RowWhen(cheaper, now, out row.CheaperLit, out row.CheaperWhenShort);
@@ -771,9 +936,12 @@ namespace KerbNavigator.Launch
                     return;
             }
 
-            Entry entry = Find(_formPair);
-            _formKey = _formPair.Key;
-            if (_cheaperFor != null)
+            bool economy = _shownMode == TravelMode.Economy;
+            TravelVerdict verdict;
+            double shortage;
+            bool searching;
+            Entry entry = Pick(_formPair, now, out _formKey, out verdict, out shortage, out searching);
+            if (_cheaperFor != null && economy)
             {
                 string cheaperKey;
                 Entry cheaper = Cheaper(_formPair, now, out cheaperKey);
@@ -788,6 +956,15 @@ namespace KerbNavigator.Launch
             string when = When(entry, now, out lit);
             Add("dRoute", Name(route.From.Id) + " → " + Name(route.To.Id), false);
             Add("dIn", when, lit);
+            if (!economy)
+            {
+                _details.Add(new Line
+                {
+                    Label = TravelStrings.T("mode"),
+                    Value = searching ? TravelStrings.T("searching")
+                        : TravelBar.Verdict(verdict, shortage, false) ?? TravelBar.Name(_shownMode),
+                });
+            }
 
             if (Usable(entry, now))
             {
@@ -822,12 +999,12 @@ namespace KerbNavigator.Launch
                     Add("dCapture", Dv(w.ArrivalDv), false);
                     Add("dTotal", Dv(w.Cost), false);
                 }
-                if (!_formCheaper)
+                if (!_formCheaper && economy)
                 {
                     Add("dNext", Following(now), false);
                 }
             }
-            if (!_formCheaper)
+            if (!_formCheaper && economy)
             {
                 AddEjectionOnly(entry, Find(_formPair.EjectionKey), now);
             }
@@ -1167,7 +1344,8 @@ namespace KerbNavigator.Launch
             {
                 return;
             }
-            maneuvers.OpenTransfer(_origin, _target, _formCheaper ? _formKey : null);
+            // Ключ - и у быстрого окна (2026-12-23): без него Kerb Maneuvers взяла бы ближайшее дешёвое.
+            maneuvers.OpenTransfer(_origin, _target, _formKey != _formPair.Key ? _formKey : null);
             Host.Show(maneuvers);
         }
 
@@ -1315,6 +1493,17 @@ namespace KerbNavigator.Launch
             }
 
             float width = TextWidth;
+            bool noShip = false;
+            if (_bodies != null)
+            {
+                // Переключатель, правило и что входит в цену - над прокруткой: их должно быть видно всегда (2026-12-23).
+                noShip = TravelBar.Draw(width, _styles.Toggle, _styles.Label, _styles.MutedLabel);
+                if (_startLine != null)
+                {
+                    GUILayout.Label(_startLine, _styles.MutedLabel, GUILayout.Width(width));
+                }
+                _styles.DrawSeparator();
+            }
             _scroll = GUILayout.BeginScrollView(_scroll, false, false,
                 GUIStyle.none, _styles.VerticalScrollbar, GUILayout.ExpandHeight(true));
 
@@ -1325,11 +1514,6 @@ namespace KerbNavigator.Launch
             else
             {
                 DrawListTitle(width);
-                if (_startLine != null)
-                {
-                    GUILayout.Label(_startLine, _styles.MutedLabel, GUILayout.Width(width));
-                }
-
                 if (_listMessage != null)
                 {
                     GUILayout.Label(_listMessage, _styles.MutedLabel, GUILayout.Width(width));
@@ -1359,6 +1543,10 @@ namespace KerbNavigator.Launch
 
             if (Event.current.type == EventType.Repaint)
             {
+                if (noShip && GUI.enabled)
+                {
+                    HoverTip.Draw(TravelStrings.T("noShip"), _styles, Host.WindowRect);
+                }
                 if (_buildTip != null && GUI.enabled)
                 {
                     HoverTip.Draw(_buildTip, _styles, Host.WindowRect);
@@ -1393,11 +1581,17 @@ namespace KerbNavigator.Launch
 
         private void DrawList(float width)
         {
+            bool flights = _shownMode != TravelMode.Economy;
+            float whenWidth = flights ? WhenWidth - FlightWidth : WhenWidth;
             // Подписи столбцов - с отступами строки, чтобы стоять над своими значениями.
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUILayout.Space(_styles.Row.padding.left);
             GUILayout.Label(T("colTarget"), _styles.TipLabel, GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
-            GUILayout.Label(T("colWhen"), _styles.TipLabel, GUILayout.Width(WhenWidth));
+            GUILayout.Label(T("colWhen"), _styles.TipLabel, GUILayout.Width(whenWidth));
+            if (flights)
+            {
+                GUILayout.Label(TravelStrings.T("colFlight"), _styles.TipLabel, GUILayout.Width(FlightWidth));
+            }
             GUILayout.Label(T("colDv"), _styles.TipLabel, GUILayout.Width(DvWidth));
             GUILayout.Space(_styles.Row.padding.right);
             GUILayout.EndHorizontal();
@@ -1412,17 +1606,28 @@ namespace KerbNavigator.Launch
 
                 GUILayout.BeginHorizontal(row.Id == _target && !_formCheaper ? _styles.RowActive : _styles.Row,
                     GUILayout.Width(width), GUILayout.Height(RowHeight));
+                Color color = GUI.color;
+                if (row.Grey)
+                {
+                    GUI.color = new Color(color.r, color.g, color.b, 0.5f * color.a);
+                }
                 GUILayout.Label(row.Name, _styles.ListLabel,
                     GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
                 if (row.Fits == null)
                 {
                     row.Fits = row.When == row.WhenShort
-                               || _styles.ListValue.CalcSize(new GUIContent(row.When)).x <= WhenWidth;
+                               || _styles.ListValue.CalcSize(new GUIContent(row.When)).x <= whenWidth;
                 }
                 GUILayout.Label(row.Fits.Value ? row.When : row.WhenShort,
                     row.Lit ? _styles.ListValueLit : _styles.ListValue,
-                    GUILayout.Width(WhenWidth), GUILayout.Height(RowHeight - 6f));
+                    GUILayout.Width(whenWidth), GUILayout.Height(RowHeight - 6f));
+                if (flights)
+                {
+                    GUILayout.Label(row.Flight, _styles.ListValue, GUILayout.Width(FlightWidth),
+                        GUILayout.Height(RowHeight - 6f));
+                }
                 GUILayout.Label(row.Dv, _styles.ListValue, GUILayout.Width(DvWidth), GUILayout.Height(RowHeight - 6f));
+                GUI.color = color;
                 GUILayout.EndHorizontal();
 
                 // Клик по строке - цель формы: подробности окна этой планеты.
@@ -1434,6 +1639,10 @@ namespace KerbNavigator.Launch
                     _cheaperClicked = true;
                 }
 
+                if (row.Note != null)
+                {
+                    GUILayout.Label(row.Note, _styles.TipLabel, GUILayout.Width(width));
+                }
                 if (row.CheaperWhen != null)
                 {
                     DrawCheaper(row, width);

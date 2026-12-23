@@ -137,6 +137,12 @@ namespace KerbNavigator.PathFinder.Game
             return Clean(total);
         }
 
+        /// <summary>Игра досчитала запас; до того ноль значит «ещё не знаю», а не «пусто».</summary>
+        public static bool IsReady()
+        {
+            return Ready(Source());
+        }
+
         /// <summary>Есть ли смысл показывать сравнение в текущей сцене.</summary>
         public static bool Available()
         {

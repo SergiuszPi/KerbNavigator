@@ -74,6 +74,16 @@ namespace KerbNavigator.Domain.Launch
         /// <summary>Когда посчитано - время могло пойти назад (откат полёта, загрузка).</summary>
         public double ComputedAt;
 
+        /// <summary>
+        /// Предел цены, под который искали самый короткий перелёт (<see cref="WindowFinder.Fast"/>), м/с. Ноль - окно
+        /// обычное, самое дешёвое. Кто пересчитывает время в пути под другой отлёт, обязан помнить о пределе: иначе
+        /// быстрый перелёт молча стал бы дешёвым (<see cref="WindowFinder.FlightTimeAt(TransferLeg, double, double)"/>).
+        /// </summary>
+        public double Limit;
+
+        /// <summary>Что мерили пределом: у цели с атмосферой и аэроторможением - только разгон.</summary>
+        public WindowCost LimitBy;
+
         public double Cost
         {
             get { return DepartureDv + ArrivalDv; }
@@ -117,7 +127,7 @@ namespace KerbNavigator.Domain.Launch
     /// угол вектора скорости на бесконечности к этой плоскости.
     /// </para>
     /// </summary>
-    public static class WindowFinder
+    public static partial class WindowFinder
     {
         /// <summary>Окно открыто, пока цена не выше лучшей больше чем в столько раз.</summary>
         public const double Band = 1.1;
@@ -653,6 +663,12 @@ namespace KerbNavigator.Domain.Launch
                 return burns;
             }
 
+            /// <summary>Цена перелёта с отлётом в <paramref name="t"/> и временем в пути <paramref name="tof"/>, м/с.</summary>
+            public double Cost(double t, double tof)
+            {
+                return Price(Evaluate(t, tof));
+            }
+
             /// <summary>Цена манёвров, по которой выбирается окно.</summary>
             private double Price(Burns burns)
             {
@@ -670,7 +686,7 @@ namespace KerbNavigator.Domain.Launch
                 return Math.PI * Math.Sqrt(a * a * a / mu);
             }
 
-            private static double GoldenMin(double lo, double hi, int iterations, Func<double, double> f)
+            internal static double GoldenMin(double lo, double hi, int iterations, Func<double, double> f)
             {
                 double x1 = hi - Golden * (hi - lo);
                 double x2 = lo + Golden * (hi - lo);

@@ -30,6 +30,8 @@ namespace KerbNavigator.Launch
                     + "В заголовке окна, при любой вкладке, - сначала открытое окно списка; из открытых, а если "
                     + "открытых нет, то из всех - то, чей лучший момент ближе всего к "
                     + "«сейчас», прошёл он или впереди; в пределах суток - то, что закроется раньше. В подробностях - и когда откроется следующее окно, и во что оно обойдётся."),
+                new HelpSection(TravelHelp.ModesTitle(Lang.Russian), TravelHelp.Modes(Lang.Russian)),
+                new HelpSection(TravelHelp.IncludedTitle(Lang.Russian), TravelHelp.Included(Lang.Russian)),
                 new HelpSection("Дешёвое окно",
                     "Строка списка - про ближайшее окно. Если в пределах года есть окно дешевле хотя бы на 300 м/с (разгон вместе с торможением), под строкой появляется вторая, «дешевле»: когда отлёт и сколько стоит. Щелчок по ней показывает это окно в «Откуда - куда», и «Построить манёвр» ставит узел на него; щелчок по самой строке цели возвращает ближайшее. Чаще всего такая строчка бывает у Мохо. Дешёвые окна досчитываются после ближайших, поэтому появляются чуть позже."),
                 new HelpSection("Как считается",
@@ -91,6 +93,8 @@ namespace KerbNavigator.Launch
                     + "past or ahead; within a day of each other, the one that closes first. The details also show "
                     + "when the next "
                     + "window opens and what it costs."),
+                new HelpSection(TravelHelp.ModesTitle(Lang.English), TravelHelp.Modes(Lang.English)),
+                new HelpSection(TravelHelp.IncludedTitle(Lang.English), TravelHelp.Included(Lang.English)),
                 new HelpSection("A cheaper window",
                     "A list row shows the nearest window. If within a year there is a window cheaper by at least 300 m/s (ejection together with braking), a second line, “cheaper”, appears under the row: when to leave and what it costs. Clicking it shows that window under “From - to”, and “Build maneuver” places the node for it; clicking the target row itself brings the nearest one back. Moho is where this line shows up most. Cheaper windows are searched after the nearest ones, so they appear a little later."),
                 new HelpSection("How it is counted",
@@ -156,6 +160,8 @@ namespace KerbNavigator.Launch
                     + "najbliżej „teraz” - minął czy jest przed nami; przy różnicy poniżej doby - to, które "
                     + "zamknie się pierwsze. Szczegóły pokazują "
                     + "też, kiedy otworzy się następne okno i ile będzie kosztować."),
+                new HelpSection(TravelHelp.ModesTitle(Lang.Polish), TravelHelp.Modes(Lang.Polish)),
+                new HelpSection(TravelHelp.IncludedTitle(Lang.Polish), TravelHelp.Included(Lang.Polish)),
                 new HelpSection("Tańsze okno",
                     "Wiersz listy pokazuje najbliższe okno. Jeśli w ciągu roku jest okno tańsze co najmniej o 300 m/s (odlot razem z hamowaniem), pod wierszem pojawia się drugi, „taniej”: kiedy odlot i ile kosztuje. Kliknięcie go pokazuje to okno w części „Skąd - dokąd”, a „Zbuduj manewr” stawia dla niego węzeł; kliknięcie samego wiersza celu przywraca najbliższe. Najczęściej taki wiersz ma Moho. Tańsze okna są liczone po najbliższych, więc pojawiają się trochę później."),
                 new HelpSection("Jak to liczymy",
@@ -221,6 +227,8 @@ namespace KerbNavigator.Launch
                     + "oder unter allen, wenn keines offen ist, das, dessen bester Moment am "
                     + "nächsten an „jetzt“ liegt, vorbei oder voraus; liegen sie weniger als einen Tag "
                     + "auseinander, das, das zuerst schließt. Die Details zeigen auch, wann das nächste Fenster öffnet und was es kostet."),
+                new HelpSection(TravelHelp.ModesTitle(Lang.German), TravelHelp.Modes(Lang.German)),
+                new HelpSection(TravelHelp.IncludedTitle(Lang.German), TravelHelp.Included(Lang.German)),
                 new HelpSection("Günstigeres Fenster",
                     "Eine Zeile der Liste zeigt das nächste Fenster. Gibt es binnen eines Jahres ein um mindestens 300 m/s günstigeres (Abflug samt Bremsen), erscheint darunter eine zweite Zeile, „günstiger“: wann der Abflug ist und was er kostet. Ein Klick darauf zeigt dieses Fenster unter „Von - nach“, und „Manöver erstellen“ setzt den Knoten dafür; ein Klick auf die Zielzeile selbst holt das nächste zurück. Am häufigsten hat Moho diese Zeile. Günstigere Fenster werden nach den nächsten berechnet und erscheinen deshalb etwas später."),
                 new HelpSection("Wie gerechnet wird",
@@ -291,6 +299,8 @@ namespace KerbNavigator.Launch
                     + "moment est le plus proche de « maintenant », passé ou à venir ; à moins d'un jour d'écart, "
                     + "celle qui se ferme la première. Les détails indiquent aussi quand s'ouvre la "
                     + "fenêtre suivante et ce qu'elle coûte."),
+                new HelpSection(TravelHelp.ModesTitle(Lang.French), TravelHelp.Modes(Lang.French)),
+                new HelpSection(TravelHelp.IncludedTitle(Lang.French), TravelHelp.Included(Lang.French)),
                 new HelpSection("Fenêtre moins chère",
                     "Une ligne de la liste montre la fenêtre la plus proche. Si, dans l’année, il en existe une moins chère d’au moins 300 m/s (départ et freinage compris), une seconde ligne, « moins cher », apparaît dessous : quand partir et combien cela coûte. Un clic dessus affiche cette fenêtre sous « Départ - arrivée », et « Créer la manœuvre » place le nœud pour elle ; un clic sur la ligne de la cible ramène la plus proche. C’est surtout Moho qui a cette ligne. Les fenêtres moins chères sont calculées après les plus proches et apparaissent donc un peu plus tard."),
                 new HelpSection("Comment c'est calculé",
@@ -363,6 +373,8 @@ namespace KerbNavigator.Launch
                     + "momento está más cerca de «ahora», pasado o por venir; a menos de un día de diferencia, la "
                     + "que cierra antes. Los detalles muestran también cuándo abre la "
                     + "siguiente ventana y cuánto cuesta."),
+                new HelpSection(TravelHelp.ModesTitle(Lang.Spanish), TravelHelp.Modes(Lang.Spanish)),
+                new HelpSection(TravelHelp.IncludedTitle(Lang.Spanish), TravelHelp.Included(Lang.Spanish)),
                 new HelpSection("Ventana más barata",
                     "Cada fila de la lista muestra la ventana más cercana. Si dentro de un año hay una al menos 300 m/s más barata (salida y frenado juntos), aparece debajo una segunda línea, «más barata»: cuándo salir y cuánto cuesta. Al hacer clic en ella, la ventana se muestra en «Desde - hasta» y «Crear maniobra» coloca el nodo para ella; un clic en la fila del destino devuelve la más cercana. Donde más aparece esa línea es en Moho. Las ventanas más baratas se calculan después de las cercanas, así que aparecen un poco más tarde."),
                 new HelpSection("Cómo se calcula",
@@ -431,6 +443,8 @@ namespace KerbNavigator.Launch
                     + "migliore è più vicino ad «adesso», passato o futuro; a meno di un giorno di distanza, quella "
                     + "che chiude prima. I dettagli mostrano anche quando apre la finestra "
                     + "successiva e quanto costa."),
+                new HelpSection(TravelHelp.ModesTitle(Lang.Italian), TravelHelp.Modes(Lang.Italian)),
+                new HelpSection(TravelHelp.IncludedTitle(Lang.Italian), TravelHelp.Included(Lang.Italian)),
                 new HelpSection("Finestra più economica",
                     "Ogni riga della lista mostra la finestra più vicina. Se entro un anno ce n’è una più economica di almeno 300 m/s (partenza e frenata insieme), sotto compare una seconda riga, «più economica»: quando partire e quanto costa. Un clic su di essa mostra quella finestra in «Da - a», e «Crea manovra» mette il nodo per essa; un clic sulla riga della destinazione riporta la più vicina. Succede soprattutto con Moho. Le finestre più economiche si calcolano dopo quelle vicine, perciò compaiono un po’ più tardi."),
                 new HelpSection("Come si calcola",
@@ -498,6 +512,8 @@ namespace KerbNavigator.Launch
                     + "abertas, ou entre todas se nenhuma estiver aberta, aquela cujo melhor momento está mais "
                     + "perto de «agora», passado ou futuro; a menos de um dia de diferença, a que fecha primeiro. "
                     + "Os detalhes mostram também quando abre a próxima janela e quanto custa."),
+                new HelpSection(TravelHelp.ModesTitle(Lang.Portuguese), TravelHelp.Modes(Lang.Portuguese)),
+                new HelpSection(TravelHelp.IncludedTitle(Lang.Portuguese), TravelHelp.Included(Lang.Portuguese)),
                 new HelpSection("Janela mais barata",
                     "Cada linha da lista mostra a janela mais próxima. Se dentro de um ano houver uma pelo menos 300 m/s mais barata (partida e frenagem juntas), aparece embaixo uma segunda linha, «mais barata»: quando partir e quanto custa. Clicar nela mostra essa janela em «De - para», e «Criar manobra» coloca o nó para ela; clicar na linha do destino traz de volta a mais próxima. Essa linha aparece mais em Moho. As janelas mais baratas são calculadas depois das próximas, por isso surgem um pouco mais tarde."),
                 new HelpSection("Como é calculado",
@@ -562,6 +578,8 @@ namespace KerbNavigator.Launch
                     + "ウィンドウのタイトルには、どのタブでも、まず開いているリストのウィンドウが表示されます。開いている"
                     + "ものの中で、どれも開いていなければ全体の中で、最適な瞬間が「いま」に最も近い（過ぎていても先でも）"
                     + "ものです。差が1日未満なら、先に閉じるほうです。詳細には、次のウィンドウがいつ開き、コストがいくらかも表示されます。"),
+                new HelpSection(TravelHelp.ModesTitle(Lang.Japanese), TravelHelp.Modes(Lang.Japanese)),
+                new HelpSection(TravelHelp.IncludedTitle(Lang.Japanese), TravelHelp.Included(Lang.Japanese)),
                 new HelpSection("割安なウィンドウ",
                     "一覧の行は直近のウィンドウです。1年以内に300 m/s以上安いウィンドウ（出発と減速の合計）があると、行の下に「割安」の行が現れ、出発の時期と費用を示します。その行をクリックすると「出発 - 到着」にそのウィンドウが表示され、「マニューバーを作成」はそれに合わせてノードを置きます。目的地の行をクリックすると直近に戻ります。この行が出るのは主にMohoです。割安なウィンドウは直近の後に計算するため、少し遅れて現れます。"),
                 new HelpSection("計算の条件",
@@ -618,6 +636,8 @@ namespace KerbNavigator.Launch
                     + "窗口标题中（任何标签页都能看到）优先显示列表里已开启的窗口；在已开启的窗口中，没有开启的窗口时"
                     + "在全部窗口中，显示最佳时刻离「现在」最近的那个，无论已过还是未到；"
                     + "相差不到一天时，显示先关闭的那个。详情中还会显示下一个窗口何时开启、代价多少。"),
+                new HelpSection(TravelHelp.ModesTitle(Lang.Chinese), TravelHelp.Modes(Lang.Chinese)),
+                new HelpSection(TravelHelp.IncludedTitle(Lang.Chinese), TravelHelp.Included(Lang.Chinese)),
                 new HelpSection("更省的窗口",
                     "列表中的一行显示最近的窗口。如果一年内有至少省 300 m/s 的窗口（出发与减速合计），该行下方会出现第二行“更省”：何时出发、花费多少。点击它，“出发 - 到达”中显示这个窗口，“创建机动”按它放置节点；点击目标行本身则回到最近的窗口。这一行多见于 Moho。更省的窗口在最近的窗口之后计算，所以出现得稍晚。"),
                 new HelpSection("计算条件",

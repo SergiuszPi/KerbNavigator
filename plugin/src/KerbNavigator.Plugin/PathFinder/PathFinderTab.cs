@@ -208,6 +208,19 @@ namespace KerbNavigator.PathFinder
         /// <summary>Подписи под таблицей: по какому окну посчитан каждый перелёт.</summary>
         private readonly List<string> _windowNotes = new List<string>();
 
+        // --- «Лететь» (2026-12-23): почему показан не тот режим, что выбран, и чем рискует быстрый прилёт. Собираются
+        // вместе с маршрутом: строки под таблицей меняются только с ним.
+        private RouteTravel _travel;
+        private Route _travelBase;
+        private TravelMode _travelMode;
+        private int _travelVersion = -1;
+        private int _travelPassed;
+        private string _travelNote;
+        private bool _fastAero;
+
+        /// <summary>Быстрое окно ещё ищется: просьба повторяется каждый кадр.</summary>
+        private bool _travelSearching;
+
         private int _windowVersion = -1;
         private bool _pendingAeroInfo;
         private bool _aeroInfo;
@@ -301,6 +314,10 @@ namespace KerbNavigator.PathFinder
             _graph = null;
             _baseRoute = null;
             _route = null;
+            _travel = null;
+            _travelBase = null;
+            _travelNote = null;
+            _fastAero = false;
             _windowLegs.Clear();
             _windowNotes.Clear();
             _moonStates.Clear();
@@ -1011,6 +1028,7 @@ namespace KerbNavigator.PathFinder
             if (Shown)
             {
                 FollowVesselSwitch();
+                TravelState.Update();
                 RefreshWindows();
             }
 
@@ -1196,6 +1214,11 @@ namespace KerbNavigator.PathFinder
             if (_aeroInfo)
             {
                 GUILayout.Label(Strings.T("aeroInfo"), _styles.MutedLabel);
+            }
+
+            if (TravelBar.Draw(TravelWidth, _styles.Toggle, _styles.Label, _styles.MutedLabel))
+            {
+                GUI.tooltip = TravelStrings.T("noShip");
             }
 
             _styles.DrawSeparator();
@@ -1546,6 +1569,8 @@ namespace KerbNavigator.PathFinder
             chain.Add(new NodeId(to.Id, TargetNode(to)));
 
             _baseRoute = RouteFinder.Find(_graph, chain, options);
+            // Пройденное считалось по прежнему маршруту, у нового оно ещё не известно.
+            _passedSteps = 0;
             _route = WithWindows();
 
             // Остановка могла совпасть с только что выбранным телом - тогда она
@@ -1587,6 +1612,8 @@ namespace KerbNavigator.PathFinder
         /// </summary>
         private Route WithWindows()
         {
+            _travelNote = null;
+            _fastAero = false;
             if (_baseRoute == null || _graph == null)
             {
                 _windowLegs.Clear();
@@ -1595,11 +1622,45 @@ namespace KerbNavigator.PathFinder
             }
 
             double now = LaunchScan.Now;
-            Route route = TransferWindows.Apply(_baseRoute, _graph, now,
+            TravelMode mode = TravelState.Mode;
+            _travelPassed = PassedForTravel();
+            RouteTravel travel = RouteTravel.Apply(_baseRoute, _graph, now,
                 (string fromId, string toId, double notBefore, out LaunchWindow window) =>
                     WindowStore.Planets(fromId, toId, now, notBefore, out window),
-                _windowLegs);
-            route = WithMoonPlans(route);
+                (string fromId, string toId, double notBefore, LaunchWindow economy, double limit, WindowCost by,
+                        out LaunchWindow window) =>
+                    WindowStore.FastPlanets(fromId, toId, now, notBefore, economy, limit, by, out window),
+                TravelState.Budget, mode, _travelPassed, WithMoonPlans);
+
+            // Быстрое окно ищется заново (сменился запас) - пока прежние числа, а не скачок к экономным и обратно.
+            bool again = travel.Pending;
+            bool searching = travel.Pending && !travel.Legs.Exists(leg => leg.Source == LegSource.Pending);
+            if (searching && _travel != null && _travelBase == _baseRoute && _travelMode == mode)
+            {
+                travel = _travel;
+                searching = false;
+            }
+            else if (!travel.Pending)
+            {
+                _travel = travel;
+                _travelBase = _baseRoute;
+                _travelMode = mode;
+            }
+            _travelSearching = again;
+            _windowLegs.Clear();
+            _windowLegs.AddRange(travel.Legs);
+            Route route = WithMoonPlans(travel.Route, _windowLegs);
+            if (mode != TravelMode.Economy)
+            {
+                _travelNote = searching ? TravelStrings.T("searching")
+                    : travel.Pending ? null
+                    : travel.Verdict == TravelVerdict.TooFar
+                        ? TravelStrings.ShortRoute(travel.Shortage)
+                        : TravelBar.Verdict(travel.Verdict, travel.Shortage, _returnTrip);
+                _fastAero = _windowLegs.Exists(leg => leg.Window != null && leg.Window.Limit > 0.0
+                                                     && leg.Window.LimitBy == WindowCost.Ejection);
+            }
+            _travelVersion = TravelState.Version;
             _windowVersion = WindowStore.Version;
             _windowSecond = (long)System.Math.Floor(now);
             RefreshWindowNotes(now);
@@ -1607,10 +1668,28 @@ namespace KerbNavigator.PathFinder
         }
 
         /// <summary>
+        /// Сколько шагов позади для расчёта запаса. Без галочки «Учитывать пройденное» маршрут показан целиком, но корабль
+        /// на орбите тела старта взлёт уже оплатил, и вычитать его из остатка нельзя.
+        /// </summary>
+        private int PassedForTravel()
+        {
+            if (_passedSteps > 0 || _baseRoute.Steps.Count == 0 || _baseRoute.Steps[0].Kind != ManeuverKind.Ascent
+                || !HighLogic.LoadedSceneIsFlight || TravelState.Budget.Ground != null)
+            {
+                return _passedSteps;
+            }
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            return vessel != null && vessel.situation == Vessel.Situations.ORBITING
+                   && vessel.mainBody.bodyName.ToLowerInvariant() == _baseRoute.From.BodyId
+                ? 1
+                : 0;
+        }
+
+        /// <summary>
         /// Отлёт со спутника к другой планете - по плану отлёта, тому же, что у Kerb Window Finder и у узла
         /// (2026-12-16). Строки те же, что по карте, меняются только числа: прогресс полёта не сбивается.
         /// </summary>
-        private Route WithMoonPlans(Route route)
+        private Route WithMoonPlans(Route route, List<WindowLeg> legs)
         {
             _moonStates.Clear();
             _moonVersion = _moonPrices.Version;
@@ -1619,7 +1698,7 @@ namespace KerbNavigator.PathFinder
                 return null;
             }
 
-            foreach (MoonStart start in MoonPrice.Starts(route, _windowLegs, _graph.Bodies))
+            foreach (MoonStart start in MoonPrice.Starts(route, legs, _graph.Bodies))
             {
                 MoonDeparturePlan plan;
                 bool ship;
@@ -1651,7 +1730,9 @@ namespace KerbNavigator.PathFinder
             WindowStore.Pump();
             double now = LaunchScan.Now;
             _moonPrices.Pump(now, Time.realtimeSinceStartup);
-            bool waiting = _windowLegs.Exists(leg => leg.Source == LegSource.Pending);
+            bool waiting = _travelSearching || TravelState.Version != _travelVersion
+                || TravelState.Mode != TravelMode.Economy && _travelPassed != PassedForTravel()
+                || _windowLegs.Exists(leg => leg.Source == LegSource.Pending);
             if (waiting || WindowStore.Version != _windowVersion || _moonPrices.Version != _moonVersion
                 || (long)System.Math.Floor(now) != _windowSecond)
             {
@@ -1702,7 +1783,11 @@ namespace KerbNavigator.PathFinder
                             _windowNotes.Add(string.Format(Strings.T("winOpen"), pair,
                                 Duration(w.ClosesAt - now, calendar)));
                         }
-                        if (leg.First && !leg.IsReturn)
+                        if (w.Limit > 0.0)
+                        {
+                            _windowNotes.Add(string.Format(TravelStrings.T("legFast"), pair, Duration(w.FlightTime, calendar)));
+                        }
+                        else if (leg.First && !leg.IsReturn && TravelState.Mode == TravelMode.Economy)
                         {
                             AddCheaperNote(leg, pair, now, calendar);
                         }
@@ -1941,6 +2026,12 @@ namespace KerbNavigator.PathFinder
 
             GUILayout.EndScrollView();
 
+            // Сразу под таблицей с её «0 (аэро)»: предупреждение - о том, чему этот ноль верит.
+            if (_fastAero)
+            {
+                GUILayout.Label(TravelStrings.T("aeroFast"), _styles.WarningLabel);
+            }
+
             DrawPickedSum();
 
             foreach (string note in _windowNotes)
@@ -1976,6 +2067,12 @@ namespace KerbNavigator.PathFinder
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
 
+            GUILayout.Label(Included(), _styles.MutedLabel, GUILayout.Width(TravelWidth));
+            if (_travelNote != null)
+            {
+                GUILayout.Label(_travelNote, _styles.WarningLabel);
+            }
+
             DrawSpentTotal();
             DrawVesselComparison();
 
@@ -1984,6 +2081,27 @@ namespace KerbNavigator.PathFinder
             {
                 GUILayout.Label(Strings.T("approximate"), _styles.WarningLabel);
             }
+        }
+
+        /// <summary>Ширина переключателя «Лететь» и подписей под ним: две колонки тел с зазором.</summary>
+        private const float TravelWidth = 542f;
+
+        /// <summary>Что входит в «Итого» при нынешних галочках (2026-12-23): число на «Окнах запуска» считается иначе.</summary>
+        private string Included()
+        {
+            var counted = new List<string> { TravelStrings.T("transfer") };
+            var skipped = new List<string>();
+            (_ascent ? counted : skipped).Add(Strings.T("optAscent"));
+            (_landing ? counted : skipped).Add(Strings.T("optLanding"));
+            (_aerobraking ? counted : skipped).Add(Strings.T("optAerobrake"));
+            (_returnTrip ? counted : skipped).Add(Strings.T("optReturn"));
+            skipped.Add(string.Format(TravelStrings.T("corrections"), TravelBudget.ReservePercent));
+            string with = string.Join(", ", counted.ToArray());
+            string without = string.Join(", ", skipped.ToArray());
+            // Немецкие существительные - с большой буквы и посреди фразы.
+            return Strings.Current == global::KerbNavigator.Ui.Lang.German
+                ? string.Format(TravelStrings.T("included"), with, without)
+                : string.Format(TravelStrings.T("included"), with.ToLower(), without.ToLower());
         }
 
         /// <summary>

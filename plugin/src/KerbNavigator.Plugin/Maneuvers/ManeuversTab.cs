@@ -369,6 +369,10 @@ namespace KerbNavigator.Maneuvers
         private double _chainDeparture;
         private double _chainArrival;
 
+        /// <summary>Предел быстрого окна цепочки: перенацеленная без него, она стала бы экономной.</summary>
+        private double _chainLimit;
+        private WindowCost _chainLimitBy;
+
         // --- Поворот плоскости гомановского перехода (2026-11-02): после разгона его
         // узел строится заново по фактической орбите - к той же цели и прибытию.
         private string _turnBody;
@@ -635,7 +639,9 @@ namespace KerbNavigator.Maneuvers
             }
             // Выбранное окно закрылось или время пошло назад - дальше ближайшее. До просьбы ниже: она посчитала
             // бы ближайшее под ключом выбранного.
-            if (_pickedKey != null && _routeKey == _pickedKey)
+            // Второй узел со спутника ставится по плану, выбранное окно до него не забываем.
+            bool halfway = Halfway();
+            if (_pickedKey != null && _routeKey == _pickedKey && !halfway)
             {
                 Entry picked = WindowStore.Find(_pickedKey);
                 if (picked == null || picked.Window != null && LaunchClock.Stale(picked.Window, now))
@@ -645,7 +651,7 @@ namespace KerbNavigator.Maneuvers
                     PrepareRoute();
                 }
             }
-            if (_routeKey != null && _page == Page.Build && _op == Operation.Transfer)
+            if (_routeKey != null && _routeKey != _pickedKey && _page == Page.Build && _op == Operation.Transfer)
             {
                 WindowStore.Want(_routeKey, _route, WindowCost.Total, now);
             }
@@ -1018,6 +1024,17 @@ namespace KerbNavigator.Maneuvers
             {
                 _dirty = true;
             }
+        }
+
+        /// <summary>
+        /// Первый узел со спутника уже поставлен по выбранному окну, второй - впереди (2026-12-23). У быстрого окна при
+        /// тесном пределе ширина бывает меньше суток, и к выходу из сферы спутника оно успевает закрыться.
+        /// </summary>
+        private bool Halfway()
+        {
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            return _pickedKey != null && _moonPlaced != null && _moonPlaced.Route == _pickedKey
+                   && vessel != null && _moonPlaced.Vessel == vessel.id;
         }
 
         /// <summary>Перелёт формы - заново только при смене «откуда» или «куда».</summary>
@@ -1836,7 +1853,7 @@ namespace KerbNavigator.Maneuvers
         private void BuildTransfer(double now)
         {
             Entry entry = WindowStore.Find(_routeKey);
-            if (_route == null || _route.Kind != RouteKind.Transfer || !Usable(entry, now))
+            if (_route == null || _route.Kind != RouteKind.Transfer || !Usable(entry, now) && !(Halfway() && entry != null && entry.Window != null))
             {
                 _status = T("buildWait");
                 return;
@@ -1862,7 +1879,8 @@ namespace KerbNavigator.Maneuvers
             string error = null;
             if (moon.Phase == MoonFormPhase.Second)
             {
-                error = ManeuverBuilder.Build(_route, moon.Plan.SecondAround, moon.Plan.Arrival, out chain);
+                error = ManeuverBuilder.Build(_route, moon.Plan.SecondAround, moon.Plan.Arrival, out chain,
+                    entry.Window.Limit, entry.Window.LimitBy);
             }
 
             // Обычный узел с планеты: план этого аппарата кончился. Чужой план он не трогает: тот узел стоит у другого.
@@ -1880,6 +1898,8 @@ namespace KerbNavigator.Maneuvers
                 return;
             }
             Keep(chain, _route);
+            _chainLimit = entry.Window.Limit;
+            _chainLimitBy = entry.Window.LimitBy;
             if (chain.IsChain)
             {
                 _all = true;
@@ -1962,7 +1982,7 @@ namespace KerbNavigator.Maneuvers
                 Body = vessel != null && vessel.mainBody != null ? vessel.mainBody.bodyName : null,
                 Route = _routeKey,
                 Planet = _route.From.Id,
-                WindowReady = Usable(entry, now),
+                WindowReady = Usable(entry, now) || Halfway() && entry != null && entry.Window != null,
                 FromMoon = _route.From.Id != _form.Origin,
                 Placement = _moonPlaced,
                 NodeStands = placed != null && NodePlanner.HasNode(vessel, placed.BurnTime, placed.DeltaV.Length),
@@ -2058,7 +2078,8 @@ namespace KerbNavigator.Maneuvers
             KickChain chain = null;
             try
             {
-                error = error ?? ManeuverBuilder.Build(route, _chainDeparture, _chainArrival, out chain);
+                error = error ?? ManeuverBuilder.Build(route, _chainDeparture, _chainArrival, out chain, _chainLimit,
+                    _chainLimitBy);
             }
             catch (Exception e)
             {

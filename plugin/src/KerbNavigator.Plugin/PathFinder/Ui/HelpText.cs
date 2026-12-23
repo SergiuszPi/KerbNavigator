@@ -54,6 +54,8 @@ namespace KerbNavigator.PathFinder.Ui
                     + "отмечены зелёным, а «Итого» отвечает, сколько осталось отсюда.\n\n"
                     + "Работает с любым планетным паком: массы, орбиты и рельеф читаются "
                     + "прямо из вашей игры."),
+                new Section(global::KerbNavigator.Launch.TravelHelp.ModesTitle(Lang.Russian), global::KerbNavigator.Launch.TravelHelp.Modes(Lang.Russian)),
+                new Section(global::KerbNavigator.Launch.TravelHelp.IncludedTitle(Lang.Russian), global::KerbNavigator.Launch.TravelHelp.Included(Lang.Russian)),
                 new Section("Чего плагин не делает",
                     "Не учитывает гравитационные манёвры: перелёт к Jool через Eve заметно "
                     + "дешевле показанного.\n\n"
@@ -181,6 +183,8 @@ namespace KerbNavigator.PathFinder.Ui
                     + "green, and the total answers how much is left from here.\n\n"
                     + "Works with any planet pack: masses, orbits and terrain are read "
                     + "straight from your game."),
+                new Section(global::KerbNavigator.Launch.TravelHelp.ModesTitle(Lang.English), global::KerbNavigator.Launch.TravelHelp.Modes(Lang.English)),
+                new Section(global::KerbNavigator.Launch.TravelHelp.IncludedTitle(Lang.English), global::KerbNavigator.Launch.TravelHelp.Included(Lang.English)),
                 new Section("What this plugin does not do",
                     "It ignores gravity assists: a trip to Jool via Eve is noticeably cheaper "
                     + "than shown.\n\n"
@@ -310,6 +314,8 @@ namespace KerbNavigator.PathFinder.Ui
                     + "zielone, a suma mówi, ile zostało stąd.\n\n"
                     + "Działa z każdym pakietem planet: masy, orbity i teren czytane są "
                     + "wprost z twojej gry."),
+                new Section(global::KerbNavigator.Launch.TravelHelp.ModesTitle(Lang.Polish), global::KerbNavigator.Launch.TravelHelp.Modes(Lang.Polish)),
+                new Section(global::KerbNavigator.Launch.TravelHelp.IncludedTitle(Lang.Polish), global::KerbNavigator.Launch.TravelHelp.Included(Lang.Polish)),
                 new Section("Czego wtyczka nie robi",
                     "Nie uwzględnia asyst grawitacyjnych: lot do Joola przez Eve jest wyraźnie "
                     + "tańszy niż pokazano.\n\n"
@@ -425,6 +431,8 @@ namespace KerbNavigator.PathFinder.Ui
                     + "sind grün, und die Summe sagt, was von hier aus bleibt.\n\n"
                     + "Funktioniert mit jedem Planetenpaket: Massen, Bahnen und Gelände "
                     + "kommen direkt aus deinem Spiel."),
+                new Section(global::KerbNavigator.Launch.TravelHelp.ModesTitle(Lang.German), global::KerbNavigator.Launch.TravelHelp.Modes(Lang.German)),
+                new Section(global::KerbNavigator.Launch.TravelHelp.IncludedTitle(Lang.German), global::KerbNavigator.Launch.TravelHelp.Included(Lang.German)),
                 new Section("Was dieses Plugin nicht tut",
                     "Es berücksichtigt keine Swing-by-Manöver: ein Flug zu Jool über Eve ist "
                     + "deutlich günstiger als angezeigt.\n\n"
@@ -552,6 +560,8 @@ namespace KerbNavigator.PathFinder.Ui
                     + "faites sont en vert, et le total dit ce qui reste d ici.\n\n"
                     + "Fonctionne avec n importe quel pack de planètes : masses, orbites et "
                     + "relief sont lus directement dans votre partie."),
+                new Section(global::KerbNavigator.Launch.TravelHelp.ModesTitle(Lang.French), global::KerbNavigator.Launch.TravelHelp.Modes(Lang.French)),
+                new Section(global::KerbNavigator.Launch.TravelHelp.IncludedTitle(Lang.French), global::KerbNavigator.Launch.TravelHelp.Included(Lang.French)),
                 new Section("Ce que ce plugin ne fait pas",
                     "Il ignore les assistances gravitationnelles : un vol vers Jool via Eve "
                     + "est nettement moins cher qu'affiché.\n\n"
@@ -678,6 +688,8 @@ namespace KerbNavigator.PathFinder.Ui
                     + "van en verde y el total dice cuánto queda desde aquí.\n\n"
                     + "Funciona con cualquier pack de planetas: masas, órbitas y relieve se "
                     + "leen directamente de tu partida."),
+                new Section(global::KerbNavigator.Launch.TravelHelp.ModesTitle(Lang.Spanish), global::KerbNavigator.Launch.TravelHelp.Modes(Lang.Spanish)),
+                new Section(global::KerbNavigator.Launch.TravelHelp.IncludedTitle(Lang.Spanish), global::KerbNavigator.Launch.TravelHelp.Included(Lang.Spanish)),
                 new Section("Qué no hace este plugin",
                     "No tiene en cuenta las asistencias gravitatorias: un viaje a Jool vía Eve "
                     + "es bastante más barato de lo mostrado.\n\n"
@@ -797,6 +809,8 @@ namespace KerbNavigator.PathFinder.Ui
                     + "sono verdi e il totale dice quanto manca da qui.\n\n"
                     + "Funziona con qualsiasi pacchetto planetario: masse, orbite e rilievo "
                     + "sono letti direttamente dalla tua partita."),
+                new Section(global::KerbNavigator.Launch.TravelHelp.ModesTitle(Lang.Italian), global::KerbNavigator.Launch.TravelHelp.Modes(Lang.Italian)),
+                new Section(global::KerbNavigator.Launch.TravelHelp.IncludedTitle(Lang.Italian), global::KerbNavigator.Launch.TravelHelp.Included(Lang.Italian)),
                 new Section("Cosa questo plugin non fa",
                     "Non tiene conto delle fionde gravitazionali: un viaggio verso Jool "
                     + "passando per Eve è nettamente più economico di quanto mostrato.\n\n"
@@ -918,6 +932,8 @@ namespace KerbNavigator.PathFinder.Ui
                     + "cumpridas ficam verdes e o total diz quanto falta daqui.\n\n"
                     + "Funciona com qualquer pacote de planetas: massas, órbitas e relevo "
                     + "são lidos direto do seu jogo."),
+                new Section(global::KerbNavigator.Launch.TravelHelp.ModesTitle(Lang.Portuguese), global::KerbNavigator.Launch.TravelHelp.Modes(Lang.Portuguese)),
+                new Section(global::KerbNavigator.Launch.TravelHelp.IncludedTitle(Lang.Portuguese), global::KerbNavigator.Launch.TravelHelp.Included(Lang.Portuguese)),
                 new Section("O que este plugin não faz",
                     "Não considera assistências gravitacionais: uma viagem a Jool via Eve é "
                     + "bem mais barata do que o mostrado.\n\n"
@@ -1035,6 +1051,8 @@ namespace KerbNavigator.PathFinder.Ui
                     + "合計は「ここからあとどれだけ必要か」を答えます。\n\n"
                     + "どの惑星 MOD でも動きます。質量・軌道・地形はあなたのゲームから"
                     + "直接読み取ります。"),
+                new Section(global::KerbNavigator.Launch.TravelHelp.ModesTitle(Lang.Japanese), global::KerbNavigator.Launch.TravelHelp.Modes(Lang.Japanese)),
+                new Section(global::KerbNavigator.Launch.TravelHelp.IncludedTitle(Lang.Japanese), global::KerbNavigator.Launch.TravelHelp.Included(Lang.Japanese)),
                 new Section("このプラグインがしないこと",
                     "スイングバイを考慮しません。Eve 経由で Jool へ向かう飛行は表示より大幅に安く済みます。\n\n"
                     + "日付は自分では選びません。惑星間の移動は、「打ち上げ窓」タブが見つけた直近の打ち上げウィンドウで計算します。"),
@@ -1136,6 +1154,8 @@ namespace KerbNavigator.PathFinder.Ui
                     + "飞行中它从你当前的位置给出同样的结果: 已完成的阶段标为绿色，"
                     + "总量回答的是从这里出发还需要多少。\n\n"
                     + "支持任何行星包: 质量、轨道和地形都直接从你的游戏中读取。"),
+                new Section(global::KerbNavigator.Launch.TravelHelp.ModesTitle(Lang.Chinese), global::KerbNavigator.Launch.TravelHelp.Modes(Lang.Chinese)),
+                new Section(global::KerbNavigator.Launch.TravelHelp.IncludedTitle(Lang.Chinese), global::KerbNavigator.Launch.TravelHelp.Included(Lang.Chinese)),
                 new Section("本插件不做什么",
                     "不考虑引力弹弓: 经由 Eve 前往 Jool 的实际花费明显低于显示值。\n\n"
                     + "不自行选择日期：星际转移按“发射窗口”标签页找到的最近发射窗口计算。"),
