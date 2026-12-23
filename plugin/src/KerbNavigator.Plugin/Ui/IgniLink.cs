@@ -127,7 +127,7 @@ namespace KerbNavigator.Ui
         public static List<KeyValuePair<string, string>> Story()
         {
             var parts = new List<KeyValuePair<string, string>>();
-            Add(parts, "Planet", 1, 3);
+            Add(parts, "Planet", 1, 4);
             if (parts.Count == 0)
             {
                 return null;
