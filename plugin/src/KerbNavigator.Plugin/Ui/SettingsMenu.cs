@@ -18,7 +18,7 @@ namespace KerbNavigator.Ui
     /// намерения, применяет <see cref="Update"/>.
     /// </para>
     /// <para>
-    /// С 2026-12-23 - вкладками (просьба автора): «Общие», «Отладка» и, если стоит мод «Игни» и включена отладка, «Игни» с подвкладками
+    /// С 2026-12-23 - вкладками (просьба автора): «Общие», «Отладка» и, если кнопка мода «Игни» убрана с панели и включена отладка, «Игни» с подвкладками
     /// его ползунков (<see cref="IgniLink"/>). Одной лентой они не читались бы.
     /// </para>
     /// </summary>
@@ -70,7 +70,7 @@ namespace KerbNavigator.Ui
         private Page _page;
         private IgniPage _igniPage;
 
-        /// <summary>Мод «Игни» есть, и включена отладка (просьба автора 2026-12-23). Меняется в Update: между проходами кадра число вкладок меняться не должно.</summary>
+        /// <summary>Кнопка «Игни» убрана с панели, и включена отладка (просьба автора 2026-12-23): пока у Игни есть своё окно, то же самое здесь лишнее. Меняется в Update: между проходами кадра число вкладок меняться не должно.</summary>
         private bool _igni;
 
         /// <summary>Игни умеет убирать свою кнопку с панели.</summary>
@@ -172,7 +172,7 @@ namespace KerbNavigator.Ui
             {
                 return;
             }
-            _igni = DebugMode.On && IgniLink.Available;
+            _igni = DebugMode.On && IgniLink.ReplacesWindow;
             _igniButton = IgniLink.CanReplaceWindow;
             if (_page == Page.Igni && !_igni)
             {
@@ -227,7 +227,20 @@ namespace KerbNavigator.Ui
             GUILayout.EndScrollView();
 
             styles.DrawSeparator();
-            if (GUILayout.Button(SettingsStrings.T("back"), styles.Button))
+            bool back;
+            if (_page == Page.Igni)
+            {
+                GUILayout.BeginHorizontal(GUILayout.Width(full));
+                IgniLink.DrawButtons(_igniPage);
+                GUILayout.FlexibleSpace();
+                back = GUILayout.Button(SettingsStrings.T("back"), styles.FooterButton, GUILayout.MinWidth(WindowStyles.CloseWidth));
+                GUILayout.EndHorizontal();
+            }
+            else
+            {
+                back = GUILayout.Button(SettingsStrings.T("back"), styles.Button);
+            }
+            if (back)
             {
                 Request(false);
             }

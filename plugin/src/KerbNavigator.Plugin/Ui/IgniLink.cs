@@ -41,20 +41,24 @@ namespace KerbNavigator.Ui
         /// <summary>Страница ползунков: у какого класса и каким методом рисуется, и надпись, когда её здесь нет.</summary>
         private sealed class Tuner
         {
-            public Tuner(string type, string draw, string note)
+            public Tuner(string type, string draw, string buttons, string note)
             {
                 _type = type;
                 _drawName = draw;
+                _buttonsName = buttons;
                 Note = note;
             }
 
             private readonly string _type;
             private readonly string _drawName;
+            private readonly string _buttonsName;
             private PropertyInfo _instance;
             private PropertyInfo _ready;
             private MethodInfo _draw;
             private MonoBehaviour _drawFor;
             private Action _drawCall;
+            private MethodInfo _buttons;
+            private Action _buttonsCall;
 
             public readonly string Note;
             public bool Failed;
@@ -69,6 +73,8 @@ namespace KerbNavigator.Ui
                 _instance = type.GetProperty("Instance", Statics);
                 _ready = type.GetProperty("Ready", Members);
                 _draw = type.GetMethod(_drawName, Members, null, Type.EmptyTypes, null);
+                // Необязательный: у прежней версии Игни кнопки рисует сама страница.
+                _buttons = _buttonsName != null ? type.GetMethod(_buttonsName, Members, null, Type.EmptyTypes, null) : null;
                 return _instance != null && _ready != null && _draw != null;
             }
 
@@ -81,27 +87,42 @@ namespace KerbNavigator.Ui
 
             public void Draw(MonoBehaviour current)
             {
+                Attach(current);
+                _drawCall();
+            }
+
+            public void DrawButtons(MonoBehaviour current)
+            {
+                Attach(current);
+                if (_buttonsCall != null)
+                {
+                    _buttonsCall();
+                }
+            }
+
+            private void Attach(MonoBehaviour current)
+            {
                 // Делегат, а не Invoke: исключение приходит как есть, без обёртки. У каждой сцены объект свой.
                 if (_drawFor != current)
                 {
                     _drawFor = current;
                     _drawCall = (Action)Delegate.CreateDelegate(typeof(Action), current, _draw);
+                    _buttonsCall = _buttons != null ? (Action)Delegate.CreateDelegate(typeof(Action), current, _buttons) : null;
                 }
-                _drawCall();
             }
         }
 
         // По порядку IgniPage.
         private static readonly Tuner[] Tuners =
         {
-            new Tuner("KerbIgni.AtmoTuner", "Draw", "NoteAtmo"),
-            new Tuner("KerbIgni.SurfaceTuner", "Draw", "NoteFlight"),
-            new Tuner("KerbIgni.VolcanoTuner", "Draw", "NoteFlight"),
-            new Tuner("KerbIgni.VolcanoTuner", "DrawCrystals", "NoteFlight"),
-            new Tuner("KerbIgni.VolcanoTuner", "DrawFountains", "NoteFlight"),
+            new Tuner("KerbIgni.AtmoTuner", "Draw", "DrawButtons", "NoteAtmo"),
+            new Tuner("KerbIgni.SurfaceTuner", "Draw", "DrawButtons", "NoteFlight"),
+            new Tuner("KerbIgni.VolcanoTuner", "Draw", "DrawButtons", "NoteFlight"),
+            new Tuner("KerbIgni.VolcanoTuner", "DrawCrystals", "DrawCrystalButtons", "NoteFlight"),
+            new Tuner("KerbIgni.VolcanoTuner", "DrawFountains", "DrawFountainButtons", "NoteFlight"),
             // Выбор голоса истории; появился у Игни позже остальных, поэтому необязателен.
-            new Tuner("KerbIgni.StoryVoice", "Draw", null),
-            new Tuner("KerbIgni.PartTuner", "Draw", "NoteParts"),
+            new Tuner("KerbIgni.StoryVoice", "Draw", null, null),
+            new Tuner("KerbIgni.PartTuner", "Draw", "DrawButtons", "NoteParts"),
         };
 
         private static bool _searched;
@@ -166,7 +187,7 @@ namespace KerbNavigator.Ui
         }
 
         /// <summary>
-        /// Есть ли подвкладка: голос появился у Игни позже остального. Под отладкой вся вкладка «Игни» целиком.
+        /// Есть ли подвкладка: голос появился у Игни позже остального. Когда видна вся вкладка, решает SettingsMenu.
         /// </summary>
         public static bool Shown(IgniPage page)
         {
@@ -221,6 +242,43 @@ namespace KerbNavigator.Ui
                 tuner.Failed = true;
                 Debug.LogError(Tag + " страница Игни «" + page + "» отключена: " + e);
                 return null;
+            }
+            finally
+            {
+                GUI.skin = was;
+            }
+        }
+
+        /// <summary>
+        /// Кнопки страницы («Записать» и другие) в нижний ряд окна (2026-12-23). Звать внутри открытого горизонтального
+        /// ряда: у «Деталей» в полёте Игни сам закрывает его и открывает второй.
+        /// </summary>
+        public static void DrawButtons(IgniPage page)
+        {
+            Tuner tuner = Tuners[(int)page];
+            if (tuner.Failed)
+            {
+                return;
+            }
+
+            GUISkin was = GUI.skin;
+            try
+            {
+                MonoBehaviour current = tuner.Current();
+                if (current != null)
+                {
+                    GUI.skin = Skin();
+                    tuner.DrawButtons(current);
+                }
+            }
+            catch (ExitGUIException)
+            {
+                throw;
+            }
+            catch (Exception e)
+            {
+                tuner.Failed = true;
+                Debug.LogError(Tag + " страница Игни «" + page + "» отключена, ошибка в кнопках: " + e);
             }
             finally
             {
