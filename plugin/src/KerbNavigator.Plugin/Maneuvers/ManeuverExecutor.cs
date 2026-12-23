@@ -58,7 +58,7 @@ namespace KerbNavigator.Maneuvers
     /// после разгона смотрела «вдаль» туда же, куда план: иначе выход станции
     /// ушёл бы вперёд на 49°.</item>
     /// <item>Долгое торможение с гиперболы (2026-12-23) - по <see cref="CaptureBurn"/>: начало и угол тяги по модели, в
-    /// разгоне угол уточняется раз в 5 с.</item>
+    /// разгоне доля тяги и угол уточняются раз в 5 с.</item>
     /// <item>Ступени: посреди разгона выгорели все двигатели под общим
     /// рычагом - переключает ступень сам, с запретами: не сбрасывает
     /// работающие и ещё не включённые двигатели, не
@@ -173,7 +173,7 @@ namespace KerbNavigator.Maneuvers
         /// <summary>
         /// Долгое торможение с гиперболы (2026-12-23, <see cref="CaptureBurn"/>): угол тяги от направления узла относительно
         /// орбиты и скорость его изменения. До разгона вместе с углом подбирается начало, в разгоне угол пересчитывается
-        /// раз в <see cref="CaptureEvery"/> из настоящего положения.
+        /// раз в <see cref="CaptureEvery"/> (и доля тяги тоже) из настоящего положения.
         /// </summary>
         private bool _capture;
         private OrbitShape _capturePlan;
@@ -186,6 +186,7 @@ namespace KerbNavigator.Maneuvers
         /// миллисекунд на Mono, а оценка до разгона повторяется раз в несколько секунд.
         /// </summary>
         private string _captureFor;
+        private double _captureShare;
         private double _pitch;
         private double _pitchRate;
         private double _pitchAt;
@@ -985,6 +986,11 @@ namespace KerbNavigator.Maneuvers
                 {
                     double angle = Vector3d.Angle(facing, aim);
                     target = Burn.Throttle(remaining, maxThrust / mass) * Burn.AngleShare(angle, BurnAngle, DriftAngle);
+                    if (_capture)
+                    {
+                        // Торможение задумано не на полной тяге: остальное - резерв на опоздание (CaptureBurn.Margin).
+                        target *= _captureShare;
+                    }
                 }
                 _throttle = (float)Burn.Rise(_throttle, target, step);
             }
@@ -1520,6 +1526,7 @@ namespace KerbNavigator.Maneuvers
                 _captureTime = end.Duration + lag;
                 _pitch = pitch;
                 _pitchRate = 0.0;
+                _captureShare = CaptureBurn.Margin;
                 Predicted = end.Used;
                 Arc = end.Arc * 180.0 / Math.PI;
                 if (!_capture)
@@ -1551,12 +1558,14 @@ namespace KerbNavigator.Maneuvers
         {
             double pitch = _pitch + _pitchRate * (now - _pitchAt);
             double rate = _pitchRate;
+            double share = _captureShare;
             double left;
             Orbit orbit = _vessel.orbit;
             bool found = CaptureBurn.Correct(V(orbit.getRelativePositionAtUT(now)), V(orbit.getOrbitalVelocityAtUT(now)),
-                _capturePlan, V(_node.DeltaV), Burn.After(_captureStages, Delivered), ref pitch, ref rate, out left);
+                _capturePlan, V(_node.DeltaV), Burn.After(_captureStages, Delivered), ref share, ref pitch, ref rate, out left);
             if (found)
             {
+                _captureShare = share;
                 _pitch = pitch;
                 _pitchRate = rate;
                 _pitchAt = now;
@@ -1564,8 +1573,8 @@ namespace KerbNavigator.Maneuvers
             if (DebugMode.On)
             {
                 Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                    "[KerbNavigator] торможение: угол {0:0.0}°, {1:0.000}°/с, ещё {2:0} с{3}", pitch * 180.0 / Math.PI,
-                    rate * 180.0 / Math.PI, left, found ? string.Empty : ", угол прежний"));
+                    "[KerbNavigator] торможение: тяга {4:0.0} %, угол {0:0.0}°, {1:0.000}°/с, ещё {2:0} с{3}", pitch * 180.0 / Math.PI,
+                    rate * 180.0 / Math.PI, left, found ? string.Empty : ", всё прежнее", 100.0 * _captureShare));
             }
         }
 

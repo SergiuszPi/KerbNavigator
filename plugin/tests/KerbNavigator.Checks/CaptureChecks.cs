@@ -38,6 +38,11 @@ namespace KerbNavigator.Checks
             Capture("Дрес, тяга слабее на 1 %", Dres, DresRadius, 100e3, 100e3, 6000.0, 10.0, 0.99);
             Capture("Мохо, тяга сильнее на 1 %", Moho, MohoRadius, 100e3, 100e3, 8000.0, 3.0, 1.01);
 
+            // Опоздал на 5 с, и тяга слабее на 3 %: без запаса начала (CaptureBurn.Margin) у Дреса - поверхность.
+            Capture("Дрес, 16 км, 3 м/с², поздно и слабо", Dres, DresRadius, 16e3, 16e3, 6000.0, 3.0, 0.97, 5.0);
+            Capture("Мохо, 8 км/с, 3 м/с², поздно и слабо", Moho, MohoRadius, 100e3, 100e3, 8000.0, 3.0, 0.97, 5.0);
+            Capture("Дрес, 16 км, 8 км/с, 3 м/с²", Dres, DresRadius, 16e3, 16e3, 8000.0, 3.0, 1.0);
+
             // Отказы: замкнутая орбита, план-гипербола, ступеням не хватает Δv.
             OrbitShape hyperbola = OrbitShape.Of(new Vec3(238e3, 0, 0), new Vec3(0, 6000, 0), Dres, 0.0);
             OrbitShape circle = OrbitShape.Of(new Vec3(238e3, 0, 0), new Vec3(0, Math.Sqrt(Dres / 238e3), 0), Dres, 0.0);
@@ -53,17 +58,17 @@ namespace KerbNavigator.Checks
         }
 
         private static void Capture(string title, double mu, double radius, double periapsis, double apoapsis, double excess,
-            double accel, double thrust)
+            double accel, double thrust, double late = 0.0)
         {
             double pe, ap, low, used;
-            FlyCapture(true, mu, radius, periapsis, apoapsis, excess, accel, thrust, out pe, out ap, out low, out used);
+            FlyCapture(true, mu, radius, periapsis, apoapsis, excess, accel, thrust, out pe, out ap, out low, out used, late);
             Near(title + ": перицентр, км", pe, periapsis / 1000.0, 5.0);
             Near(title + ": апоцентр, км", ap, apoapsis / 1000.0, 5.0 + 0.01 * apoapsis / 1000.0);
             True(string.Format("{0}: за торможение не ниже {1:0} км", title, low), low > 0.75 * periapsis / 1000.0);
         }
 
         private static void FlyCapture(bool model, double mu, double radius, double periapsis, double apoapsis, double excess,
-            double accel, double thrust, out double pe, out double ap, out double low, out double used)
+            double accel, double thrust, out double pe, out double ap, out double low, out double used, double late = 0.0)
         {
             const double Exhaust = 7000.0, Mass = 10.0, Reserve = 15000.0, h = 0.1;
             double rp = radius + periapsis;
@@ -76,7 +81,7 @@ namespace KerbNavigator.Checks
             double isp = Exhaust / Burn.G0;
             var stages = new List<BurnStage> { new BurnStage(Reserve, 0.0, Mass, Mass * accel, isp) };
             double t = -Burn.Duration(0.5 * node.Length, Mass, Mass * accel, isp);
-            double pitch = 0.0, rate = 0.0, correct = double.NegativeInfinity;
+            double pitch = 0.0, rate = 0.0, share = CaptureBurn.Margin, correct = double.NegativeInfinity;
             if (model)
             {
                 CaptureBurn.End end;
@@ -84,6 +89,7 @@ namespace KerbNavigator.Checks
                 True("  начало и угол найдены", CaptureBurn.Plan(orbit, plan, node, stages, t, out t, out pitch, out end, out why));
             }
 
+            t += late;
             Vec3 r, v;
             orbit.StateAt(t, out r, out v);
             double mass = Mass, target = -mu / (rp + ra), last = double.MaxValue;
@@ -105,8 +111,9 @@ namespace KerbNavigator.Checks
                     {
                         correct = t + 5.0;
                         double rest;
-                        CaptureBurn.Correct(r, v, plan, node, Burn.After(stages, used), ref pitch, ref rate, out rest);
+                        CaptureBurn.Correct(r, v, plan, node, Burn.After(stages, used), ref share, ref pitch, ref rate, out rest);
                     }
+                    full *= share;
                     aim = CaptureBurn.Aim(r, v, node, pitch);
                     pitch += rate * h;
                 }

@@ -14,7 +14,7 @@ namespace KerbNavigator.Domain.Maneuvers
     /// Тяга идёт направлением узла относительно нынешней орбиты, довёрнутым в её плоскости на угол <c>pitch</c> (больше
     /// нуля - наружу). Конец разгона - по энергии плана, поэтому размер орбиты верен всегда, а два неизвестных подбираются
     /// так, чтобы совпал и вектор эксцентриситета, то есть форма и поворот. До разгона это начало и угол, в разгоне -
-    /// угол и скорость его изменения: так выбираются и ошибка тяги, и позднее начало.
+    /// доля тяги и угол: так выбираются и ошибка тяги, и позднее начало.
     /// </para>
     /// </summary>
     public static class CaptureBurn
@@ -30,6 +30,17 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>За столько секунд до конца угол больше не пересчитывать: орбиту он уже не меняет, а решение скачет.</summary>
         public const double Freeze = 4.0;
+
+        /// <summary>
+        /// Доля тяги, с которой торможение задумано; остальное - резерв (2026-12-23). Опоздать или недотянуть с гиперболы
+        /// нельзя: при 3 м/с², тяге −3 % и начале на 5 с позже аппарат с 6 км/с задевал поверхность Дреса. Полная тяга при
+        /// раннем начале тоже спасала, но лишнее уходило вбок, до 387 м/с. Совет держать перицентр выше стоял в справке,
+        /// автор: «справку никто не читает».
+        /// </summary>
+        public const double Margin = 0.95;
+
+        /// <summary>Меньше этой доли тягу не сбавлять: аппарат так рано не начинает, это решение не то.</summary>
+        public const double MinShare = 0.5;
 
         private const int Iterations = 25;
 
@@ -76,6 +87,7 @@ namespace KerbNavigator.Domain.Maneuvers
             // Секунды начала и радианы угла - одного порядка: угол, на который аппарат уходит у узла.
             double rate = Rate(plan);
             bool found = false;
+
             foreach (double[] from in Starts)
             {
                 x[0] = from[0];
@@ -84,7 +96,7 @@ namespace KerbNavigator.Domain.Maneuvers
                 {
                     Vec3 r, v;
                     orbit.StateAt(guess + a / rate, out r, out v);
-                    return Fly(r, v, plan, node, stages, b, 0.0);
+                    return Fly(r, v, plan, node, stages, Margin, b, 0.0);
                 }, ref end, out why);
                 if (found)
                 {
@@ -97,14 +109,15 @@ namespace KerbNavigator.Domain.Maneuvers
         }
 
         /// <summary>
-        /// Угол и скорость его изменения из нынешнего положения - в разгоне. На входе прежние, с них поиск. <c>false</c> -
-        /// не подобрать, прежние остаются. <paramref name="left"/> - сколько ещё тормозить, с.
+        /// Доля тяги и угол из нынешнего положения - в разгоне. На входе прежние, с них поиск. Полной тяги мало - тяга
+        /// полная, а подбираются угол и скорость его изменения. <c>false</c> - не подобрать, прежние остаются.
+        /// <paramref name="left"/> - сколько ещё тормозить, с.
         /// </summary>
         public static bool Correct(Vec3 position, Vec3 velocity, OrbitShape plan, Vec3 node, IList<BurnStage> stages,
-            ref double pitch, ref double rate, out double left)
+            ref double share, ref double pitch, ref double rate, out double left)
         {
             left = double.NaN;
-            End now = Fly(position, velocity, plan, node, stages, pitch, rate);
+            End now = Fly(position, velocity, plan, node, stages, share, pitch, rate);
             if (!now.Done)
             {
                 return false;
@@ -115,13 +128,25 @@ namespace KerbNavigator.Domain.Maneuvers
                 return false;
             }
             double time = left;
-            double[] x = { pitch, rate * time };
             var end = new End();
             string why;
-            if (!Solve(plan, x, (a, b) => Fly(position, velocity, plan, node, stages, a, b / time), ref end, out why))
+            double[] x = { share, pitch };
+            if (Solve(plan, x, (a, b) => Fly(position, velocity, plan, node, stages, a, b, 0.0), ref end, out why)
+                && x[0] <= 1.0 && x[0] >= MinShare)
+            {
+                share = x[0];
+                pitch = x[1];
+                rate = 0.0;
+                left = end.Duration;
+                return true;
+            }
+
+            x = new[] { pitch, rate * time };
+            if (!Solve(plan, x, (a, b) => Fly(position, velocity, plan, node, stages, 1.0, a, b / time), ref end, out why))
             {
                 return false;
             }
+            share = 1.0;
             pitch = x[0];
             rate = x[1] / time;
             left = end.Duration;
@@ -144,10 +169,14 @@ namespace KerbNavigator.Domain.Maneuvers
             public double Lowest;
         }
 
-        /// <summary>Торможение в модели с углом pitch + rate·t: ступени подряд, конец по энергии плана.</summary>
+        /// <summary>
+        /// Торможение в модели с долей тяги <paramref name="share"/> и углом pitch + rate·t: ступени подряд, конец по энергии
+        /// плана.
+        /// </summary>
         public static End Fly(Vec3 position, Vec3 velocity, OrbitShape plan, Vec3 node, IList<BurnStage> stages,
-            double pitch, double rate)
+            double share, double pitch, double rate)
         {
+            share = Math.Max(0.1, share);
             double mu = plan.Mu;
             double target = -mu / (2.0 * plan.SemiMajorAxis);
             double budget = LongBurn.MaxOverrun * node.Length;
@@ -179,7 +208,7 @@ namespace KerbNavigator.Domain.Maneuvers
                     }
                     double angle = pitch + rate * end.Duration;
 
-                    double full = stage.Thrust / mass;
+                    double full = share * stage.Thrust / mass;
                     // Последний шаг - ровно до конца: иначе эксцентриситет дрожал бы от целого числа шагов.
                     double dt = Math.Min(Step, gap / (full * Math.Max(0.1, Math.Cos(angle))));
                     Vec3 a1 = Aim(r, v, node, angle) * full - r * (mu / Math.Pow(r.Length, 3));
@@ -190,7 +219,7 @@ namespace KerbNavigator.Domain.Maneuvers
                     r = r + vMid * dt;
                     v = v + a2 * dt;
                     end.Arc += Math.Atan2(Vec3.Cross(before, r).Length, Vec3.Dot(before, r));
-                    mass -= stage.Thrust / exhaust * dt;
+                    mass -= share * stage.Thrust / exhaust * dt;
                     end.Used += full * dt;
                     end.Duration += dt;
                     end.Lowest = Math.Min(end.Lowest, r.Length);
