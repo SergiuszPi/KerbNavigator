@@ -142,6 +142,18 @@ namespace KerbNavigator
         private GameScenes _anchorScene;
         private bool _inputLocked;
 
+        /// <summary>От щелчков по деталям за окном: они замка ввода не спрашивают (2026-12-23).</summary>
+        private ClickShield _shield;
+
+        private void Shield(Rect window)
+        {
+            if (_shield == null)
+            {
+                _shield = ClickShield.Create(transform);
+            }
+            _shield.Cover(window);
+        }
+
         /// <summary>
         /// Низ окна утащили за нижний край экрана нарочно: выросши, оно тогда не
         /// поднимается. Решает только перетаскивание, смена высоты - нет.
@@ -953,6 +965,7 @@ namespace KerbNavigator
             // деталь, в полёте крутит камеру. Прямоугольник берётся после
             // отрисовки: окно могли утащить мышью.
             HoldInput(_windowRect.Contains(MouseGui()) || typing);
+            Shield(_windowRect);
         }
 
         private void HoldInput(bool hovering)
@@ -1065,6 +1078,7 @@ namespace KerbNavigator
             }
 
             HoldInput(_compactRect.Contains(MouseGui()));
+            Shield(_compactRect);
         }
 
         private void DrawCompact(int id)
