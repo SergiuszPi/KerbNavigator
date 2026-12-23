@@ -1,3 +1,5 @@
+using KerbNavigator.Domain;
+
 namespace KerbNavigator.Ui
 {
     /// <summary>Языки окна: девять языков самой KSP плюс польский.</summary>
@@ -21,6 +23,10 @@ namespace KerbNavigator.Ui
     /// Язык определяется по игре, но переключается вручную - для тех, кто
     /// играет на английском, а читать хочет на своём.
     /// </para>
+    /// <para>
+    /// Выбор игрока пишется в <c>settings.cfg</c> (2026-12-23). Раньше он жил до выхода из игры, и поляк, чьего языка
+    /// в самой игре нет, переключал окно при каждом запуске. Пока игрок не выбирал, окно идёт за языком игры.
+    /// </para>
     /// </summary>
     public static class ModLanguage
     {
@@ -35,10 +41,13 @@ namespace KerbNavigator.Ui
             "EN", "RU", "PL", "DE", "FR", "ES", "IT", "PT", "JA", "ZH",
         };
 
+        private const string Setting = "language";
+
         private static Lang _current = Lang.English;
         private static bool _detected;
         private static Lang _game = Lang.English;
         private static bool _gameDetected;
+        private static string _gameCode = "?";
 
         public static Lang Current
         {
@@ -46,8 +55,13 @@ namespace KerbNavigator.Ui
             {
                 if (!_detected)
                 {
-                    _current = Game;
+                    // Язык игры узнаётся и при своём выборе: заодно запоминается код для журнала.
+                    Lang game = Game;
+                    int saved = LanguageCode.Find(LocalSettings.GetText(Setting), Codes);
+                    _current = saved >= 0 ? (Lang)saved : game;
                     _detected = true;
+                    UnityEngine.Debug.Log("[KerbNavigator] язык игры: " + _gameCode + " (" + Codes[(int)game] + "), окно: "
+                        + Codes[(int)_current] + (saved >= 0 ? ", выбран игроком" : ""));
                 }
                 return _current;
             }
@@ -55,6 +69,7 @@ namespace KerbNavigator.Ui
             {
                 _current = value;
                 _detected = true;
+                LocalSettings.SetText(Setting, Codes[(int)value].ToLowerInvariant());
             }
         }
 
@@ -110,7 +125,7 @@ namespace KerbNavigator.Ui
             get { return ShortNames[(int)Current]; }
         }
 
-        /// <summary>Идентификаторы языков KSP - их ровно девять, польского нет.</summary>
+        /// <summary>Языков у KSP ровно девять, польского нет. Код сравнивается без страны, см. <see cref="LanguageCode"/>.</summary>
         private static void DetectGame()
         {
             _gameDetected = true;
@@ -118,16 +133,17 @@ namespace KerbNavigator.Ui
             try { game = KSP.Localization.Localizer.CurrentLanguage; }
             catch { _game = Lang.English; return; }
 
-            switch (game)
+            _gameCode = game;
+            switch (LanguageCode.Primary(game))
             {
                 case "ru": _game = Lang.Russian; break;
                 case "de": _game = Lang.German; break;
                 case "fr": _game = Lang.French; break;
-                case "es-es": _game = Lang.Spanish; break;
+                case "es": _game = Lang.Spanish; break;
                 case "it": _game = Lang.Italian; break;
-                case "pt-br": _game = Lang.Portuguese; break;
+                case "pt": _game = Lang.Portuguese; break;
                 case "ja": _game = Lang.Japanese; break;
-                case "zh-cn": _game = Lang.Chinese; break;
+                case "zh": _game = Lang.Chinese; break;
                 default: _game = Lang.English; break;
             }
         }

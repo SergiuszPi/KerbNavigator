@@ -10,7 +10,7 @@ namespace KerbNavigator.Ui
     /// Личные настройки игрока, общие для всех сохранений: <c>GameData/KerbNavigator/PluginData/settings.cfg</c>.
     /// Раньше файл вёл один <see cref="DebugMode"/> и писал в него один ключ <c>debug</c>.
     /// 2026-12-04 в него же легла настройка <see cref="SupportLink"/>, и запись стала общей: иначе каждый из
-    /// двоих, сохраняя свой ключ, стирал бы чужой. Значения - только «да/нет»; чего в файле нет, то выключено.
+    /// двоих, сохраняя свой ключ, стирал бы чужой. Значения - «да/нет», числа и слова; чего в файле нет, то выключено.
     /// </summary>
     internal static class LocalSettings
     {
@@ -20,6 +20,8 @@ namespace KerbNavigator.Ui
         // 2026-12-09: числа (сейчас один счётчик запусков игры для SupportLink). Отдельный словарь, чтобы
         // «да/нет» остались как были; в файле число отличается от bool тем, что не разбирается как true/false.
         private static readonly Dictionary<string, int> Numbers = new Dictionary<string, int>();
+        // 2026-12-23: слова (сейчас один язык окна, ModLanguage). Сюда попадает всё, что не «да/нет» и не число.
+        private static readonly Dictionary<string, string> Texts = new Dictionary<string, string>();
         private static bool _loaded;
 
         private static string SettingsPath
@@ -67,6 +69,27 @@ namespace KerbNavigator.Ui
             Save();
         }
 
+        /// <summary>Слово из файла; <c>null</c> - такого ключа нет.</summary>
+        public static string GetText(string key)
+        {
+            if (!_loaded)
+            {
+                Load();
+            }
+            string value;
+            return Texts.TryGetValue(key, out value) ? value : null;
+        }
+
+        public static void SetText(string key, string value)
+        {
+            if (!_loaded)
+            {
+                Load();
+            }
+            Texts[key] = value;
+            Save();
+        }
+
         private static void Load()
         {
             _loaded = true;
@@ -90,6 +113,10 @@ namespace KerbNavigator.Ui
                     {
                         Numbers[node.values[i].name] = number;
                     }
+                    else
+                    {
+                        Texts[node.values[i].name] = node.values[i].value;
+                    }
                 }
             }
             catch (Exception e)
@@ -111,6 +138,10 @@ namespace KerbNavigator.Ui
                 foreach (KeyValuePair<string, int> pair in Numbers)
                 {
                     node.AddValue(pair.Key, pair.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                }
+                foreach (KeyValuePair<string, string> pair in Texts)
+                {
+                    node.AddValue(pair.Key, pair.Value);
                 }
                 node.Save(SettingsPath);
             }
