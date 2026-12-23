@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using KerbNavigator.Domain;
 using KerbNavigator.Domain.Atlas;
@@ -16,6 +17,10 @@ namespace KerbNavigator.Ui
     /// рисовалось абсолютными координатами, и с выбором места не поместилось бы в окно. Рисование только ставит
     /// намерения, применяет <see cref="Update"/>.
     /// </para>
+    /// <para>
+    /// С 2026-12-23 - вкладками (просьба автора): «Общие», «Отладка» и, если стоит мод «Игни», «Игни» с подвкладками
+    /// его ползунков (<see cref="IgniLink"/>). Одной лентой они не читались бы.
+    /// </para>
     /// </summary>
     internal sealed class SettingsMenu
     {
@@ -25,6 +30,17 @@ namespace KerbNavigator.Ui
         private const float TextIndent = 33f;
 
         private const string PlaceKey = "windowPlace";
+
+        private const float StripGap = 4f;
+        private const float PageHeight = 30f;
+        private const float IgniPageHeight = 28f;
+
+        private enum Page
+        {
+            General,
+            Debug,
+            Igni
+        }
 
         /// <summary>Строки сетки выбора: слева левый край экрана, справа правый.</summary>
         private static readonly WindowPlace[][] Places =
@@ -45,9 +61,17 @@ namespace KerbNavigator.Ui
         private bool _toggleTours;
         private bool _toggleDebug;
         private bool _downloadLogs;
-        private IgniDebug.Toggle _toggleIgni;
         private bool _teleportIgni;
         private WindowPlace? _pendingPlace;
+        private Page? _pendingPage;
+        private IgniPage? _pendingIgniPage;
+
+        // --- Открытая вкладка и подвкладка; живут до перезапуска игры.
+        private Page _page;
+        private IgniPage _igniPage;
+
+        /// <summary>Мод «Игни» есть. Меняется в Update: между проходами кадра число вкладок меняться не должно.</summary>
+        private bool _igni;
 
         public static WindowPlace WindowPlace
         {
@@ -67,7 +91,7 @@ namespace KerbNavigator.Ui
 
         public bool Typing
         {
-            get { return _open && _cheats.Typing; }
+            get { return _open && (_cheats.Typing || _page == Page.Igni && _igniPage == IgniPage.Parts && IgniLink.Typing); }
         }
 
         public void Request(bool open)
@@ -101,15 +125,10 @@ namespace KerbNavigator.Ui
                 _toggleDebug = false;
                 DebugMode.On = !DebugMode.On;
             }
-            if (_toggleIgni != null)
-            {
-                _toggleIgni.On = !_toggleIgni.On;
-                _toggleIgni = null;
-            }
             if (_teleportIgni)
             {
                 _teleportIgni = false;
-                IgniDebug.TeleportToRuins();
+                IgniLink.Teleport();
             }
             if (_downloadLogs)
             {
@@ -121,7 +140,8 @@ namespace KerbNavigator.Ui
                 LocalSettings.SetInt(PlaceKey, (int)_pendingPlace.Value);
                 _pendingPlace = null;
             }
-            if (_open && DebugMode.On)
+            UpdatePages();
+            if (_open && _page == Page.Debug && DebugMode.On)
             {
                 _cheats.Update();
             }
@@ -132,14 +152,163 @@ namespace KerbNavigator.Ui
             _logs.Update();
         }
 
+        /// <summary>Смена вкладок и то, что исчезло само: мод без планеты, «Детали» после выключения отладки.</summary>
+        private void UpdatePages()
+        {
+            if (_pendingPage.HasValue || _pendingIgniPage.HasValue)
+            {
+                _page = _pendingPage ?? _page;
+                _igniPage = _pendingIgniPage ?? _igniPage;
+                _pendingPage = null;
+                _pendingIgniPage = null;
+                _scroll = Vector2.zero;
+                // Поле под фокусом с закрытой вкладки держало бы клавиатуру.
+                GUIUtility.keyboardControl = 0;
+            }
+            if (!_open)
+            {
+                return;
+            }
+            _igni = IgniLink.Available;
+            if (_page == Page.Igni && !_igni)
+            {
+                _page = Page.General;
+            }
+            if (!IgniLink.Shown(_igniPage))
+            {
+                _igniPage = IgniPage.Atmo;
+            }
+            if (_page == Page.Igni && _igniPage == IgniPage.Surface)
+            {
+                IgniLink.KeepSurface();
+            }
+        }
+
         public void Draw(WindowStyles styles, KerbNavigatorLauncher host)
         {
             float width = host.WindowWidth - styles.Window.padding.left - styles.Window.padding.right
                           - host.ScrollbarWidth - 2f;
+            float full = width + host.ScrollbarWidth + 2f;
+            GUILayout.Label(SettingsStrings.T("title"), styles.SectionHeader, GUILayout.Width(width));
+            var pages = new List<string> { SettingsStrings.T("tabGeneral"), SettingsStrings.T("tabDebug") };
+            if (_igni)
+            {
+                pages.Add(SettingsStrings.T("tabIgni"));
+            }
+            int page = Strip(styles, pages, (int)_page, full, PageHeight);
+            if (page >= 0)
+            {
+                _pendingPage = (Page)page;
+            }
+            styles.DrawSeparator();
+            if (_page == Page.Igni)
+            {
+                DrawIgniPages(styles, full);
+            }
+
             _scroll = GUILayout.BeginScrollView(_scroll, false, false,
                 GUIStyle.none, styles.VerticalScrollbar, GUILayout.ExpandHeight(true));
-            GUILayout.Label(SettingsStrings.T("title"), styles.SectionHeader, GUILayout.Width(width));
+            switch (_page)
+            {
+                case Page.Debug:
+                    DrawDebug(styles, width);
+                    break;
+                case Page.Igni:
+                    DrawIgni(styles, width);
+                    break;
+                default:
+                    DrawGeneral(styles, width);
+                    break;
+            }
+            GUILayout.EndScrollView();
 
+            styles.DrawSeparator();
+            if (GUILayout.Button(SettingsStrings.T("back"), styles.Button))
+            {
+                Request(false);
+            }
+        }
+
+        /// <summary>
+        /// Ряд вкладок: ширина по подписям, лишняя поровну, как у ярлыков окна. Возвращает номер нажатой, <c>-1</c> -
+        /// ничего; нажатие по открытой ничего не меняет.
+        /// </summary>
+        private static int Strip(WindowStyles styles, List<string> labels, int current, float width, float height)
+        {
+            var widths = new float[labels.Count];
+            float extra = width - StripGap * (labels.Count - 1);
+            for (int i = 0; i < widths.Length; i++)
+            {
+                // Меряется жирным: им пишется открытая.
+                widths[i] = styles.TabActive.CalcSize(new GUIContent(labels[i])).x;
+                extra -= widths[i];
+            }
+
+            int pressed = -1;
+            GUILayout.BeginHorizontal(GUILayout.Width(width), GUILayout.Height(height));
+            for (int i = 0; i < widths.Length; i++)
+            {
+                if (i > 0)
+                {
+                    GUILayout.Space(StripGap);
+                }
+                if (GUILayout.Button(labels[i], i == current ? styles.TabActive : styles.Tab,
+                        GUILayout.Width(widths[i] + extra / widths.Length), GUILayout.Height(height)) && i != current)
+                {
+                    pressed = i;
+                }
+            }
+            GUILayout.EndHorizontal();
+            return pressed;
+        }
+
+        private void DrawIgniPages(WindowStyles styles, float width)
+        {
+            var items = new List<IgniPage>();
+            var labels = new List<string>();
+            foreach (IgniPage item in Enum.GetValues(typeof(IgniPage)))
+            {
+                if (IgniLink.Shown(item))
+                {
+                    items.Add(item);
+                    labels.Add(SettingsStrings.T("igni" + item));
+                }
+            }
+            int pressed = Strip(styles, labels, items.IndexOf(_igniPage), width, IgniPageHeight);
+            if (pressed >= 0)
+            {
+                _pendingIgniPage = items[pressed];
+            }
+            GUILayout.Space(4f);
+        }
+
+        private void DrawIgni(WindowStyles styles, float width)
+        {
+            GUILayout.BeginVertical(GUILayout.Width(width));
+            string note = IgniLink.Draw(_igniPage, SettingsStrings.T("igniError"));
+            GUILayout.EndVertical();
+            if (note != null)
+            {
+                GUILayout.Label(note, styles.MutedLabel, GUILayout.Width(width));
+            }
+            if (_igniPage != IgniPage.Parts)
+            {
+                return;
+            }
+
+            // Раскрывает сюжет, поэтому рядом с деталями, под отладкой; бледная, пока аппарат не в полёте на Игни.
+            styles.DrawSeparator();
+            bool was = GUI.enabled;
+            GUI.enabled = was && IgniLink.TeleportAvailable;
+            if (GUILayout.Button(SettingsStrings.T("igniTeleport"), styles.Button, GUILayout.ExpandWidth(false)))
+            {
+                _teleportIgni = true;
+            }
+            GUI.enabled = was;
+        }
+
+        private void DrawGeneral(WindowStyles styles, float width)
+        {
             // Вне карьеры и в редакторе переключатель бледный: настройку там
             // не прочесть и не сменить - см. TourFilter.Available.
             bool available = TourFilter.Available;
@@ -180,53 +349,6 @@ namespace KerbNavigator.Ui
                 GUILayout.EndHorizontal();
             }
 
-            styles.DrawSeparator();
-            if (styles.Check(DebugMode.On, SettingsStrings.T("debug"), width) != DebugMode.On)
-            {
-                _toggleDebug = true;
-            }
-            Note(styles, SettingsStrings.T("debugHint"), width);
-
-            if (DebugMode.On)
-            {
-                _cheats.Draw(styles, width, TextIndent);
-                foreach (IgniDebug.Toggle toggle in IgniDebug.Toggles)
-                {
-                    if (styles.Check(toggle.On, SettingsStrings.T(toggle.Label), width) != toggle.On)
-                    {
-                        _toggleIgni = toggle;
-                    }
-                }
-                // Под панелями Игни (просьба автора 2026-12-17); бледная, пока аппарат не в полёте на Игни.
-                if (IgniDebug.Toggles.Length > 0)
-                {
-                    GUILayout.BeginHorizontal(GUILayout.Width(width));
-                    GUILayout.Space(TextIndent);
-                    GUI.enabled = was && IgniDebug.TeleportAvailable;
-                    if (GUILayout.Button(SettingsStrings.T("igniTeleport"), styles.Button, GUILayout.ExpandWidth(false)))
-                    {
-                        _teleportIgni = true;
-                    }
-                    GUI.enabled = was;
-                    GUILayout.EndHorizontal();
-                }
-            }
-
-            // Пока архив собирается, кнопка бледная.
-            GUILayout.BeginHorizontal(GUILayout.Width(width));
-            GUILayout.Space(TextIndent);
-            GUI.enabled = was && !_logs.Busy;
-            if (GUILayout.Button(SettingsStrings.T("logsDownload"), styles.Button, GUILayout.ExpandWidth(false)))
-            {
-                _downloadLogs = true;
-            }
-            GUI.enabled = was;
-            GUILayout.EndHorizontal();
-            if (_logs.Status != null)
-            {
-                Note(styles, _logs.Status, width);
-            }
-
             if (RatingPrompt.Configured && !SupportLink.Visible)
             {
                 styles.DrawSeparator();
@@ -241,12 +363,36 @@ namespace KerbNavigator.Ui
                 styles.DrawSeparator();
                 SupportLink.DrawInHelp(styles, width);
             }
-            GUILayout.EndScrollView();
+        }
+
+        private void DrawDebug(WindowStyles styles, float width)
+        {
+            bool was = GUI.enabled;
+            if (styles.Check(DebugMode.On, SettingsStrings.T("debug"), width) != DebugMode.On)
+            {
+                _toggleDebug = true;
+            }
+            Note(styles, SettingsStrings.T("debugHint"), width);
+
+            if (DebugMode.On)
+            {
+                _cheats.Draw(styles, width, TextIndent);
+            }
 
             styles.DrawSeparator();
-            if (GUILayout.Button(SettingsStrings.T("back"), styles.Button))
+            // Пока архив собирается, кнопка бледная.
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUILayout.Space(TextIndent);
+            GUI.enabled = was && !_logs.Busy;
+            if (GUILayout.Button(SettingsStrings.T("logsDownload"), styles.Button, GUILayout.ExpandWidth(false)))
             {
-                Request(false);
+                _downloadLogs = true;
+            }
+            GUI.enabled = was;
+            GUILayout.EndHorizontal();
+            if (_logs.Status != null)
+            {
+                Note(styles, _logs.Status, width);
             }
         }
 

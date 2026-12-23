@@ -132,6 +132,11 @@ namespace KerbNavigator.Atlas
         private string[] _paragraphs = new string[0];
         private readonly List<string> _notes = new List<string>();
 
+        /// <summary>История Игни из её мода (2026-12-23): заголовок, бывает пустым, и текст. У других тел - <c>null</c>.</summary>
+        private List<KeyValuePair<string, string>> _story;
+        private string _storyStage;
+        private float _nextStoryCheck;
+
         /// <summary>С каким языком и для какого тела собрана статья: сменился любой - собрать заново.</summary>
         private Lang _builtLang;
         private string _builtFor;
@@ -256,6 +261,13 @@ namespace KerbNavigator.Atlas
                 _pendingSelect = null;
             }
 
+            // История звездолёта открывается по ходу игры, и окно в это время может быть открыто.
+            if (_story != null && Time.unscaledTime >= _nextStoryCheck)
+            {
+                _nextStoryCheck = Time.unscaledTime + 1f;
+                _dirty |= IgniLink.StoryStage() != _storyStage;
+            }
+
             if (_dirty || _builtLang != ModLanguage.Current || _builtFor != _selected)
             {
                 Rebuild();
@@ -352,6 +364,7 @@ namespace KerbNavigator.Atlas
             _facts = new List<Fact>();
             _paragraphs = new string[0];
             _notes.Clear();
+            _story = null;
             if (_selected == null)
             {
                 return;
@@ -382,7 +395,16 @@ namespace KerbNavigator.Atlas
             if (article == null)
             {
                 // Тела нет в справочнике - остаётся его описание из самой игры.
-                _notes.Add(AtlasText.T(lang, "noArticle"));
+                // У Игни вместо пометки - история из её мода (2026-12-23, просьба автора).
+                if (profile.Id == IgniLink.BodyId)
+                {
+                    _storyStage = IgniLink.StoryStage();
+                    _story = IgniLink.Story();
+                }
+                if (_story == null)
+                {
+                    _notes.Add(AtlasText.T(lang, "noArticle"));
+                }
                 if (!string.IsNullOrEmpty(profile.GameDescription))
                 {
                     _paragraphs = new[] { profile.GameDescription };
@@ -683,6 +705,18 @@ namespace KerbNavigator.Atlas
                     foreach (string paragraph in _paragraphs)
                     {
                         GUILayout.Label(paragraph, _styles.Paragraph, GUILayout.Width(TextWidth));
+                    }
+                }
+
+                if (_story != null)
+                {
+                    foreach (KeyValuePair<string, string> part in _story)
+                    {
+                        if (part.Key != null)
+                        {
+                            GUILayout.Label(part.Key, _styles.SectionHeader, GUILayout.Width(TextWidth));
+                        }
+                        GUILayout.Label(part.Value, part.Key != null ? _styles.Paragraph : _styles.MutedLabel, GUILayout.Width(TextWidth));
                     }
                 }
 
