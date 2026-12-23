@@ -35,6 +35,7 @@ namespace KerbNavigator.Ui
         };
 
         private readonly LogDownload _logs = new LogDownload();
+        private readonly DebugCheats _cheats = new DebugCheats();
 
         private bool _open;
         private bool? _pendingOpen;
@@ -58,6 +59,17 @@ namespace KerbNavigator.Ui
             get { return _open; }
         }
 
+        /// <summary>Открыт вопрос о смене науки или денег.</summary>
+        public bool HidesWindow
+        {
+            get { return _cheats.DialogOpen; }
+        }
+
+        public bool Typing
+        {
+            get { return _open && _cheats.Typing; }
+        }
+
         public void Request(bool open)
         {
             _pendingOpen = open;
@@ -68,6 +80,7 @@ namespace KerbNavigator.Ui
         {
             _pendingOpen = null;
             _open = false;
+            _cheats.Reset();
         }
 
         /// <summary>Каждый кадр, из Update хозяина окна.</summary>
@@ -107,6 +120,14 @@ namespace KerbNavigator.Ui
             {
                 LocalSettings.SetInt(PlaceKey, (int)_pendingPlace.Value);
                 _pendingPlace = null;
+            }
+            if (_open && DebugMode.On)
+            {
+                _cheats.Update();
+            }
+            else
+            {
+                _cheats.Reset();
             }
             _logs.Update();
         }
@@ -168,6 +189,7 @@ namespace KerbNavigator.Ui
 
             if (DebugMode.On)
             {
+                _cheats.Draw(styles, width, TextIndent);
                 foreach (IgniDebug.Toggle toggle in IgniDebug.Toggles)
                 {
                     if (styles.Check(toggle.On, SettingsStrings.T(toggle.Label), width) != toggle.On)

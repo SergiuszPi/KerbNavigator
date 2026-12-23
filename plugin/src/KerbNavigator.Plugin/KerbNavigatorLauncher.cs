@@ -940,7 +940,7 @@ namespace KerbNavigator
             // Поле числа под фокусом (2026-10-29, Kerb Maneuvers) - клавиши его,
             // где бы ни был курсор: иначе цифры и пробел ушли бы в игру -
             // группы действий, ступень. Клик мимо окна снимает с поля фокус.
-            bool typing = _ai.Open ? _ai.Typing : !_settings.Open && tab.Typing;
+            bool typing = _ai.Open ? _ai.Typing : _settings.Open ? _settings.Typing : tab.Typing;
             Event e = Event.current;
             if (typing && e.type == EventType.MouseDown && !_windowRect.Contains(e.mousePosition))
             {
@@ -970,6 +970,10 @@ namespace KerbNavigator
 
         private bool WindowHidden()
         {
+            if (_settings.HidesWindow)
+            {
+                return true;
+            }
             foreach (NavigatorTab tab in _tabs)
             {
                 if (tab.HidesWindow)

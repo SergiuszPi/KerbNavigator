@@ -1314,6 +1314,13 @@ namespace KerbNavigator.Spacecrafts
                 }
             }
 
+            // Подсказку ставят и значки строк, и кнопки подвала - сброс один, до
+            // списка.
+            if (e.type == EventType.Repaint)
+            {
+                _buttonHint = null;
+            }
+
             GUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
             DrawBodies();
             GUILayout.Space(8f);
@@ -1322,10 +1329,6 @@ namespace KerbNavigator.Spacecrafts
 
             DrawHiddenToggle();
             _styles.DrawSeparator();
-            if (e.type == EventType.Repaint)
-            {
-                _buttonHint = null;
-            }
             DrawFooter();
 
             GUI.enabled = enabled;
@@ -1339,6 +1342,7 @@ namespace KerbNavigator.Spacecrafts
                 if (_infoBody != null && _infoRect.Contains(mouse))
                 {
                     hovered = null;
+                    _buttonHint = null;
                 }
                 SetHover(hovered);
                 DrawInfo();
@@ -1514,6 +1518,7 @@ namespace KerbNavigator.Spacecrafts
             if (Event.current.type == EventType.Repaint && !view.Contains(windowMouse))
             {
                 hovered = null;
+                _buttonHint = null;
             }
             return hovered;
         }
@@ -1605,6 +1610,33 @@ namespace KerbNavigator.Spacecrafts
                     ? lit ? EyeIcon.CrossedHover : EyeIcon.Crossed
                     : lit ? EyeIcon.OpenHover : EyeIcon.Open;
                 GUI.DrawTexture(Centered(eye, EyeIcon.Size), look);
+
+                // Над значком - что сделает клик по нему, вместо сведений об
+                // аппарате: 2026-12-23 они всплывали и на значках, а что
+                // значит сам значок, узнать было негде.
+                if (GUI.enabled)
+                {
+                    if (overTarget)
+                    {
+                        RowHint(target, record.Id == _targetId ? "rowUntarget" : "rowTarget");
+                    }
+                    else if (overCrew)
+                    {
+                        RowHint(crew, "rowCrew");
+                    }
+                    else if (overPencil)
+                    {
+                        RowHint(pencil, "rowRename");
+                    }
+                    else if (overStar && favorites != null)
+                    {
+                        RowHint(star, favorite ? "rowUnfavorite" : "rowFavorite");
+                    }
+                    else if (overEye && hiddenMarks != null)
+                    {
+                        RowHint(eye, hidden ? "rowUnhide" : "rowHide");
+                    }
+                }
             }
             else if (e.type == EventType.MouseDown && e.button == 0 && GUI.enabled && overRow)
             {
@@ -1643,7 +1675,18 @@ namespace KerbNavigator.Spacecrafts
                 }
                 e.Use();
             }
-            return overRow;
+            return overRow && !(overTarget || overCrew || overPencil || overStar || overEye);
+        }
+
+        /// <summary>
+        /// Подсказка значка строки - та же, что у кнопок подвала. Значок стоит в
+        /// координатах прокрутки списка, а рисуется подсказка в координатах окна.
+        /// </summary>
+        private void RowHint(Rect icon, string key)
+        {
+            Vector2 corner = GUIUtility.GUIToScreenPoint(icon.position) - Host.WindowRect.position;
+            _buttonHint = Strings.T(key);
+            _buttonHintRect = new Rect(corner, icon.size);
         }
 
         /// <summary>Название по ширине строки, с многоточием, если не влезло; полностью - первой строкой подсказки.</summary>

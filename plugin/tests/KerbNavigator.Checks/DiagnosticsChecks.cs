@@ -67,6 +67,7 @@ namespace KerbNavigator.Checks
             GameButtons();
             RecoveryButtonStuck();
             Repeats();
+            CheatAmounts();
 
             Console.WriteLine(new string('=', 70));
             Console.WriteLine(string.Format("Зелёных: {0}, красных: {1}", _passed, _failed));
@@ -90,6 +91,21 @@ namespace KerbNavigator.Checks
             True(string.Format("за три минуты ошибки каждый кадр - {0} записи", written), written == 3);
             True(string.Format("пропущенные посчитаны: {0}", told), told == 2 * 3599);
             True("другая ошибка пишется сразу", throttle.Allow("настройки", 1.0, out skipped) && skipped == 0);
+        }
+
+        /// <summary>Поля науки и денег в отладке (2026-12-23).</summary>
+        private static void CheatAmounts()
+        {
+            double v;
+            True("число: целое", CheatAmount.TryParse("250000", out v) && v == 250000);
+            True("число: запятая и пробелы", CheatAmount.TryParse("1 234,5", out v) && v == 1234.5);
+            True("число: ноль", CheatAmount.TryParse("0", out v) && v == 0);
+            True("число: минус не принимается", !CheatAmount.TryParse("-5", out v));
+            True("число: пусто и буквы не принимаются",
+                !CheatAmount.TryParse("", out v) && !CheatAmount.TryParse("12a", out v) && !CheatAmount.TryParse("1e5", out v));
+            True("число: два разделителя не принимаются", !CheatAmount.TryParse("1,234.5", out v));
+            True("число: больше предела не принимается", !CheatAmount.TryParse("2000000000000", out v));
+            True("число: показ без локали", CheatAmount.Format(1234.5) == "1234.5");
         }
 
         /// <summary>Место окон из настроек: экран 1920x1080, окно 340x200, поля 12, 68 справа, 54 сверху.</summary>
