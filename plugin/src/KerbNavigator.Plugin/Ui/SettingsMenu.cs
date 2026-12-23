@@ -71,6 +71,8 @@ namespace KerbNavigator.Ui
         // --- Открытая вкладка и подвкладка; живут до перезапуска игры.
         private Page _page;
         private IgniPage _igniPage;
+        private bool _igniTuners;
+        private const int IgniPagesInRow = 4;
 
         /// <summary>Кнопка «Игни» убрана с панели, и включена отладка (просьба автора 2026-12-23): пока у Игни есть своё окно, то же самое здесь лишнее. Меняется в Update: между проходами кадра число вкладок меняться не должно.</summary>
         private bool _igni;
@@ -177,7 +179,13 @@ namespace KerbNavigator.Ui
             {
                 return;
             }
-            _igni = DebugMode.On && IgniLink.ReplacesWindow;
+            // Прогноз - для игрока, поэтому вкладка есть и без отладки; под отладкой только настройки планеты (2026-12-24).
+            _igni = IgniLink.ReplacesWindow;
+            _igniTuners = DebugMode.On;
+            if (!_igniTuners)
+            {
+                _igniPage = IgniPage.Forecast;
+            }
             _igniButton = IgniLink.CanReplaceWindow;
             // Отладка нужна и здесь: числа меняют баланс.
             _parts = DebugMode.On && RelicLink.PartsShown;
@@ -217,7 +225,7 @@ namespace KerbNavigator.Ui
                 _pendingPage = pages[page];
             }
             styles.DrawSeparator();
-            if (_page == Page.Igni)
+            if (_page == Page.Igni && _igniTuners)
             {
                 DrawIgniPages(styles, full);
             }
@@ -308,10 +316,15 @@ namespace KerbNavigator.Ui
             {
                 labels.Add(SettingsStrings.T("igni" + item));
             }
-            int pressed = Strip(styles, labels, (int)_igniPage, width, IgniPageHeight);
-            if (pressed >= 0)
+            // Семь подписей в один ряд не помещаются: два ряда.
+            for (int from = 0; from < labels.Count; from += IgniPagesInRow)
             {
-                _pendingIgniPage = (IgniPage)pressed;
+                List<string> row = labels.GetRange(from, Math.Min(IgniPagesInRow, labels.Count - from));
+                int pressed = Strip(styles, row, (int)_igniPage - from, width, IgniPageHeight);
+                if (pressed >= 0)
+                {
+                    _pendingIgniPage = (IgniPage)(from + pressed);
+                }
             }
             GUILayout.Space(4f);
         }
@@ -324,6 +337,11 @@ namespace KerbNavigator.Ui
             if (note != null)
             {
                 GUILayout.Label(note, styles.MutedLabel, GUILayout.Width(width));
+            }
+            // Справка о ползунках под прогнозом ни к чему.
+            if (_igniPage == IgniPage.Forecast)
+            {
+                return;
             }
             styles.DrawSeparator();
             foreach (KeyValuePair<string, string> part in IgniLink.TunerHelp())

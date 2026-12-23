@@ -9,11 +9,13 @@ namespace KerbNavigator.Ui
     /// <summary>Подвкладки настроек «Игни», по порядку показа.</summary>
     internal enum IgniPage
     {
+        Forecast,
         Atmo,
         Surface,
         Volcano,
         Crystal,
-        Fountain
+        Fountain,
+        Season
     }
 
     /// <summary>
@@ -35,11 +37,13 @@ namespace KerbNavigator.Ui
         // По порядку IgniPage.
         private static readonly ModPage[] Pages =
         {
+            new ModPage("KerbIgni.ForecastPage", "Draw", "DrawButtons", "NoteFlight"),
             new ModPage("KerbIgni.AtmoTuner", "Draw", "DrawButtons", "NoteAtmo"),
             new ModPage("KerbIgni.SurfaceTuner", "Draw", "DrawButtons", "NoteFlight"),
             new ModPage("KerbIgni.VolcanoTuner", "Draw", "DrawButtons", "NoteFlight"),
             new ModPage("KerbIgni.VolcanoTuner", "DrawCrystals", "DrawCrystalButtons", "NoteFlight"),
             new ModPage("KerbIgni.VolcanoTuner", "DrawFountains", "DrawFountainButtons", "NoteFlight"),
+            new ModPage("KerbIgni.VolcanoTuner", "DrawSeason", "DrawSeasonButtons", "NoteFlight"),
         };
 
         private static readonly ModSkin Skin = new ModSkin();
