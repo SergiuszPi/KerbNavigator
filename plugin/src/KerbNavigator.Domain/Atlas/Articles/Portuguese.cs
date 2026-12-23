@@ -36,9 +36,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "por segundo - muito mais que o pouso. Entre os planetas do jogo base, Moho é o mais "
                     + "caro de alcançar.\n\n"
                     + "A superfície é antiga e desgastada: planaltos claros, bacias baixas escuras e muitas "
-                    + "crateras erodidas; os picos mais altos chegam a cerca de 6,8 km. No polo norte fica o "
-                    + "Mohole, um poço com vários quilômetros de profundidade, famoso entre os jogadores, "
-                    + "que engole inteiros os módulos de pouso descuidados.\n\n"
+                    + "crateras erodidas; os picos mais altos chegam a cerca de 6,8 km.\n\n"
                     + "Moho gira muito devagar: o dia e a noite duram semanas cada um. A luz é muitas vezes "
                     + "mais forte que em Kerbin, o que ajuda os painéis de dia, mas a longa noite precisa ser "
                     + "atravessada com baterias, células de combustível ou RTGs, e brocas e motores podem "
@@ -95,8 +93,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "sincronizada: mostra sempre a mesma face para Kerbin.\n\n"
                     + "A Mun tem mais biomas que qualquer outro corpo do jogo base - dezessete, entre eles "
                     + "várias crateras e bacias com nome -, então, junto com Minmus, é a principal fonte de "
-                    + "ciência no começo e no meio do jogo. Exploradores atentos também falam de alguns "
-                    + "objetos estranhos, de aparência artificial, escondidos em sua superfície." },
+                    + "ciência no começo e no meio do jogo." },
                 { "minmus",
                     "Minmus é a pequena lua externa de Kerbin, uma bola pálida cor de menta feita de gelo e "
                     + "cristal. Custa um pouco mais chegar lá do que à Mun, porque sua órbita é distante e "
@@ -121,9 +118,9 @@ namespace KerbNavigator.Domain.Atlas
                     + "freiam um módulo pesado até uma velocidade segura: planeje uma descida final com "
                     + "motores, sobretudo em planaltos. As planícies baixas e escuras são os lugares mais "
                     + "suaves para pousar; as montanhas passam de 8 km.\n\n"
-                    + "Duna tem catorze biomas - cânions, bacias, crateras e amplas calotas de gelo - e "
-                    + "algumas anomalias curiosas para exploradores. Usando a atmosfera para frear, uma ida "
-                    + "e volta da órbita baixa de Kerbin até a órbita de Duna custa só cerca de 1.700 m/s." },
+                    + "Duna tem catorze biomas - cânions, bacias, crateras e amplas calotas de gelo. Usando a "
+                    + "atmosfera para frear, uma ida e volta da órbita baixa de Kerbin até a órbita de Duna "
+                    + "custa só cerca de 1.700 m/s." },
                 { "ike",
                     "Ike é a única lua de Duna, uma rocha cinza-escura sem ar. É incomumente grande para o "
                     + "seu planeta - cerca de seis por cento da massa de Duna - e os dois têm rotação "
@@ -177,10 +174,10 @@ namespace KerbNavigator.Domain.Atlas
                     + "ar, mares e ilhas, é o local de pouso mais popular do sistema de Jool para longas "
                     + "expedições - e o melhor lugar para pilotar um avião longe de casa." },
                 { "vall",
-                    "Vall é a segunda das grandes luas de Jool, um mundo gelado no estilo de Europa. Não "
-                    + "tem atmosfera, e sua superfície branco-azulada tem surpreendentemente poucas crateras: "
-                    + "planícies onduladas cortadas por cristas montanhosas e restos gastos de estruturas "
-                    + "circulares, sinal de um gelo que se move devagar e renova a superfície.\n\n"
+                    "Vall é a segunda das grandes luas de Jool, um mundo gelado no estilo de Europa. Não tem "
+                    + "atmosfera, e sua superfície branco-azulada tem surpreendentemente poucas crateras: "
+                    + "planícies onduladas cortadas por cristas montanhosas e restos gastos de crateras, sinal "
+                    + "de um gelo que se move devagar e renova a superfície.\n\n"
                     + "Quase não há áreas realmente planas, e as montanhas chegam a cerca de 8 km, então o "
                     + "pouso exige cuidado e um bom olhar sobre o terreno. Descer em Vall e voltar é bem mais "
                     + "difícil do que uma viagem parecida à Mun: a gravidade é maior e não há ar para "
@@ -273,7 +270,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "sistema de Sarnus.\n\n"
                     + "Sua superfície conta uma história intrigante: crateras típicas de uma lua sem ar "
                     + "convivem com leitos de lagos secos e vales que parecem escavados sob uma atmosfera "
-                    + "densa, que Slate parece ter perdido. Há até sinais de um vulcão talvez ainda ativo.\n\n"
+                    + "densa, que Slate parece ter perdido.\n\n"
                     + "Sem ar, todo o pouso é feito com motores, e voltar à órbita é caro - confira o valor "
                     + "de subida acima antes de mandar uma tripulação. Em troca, Slate tem muitíssimos "
                     + "biomas para a ciência." },

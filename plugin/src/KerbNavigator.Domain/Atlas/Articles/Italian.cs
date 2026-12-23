@@ -35,9 +35,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "secondo, molto più dell'atterraggio. Tra i pianeti del gioco base, Moho è il più caro "
                     + "da raggiungere.\n\n"
                     + "La superficie è antica e consumata: altopiani chiari, bacini scuri e molti crateri "
-                    + "erosi; le vette più alte toccano circa 6,8 km. Al polo nord c'è il Mohole, un pozzo "
-                    + "profondo diversi chilometri, famoso tra i giocatori, che inghiotte interi i lander "
-                    + "imprudenti.\n\n"
+                    + "erosi; le vette più alte toccano circa 6,8 km.\n\n"
                     + "Moho ruota lentissimamente: giorno e notte durano settimane ciascuno. La luce è molto "
                     + "più forte che su Kerbin, il che di giorno va bene per i pannelli, ma la lunga notte va "
                     + "superata con batterie, celle a combustibile o RTG, e trivelle e motori possono aver "
@@ -96,8 +94,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "mostra sempre la stessa faccia a Kerbin.\n\n"
                     + "La Mun ha più biomi di qualsiasi corpo del gioco base -diciassette, tra cui diversi "
                     + "crateri e bacini con un nome-, perciò, insieme a Minmus, è la principale fonte di "
-                    + "scienza nelle fasi iniziali e centrali del gioco. Gli esploratori attenti segnalano "
-                    + "anche alcuni strani oggetti dall'aspetto artificiale nascosti sulla sua superficie." },
+                    + "scienza nelle fasi iniziali e centrali del gioco." },
                 { "minmus",
                     "Minmus è la piccola luna esterna di Kerbin, una pallida sfera color menta di ghiaccio e "
                     + "cristallo. Costa un po' più della Mun raggiungerla, perché la sua orbita è lontana e "
@@ -122,10 +119,9 @@ namespace KerbNavigator.Domain.Atlas
                     + "non rallentano un lander pesante fino a una velocità sicura: prevedi una discesa "
                     + "finale a motore, soprattutto sugli altopiani. Le pianure basse e scure sono i luoghi "
                     + "più dolci per atterrare; le montagne superano gli 8 km.\n\n"
-                    + "Duna ha quattordici biomi -canyon, bacini, crateri e ampie calotte di ghiaccio- e "
-                    + "qualche curiosa anomalia per gli esploratori. Sfruttando l'atmosfera per frenare, "
-                    + "andata e ritorno dall'orbita bassa di Kerbin all'orbita di Duna costano solo circa "
-                    + "1.700 m/s." },
+                    + "Duna ha quattordici biomi: canyon, bacini, crateri e ampie calotte di ghiaccio. "
+                    + "Sfruttando l'atmosfera per frenare, andata e ritorno dall'orbita bassa di Kerbin "
+                    + "all'orbita di Duna costano solo circa 1.700 m/s." },
                 { "ike",
                     "Ike è l'unica luna di Duna, una roccia grigio scuro senz'aria. È insolitamente grande "
                     + "per il suo pianeta -circa il sei per cento della massa di Duna- e i due sono in "
@@ -180,11 +176,10 @@ namespace KerbNavigator.Domain.Atlas
                     + "Con aria, mari e isole è il sito d'atterraggio più popolare del sistema di Jool per le "
                     + "lunghe spedizioni, e il posto migliore per pilotare un aereo lontano da casa." },
                 { "vall",
-                    "Vall è la seconda delle grandi lune di Jool, un mondo ghiacciato sullo stile di "
-                    + "Europa. Non ha atmosfera, e la sua superficie bianco-azzurra è sorprendentemente "
-                    + "povera di crateri: bassopiani collinari interrotti da creste montuose e resti consumati "
-                    + "di strutture circolari, indizio di un ghiaccio che si muove lentamente e rinnova la "
-                    + "superficie.\n\n"
+                    "Vall è la seconda delle grandi lune di Jool, un mondo ghiacciato sullo stile di Europa. "
+                    + "Non ha atmosfera, e la sua superficie bianco-azzurra è sorprendentemente povera di "
+                    + "crateri: bassopiani collinari interrotti da creste montuose e resti consumati di "
+                    + "crateri, indizio di un ghiaccio che si muove lentamente e rinnova la superficie.\n\n"
                     + "Le zone davvero piane sono rare e le montagne arrivano a circa 8 km, quindi "
                     + "l'atterraggio richiede cura e un buon colpo d'occhio sul terreno. Scendere su Vall e "
                     + "tornare è nettamente più difficile di un viaggio simile sulla Mun: la gravità è più "
@@ -278,8 +273,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "organizzare nel sistema di Sarnus.\n\n"
                     + "La sua superficie racconta una storia enigmatica: crateri tipici di una luna senz'aria "
                     + "convivono con letti di laghi prosciugati e valli che sembrano scavate sotto una densa "
-                    + "atmosfera, che Slate pare aver perso. Ci sono persino segni di un vulcano forse ancora "
-                    + "attivo.\n\n"
+                    + "atmosfera, che Slate pare aver perso.\n\n"
                     + "Senz'aria, tutto l'atterraggio si fa a motore e risalire in orbita costa caro: "
                     + "controlla il valore di salita qui sopra prima di inviare un equipaggio. In cambio, "
                     + "Slate ha moltissimi biomi per la scienza." },

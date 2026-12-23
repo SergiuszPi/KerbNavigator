@@ -32,10 +32,8 @@ namespace KerbNavigator.Domain.Atlas
                     + "hamowanie na orbitę może kosztować od trzech do czterech i pół kilometra na sekundę - "
                     + "znacznie więcej niż samo lądowanie. Spośród planet podstawowej gry do Moho najdrożej "
                     + "dotrzeć.\n\n"
-                    + "Powierzchnia jest stara i zwietrzała: jasne wyżyny, ciemne niziny i mnóstwo "
-                    + "zatartych kraterów; najwyższe szczyty sięgają około 6,8 km. Na biegunie północnym "
-                    + "leży Mohole, szyb głęboki na kilka kilometrów, słynny wśród graczy, który połyka w "
-                    + "całości nieostrożne lądowniki.\n\n"
+                    + "Powierzchnia jest stara i zwietrzała: jasne wyżyny, ciemne niziny i mnóstwo zatartych "
+                    + "kraterów; najwyższe szczyty sięgają około 6,8 km.\n\n"
                     + "Moho obraca się bardzo wolno: dzień i noc trwają tam po kilka tygodni. Światło jest "
                     + "wielokrotnie silniejsze niż przy Kerbinie, co w dzień służy panelom, ale długą noc "
                     + "trzeba przetrwać na akumulatorach, ogniwach paliwowych lub RTG, a wiertła i silniki "
@@ -94,8 +92,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "synchroniczny: zawsze zwraca się do Kerbinu tą samą stroną.\n\n"
                     + "Mun ma najwięcej biomów spośród ciał podstawowej gry - siedemnaście, w tym kilka "
                     + "nazwanych kraterów i basenów - więc razem z Minmusem jest głównym źródłem nauki na "
-                    + "początku i w środku gry. Uważni odkrywcy donoszą też o kilku dziwnych, sztucznie "
-                    + "wyglądających obiektach ukrytych na jego powierzchni." },
+                    + "początku i w środku gry." },
                 { "minmus",
                     "Minmus to mały, zewnętrzny księżyc Kerbinu, bladomiętowa kula z lodu i kryształu. "
                     + "Dotarcie do niego kosztuje nieco więcej niż do Muna, bo jego orbita leży daleko i jest "
@@ -121,9 +118,9 @@ namespace KerbNavigator.Domain.Atlas
                     + "otwierają, ale same nie wyhamują ciężkiego lądownika do bezpiecznej prędkości: "
                     + "zaplanuj końcowe zejście na silnikach, zwłaszcza na wyżyny. Niskie, ciemne równiny to "
                     + "najłagodniejsze miejsca do lądowania; góry wznoszą się na ponad 8 km.\n\n"
-                    + "Duna ma czternaście biomów - kaniony, baseny, kratery i rozległe czapy lodowe - oraz "
-                    + "kilka ciekawych anomalii dla odkrywców. Przy hamowaniu w atmosferze lot z niskiej "
-                    + "orbity Kerbinu na orbitę Duny i z powrotem kosztuje tylko około 1700 m/s." },
+                    + "Duna ma czternaście biomów - kaniony, baseny, kratery i rozległe czapy lodowe. Przy "
+                    + "hamowaniu w atmosferze lot z niskiej orbity Kerbinu na orbitę Duny i z powrotem kosztuje "
+                    + "tylko około 1700 m/s." },
                 { "ike",
                     "Ike to jedyny księżyc Duny, ciemnoszara skała bez powietrza. Jak na swoją planetę jest "
                     + "niezwykle duży - około sześciu procent masy Duny - a oba ciała mają wzajemny obrót "
@@ -178,10 +175,10 @@ namespace KerbNavigator.Domain.Atlas
                     + "układzie Joola dla długich wypraw - i najlepsze miejsce, by polatać samolotem daleko "
                     + "od domu." },
                 { "vall",
-                    "Vall to drugi z dużych księżyców Joola, lodowy świat w duchu Europy. Nie ma atmosfery, "
-                    + "a jego biało-niebieska powierzchnia jest zaskakująco uboga w kratery: pagórkowate "
-                    + "niziny przecinają grzbiety górskie i zatarte resztki kolistych struktur - znak lodu, "
-                    + "który powoli się przemieszcza i odnawia powierzchnię.\n\n"
+                    "Vall to drugi z dużych księżyców Joola, lodowy świat w duchu Europy. Nie ma atmosfery, a "
+                    + "jego biało-niebieska powierzchnia jest zaskakująco uboga w kratery: pagórkowate niziny "
+                    + "przecinają grzbiety górskie i zatarte resztki kraterów - znak lodu, który powoli się "
+                    + "przemieszcza i odnawia powierzchnię.\n\n"
                     + "Naprawdę płaskich miejsc prawie nie ma, a góry sięgają około 8 km, więc lądowanie "
                     + "wymaga ostrożności i dobrego przyjrzenia się terenowi. Zejście na Vall i powrót są "
                     + "wyraźnie trudniejsze niż podobna wyprawa na Muna: grawitacja jest silniejsza, a "
@@ -272,10 +269,9 @@ namespace KerbNavigator.Domain.Atlas
                     "Slate to największy księżyc Sarnusa: szary, skalisty świat nieco mniejszy od Kerbinu, "
                     + "bez atmosfery. Dzięki jego masie spotkanie ze Slate'em łatwo zaplanować w układzie "
                     + "Sarnusa.\n\n"
-                    + "Jego powierzchnia opowiada zagadkową historię: kratery typowe dla księżyca bez "
-                    + "powietrza sąsiadują z wyschniętymi korytami jezior i dolinami, które wyglądają na "
-                    + "wyrzeźbione pod gęstą atmosferą, najwyraźniej utraconą przez Slate'a. Są nawet ślady "
-                    + "wulkanu, być może wciąż aktywnego.\n\n"
+                    + "Jego powierzchnia opowiada zagadkową historię: kratery typowe dla księżyca bez powietrza "
+                    + "sąsiadują z wyschniętymi korytami jezior i dolinami, które wyglądają na wyrzeźbione pod "
+                    + "gęstą atmosferą, najwyraźniej utraconą przez Slate'a.\n\n"
                     + "Bez powietrza całe lądowanie odbywa się na silnikach, a powrót na orbitę jest drogi - "
                     + "sprawdź wartość startu powyżej, zanim wyślesz załogę. W zamian Slate ma bardzo wiele "
                     + "biomów dla nauki." },

@@ -36,9 +36,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "par seconde - bien plus que l'atterrissage. Parmi les planètes de base, Moho est la "
                     + "plus chère à atteindre.\n\n"
                     + "La surface est vieille et usée : hauts plateaux clairs, bassins sombres et nombreux "
-                    + "cratères érodés ; les plus hauts sommets atteignent environ 6,8 km. Au pôle Nord se "
-                    + "trouve le Mohole, un puits de plusieurs kilomètres de profondeur, célèbre chez les "
-                    + "joueurs, qui avale tout entier les atterrisseurs imprudents.\n\n"
+                    + "cratères érodés ; les plus hauts sommets atteignent environ 6,8 km.\n\n"
                     + "Moho tourne très lentement : le jour et la nuit y durent chacun des semaines. La "
                     + "lumière est bien plus forte que près de Kerbin, ce qui profite aux panneaux le jour, "
                     + "mais la longue nuit se passe sur batteries, piles à combustible ou RTG, et les foreuses "
@@ -97,10 +95,9 @@ namespace KerbNavigator.Domain.Atlas
                     + "rend facile à atteindre - environ 860 m/s depuis l'orbite basse de Kerbin - et en "
                     + "fait un repère pratique pour l'inclinaison d'autres satellites. La Mun est en "
                     + "rotation synchrone : elle montre toujours la même face à Kerbin.\n\n"
-                    + "La Mun a le plus de biomes de tous les corps de base - dix-sept, dont plusieurs "
-                    + "cratères et bassins nommés -, et avec Minmus c'est la principale source de science "
-                    + "en début et milieu de partie. Les explorateurs attentifs signalent aussi quelques "
-                    + "objets étranges, d'allure artificielle, cachés à sa surface." },
+                    + "La Mun a le plus de biomes de tous les corps de base - dix-sept, dont plusieurs cratères "
+                    + "et bassins nommés -, et avec Minmus c'est la principale source de science en début et "
+                    + "milieu de partie." },
                 { "minmus",
                     "Minmus est la petite lune extérieure de Kerbin, une boule pâle couleur menthe faite de "
                     + "glace et de cristaux. Elle coûte un peu plus cher à atteindre que la Mun, car son "
@@ -127,10 +124,9 @@ namespace KerbNavigator.Domain.Atlas
                     + "mais seuls ils ne ralentissent pas un atterrisseur lourd à une vitesse sûre : prévoyez "
                     + "une descente finale propulsée, surtout sur les hauteurs. Les plaines basses et sombres "
                     + "sont les sites les plus doux ; les montagnes dépassent 8 km.\n\n"
-                    + "Duna compte quatorze biomes - canyons, bassins, cratères et vastes calottes glaciaires "
-                    + "- et quelques curieuses anomalies pour les explorateurs. En freinant dans "
-                    + "l'atmosphère, un aller-retour de l'orbite basse de Kerbin à l'orbite de Duna ne coûte "
-                    + "qu'environ 1 700 m/s." },
+                    + "Duna compte quatorze biomes - canyons, bassins, cratères et vastes calottes glaciaires. "
+                    + "En freinant dans l'atmosphère, un aller-retour de l'orbite basse de Kerbin à l'orbite de "
+                    + "Duna ne coûte qu'environ 1 700 m/s." },
                 { "ike",
                     "Ike est l'unique lune de Duna, un rocher gris sombre sans air. Il est inhabituellement "
                     + "grand pour sa planète - environ six pour cent de la masse de Duna - et les deux sont "
@@ -189,10 +185,9 @@ namespace KerbNavigator.Domain.Atlas
                     + "pour piloter un avion loin de chez soi." },
                 { "vall",
                     "Vall est la deuxième des grandes lunes de Jool, un monde glacé dans l'esprit d'Europe. "
-                    + "Elle n'a pas d'atmosphère, et sa surface bleu-blanc est étonnamment pauvre en "
-                    + "cratères : des plaines vallonnées sont coupées de crêtes montagneuses et de restes "
-                    + "usés de structures circulaires, signe d'une glace qui bouge lentement et renouvelle la "
-                    + "surface.\n\n"
+                    + "Elle n'a pas d'atmosphère, et sa surface bleu-blanc est étonnamment pauvre en cratères : "
+                    + "des plaines vallonnées sont coupées de crêtes montagneuses et de restes usés de "
+                    + "cratères, signe d'une glace qui bouge lentement et renouvelle la surface.\n\n"
                     + "Les zones vraiment planes sont rares, et les montagnes atteignent environ 8 km : "
                     + "l'atterrissage demande du soin et un bon coup d'œil sur le terrain. Descendre sur Vall "
                     + "et revenir est nettement plus dur qu'un voyage semblable sur la Mun : la gravité est "
@@ -289,10 +284,9 @@ namespace KerbNavigator.Domain.Atlas
                     "Slate est la plus grande lune de Sarnus : un monde rocheux gris un peu plus petit que "
                     + "Kerbin, sans atmosphère. Grâce à sa masse, une rencontre avec Slate est facile à "
                     + "organiser dans le système de Sarnus.\n\n"
-                    + "Sa surface raconte une histoire déroutante : des cratères typiques d'une lune sans "
-                    + "air côtoient des lits de lacs asséchés et des vallées qui semblent creusés sous une "
-                    + "épaisse atmosphère, que Slate paraît avoir perdue. Il y a même des signes d'un volcan "
-                    + "peut-être encore actif.\n\n"
+                    + "Sa surface raconte une histoire déroutante : des cratères typiques d'une lune sans air "
+                    + "côtoient des lits de lacs asséchés et des vallées qui semblent creusés sous une épaisse "
+                    + "atmosphère, que Slate paraît avoir perdue.\n\n"
                     + "Sans air, tout l'atterrissage se fait au moteur, et remonter en orbite coûte cher - "
                     + "vérifiez la valeur de montée ci-dessus avant d'envoyer un équipage. En échange, Slate "
                     + "a un grand nombre de biomes pour la science." },

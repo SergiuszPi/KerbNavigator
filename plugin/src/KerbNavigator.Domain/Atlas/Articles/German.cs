@@ -34,10 +34,8 @@ namespace KerbNavigator.Domain.Atlas
                     + "über den Oberth-Effekt, und das Abbremsen in den Orbit kann drei bis viereinhalb "
                     + "Kilometer pro Sekunde kosten - weit mehr als die Landung. Von den Standardplaneten ist "
                     + "Moho am teuersten zu erreichen.\n\n"
-                    + "Die Oberfläche ist alt und verwittert: helle Hochländer, dunkle Tieflandbecken und "
-                    + "viele abgetragene Krater; die höchsten Gipfel erreichen etwa 6,8 km. Am Nordpol liegt "
-                    + "das Mohole, ein mehrere Kilometer tiefer Schacht, unter Spielern berühmt, der "
-                    + "unvorsichtige Lander ganz verschluckt.\n\n"
+                    + "Die Oberfläche ist alt und verwittert: helle Hochländer, dunkle Tieflandbecken und viele "
+                    + "abgetragene Krater; die höchsten Gipfel erreichen etwa 6,8 km.\n\n"
                     + "Moho dreht sich sehr langsam, Tag und Nacht dauern dort jeweils Wochen. Das Licht ist "
                     + "um ein Vielfaches stärker als bei Kerbin, was tagsüber den Solarpaneelen nützt, doch "
                     + "die lange Nacht muss man mit Batterien, Brennstoffzellen oder RTGs überstehen, und "
@@ -95,10 +93,9 @@ namespace KerbNavigator.Domain.Atlas
                     + "erreichbar macht - etwa 860 m/s aus dem niedrigen Kerbin-Orbit - und zu einem "
                     + "praktischen Bezugspunkt für die Neigung anderer Satelliten. Der Mun ist gebunden "
                     + "rotierend und zeigt Kerbin stets dieselbe Seite.\n\n"
-                    + "Der Mun hat die meisten Biome aller Standardkörper - siebzehn, darunter mehrere "
-                    + "benannte Krater und Becken - und ist daher zusammen mit Minmus die wichtigste "
-                    + "Wissenschaftsquelle in der frühen und mittleren Spielphase. Eifrige Forscher berichten "
-                    + "zudem von einigen seltsamen, künstlich wirkenden Objekten auf seiner Oberfläche." },
+                    + "Der Mun hat die meisten Biome aller Standardkörper - siebzehn, darunter mehrere benannte "
+                    + "Krater und Becken - und ist daher zusammen mit Minmus die wichtigste Wissenschaftsquelle "
+                    + "in der frühen und mittleren Spielphase." },
                 { "minmus",
                     "Minmus ist Kerbins kleiner äußerer Mond, eine blass mintfarbene Kugel aus Eis und "
                     + "Kristall. Er ist etwas teurer zu erreichen als der Mun, weil seine Bahn weit draußen "
@@ -123,9 +120,9 @@ namespace KerbNavigator.Domain.Atlas
                     + "schweren Lander allein aber nicht auf eine sichere Geschwindigkeit abbremsen: Plane "
                     + "einen angetriebenen Endanflug ein, besonders auf Hochland. Tiefe, dunkle Ebenen sind "
                     + "die sanftesten Landeplätze, die Gebirge ragen über 8 km auf.\n\n"
-                    + "Duna hat vierzehn Biome - Schluchten, Becken, Krater und breite Eiskappen - und einige "
-                    + "merkwürdige Anomalien für Entdecker. Nutzt man die Atmosphäre zum Bremsen, kostet ein "
-                    + "Hin- und Rückflug vom niedrigen Kerbin-Orbit in den Duna-Orbit nur etwa 1.700 m/s." },
+                    + "Duna hat vierzehn Biome - Schluchten, Becken, Krater und breite Eiskappen. Nutzt man die "
+                    + "Atmosphäre zum Bremsen, kostet ein Hin- und Rückflug vom niedrigen Kerbin-Orbit in den "
+                    + "Duna-Orbit nur etwa 1.700 m/s." },
                 { "ike",
                     "Ike ist Dunas einziger Mond, ein dunkelgrauer, luftloser Fels. Für seinen Planeten ist "
                     + "er ungewöhnlich groß - etwa sechs Prozent von Dunas Masse -, und beide sind "
@@ -183,9 +180,8 @@ namespace KerbNavigator.Domain.Atlas
                 { "vall",
                     "Vall ist der zweite der großen Monde Jools, eine Eiswelt im Stil von Europa. Er hat "
                     + "keine Atmosphäre, und seine blauweiße Oberfläche ist erstaunlich kraterarm: Hügeliges "
-                    + "Tiefland wird von Gebirgskämmen und abgetragenen Resten kreisförmiger Strukturen "
-                    + "durchbrochen - ein Hinweis auf Eis, das sich langsam bewegt und die Oberfläche "
-                    + "erneuert.\n\n"
+                    + "Tiefland wird von Gebirgskämmen und abgetragenen Kraterresten durchbrochen - ein Hinweis "
+                    + "auf Eis, das sich langsam bewegt und die Oberfläche erneuert.\n\n"
                     + "Wirklich ebene Flächen gibt es kaum, und die Berge erreichen etwa 8 km, also verlangt "
                     + "die Landung Sorgfalt und einen guten Blick aufs Gelände. Ein Ausflug hinab zu Vall und "
                     + "zurück ist deutlich schwerer als ein ähnlicher auf dem Mun: Die Schwerkraft ist "
@@ -281,8 +277,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "leicht herbeizuführen.\n\n"
                     + "Seine Oberfläche erzählt eine rätselhafte Geschichte: Krater wie auf einem luftlosen "
                     + "Mond liegen neben ausgetrockneten Seebetten und Tälern, die wie unter einer dichten "
-                    + "Atmosphäre geformt aussehen, die Slate offenbar verloren hat. Es gibt sogar Anzeichen "
-                    + "eines womöglich noch aktiven Vulkans.\n\n"
+                    + "Atmosphäre geformt aussehen, die Slate offenbar verloren hat.\n\n"
                     + "Ohne Luft erfolgt die ganze Landung mit Triebwerken, und der Rückweg in den Orbit ist "
                     + "teuer - prüfe den Aufstiegswert oben, bevor du eine Crew schickst. Dafür hat Slate "
                     + "sehr viele Biome für die Wissenschaft." },

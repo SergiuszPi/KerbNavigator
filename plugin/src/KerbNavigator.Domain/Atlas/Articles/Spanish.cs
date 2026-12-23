@@ -34,9 +34,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "segundo, mucho más que el aterrizaje. De los planetas del juego base, Moho es el más "
                     + "caro de alcanzar.\n\n"
                     + "La superficie es vieja y erosionada: tierras altas claras, cuencas bajas oscuras y "
-                    + "muchos cráteres desgastados; las cumbres más altas rondan los 6,8 km. En el polo norte "
-                    + "está el Mohole, un pozo de varios kilómetros de profundidad, famoso entre los "
-                    + "jugadores, que se traga enteros a los módulos de aterrizaje descuidados.\n\n"
+                    + "muchos cráteres desgastados; las cumbres más altas rondan los 6,8 km.\n\n"
                     + "Moho gira muy despacio: el día y la noche duran semanas cada uno. La luz es muchas "
                     + "veces más fuerte que en Kerbin, lo que viene bien a los paneles de día, pero la larga "
                     + "noche hay que pasarla con baterías, pilas de combustible o RTG, y los taladros y "
@@ -97,9 +95,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "siempre muestra la misma cara a Kerbin.\n\n"
                     + "La Mun tiene más biomas que cualquier otro cuerpo del juego base -diecisiete, entre "
                     + "ellos varios cráteres y cuencas con nombre-, así que, junto con Minmus, es la fuente "
-                    + "principal de ciencia al principio y a mitad de partida. Los exploradores atentos "
-                    + "hablan también de unos cuantos objetos extraños, de aspecto artificial, ocultos en su "
-                    + "superficie." },
+                    + "principal de ciencia al principio y a mitad de partida." },
                 { "minmus",
                     "Minmus es la pequeña luna exterior de Kerbin, una bola pálida color menta de hielo y "
                     + "cristal. Cuesta un poco más llegar que a la Mun, porque su órbita está lejos e "
@@ -124,10 +120,9 @@ namespace KerbNavigator.Domain.Atlas
                     + "pero por sí solos no frenan un módulo pesado hasta una velocidad segura: planifica un "
                     + "descenso final con motores, sobre todo en tierras altas. Las llanuras bajas y oscuras "
                     + "son los lugares más suaves para aterrizar; las montañas superan los 8 km.\n\n"
-                    + "Duna tiene catorce biomas -cañones, cuencas, cráteres y amplios casquetes de hielo- y "
-                    + "algunas anomalías curiosas para los exploradores. Usando la atmósfera para frenar, un "
-                    + "viaje de ida y vuelta desde la órbita baja de Kerbin a la órbita de Duna cuesta solo "
-                    + "unos 1.700 m/s." },
+                    + "Duna tiene catorce biomas: cañones, cuencas, cráteres y amplios casquetes de hielo. "
+                    + "Usando la atmósfera para frenar, un viaje de ida y vuelta desde la órbita baja de Kerbin "
+                    + "a la órbita de Duna cuesta solo unos 1.700 m/s." },
                 { "ike",
                     "Ike es la única luna de Duna, una roca gris oscura sin aire. Es inusualmente grande "
                     + "para su planeta -cerca del seis por ciento de la masa de Duna- y ambos tienen rotación "
@@ -181,11 +176,10 @@ namespace KerbNavigator.Domain.Atlas
                     + "Con aire, mares e islas, es el lugar de aterrizaje más popular del sistema de Jool "
                     + "para expediciones largas, y el mejor sitio para pilotar un avión lejos de casa." },
                 { "vall",
-                    "Vall es la segunda de las grandes lunas de Jool, un mundo helado al estilo de Europa. "
-                    + "No tiene atmósfera, y su superficie blanco azulada tiene sorprendentemente pocos "
-                    + "cráteres: tierras bajas onduladas cortadas por crestas montañosas y restos gastados de "
-                    + "estructuras circulares, señal de un hielo que se mueve despacio y renueva la "
-                    + "superficie.\n\n"
+                    "Vall es la segunda de las grandes lunas de Jool, un mundo helado al estilo de Europa. No "
+                    + "tiene atmósfera, y su superficie blanco azulada tiene sorprendentemente pocos cráteres: "
+                    + "tierras bajas onduladas cortadas por crestas montañosas y restos gastados de cráteres, "
+                    + "señal de un hielo que se mueve despacio y renueva la superficie.\n\n"
                     + "Casi no hay zonas realmente llanas y las montañas llegan a unos 8 km, así que el "
                     + "aterrizaje exige cuidado y mirar bien el terreno. Bajar a Vall y volver es bastante "
                     + "más difícil que un viaje parecido a la Mun: la gravedad es mayor y no hay aire para "
@@ -283,8 +277,7 @@ namespace KerbNavigator.Domain.Atlas
                     + "dentro del sistema de Sarnus.\n\n"
                     + "Su superficie cuenta una historia desconcertante: cráteres típicos de una luna sin aire "
                     + "conviven con lechos de lagos secos y valles que parecen tallados bajo una atmósfera "
-                    + "densa, que Slate parece haber perdido. Incluso hay indicios de un volcán quizá todavía "
-                    + "activo.\n\n"
+                    + "densa, que Slate parece haber perdido.\n\n"
                     + "Sin aire, todo el aterrizaje se hace con motores y volver a órbita es caro: revisa el "
                     + "valor de ascenso de arriba antes de enviar una tripulación. A cambio, Slate tiene "
                     + "muchísimos biomas para la ciencia." },

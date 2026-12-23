@@ -32,10 +32,8 @@ namespace KerbNavigator.Domain.Atlas
                     + "arrival speed. Moho's weak gravity gives little help from the Oberth effect, and "
                     + "braking into orbit can cost three to four and a half kilometres per second - far more "
                     + "than the landing. Of the stock planets, Moho is the most expensive to reach.\n\n"
-                    + "The surface is old and weathered: pale highlands, dark lowland basins and many "
-                    + "worn-down craters; the highest peaks rise to about 6.8 km. At the north pole lies the "
-                    + "Mohole, a shaft several kilometres deep that is famous among players and swallows "
-                    + "careless landers whole.\n\n"
+                    + "The surface is old and weathered: pale highlands, dark lowland basins and many worn-down "
+                    + "craters; the highest peaks rise to about 6.8 km.\n\n"
                     + "Moho turns very slowly, so its days and nights each last for weeks. Sunlight is many "
                     + "times stronger than at Kerbin, which suits solar panels during the day, but the long "
                     + "night has to be survived on batteries, fuel cells or RTGs, and drills and engines may "
@@ -92,9 +90,8 @@ namespace KerbNavigator.Domain.Atlas
                     + "aiming other satellites. The Mun is tidally locked, so one side always faces "
                     + "Kerbin.\n\n"
                     + "The Mun has the most biomes of any stock body - seventeen, including several named "
-                    + "craters and basins - so together with Minmus it is the main source of science in "
-                    + "the early and middle game. Keen explorers also report a few strange, "
-                    + "artificial-looking objects hidden on its surface." },
+                    + "craters and basins - so together with Minmus it is the main source of science in the "
+                    + "early and middle game." },
                 { "minmus",
                     "Minmus is Kerbin's small outer moon, a pale mint-coloured ball of ice and crystal. "
                     + "It costs a little more to reach than the Mun, because its orbit lies far out and is "
@@ -119,9 +116,9 @@ namespace KerbNavigator.Domain.Atlas
                     + "they cannot slow a heavy lander to a safe speed: plan for a powered final descent, "
                     + "especially onto highlands. Low, dark plains are the gentlest places to land, while "
                     + "the mountains rise to more than 8 km.\n\n"
-                    + "Duna has fourteen biomes - canyons, basins, craters and broad ice caps - and a few "
-                    + "curious anomalies for explorers. Using the atmosphere for braking, a round trip from "
-                    + "low Kerbin orbit to Duna orbit and back costs only about 1,700 m/s." },
+                    + "Duna has fourteen biomes - canyons, basins, craters and broad ice caps. Using the "
+                    + "atmosphere for braking, a round trip from low Kerbin orbit to Duna orbit and back costs "
+                    + "only about 1,700 m/s." },
                 { "ike",
                     "Ike is Duna's only moon, a dark grey, airless rock. It is unusually large for its "
                     + "planet - about six per cent of Duna's mass - and the two are tidally locked to each "
@@ -174,10 +171,10 @@ namespace KerbNavigator.Domain.Atlas
                     + "air, seas and islands it is the most popular landing site in the Jool system for "
                     + "long expeditions - and the best place to fly a plane far from home." },
                 { "vall",
-                    "Vall is the second of Jool's large moons, an icy world in the spirit of Europa. It "
-                    + "has no atmosphere, and its blue-white surface is surprisingly free of craters: hilly "
-                    + "lowlands are broken by mountain ridges and worn remains of circular structures, a "
-                    + "hint of ice that slowly moves and renews the surface.\n\n"
+                    "Vall is the second of Jool's large moons, an icy world in the spirit of Europa. It has "
+                    + "no atmosphere, and its blue-white surface is surprisingly free of craters: hilly "
+                    + "lowlands are broken by mountain ridges and worn remains of craters, a hint of ice that "
+                    + "slowly moves and renews the surface.\n\n"
                     + "There are almost no truly flat areas, and mountains reach about 8 km, so landing "
                     + "needs care and a good look at the terrain. A trip down to Vall and back is "
                     + "noticeably harder than a similar one on the Mun: gravity is stronger and there is "
@@ -264,9 +261,9 @@ namespace KerbNavigator.Domain.Atlas
                     "Slate is the largest moon of Sarnus: a grey rocky world somewhat smaller than Kerbin, "
                     + "with no atmosphere. Thanks to its mass, an encounter with Slate is easy to arrange "
                     + "inside the Sarnus system.\n\n"
-                    + "Its surface tells a puzzling story: craters typical of an airless moon lie next to "
-                    + "dry lakebeds and valleys that look carved under a thick atmosphere, which Slate "
-                    + "seems to have lost. There are even signs of a volcano that may still be active.\n\n"
+                    + "Its surface tells a puzzling story: craters typical of an airless moon lie next to dry "
+                    + "lakebeds and valleys that look carved under a thick atmosphere, which Slate seems to "
+                    + "have lost.\n\n"
                     + "Without air, the whole landing is made on engines and the climb back to orbit is "
                     + "expensive - check the ascent figure above before sending a crew. In return, Slate "
                     + "has a large number of biomes for science." },
