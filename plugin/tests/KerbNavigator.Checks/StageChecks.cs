@@ -180,6 +180,32 @@ namespace KerbNavigator.Checks
             f.Coast();
         }
 
+        /// <summary>Расход на выбранный перелёт, <see cref="TripSpend"/>. 18 922 - станция автора.</summary>
+        private static void CheckTripSpend()
+        {
+            Console.WriteLine("Расход на перелёт:");
+
+            string minmus = TripSpend.KeyOf("kerbin", "mun", "minmus");
+            string duna = TripSpend.KeyOf("kerbin", "", "duna");
+            var trip = new TripSpend();
+            Fact("вся прошлая жизнь корабля в перелёт не входит", trip.Of(minmus, 18922.0), 0.0);
+
+            trip.Burn(minmus, 18922.0);
+            Fact("с первого прожига после выбора", trip.Of(minmus, 19772.0), 850.0);
+            trip.Burn(minmus, 19772.0);
+            Fact("следующий прожиг начало не сдвигает", trip.Of(minmus, 20082.0), 1160.0);
+            Fact("на другом маршруте без прожигов - ноль", trip.Of(duna, 20082.0), 0.0);
+            Fact("вернулись без прожигов - число на месте", trip.Of(minmus, 20082.0), 1160.0);
+
+            TripSpend loaded = TripSpend.Decode(trip.Encode());
+            Fact("сохранение и загрузка", loaded.Of(minmus, 20082.0), 1160.0);
+            Fact("без записи - ноль", TripSpend.Decode(null).Of(minmus, 18922.0), 0.0);
+
+            trip.Burn(duna, 20082.0);
+            Fact("прожиг на другом перелёте начинает счёт заново", trip.Of(duna, 21132.0), 1050.0);
+            Fact("и прежний обнуляет", trip.Of(minmus, 21132.0), 0.0);
+        }
+
         private static void CheckStages()
         {
             Console.WriteLine("Факт по этапам:");
@@ -310,6 +336,8 @@ namespace KerbNavigator.Checks
             f.Burn(160.0, () => f.Orbit(90000.0, 80000.0));
             Fact("коррекция без своей строки", f.At(2), null);
             Fact("захват несёт её расход", f.At(3), 160.0);
+
+            CheckTripSpend();
         }
     }
 }
