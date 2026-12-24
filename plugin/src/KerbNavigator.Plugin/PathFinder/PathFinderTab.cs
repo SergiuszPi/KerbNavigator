@@ -1360,7 +1360,7 @@ namespace KerbNavigator.PathFinder
                 : Strings.T("noStopover");
 
             if (GUILayout.Button(current + "   ▾", _styles.Button,
-                    GUILayout.Width(220f), GUILayout.Height(30f)))
+                    GUILayout.Width(WaypointWidth), GUILayout.Height(30f)))
             {
                 _waypointPickerOpen = !_waypointPickerOpen;
             }
@@ -1390,14 +1390,24 @@ namespace KerbNavigator.PathFinder
                 return;
             }
 
-            // 2026-12-24, снимок автора: список шёл во всю ширину окна и всегда высотой 150, и от Кербина к Минмусу, где
-            // выбирать можно одну Муну, выглядел развалившимся. Теперь он под кнопкой, её ширины и по числу пунктов.
+            // 2026-12-24, снимки автора: список шёл во всю ширину окна, потом сидел в рамке с отступами и пункты выходили уже
+            // поля. Пункты той же ширины и стиля, что само поле, и без рамки - тогда отступы совпадают; прокрутка - только
+            // когда пунктов больше, чем влезает.
             GUILayout.BeginHorizontal();
             GUILayout.Label(string.Empty, _styles.ListLabel, GUILayout.Width(125f));
-            _scrollWaypoint = GUILayout.BeginScrollView(_scrollWaypoint, _styles.Panel, GUILayout.Width(220f),
-                GUILayout.Height(Mathf.Min(150f, (candidates.Count + 1) * 30f + 10f)));
+            bool scrolls = candidates.Count + 1 > WaypointRows;
+            if (scrolls)
+            {
+                _scrollWaypoint = GUILayout.BeginScrollView(_scrollWaypoint, GUIStyle.none,
+                    GUILayout.Width(WaypointWidth + 24f), GUILayout.Height(WaypointRows * 34f));
+            }
+            else
+            {
+                GUILayout.BeginVertical();
+            }
 
-            if (GUILayout.Button(Strings.T("noStopover"), _styles.Button, GUILayout.Height(26f)))
+            if (GUILayout.Button(Strings.T("noStopover"), _styles.Button,
+                    GUILayout.Width(WaypointWidth), GUILayout.Height(30f)))
             {
                 _waypointIndex = -1;
                 _waypointPickerOpen = false;
@@ -1409,7 +1419,7 @@ namespace KerbNavigator.PathFinder
                 BodyRow row = _rows[i];
                 string label = (row.Depth > 0 ? "    " : "") + row.Body.Name;
 
-                if (GUILayout.Button(label, _styles.Button, GUILayout.Height(26f)))
+                if (GUILayout.Button(label, _styles.Button, GUILayout.Width(WaypointWidth), GUILayout.Height(30f)))
                 {
                     _waypointIndex = i;
                     _waypointPickerOpen = false;
@@ -1417,10 +1427,22 @@ namespace KerbNavigator.PathFinder
                 }
             }
 
-            GUILayout.EndScrollView();
+            if (scrolls)
+            {
+                GUILayout.EndScrollView();
+            }
+            else
+            {
+                GUILayout.EndVertical();
+            }
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
         }
+
+        /// <summary>Ширина поля «Остановка» и пунктов его списка.</summary>
+        private const float WaypointWidth = 220f;
+
+        private const int WaypointRows = 5;
 
         private void DrawOptions()
         {
@@ -2225,7 +2247,7 @@ namespace KerbNavigator.PathFinder
 
             foreach (string note in _windowNotes)
             {
-                GUILayout.Label(note, _styles.WindowNote);
+                GUILayout.Label(note, _styles.WarningLabel);
             }
 
             // Вне прокрутки: высота области рассчитана по числу шагов, и лишняя
