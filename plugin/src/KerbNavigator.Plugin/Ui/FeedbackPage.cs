@@ -34,14 +34,12 @@ namespace KerbNavigator.Ui
         private const string GameEntry = "entry.384337917";
         private const string LanguageEntry = "entry.805984916";
         private const string TextEntry = "entry.2011149783";
-        private const string ContactEntry = "entry.434302178";
         private const string LogEntry = "entry.33059440";
 
         /// <summary>Имя мода в отчёте: та же форма потом примет Igni и Relic.</summary>
         private const string ModName = "Kerb Navigator";
 
         private const string TextName = "feedbackText";
-        private const string ContactName = "feedbackContact";
         private const int TextLimit = 4000;
         private const int TimeoutSeconds = 30;
         private const float StarSize = 36f;
@@ -57,7 +55,6 @@ namespace KerbNavigator.Ui
         private bool _typing;
 
         private string _report = string.Empty;
-        private string _contact = string.Empty;
         private string _review = string.Empty;
         private bool _attach = true;
         private int _score;
@@ -75,7 +72,6 @@ namespace KerbNavigator.Ui
 
         private Texture2D _star;
         private GUIStyle _area;
-        private GUIStyle _field;
         private WindowStyles _areaOf;
         private static string _version;
 
@@ -120,13 +116,21 @@ namespace KerbNavigator.Ui
             }
         }
 
-        /// <summary>Набранное остаётся до перезапуска игры: окно закрывают и случайно.</summary>
+        /// <summary>Уход со страницы набранное оставляет, закрытие окна мода стирает (<see cref="Clear"/>).</summary>
         public void Close()
         {
             _open = false;
             _typing = false;
             _back = false;
             _send = false;
+        }
+
+        /// <summary>Окно мода закрыли: следующий отчёт и отзыв с пустыми полями (просьба автора, 2026-12-24).</summary>
+        public void Clear()
+        {
+            _report = string.Empty;
+            _review = string.Empty;
+            _status = null;
         }
 
         /// <summary>Каждый кадр, и при закрытом окне: ответ на отправку приходит позже.</summary>
@@ -248,7 +252,6 @@ namespace KerbNavigator.Ui
                 Field(GameEntry, Versioning.GetVersionString()),
                 Field(LanguageEntry, ModLanguage.Current.ToString()),
                 Field(TextEntry, _report.Trim()),
-                Field(ContactEntry, _contact.Trim()),
                 Field(LogEntry, _attach ? Log() : ""),
             };
         }
@@ -309,7 +312,6 @@ namespace KerbNavigator.Ui
             if (_area == null || _areaOf != styles)
             {
                 _area = new GUIStyle(styles.TextField) { alignment = TextAnchor.UpperLeft, wordWrap = true };
-                _field = new GUIStyle(styles.TextField) { alignment = TextAnchor.MiddleLeft };
                 _areaOf = styles;
             }
             bool report = _kind == Kind.Report;
@@ -332,9 +334,6 @@ namespace KerbNavigator.Ui
             if (report)
             {
                 _report = GUILayout.TextArea(_report, TextLimit, _area, GUILayout.Width(width), GUILayout.MinHeight(140f));
-                GUILayout.Label(FeedbackStrings.T("contact"), styles.Label, GUILayout.Width(width));
-                GUI.SetNextControlName(ContactName);
-                _contact = GUILayout.TextField(_contact, 200, _field, GUILayout.Width(width));
                 if (styles.Check(_attach, FeedbackStrings.T("attachLog"), width) != _attach)
                 {
                     _toggleAttach = true;
@@ -346,7 +345,7 @@ namespace KerbNavigator.Ui
                 _review = GUILayout.TextArea(_review, TextLimit, _area, GUILayout.Width(width), GUILayout.MinHeight(110f));
             }
             string focused = GUI.GetNameOfFocusedControl();
-            _typing = focused == TextName || focused == ContactName;
+            _typing = focused == TextName;
 
             GUILayout.Space(6f);
             // В отчёте нужен текст, в отзыве - оценка: без неё форма ответ не примет.

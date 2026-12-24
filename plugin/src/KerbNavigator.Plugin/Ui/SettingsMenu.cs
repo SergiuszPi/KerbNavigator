@@ -126,6 +126,12 @@ namespace KerbNavigator.Ui
             _feedback.ShowReview(score);
         }
 
+        /// <summary>Только по закрытию окна, а не при смене сцены: окно после неё остаётся. Не из отрисовки.</summary>
+        public void ClearFeedback()
+        {
+            _feedback.Clear();
+        }
+
         /// <summary>Окно мода закрыли или сменилась сцена. Не из отрисовки.</summary>
         public void Close()
         {

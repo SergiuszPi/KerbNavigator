@@ -608,6 +608,7 @@ namespace KerbNavigator
             _ai.Close();
             _langPickerOpen = false;
             _settings.Close();
+            _settings.ClearFeedback();
             Unlock();
         }
 

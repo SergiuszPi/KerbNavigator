@@ -12,7 +12,7 @@ function createReportForm() {
   // Порядок важен: в ссылке номера полей идут так же, а значения ниже называют их.
   var fields = [
     ['Mod', false], ['Version', false], ['KSP', false], ['Language', false],
-    ['Text', true], ['Contact', false], ['Log', true]
+    ['Text', true], ['Log', true]
   ];
   var response = form.createResponse();
   fields.forEach(function (field) {

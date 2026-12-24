@@ -38,7 +38,7 @@ that. Install mods you trust, make a separate key with a spending limit just for
 ## Feedback
 
 "Rate the plugin" and "Report a problem" (in the settings) open a page inside the mod window. "Send" posts it to the
-author's Google Form: your rating or description, the contact if you fill it in, the mod and game versions, the window
+author's Google Form: your rating or description, the mod and game versions, the window
 language and, if the box is ticked, this mod's lines and exceptions from the end of `KSP.log` with the Windows user
 name removed from paths. "Buy the author a coffee" only opens a page in your browser.
 

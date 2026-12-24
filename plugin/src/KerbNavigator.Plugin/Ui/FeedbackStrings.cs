@@ -25,7 +25,6 @@ namespace KerbNavigator.Ui
             { "mod", new[] { "Mod", "Мод", "Mod", "Mod", "Mod", "Mod", "Mod", "Mod", "MOD", "模组" } },
             { "version", new[] { "Version", "Версия", "Wersja", "Version", "Version", "Versión", "Versione", "Versão", "バージョン", "版本" } },
             { "what", new[] { "What happened?", "Что случилось?", "Co się stało?", "Was ist passiert?", "Que s'est-il passé ?", "¿Qué ha pasado?", "Cosa è successo?", "O que aconteceu?", "何が起きましたか", "发生了什么？" } },
-            { "contact", new[] { "How to reach you (optional)", "Как с вами связаться (необязательно)", "Jak się z tobą skontaktować (opcjonalnie)", "Wie erreichen wir Sie? (optional)", "Comment vous joindre (facultatif)", "Cómo contactar con usted (opcional)", "Come contattarti (facoltativo)", "Como falar com você (opcional)", "連絡先（任意）", "联系方式（可选）" } },
             { "attachLog", new[] { "Attach mod and error lines from the log", "Приложить строки мода и ошибки из лога", "Dołącz z logu wiersze moda i błędy", "Mod- und Fehlerzeilen aus dem Log anhängen", "Joindre les lignes du mod et les erreurs du journal", "Adjuntar las líneas del mod y los errores del registro", "Allega dal log le righe del mod e gli errori", "Anexar do log as linhas do mod e os erros", "ログの MOD の行とエラーを添付", "附上日志中的模组行和错误" } },
             { "logNote", new[] {
                 "The end of KSP.log: this mod's lines and exceptions. The Windows user name is removed from paths.",
