@@ -1237,8 +1237,6 @@ namespace KerbNavigator.PathFinder
                 GUILayout.Label(Strings.T("aeroInfo"), _styles.MutedLabel);
             }
 
-            TravelBar.Draw(TravelWidth, _styles.Label, _styles.MutedLabel);
-
             _styles.DrawSeparator();
             _stepsDrawn = 0f;
             DrawResult();
@@ -2626,29 +2624,13 @@ namespace KerbNavigator.PathFinder
                 return;
             }
 
-            // В заголовке - число из игры, чтобы оно сходилось с тем, что
-            // игрок видит на экране. Своё, поправленное на среду, уходит в
-            // примечание: оно точнее для сравнения с маршрутом, но это всё же
-            // оценка, а не факт из игры.
-            double shown = VesselDv.Actual();
-            if (shown <= 0.0)
-            {
-                shown = available;
-            }
-
+            // 2026-12-24, снимок автора: тут стояло число игры, а под ним и над таблицей - посчитанное по среде (2 522 и
+            // 2 498). Теперь одно: по нему идут «Не хватает» и «Окна запуска».
             GUILayout.BeginHorizontal();
             GUILayout.Label(Strings.T("vesselHas"), _styles.Label, GUILayout.Width(235f));
-            GUILayout.Label(string.Format("{0:N0} ", shown), _styles.ValueLabel);
+            GUILayout.Label(string.Format("{0:N0} ", available), _styles.ValueLabel);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
-
-            // Пояснение нужно только когда числа разошлись. На орбите взлёта
-            // впереди нет, поправка вырождается, и строка была бы шумом.
-            if (System.Math.Abs(available - shown) >= 1.0)
-            {
-                GUILayout.Label(string.Format(Strings.T("vesselSplit"), available),
-                    _styles.WarningLabel);
-            }
 
             DrawLaunchTwr();
 

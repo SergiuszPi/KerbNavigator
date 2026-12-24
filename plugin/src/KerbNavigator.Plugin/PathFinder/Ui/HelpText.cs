@@ -143,7 +143,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "Стартовые ступени считайте по ASL и держите тяговооружённость выше 1.2, "
                     + "верхние - по вакууму. Так же раскладывается и запас ракеты, "
                     + "см. ниже.\n\n"
-                    + "В строке «У ракеты» стоит ровно то число, которое показывает игра, - чтобы не приходилось сверять два показания. А вот «Запас» считается по среде: ступени берутся в порядке работы, снизу вверх, и пока не закрыт атмосферный участок маршрута, идут по показателю у поверхности, дальше - по вакууму. Это значение подписано под строкой. Само по себе ни показание игры, ни вакуумный итог для сравнения с маршрутом не годятся: первое занижает верхние ступени, второе завышает нижние.\n\n"
+                    + "Запас ракеты считается по среде: ступени берутся в порядке работы, снизу вверх, и пока не закрыт атмосферный участок маршрута, идут по показателю у поверхности, дальше - по вакууму. Поэтому он может немного отличаться от числа, которое показывает игра. Ни показание игры, ни вакуумный итог для сравнения с маршрутом не годятся: первое занижает верхние ступени, второе завышает нижние.\n\n"
                     + "Тяговооружённость на старте плагин теперь проверяет сам, а не только советует. Тяга стартовой ступени и масса ракеты есть в данных игры, а тяжесть берётся у того тела, откуда взлетаем, - поэтому проверка верна и для Муны. Ниже 1.2 появится предупреждение; ниже единицы - прямое: ракета не оторвётся, и разбивке для неё верить нельзя.\n\nУ ступени, которая работает прямо сейчас, берётся Δv при фактическом забортном давлении: это считает сама игра. На стартовом столе оно совпадает с показателем у земли, а на высоте уже почти вакуумное."),
                 new Section("Что означает «оценка приближённая»",
                     "Маршрут проходит там, где карта Δv переходов не описывает: между двумя "
@@ -274,7 +274,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "Size launch stages by ASL figures and keep thrust-to-weight above 1.2; "
                     + "upper stages by vacuum. The vessel's own Δv is split the same way, "
                     + "see below.\n\n"
-                    + "The vessel line shows exactly what the game shows, so there are no two figures to reconcile. The margin, though, is computed by environment: stages are taken in firing order, bottom first, and while the atmospheric part of the route is not covered they count at sea level, after that in vacuum. That value is printed underneath. On their own neither the game figure nor the vacuum total fits the comparison: the first understates the upper stages, the second overstates the lower ones.\n\n"
+                    + "The rocket’s stock is computed by environment: stages are taken in firing order, bottom first, and while the atmospheric part of the route is not covered they count at sea level, after that in vacuum. So it may differ a little from the figure the game shows. Neither the game figure nor the vacuum total fits the comparison: the first understates the upper stages, the second overstates the lower ones.\n\n"
                     + "Launch thrust-to-weight is now checked, not merely advised. Stage thrust and vessel mass come from the game, and gravity is taken from the body you launch from, so the check holds on the Mun too. Below 1.2 you get a warning; below 1.0 a blunt one: the rocket will not lift, and the split above means nothing for it.\n\nFor the stage burning right now the Δv is taken at the actual outside pressure, as the game computes it. On the pad that equals the sea-level figure; high up it is nearly the vacuum one."),
                 new Section("What \"rough estimate\" means",
                     "The route passes where the Δv map describes no transfer: between two "
@@ -396,7 +396,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "Stopnie startowe licz wg ASL i utrzymuj stosunek ciągu do masy powyżej "
                     + "1,2; górne wg próżni. Zapas rakiety dzielony jest tak samo, patrz "
                     + "niżej.\n\n"
-                    + "Wiersz o rakiecie pokazuje dokładnie to, co pokazuje gra - nie ma dwóch liczb do porównywania. Zapas liczony jest jednak według środowiska: stopnie brane są w kolejności pracy, od dołu, i dopóki część atmosferyczna trasy nie jest pokryta, liczą się przy ziemi, potem w próżni. Ta wartość wypisana jest niżej.\n\n"
+                    + "Zapas rakiety liczony jest według środowiska: stopnie brane są w kolejności pracy, od dołu, i dopóki część atmosferyczna trasy nie jest pokryta, liczą się przy ziemi, potem w próżni. Dlatego może się nieco różnić od liczby pokazywanej przez grę. Ani liczba z gry, ani suma w próżni nie nadają się do porównania: pierwsza zaniża górne stopnie, druga zawyża dolne.\n\n"
                     + "Stosunek ciągu do masy przy starcie jest teraz sprawdzany, a nie tylko zalecany. Ciąg stopnia i masa rakiety pochodzą z gry, a grawitacja z ciała, z którego startujesz. Poniżej 1,2 pojawi się ostrzeżenie, poniżej 1,0 - wprost: rakieta nie wystartuje.\n\nDla stopnia pracującego w tej chwili Δv brane jest przy rzeczywistym ciśnieniu za burtą, tak jak liczy je gra."),
                 new Section("Co znaczy „szacunek przybliżony”",
                     "Trasa prowadzi tam, gdzie mapa Δv nie opisuje przelotu: między dwiema "
@@ -520,7 +520,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "Startstufen nach ASL auslegen und ein Schub-Gewicht-Verhältnis über 1,2 "
                     + "halten, obere Stufen nach Vakuum. Das Δv der Rakete wird genauso "
                     + "aufgeteilt, siehe unten.\n\n"
-                    + "Die Zeile zum Schiff zeigt genau das, was auch das Spiel anzeigt - es gibt keine zwei Zahlen zum Abgleichen. Die Reserve wird aber nach Umgebung gerechnet: die Stufen werden in Zündreihenfolge genommen, von unten, und solange der atmosphärische Teil der Route nicht gedeckt ist, zählen sie am Boden, danach im Vakuum. Dieser Wert steht darunter.\n\n"
+                    + "Der Vorrat der Rakete wird nach Umgebung gerechnet: die Stufen werden in Zündreihenfolge genommen, von unten, und solange der atmosphärische Teil der Route nicht gedeckt ist, zählen sie am Boden, danach im Vakuum. Deshalb kann er leicht von der Zahl des Spiels abweichen. Weder die Spielanzeige noch die Vakuumsumme taugen zum Vergleich: die erste unterschätzt die oberen Stufen, die zweite überschätzt die unteren.\n\n"
                     + "Das Schub-Gewicht-Verhältnis beim Start wird jetzt geprüft, nicht nur empfohlen. Schub der Stufe und Masse der Rakete kommen aus dem Spiel, die Schwerkraft vom Startkörper. Unter 1,2 gibt es eine Warnung, unter 1,0 eine deutliche: die Rakete hebt nicht ab.\n\nFür die gerade brennende Stufe wird das Δv beim tatsächlichen Außendruck genommen, so wie das Spiel es berechnet."),
                 new Section("Was „grobe Schätzung“ bedeutet",
                     "Die Route führt dorthin, wo die Δv-Karte keinen Transfer beschreibt: "
@@ -649,7 +649,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "Dimensionnez les étages de lancement selon les valeurs ASL avec un "
                     + "rapport poussée/poids supérieur à 1,2 ; les étages supérieurs au vide. "
                     + "Le Δv de la fusée est découpé de la même façon, voir plus bas.\n\n"
-                    + "La ligne du vaisseau affiche exactement ce qu affiche le jeu : pas deux chiffres à rapprocher. La marge, elle, est calculée par milieu : les étages sont pris dans l ordre d allumage, du bas, et tant que la part atmosphérique du trajet n est pas couverte, ils comptent au sol, ensuite sous vide. Cette valeur est indiquée en dessous.\n\n"
+                    + "La réserve de la fusée est calculée par milieu : les étages sont pris dans l ordre d allumage, du bas, et tant que la part atmosphérique du trajet n est pas couverte, ils comptent au sol, ensuite sous vide. Elle peut donc différer un peu du chiffre affiché par le jeu. Ni ce chiffre ni le total sous vide ne conviennent à la comparaison : le premier sous-estime les étages supérieurs, le second surestime les inférieurs.\n\n"
                     + "Le rapport poussée/poids au décollage est désormais vérifié, pas seulement conseillé. La poussée de l étage et la masse viennent du jeu, la gravité du corps de départ. Sous 1,2 un avertissement apparaît ; sous 1,0 il est net : la fusée ne décollera pas.\n\nPour l étage qui brûle en ce moment, le Δv est pris à la pression extérieure réelle, telle que le jeu la calcule."),
                 new Section("Ce que signifie « estimation approximative »",
                     "Le trajet passe là où la carte Δv ne décrit aucun transfert : entre deux "
@@ -771,7 +771,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "Dimensione las etapas de lanzamiento con valores ASL y mantenga la "
                     + "relación empuje/peso por encima de 1,2; las superiores, con vacío. El "
                     + "Δv del cohete se divide igual, véase más abajo.\n\n"
-                    + "La línea de la nave muestra exactamente lo que muestra el juego: no hay dos cifras que conciliar. El margen, en cambio, se calcula por medio: las etapas se toman en orden de encendido, de abajo arriba, y mientras no se cubra la parte atmosférica de la ruta cuentan al nivel del mar, después en vacío. Ese valor aparece debajo.\n\n"
+                    + "La reserva del cohete se calcula por medio: las etapas se toman en orden de encendido, de abajo arriba, y mientras no se cubra la parte atmosférica de la ruta cuentan al nivel del mar, después en vacío. Por eso puede diferir un poco de la cifra que muestra el juego. Ni esa cifra ni el total en vacío sirven para comparar: la primera subestima las etapas superiores, la segunda sobrestima las inferiores.\n\n"
                     + "La relación empuje/peso al despegar ahora se comprueba, no solo se aconseja. El empuje de la etapa y la masa vienen del juego; la gravedad, del cuerpo de partida. Por debajo de 1,2 aparece un aviso; por debajo de 1,0 es tajante: el cohete no despegará.\n\nPara la etapa que está encendida ahora, el Δv se toma a la presión exterior real, tal como la calcula el juego."),
                 new Section("Qué significa «estimación aproximada»",
                     "La ruta pasa por donde el mapa Δv no describe transferencias: entre dos "
@@ -894,7 +894,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "Dimensiona gli stadi di lancio sui valori ASL mantenendo il rapporto "
                     + "spinta/peso sopra 1,2; quelli superiori sul vuoto. Il Δv del razzo "
                     + "è suddiviso allo stesso modo, vedi sotto.\n\n"
-                    + "La riga della nave mostra esattamente ciò che mostra il gioco: non ci sono due numeri da conciliare. Il margine invece è calcolato per ambiente: gli stadi si prendono in ordine di accensione, dal basso, e finché la parte atmosferica del percorso non è coperta contano al suolo, poi nel vuoto. Quel valore è indicato sotto.\n\n"
+                    + "La riserva del razzo è calcolata per ambiente: gli stadi si prendono in ordine di accensione, dal basso, e finché la parte atmosferica del percorso non è coperta contano al suolo, poi nel vuoto. Perciò può differire un poco dalla cifra mostrata dal gioco. Né quella cifra né il totale nel vuoto vanno bene per il confronto: la prima sottostima gli stadi superiori, il secondo sovrastima gli inferiori.\n\n"
                     + "Il rapporto spinta/peso al lancio ora viene verificato, non solo consigliato. Spinta dello stadio e massa vengono dal gioco, la gravità dal corpo di partenza. Sotto 1,2 compare un avviso; sotto 1,0 è netto: il razzo non si stacca.\n\nPer lo stadio acceso in questo momento il Δv è preso alla pressione esterna reale, come la calcola il gioco."),
                 new Section("Cosa significa «stima approssimativa»",
                     "La rotta passa dove la mappa Δv non descrive trasferimenti: tra due "
@@ -1014,7 +1014,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "Dimensione os estágios de lançamento por valores ASL mantendo a relação "
                     + "empuxo/peso acima de 1,2; os superiores, por vácuo. O Δv do foguete é "
                     + "dividido do mesmo jeito, veja abaixo.\n\n"
-                    + "A linha da nave mostra exatamente o que o jogo mostra: não há dois números para conciliar. Já a margem é calculada por ambiente: os estágios são tomados na ordem de acionamento, de baixo para cima, e enquanto a parte atmosférica da rota não estiver coberta contam ao nível do mar; depois, no vácuo. Esse valor aparece abaixo.\n\n"
+                    + "A reserva do foguete é calculada por ambiente: os estágios são tomados na ordem de acionamento, de baixo para cima, e enquanto a parte atmosférica da rota não estiver coberta contam ao nível do mar; depois, no vácuo. Por isso pode diferir um pouco do número mostrado pelo jogo. Nem esse número nem o total no vácuo servem para a comparação: o primeiro subestima os estágios superiores, o segundo superestima os inferiores.\n\n"
                     + "A relação empuxo/peso na decolagem agora é verificada, não apenas aconselhada. O empuxo do estágio e a massa vêm do jogo; a gravidade, do corpo de partida. Abaixo de 1,2 aparece um aviso; abaixo de 1,0 ele é direto: o foguete não sai do chão.\n\nPara o estágio aceso agora, o Δv é tomado à pressão externa real, como o jogo a calcula."),
                 new Section("O que significa «estimativa aproximada»",
                     "A rota passa onde o mapa Δv não descreve transferências: entre dois "
@@ -1121,7 +1121,7 @@ namespace KerbNavigator.PathFinder.Ui
                     + "段の設計に役立ちません。\n\n"
                     + "打ち上げ段は ASL 値で、推力重量比 1.2 以上を保って設計してください。上段は真空値で。"
                     + "機体の Δv も同じように分けて数えます。下記参照。\n\n"
-                    + "「ロケットの残量」の行には、ゲームが表示している数値をそのまま出します。見比べる数字が二つある状態を避けるためです。一方で「余裕」は環境ごとに計算します。段を点火順に下から取り、経路の大気部分が埋まるまでは地表の値で、その先は真空の値で数えます。その値は行の下に併記されます。\n\n"
+                    + "ロケットの残量は環境ごとに計算します。段を点火順に下から取り、経路の大気部分が埋まるまでは地表の値で、その先は真空の値で数えます。そのため、ゲームが表示する数値と少し違うことがあります。ゲームの数値も真空の合計も比較には向きません。前者は上段を低く、後者は下段を高く見積もります。\n\n"
                     + "打ち上げ時の推力重量比は、助言するだけでなく実際に確認するようになりました。段の推力と機体質量はゲームから、重力は出発する天体から取ります。1.2 を下回ると警告が、1.0 を下回るとはっきりした警告が出ます。\n\n今まさに燃焼している段については、実際の外気圧での Δv を使います。発射台では地表の値と同じで、高空ではほぼ真空の値になります。"),
                 new Section("「概算」の意味",
                     "Δv マップが遷移を記述していない区間を経路が通っています: 母星を経由しない"
@@ -1217,7 +1217,7 @@ namespace KerbNavigator.PathFinder.Ui
                     "发动机在大气中的比冲比真空低约三分之一，因此单一总数无助于规划分级。\n\n"
                     + "起飞级按海平面数值设计并保持推重比高于 1.2，上面级按真空数值。"
                     + "火箭的 Δv 也按同样方式拆分，见下。\n\n"
-                    + "「火箭余量」这一行直接显示游戏显示的数值，免得出现两个需要对照的数字。而「余量」则按环境计算: 级按点火顺序自下而上，在航线的大气段未被覆盖之前按地面数值计，之后按真空数值计。这个值标注在该行下方。\n\n"
+                    + "火箭余量按环境计算：级按点火顺序自下而上，在航线的大气段未被覆盖之前按地面数值计，之后按真空数值计。因此它可能与游戏显示的数值略有差别。游戏数值和真空总和都不适合用来比较：前者低估上面级，后者高估下面级。\n\n"
                     + "起飞推重比现在会实际检查，而不只是给建议。级推力和火箭质量取自游戏，重力取自起飞所在的天体。低于 1.2 会给出提示，低于 1.0 则直接说明：火箭离不开地面。\n\n对于此刻正在工作的级，Δv 按实际舱外压力计算 - 这是游戏自己算的。在发射台上等同于地面值，到了高空就接近真空值。"),
                 new Section("「粗略估算」的含义",
                     "路线经过了 Δv 图未描述转移的区段: 绕开母星的两颗行星之间，"
