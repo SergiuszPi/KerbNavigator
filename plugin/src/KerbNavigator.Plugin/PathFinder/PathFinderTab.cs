@@ -2187,8 +2187,10 @@ namespace KerbNavigator.PathFinder
                             : Strings.T("passed"),
                         _styles.PassedNote);
                 }
-                else if (step.Aerobraked && step.DvBeforeAerobraking >= HardAerobrake)
+                else if (step.Aerobraked && step.DvBeforeAerobraking > 0.0)
                 {
+                    // 2026-12-24, автор: цена двигателем у каждой строки «0 (аэро)». Раньше порог был 1 500 м/с, и у Джула приписка была,
+                    // а у Дюны, где на посадку воздуха не хватает, - нет.
                     // Цена двигателем - в конце строки, а не в столбце чисел: вместе с «0 (аэро)»
                     // она раздувала столбец, и таблица получала горизонтальную прокрутку
                     // (автор, 2026-12-22).
@@ -2886,11 +2888,6 @@ namespace KerbNavigator.PathFinder
             return style.CalcSize(new GUIContent(text)).x + 6f;
         }
 
-        /// <summary>
-        /// Цена торможения двигателем, м/с, с которой в строке «0 (аэро)» показывается и она.
-        /// У автора 2026-12-15: Дюна → Кербин 1 100 - аэроторможения хватило, Мохо → Кербин 2 700 - нет.
-        /// </summary>
-        private const double HardAerobrake = 1500.0;
 
         private static string FormatDv(Step step)
         {
@@ -2912,11 +2909,8 @@ namespace KerbNavigator.PathFinder
             // до 840 м/с, хотя «Итого» их учитывало (2026-10-29).
             if (step.Aerobraked)
             {
-                // Один проход атмосферы гасит сотни м/с, а не километры: при входе на 3,4 км/с
-                // (Дюна → Кербин, v∞ 1 000) хватает, при 5 км/с (Мохо → Кербин, v∞ 3 800) нет, и
-                // орбита остаётся вытянутой, а строка «0 (аэро)» не давала закладывать топливо
-                // на довод двигателем (автор, 2026-12-15). Поэтому при цене торможения двигателем
-                // от HardAerobrake в конце строки показана и она (см. DrawSteps).
+                // Один проход атмосферы гасит сотни м/с, а не километры, поэтому в конце строки показана и цена двигателем
+                // (см. DrawSteps).
                 return max > 0.0
                     ? string.Format(Strings.T("aeroRange"), min, max)
                     : Strings.T("aeroZero");
