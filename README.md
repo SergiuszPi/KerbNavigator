@@ -42,6 +42,9 @@ author's Google Form: your rating or description, the mod and game versions, the
 language and, if the box is ticked, this mod's lines and exceptions from the end of `KSP.log` with the Windows user
 name removed from paths. "Buy the author a coffee" only opens a page in your browser.
 
+Problem reports are kept for a year at most, then deleted, e-mail copies included. To have yours deleted earlier, open
+an issue on GitHub with the date and time you sent it; do not repeat the text there.
+
 ## Status
 
 Version 0.8.7, early. The calculations are checked automatically (a console run of the model without the game).
