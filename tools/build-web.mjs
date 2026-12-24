@@ -911,7 +911,8 @@ ${facts}
 }
 </script>
 <!-- 2026-12-09: счётчик посещений GoatCounter (без cookie и личных данных), аккаунт kerbnavigator; о нём сказано в подвале -->
-<script data-goatcounter="https://kerbnavigator.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<!-- 2026-12-24: версия count.js закреплена хешем: подменённый скрипт браузер не запустит (SECURITY-CHECKS.md, п. 23) -->
+<script data-goatcounter="https://kerbnavigator.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
 </body>
 </html>
 `;

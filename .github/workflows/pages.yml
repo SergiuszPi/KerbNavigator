@@ -1,6 +1,8 @@
 # Выкладывает страницу мода (папка web/) на GitHub Pages при каждом пуше в master.
 # Сборки плагина здесь нет: ему нужны библиотеки игры, которых на серверах GitHub нет.
 # Включается один раз: Settings, Pages, Source - GitHub Actions.
+# Действия закреплены по хешу коммита (2026-12-24): метку вроде v4 хозяин действия, или взломщик, может перевесить
+# на другой код. Обновлять вручную: новый хеш и номер версии из репозитория действия.
 name: Pages
 
 on:
@@ -25,10 +27,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: web
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
