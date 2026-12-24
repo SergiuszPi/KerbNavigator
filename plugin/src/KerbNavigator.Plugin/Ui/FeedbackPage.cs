@@ -125,11 +125,14 @@ namespace KerbNavigator.Ui
             _send = false;
         }
 
-        /// <summary>Окно мода закрыли: следующий отчёт и отзыв с пустыми полями (просьба автора, 2026-12-24).</summary>
+        /// <summary>Окно мода закрыли: следующий отчёт и отзыв с пустыми полями (просьба автора, 2026-12-24) и без звёзд:
+        /// 2026-12-25 автор увидел, что прежняя оценка оставалась выбранной.</summary>
         public void Clear()
         {
             _report = string.Empty;
             _review = string.Empty;
+            _score = 0;
+            _pendingScore = null;
             _status = null;
         }
 
@@ -229,6 +232,7 @@ namespace KerbNavigator.Ui
             else
             {
                 _review = string.Empty;
+                _score = 0;
                 LocalSettings.SetInt(RatingPrompt.StateKey, RatingPolicy.Rated);
             }
         }
