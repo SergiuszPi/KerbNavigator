@@ -463,6 +463,18 @@ namespace KerbNavigator.Checks
             True("газовый гигант: поверхности нет - и Δv нет", !giant.Ascent.HasValue);
             Near("  - низкая орбита всё равно есть, 210 км", giant.LowOrbitAltitude, 210000);
 
+            // Тонкий воздух не тормозит (порог 1 кПа): у Игни 0,25 кПа, у Дюны 6,8 кПа.
+            True("у тела с 0,25 кПа посадка не «атмосферой»", !BodyCards.Build(new BodyFacts
+            {
+                Id = "Thin", Radius = 200000, GravParameter = 1e11, Atmosphere = true,
+                AtmosphereDepth = 20000, SeaLevelPressure = 0.25, HasSurface = true,
+            }).LandsByAtmosphere);
+            True("  - с 6,8 кПа - атмосферой", BodyCards.Build(new BodyFacts
+            {
+                Id = "Duna", Radius = 320000, GravParameter = 3.0136e11, Atmosphere = true,
+                AtmosphereDepth = 50000, SeaLevelPressure = 6.755, HasSurface = true,
+            }).LandsByAtmosphere);
+
             Console.WriteLine();
         }
 

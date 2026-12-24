@@ -67,7 +67,16 @@ namespace KerbNavigator.Domain.PathFinder
         /// </summary>
         public static bool CanAerobrake(this IBodyData body)
         {
-            return body.HasAtmosphere() && body.SurfacePressure >= AerobrakingPressure;
+            return Brakes(body.HasAtmosphere(), body.SurfacePressure);
+        }
+
+        /// <summary>
+        /// То же правило там, где тела графа нет. 2026-12-25: «Окна запуска», поправка отлёта и карточка тела спрашивали
+        /// только про саму атмосферу и у Игни обещали торможение воздухом.
+        /// </summary>
+        public static bool Brakes(bool atmosphere, double seaLevelKPa)
+        {
+            return atmosphere && seaLevelKPa >= AerobrakingPressure;
         }
 
         private const double AerobrakingPressure = 1.0;

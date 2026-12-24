@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using KerbNavigator.Domain.Launch;
+using KerbNavigator.Domain.PathFinder;
 using KerbNavigator.Domain.Spacecrafts;
 using KerbNavigator.Spacecrafts.Bridge;
 
@@ -57,7 +58,7 @@ namespace KerbNavigator.Launch
                     Mu = body.gravParameter,
                     Radius = body.Radius,
                     LowOrbitRadius = body.Radius + lowOrbit,
-                    Atmosphere = body.atmosphere,
+                    CanAerobrake = BodyDataExtensions.Brakes(body.atmosphere, body.atmospherePressureSeaLevel),
                     Orbit = orbit == null ? null : new KeplerOrbit
                     {
                         Mu = parent.gravParameter,

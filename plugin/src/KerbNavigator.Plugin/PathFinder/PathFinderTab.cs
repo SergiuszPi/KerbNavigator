@@ -2417,9 +2417,9 @@ namespace KerbNavigator.PathFinder
         {
             GUILayout.BeginHorizontal(offer.Picked ? _styles.StepPicked : _styles.StepRow);
             GUILayout.Space(OfferIndent);
-            GUILayout.Label(offer.Name, _styles.PassedLabel, GUILayout.Width(maneuverWidth - OfferIndent));
+            GUILayout.Label(offer.Name, _styles.Label, GUILayout.Width(maneuverWidth - OfferIndent));
             GUILayout.Label(offer.Dv, _styles.ValueLabel, GUILayout.Width(valueWidth));
-            GUILayout.Label(offer.Flight, _styles.PassedLabel);
+            GUILayout.Label(offer.Flight, _styles.OfferNote);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
 

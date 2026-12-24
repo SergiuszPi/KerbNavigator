@@ -478,11 +478,12 @@ namespace KerbNavigator.Maneuvers
             if (cheapest.Aimed && stock > 0.0)
             {
                 double rest = TravelBudget.Flight(stock, RouteTravel.Landing(PathGraph.Get(), to.bodyName));
-                // У тела с атмосферой торможение берёт на себя воздух, как у «Маршрутов» с галочкой.
-                double price = cheapest.DeltaV.Length + (to.atmosphere ? 0.0 : cheapest.Capture);
+                // Где атмосфера годится, торможение берёт на себя воздух, как у «Маршрутов» с галочкой.
+                bool aero = BodyDataExtensions.Brakes(to.atmosphere, to.atmospherePressureSeaLevel);
+                double price = cheapest.DeltaV.Length + (aero ? 0.0 : cheapest.Capture);
                 premium = Correction.Earliest(leg, cheapest, TravelBudget.Limit(TravelMode.Fast, price, rest),
-                    !to.atmosphere);
-                full = Correction.Earliest(leg, cheapest, rest, !to.atmosphere);
+                    !aero);
+                full = Correction.Earliest(leg, cheapest, rest, !aero);
             }
 
             var choices = new List<CorrectionChoice>(3);

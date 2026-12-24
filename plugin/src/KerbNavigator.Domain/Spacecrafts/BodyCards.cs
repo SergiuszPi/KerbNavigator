@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using KerbNavigator.Domain.PathFinder;
 
 namespace KerbNavigator.Domain.Spacecrafts
 {
@@ -130,7 +131,7 @@ namespace KerbNavigator.Domain.Spacecrafts
                 card.Ascent = Estimate(facts);
             }
 
-            card.LandsByAtmosphere = facts.Atmosphere;
+            card.LandsByAtmosphere = BodyDataExtensions.Brakes(facts.Atmosphere, facts.SeaLevelPressure);
             return card;
         }
 

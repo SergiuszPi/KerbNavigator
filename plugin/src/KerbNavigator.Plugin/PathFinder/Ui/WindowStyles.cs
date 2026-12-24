@@ -65,6 +65,7 @@ namespace KerbNavigator.PathFinder.Ui
         public GUIStyle WarningLabel { get; private set; }
         public GUIStyle PassedLabel { get; private set; }
         public GUIStyle PassedNote { get; private set; }
+        public GUIStyle OfferNote { get; private set; }
         public GUIStyle WarningNote { get; private set; }
         public GUIStyle WindowNote { get; private set; }
         public GUIStyle MutedLabel { get; private set; }
@@ -146,6 +147,10 @@ namespace KerbNavigator.PathFinder.Ui
 
             PassedLabel = new GUIStyle(Label);
             PassedLabel.normal.textColor = Passed;
+
+            // Время в строке тарифа. 2026-12-25, просьба автора: тарифы были зелёными и читались как пройденные этапы.
+            OfferNote = new GUIStyle(Label);
+            OfferNote.normal.textColor = new Color(0.62f, 0.64f, 0.68f, 1f);
 
             // Пометка «пройдено» - мельче строки, чтобы читалась как приписка
             // к манёвру, а не как ещё одна колонка таблицы.

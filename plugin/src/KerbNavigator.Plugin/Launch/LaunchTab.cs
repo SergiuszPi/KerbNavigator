@@ -1194,7 +1194,7 @@ namespace KerbNavigator.Launch
                     _notes.Add(string.Format(T("captureNote"), Name(route.To.Id), Name(_target)));
                 }
             }
-            if (route.To.Atmosphere)
+            if (route.To.CanAerobrake)
             {
                 _notes.Add(string.Format(T("aero"), Name(route.To.Id)));
             }

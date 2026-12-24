@@ -20,8 +20,8 @@ namespace KerbNavigator.Domain.Launch
         /// <summary>Радиус низкой орбиты, м: радиус тела плюс высота низкой орбиты.</summary>
         public double LowOrbitRadius;
 
-        /// <summary>Есть ли атмосфера - тогда тормозить можно ею.</summary>
-        public bool Atmosphere;
+        /// <summary>Годится ли атмосфера, чтобы тормозить ею.</summary>
+        public bool CanAerobrake;
 
         /// <summary>Орбита вокруг родителя. <c>null</c> - у светила.</summary>
         public KeplerOrbit Orbit;
