@@ -1942,7 +1942,10 @@ namespace KerbNavigator.PathFinder
                 return;
             }
 
+            // 2026-12-24, снимок автора: по строке на участок и на спутник, шесть почти одинаковых фраз. Теперь сроки - одной
+            // строкой, спутники с одинаковой оговоркой - одной; «с другой орбиты цена другая» ушло в справку.
             GameCalendar calendar = AtlasScan.Calendar();
+            var dated = new List<string>();
             foreach (WindowLeg leg in _windowLegs)
             {
                 string pair = BodyName(leg.FromId) + " → " + BodyName(leg.ToId);
@@ -1956,28 +1959,31 @@ namespace KerbNavigator.PathFinder
                         _windowNotes.Add(string.Format(Strings.T("winNone"), pair));
                         break;
                     default:
-                        if (!leg.First)
-                        {
-                            _windowNotes.Add(string.Format(Strings.T("winAfter"), pair,
-                                Duration(System.Math.Max(w.Departure, leg.NotBefore) - now, calendar)));
-                        }
-                        else if (now < w.OpensAt)
-                        {
-                            _windowNotes.Add(string.Format(Strings.T("winIn"), pair,
-                                Duration(w.Departure - now, calendar)));
-                        }
-                        else
-                        {
-                            _windowNotes.Add(string.Format(Strings.T("winOpen"), pair,
-                                Duration(w.ClosesAt - now, calendar)));
-                        }
+                        bool open = leg.First && now >= w.OpensAt;
+                        double left = open ? w.ClosesAt - now
+                            : leg.First ? w.Departure - now : System.Math.Max(w.Departure, leg.NotBefore) - now;
+                        dated.Add(string.Format(Strings.T(open ? "winOpen" : "winIn"), pair, Duration(left, calendar)));
                         break;
                 }
             }
+            if (dated.Count > 0)
+            {
+                _windowNotes.Insert(0, string.Format(Strings.T("windows"), string.Join(", ", dated.ToArray())));
+            }
 
+            var moons = new SortedDictionary<string, List<string>>(System.StringComparer.Ordinal);
             foreach (KeyValuePair<string, string> moon in _moonStates)
             {
-                _windowNotes.Add(string.Format(Strings.T(moon.Value), BodyName(moon.Key)));
+                List<string> names;
+                if (!moons.TryGetValue(moon.Value, out names))
+                {
+                    moons[moon.Value] = names = new List<string>();
+                }
+                names.Add(BodyName(moon.Key));
+            }
+            foreach (KeyValuePair<string, List<string>> group in moons)
+            {
+                _windowNotes.Add(string.Format(Strings.T(group.Key), string.Join(", ", group.Value.ToArray())));
             }
         }
 
