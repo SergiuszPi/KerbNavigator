@@ -108,6 +108,9 @@ namespace KerbNavigator.Launch
 
         private const float OfferIndent = 12f;
 
+        /// <summary>Видимость строк, до которых запаса не хватает.</summary>
+        private const float GreyAlpha = 0.45f;
+
         /// <summary>Между названием планеты и пометками в её строке.</summary>
         private const float StatusGap = 14f;
 
@@ -1707,8 +1710,9 @@ namespace KerbNavigator.Launch
             GUILayout.Label(T("formTitle"), _styles.SectionHeader, GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
             if (TravelState.Budget.Known)
             {
-                GUILayout.Label(TravelStrings.T("stockWord"), _styles.ListValue, GUILayout.Width(FlightWidth));
-                GUILayout.Label(string.Format(T("dv"), TravelState.Budget.Stock), _styles.ListValue,
+                GUILayout.Label(TravelStrings.T("stockWord"), _styles.HeaderValue, GUILayout.MinWidth(FlightWidth),
+                    GUILayout.ExpandWidth(false));
+                GUILayout.Label(Dv(TravelState.Budget.Stock), _styles.HeaderValue,
                     GUILayout.Width(DvWidth));
                 GUILayout.Space(_styles.Row.padding.right);
             }
@@ -1721,10 +1725,10 @@ namespace KerbNavigator.Launch
             // Подписи столбцов - с отступами строки, чтобы стоять над своими значениями.
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUILayout.Space(_styles.Row.padding.left);
-            GUILayout.Label(T("colTarget"), _styles.TipLabel, GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
-            GUILayout.Label(T("colWhen"), _styles.TipLabel, GUILayout.Width(whenWidth));
-            GUILayout.Label(TravelStrings.T("colFlight"), _styles.TipLabel, GUILayout.Width(FlightWidth));
-            GUILayout.Label(T("colDv"), _styles.TipLabel, GUILayout.Width(DvWidth));
+            GUILayout.Label(T("colTarget"), _styles.ColumnHeader, GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
+            GUILayout.Label(T("colWhen"), _styles.ColumnHeader, GUILayout.Width(whenWidth));
+            GUILayout.Label(TravelStrings.T("colFlight"), _styles.ColumnHeader, GUILayout.Width(FlightWidth));
+            GUILayout.Label(T("colDv"), _styles.ColumnHeader, GUILayout.Width(DvWidth));
             GUILayout.Space(_styles.Row.padding.right);
             GUILayout.EndHorizontal();
 
@@ -1750,7 +1754,7 @@ namespace KerbNavigator.Launch
             Color color = GUI.color;
             if (row.Grey)
             {
-                GUI.color = new Color(color.r, color.g, color.b, 0.5f * color.a);
+                GUI.color = new Color(color.r, color.g, color.b, GreyAlpha * color.a);
             }
             GUILayout.Label(row.Name, _styles.ListLabel, GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(false));
             if (row.Status != null)
@@ -1785,16 +1789,18 @@ namespace KerbNavigator.Launch
             Color color = GUI.color;
             if (row.Grey)
             {
-                GUI.color = new Color(color.r, color.g, color.b, 0.5f * color.a);
+                GUI.color = new Color(color.r, color.g, color.b, GreyAlpha * color.a);
             }
             GUILayout.Space(OfferIndent);
-            GUILayout.Label(offer.Name, _styles.TipLabel,
+            GUIStyle value = row.Grey ? _styles.ListValue : _styles.ListValueStrong;
+            GUIStyle lit = row.Grey ? _styles.ListValueLit : _styles.ListValueLitStrong;
+            GUILayout.Label(offer.Name, row.Grey ? _styles.TipLabel : _styles.ListName,
                 GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
-            GUILayout.Label(offer.When, offer.Lit ? _styles.ListValueLit : _styles.ListValue,
+            GUILayout.Label(offer.When, offer.Lit ? lit : value,
                 GUILayout.Width(WhenWidth), GUILayout.Height(RowHeight - 6f));
-            GUILayout.Label(offer.Flight, _styles.ListValue, GUILayout.Width(FlightWidth),
+            GUILayout.Label(offer.Flight, value, GUILayout.Width(FlightWidth),
                 GUILayout.Height(RowHeight - 6f));
-            GUILayout.Label(offer.Dv, _styles.ListValue, GUILayout.Width(DvWidth), GUILayout.Height(RowHeight - 6f));
+            GUILayout.Label(offer.Dv, value, GUILayout.Width(DvWidth), GUILayout.Height(RowHeight - 6f));
             GUI.color = color;
             GUILayout.EndHorizontal();
 

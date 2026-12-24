@@ -185,6 +185,19 @@ namespace KerbNavigator.Ui
         public GUIStyle ListValue { get; private set; }
         public GUIStyle ListValueLit { get; private set; }
 
+        /// <summary>Значения тарифа, на который запаса хватает.</summary>
+        public GUIStyle ListValueStrong { get; private set; }
+        public GUIStyle ListValueLitStrong { get; private set; }
+
+        /// <summary>Название такого тарифа.</summary>
+        public GUIStyle ListName { get; private set; }
+
+        /// <summary>Подпись столбца таблицы.</summary>
+        public GUIStyle ColumnHeader { get; private set; }
+
+        /// <summary>Значение в строке заголовка раздела.</summary>
+        public GUIStyle HeaderValue { get; private set; }
+
         /// <summary>Значение в таблице подробностей, когда окно открыто.</summary>
         public GUIStyle FactValueLit { get; private set; }
 
@@ -468,6 +481,27 @@ namespace KerbNavigator.Ui
 
             ListValueLit = new GUIStyle(ListLabel);
             ListValueLit.normal.textColor = Lit;
+
+            // 2026-12-24, снимки автора: строки, куда запаса хватает, терялись среди блёклых, а подписи столбцов
+            // мелким серым не читались.
+            ListValueStrong = new GUIStyle(ListValue);
+            ListValueStrong.fontStyle = FontStyle.Bold;
+
+            ListValueLitStrong = new GUIStyle(ListValueLit);
+            ListValueLitStrong.fontStyle = FontStyle.Bold;
+
+            ListName = new GUIStyle(TipText);
+
+            ColumnHeader = new GUIStyle(ListLabel);
+            ColumnHeader.fontStyle = FontStyle.Bold;
+
+            // Число в одной строке с заголовком раздела: шрифт и отступы заголовка, иначе оно стоит выше него.
+            HeaderValue = new GUIStyle(SectionHeader);
+            HeaderValue.normal.textColor = Value;
+            HeaderValue.fontStyle = FontStyle.Normal;
+            HeaderValue.wordWrap = false;
+            HeaderValue.margin = new RectOffset(0, 0, SectionHeader.margin.top, SectionHeader.margin.bottom);
+            HeaderValue.padding = new RectOffset(0, 0, SectionHeader.padding.top, SectionHeader.padding.bottom);
 
             TextField = new GUIStyle(HighLogic.Skin.textField);
             TextField.font = font;
