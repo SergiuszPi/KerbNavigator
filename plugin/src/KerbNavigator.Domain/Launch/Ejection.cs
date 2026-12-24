@@ -47,6 +47,9 @@ namespace KerbNavigator.Domain.Launch
 
         /// <summary>Ближайшее сближение с целью до коррекции, м.</summary>
         public double Closest;
+
+        /// <summary>Торможение у цели на низкую орбиту, м/с - у вариантов «Исправить траекторию» (<see cref="Correction.Earliest"/>).</summary>
+        public double Capture;
     }
 
     /// <summary>Спутник тела отлёта: путь до границы сферы влияния не должен заходить в его сферу.</summary>

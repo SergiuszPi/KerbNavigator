@@ -51,6 +51,15 @@ namespace KerbNavigator.Domain.Maneuvers
         /// разгон, а поправка пути на этом витке (2026-11-02).
         /// </summary>
         public bool Underway;
+
+        /// <summary>
+        /// Нынешний путь сам войдёт в сферу цели на следующих витках: когда; <c>NaN</c> - нет или встреча уже на этом
+        /// витке. Тогда можно не тратить топливо и подождать (2026-12-24).
+        /// </summary>
+        public double WaitArrival = double.NaN;
+
+        /// <summary>На каком витке эта встреча, считая нынешний первым.</summary>
+        public int WaitTurn;
     }
 
     /// <summary>Узел поворота плоскости на пути к цели-телу и куда он приводит (2026-11-02).</summary>
@@ -243,7 +252,12 @@ namespace KerbNavigator.Domain.Maneuvers
                     underway.Crossed = Crossing(parking, underway, others);
                 }
                 transfer = underway;
+                FindWait(parking, target, targetSphere, earliest, others, transfer);
                 return PlanTrouble.None;
+            }
+            if (trouble == PlanTrouble.None)
+            {
+                FindWait(parking, target, targetSphere, earliest, others, transfer);
             }
             return trouble;
         }
@@ -252,6 +266,55 @@ namespace KerbNavigator.Domain.Maneuvers
         private static double Cost(TargetTransfer transfer)
         {
             return transfer.Departure.DeltaV.Length + (transfer.Turn != null ? transfer.Turn.Node.DeltaV.Length : 0.0);
+        }
+
+        /// <summary>Сколько витков вперёд смотреть и отсчётов на виток.</summary>
+        private const int WaitTurns = 5;
+        private const int WaitSamples = 2000;
+
+        /// <summary>
+        /// Встреча на следующих витках нынешнего пути (2026-12-24). <see cref="OnTheWay"/> видит один виток, и к Муне с
+        /// апоцентром в полторы её орбиты предлагала 416 м/с, хотя путь сам входит в сферу через 41 час при витке в
+        /// 26,5. Отдельной пометкой, а не заменой плана: на карте игры такой встречи ещё нет, и «курс и так верный»
+        /// выглядел бы поломкой. Путь через сферу другого спутника не предлагается.
+        /// </summary>
+        private static void FindWait(OrbitShape path, OrbitState target, double targetSphere, double earliest,
+            Satellite[] others, TargetTransfer transfer)
+        {
+            if (!(targetSphere > 0.0) || !path.Closed)
+            {
+                return;
+            }
+            double period = path.Period;
+            double step = period / WaitSamples;
+            for (int i = 0; i <= WaitTurns * WaitSamples; i++)
+            {
+                double t = earliest + i * step;
+                Vec3 r, v, at, atSpeed;
+                path.StateAt(t, out r, out v);
+                if (others != null)
+                {
+                    foreach (Satellite other in others)
+                    {
+                        other.Orbit(t, out at, out atSpeed);
+                        // Запас в четверть радиуса, как у обхода спутников.
+                        if ((r - at).Length < 1.25 * other.Sphere)
+                        {
+                            return;
+                        }
+                    }
+                }
+                target(t, out at, out atSpeed);
+                if ((r - at).Length < targetSphere)
+                {
+                    if (i > WaitSamples)
+                    {
+                        transfer.WaitArrival = t;
+                        transfer.WaitTurn = 1 + i / WaitSamples;
+                    }
+                    return;
+                }
+            }
         }
 
         /// <summary>

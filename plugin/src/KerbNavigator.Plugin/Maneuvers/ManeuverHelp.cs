@@ -112,7 +112,8 @@ namespace KerbNavigator.Maneuvers
                     + "кнопка ставит узел коррекции через 3 минуты. Он нацелен так же, как узел разгона: на "
                     + "перицентр на низкой орбите цели, а прибытие - там, где поправка дешевле: обычно у "
                     + "встречи или у сближения с целью, а после большого промаха бывает и на другую дату. Встреча с целью видна на карте сразу. Курс и так верный - узла не будет. "
-                    + "Чем раньше поправка, тем она дешевле: промах делится на оставшееся время пути."),
+                    + "Чем раньше поправка, тем она дешевле: промах делится на оставшееся время пути."
+                    + "\n\nЕсли за более раннее прибытие можно заплатить, под кнопкой появляются тарифы: «Эконом» - самый дешёвый импульс, «Премиум» и «На все 100!» - раньше, пока поправка с торможением укладывается в половину остатка или во весь. Узел ставит щелчок по строке. У цели с атмосферой торможение в предел не входит.\n\nАппарату, что уже летит к спутнику, «Перейти к цели» сначала скажет, если встреча будет сама на одном из следующих витков; повторное нажатие поставит узел."),
                 new HelpSection("Возврат с луны",
                     "Узел отлёта с луны к её планете с перицентром на высоте «Перицентр возврата»: по умолчанию у "
                     + "планеты с атмосферой - половина её высоты (у Кербина 35 км: вход и посадка), без атмосферы - "
@@ -520,7 +521,8 @@ namespace KerbNavigator.Maneuvers
                     + "the ejection node: at a periapsis on the target's low orbit, with the arrival where the correction is cheapest: usually at the "
                     + "encounter or a close pass, but after a large miss it can be another date. The encounter shows on the map at once. "
                     + "If the course is already right, no node is made. The earlier the correction, the cheaper: "
-                    + "the miss is divided by the time left to fly."),
+                    + "the miss is divided by the time left to fly."
+                    + "\n\nIf an earlier arrival can be bought, fares appear under the button: “Economy” is the cheapest burn, “Premium” and “All in!” arrive sooner while the correction plus braking fits half or all of what is left. A click on a row places the node. At a target with an atmosphere braking is not counted in the limit.\n\nFor a vessel already flying to a moon, the transfer to the target first says so if the encounter will come by itself on a later orbit; pressing again places the node."),
                 new HelpSection("Return from a moon",
                     "A departure node from a moon to its planet with the periapsis at “Return periapsis”: by default "
                     + "half the atmosphere's height for a planet with one (35 km at Kerbin: entry and landing), a low "
@@ -941,7 +943,8 @@ namespace KerbNavigator.Maneuvers
                     + "ucieczki: na peryapsis na niskiej orbicie celu, a przylot tam, gdzie korekta najtańsza: zwykle przy "
                     + "spotkaniu lub zbliżeniu do celu, a po dużym chybieniu bywa i w innym terminie. Spotkanie z celem widać na mapie od razu. Jeśli "
                     + "kurs jest już dobry, węzła nie będzie. Im wcześniej korekta, tym taniej: chybienie dzieli "
-                    + "się przez pozostały czas lotu."),
+                    + "się przez pozostały czas lotu."
+                    + "\n\nJeśli wcześniejszy przylot można kupić, pod przyciskiem pojawiają się taryfy: „Ekonom” to najtańszy impuls, „Premium” i „Na maksa!” są wcześniej, dopóki korekta z hamowaniem mieści się w połowie lub w całości reszty. Węzeł stawia kliknięcie wiersza. U celu z atmosferą hamowanie nie wlicza się do limitu.\n\nStatkowi, który już leci do księżyca, przejście do celu najpierw powie, jeśli spotkanie nastąpi samo na którymś z dalszych okrążeń; ponowne naciśnięcie stawia węzeł."),
                 new HelpSection("Powrót z księżyca",
                     "Węzeł odlotu z księżyca do jego planety z perycentrum na wysokości „Perycentrum powrotu”: "
                     + "domyślnie przy planecie z atmosferą - połowa jej wysokości (przy Kerbinie 35 km: wejście i "
@@ -1371,7 +1374,8 @@ namespace KerbNavigator.Maneuvers
                     + "der Fluchtknoten: auf eine Periapsis im niedrigen Orbit des Ziels, die Ankunft dort, wo die Korrektur am billigsten ist: meist bei "
                     + "der Begegnung oder einer Annäherung, nach großem Fehlschuss auch an einem anderen Datum. Die Begegnung ist sofort auf der "
                     + "Karte zu sehen. Stimmt der Kurs schon, entsteht kein Knoten. Je früher die Korrektur, desto "
-                    + "billiger: der Fehlabstand teilt sich durch die verbleibende Flugzeit."),
+                    + "billiger: der Fehlabstand teilt sich durch die verbleibende Flugzeit."
+                    + "\n\nLässt sich eine frühere Ankunft erkaufen, erscheinen unter dem Knopf Tarife: „Economy“ ist der billigste Schub, „Premium“ und „Volle Pulle!“ kommen früher an, solange Korrektur samt Bremsen in die Hälfte oder den ganzen Rest passt. Ein Klick auf eine Zeile setzt den Knoten. Bei einem Ziel mit Atmosphäre zählt das Bremsen nicht zur Grenze.\n\nFliegt das Schiff schon zu einem Mond, sagt der Transfer zum Ziel zuerst, ob die Begegnung in einem späteren Umlauf von selbst kommt; erneutes Drücken setzt den Knoten."),
                 new HelpSection("Rückkehr vom Mond",
                     "Ein Abflugknoten vom Mond zu seinem Planeten mit der Periapsis auf „Periapsis der Rückkehr“: "
                     + "vorgegeben ist bei einem Planeten mit Atmosphäre ihre halbe Höhe (bei Kerbin 35 km: Eintritt und "
@@ -1836,7 +1840,8 @@ namespace KerbNavigator.Maneuvers
                     + "nœud d'éjection : sur un périapside en orbite basse de la cible, l'arrivée là où la correction coûte le moins : en général à la "
                     + "rencontre ou à une approche, mais après un gros écart ce peut être une autre date. La rencontre s'affiche "
                     + "aussitôt sur la carte. Si le cap est déjà bon, aucun nœud n'est créé. Plus la correction "
-                    + "est tôt, moins elle coûte : l'écart se divise par le temps de vol restant."),
+                    + "est tôt, moins elle coûte : l'écart se divise par le temps de vol restant."
+                    + "\n\nSi une arrivée plus tôt peut s'acheter, des tarifs apparaissent sous le bouton : « Éco » est la poussée la moins chère, « Premium » et « À fond ! » arrivent plus tôt tant que correction et freinage tiennent dans la moitié ou la totalité du reste. Un clic sur une ligne pose le nœud. Pour une destination à atmosphère, le freinage ne compte pas dans la limite.\n\nPour un vaisseau déjà en route vers une lune, le transfert vers la cible dit d'abord si la rencontre viendra d'elle-même à une orbite suivante ; un nouvel appui pose le nœud."),
                 new HelpSection("Retour d'une lune",
                     "Un nœud de départ d'une lune vers sa planète avec le périapside à « Périapside du retour » : par "
                     + "défaut, la moitié de la hauteur de l'atmosphère pour une planète qui en a une (35 km pour Kerbin : "
@@ -2300,7 +2305,8 @@ namespace KerbNavigator.Maneuvers
                     + "nodo de eyección: a un periapsis en la órbita baja del destino, con la llegada donde la corrección sale más barata: normalmente en el "
                     + "encuentro o en un acercamiento, pero tras un gran desvío puede ser otra fecha. El encuentro se ve en el mapa "
                     + "enseguida. Si el rumbo ya es correcto, no se crea nodo. Cuanto antes la corrección, más "
-                    + "barata: el desvío se divide por el tiempo de vuelo restante."),
+                    + "barata: el desvío se divide por el tiempo de vuelo restante."
+                    + "\n\nSi se puede comprar una llegada más temprana, bajo el botón aparecen tarifas: «Turista» es el impulso más barato; «Premium» y «¡A tope!» llegan antes mientras la corrección y el frenado quepan en la mitad o en todo lo que queda. Un clic en la fila coloca el nodo. En un destino con atmósfera el frenado no cuenta en el límite.\n\nSi la nave ya vuela hacia una luna, la transferencia al objetivo avisa primero si el encuentro llegará solo en una órbita posterior; al pulsar otra vez coloca el nodo."),
                 new HelpSection("Regreso de una luna",
                     "Un nodo de salida de una luna hacia su planeta con el periapsis en «Periapsis del regreso»: por "
                     + "defecto, la mitad de la altura de la atmósfera si el planeta la tiene (35 km en Kerbin: entrada y "
@@ -2747,7 +2753,8 @@ namespace KerbNavigator.Maneuvers
                     + "eiezione: a un periasse sull'orbita bassa della destinazione, con l'arrivo dove la correzione costa meno: di solito all'incontro "
                     + "o a un avvicinamento, ma dopo un grande scarto può essere un'altra data. L'incontro si vede subito sulla mappa. Se la "
                     + "rotta è già giusta, il nodo non viene creato. Prima si corregge, meno costa: lo scarto si "
-                    + "divide per il tempo di volo rimasto."),
+                    + "divide per il tempo di volo rimasto."
+                    + "\n\nSe si può comprare un arrivo anticipato, sotto il pulsante compaiono le tariffe: «Economy» è la spinta più economica, «Premium» e «A tutta!» arrivano prima finché correzione e frenata stanno in metà o in tutto il resto. Un clic sulla riga mette il nodo. Con una destinazione dotata di atmosfera la frenata non conta nel limite.\n\nSe la nave vola già verso una luna, il trasferimento al bersaglio dice prima se l'incontro avverrà da sé a un'orbita successiva; premendo di nuovo mette il nodo."),
                 new HelpSection("Ritorno da una luna",
                     "Un nodo di partenza da una luna verso il suo pianeta con il periasse a «Periasse del ritorno»: per "
                     + "impostazione, metà dell'altezza dell'atmosfera se il pianeta ce l'ha (35 km per Kerbin: ingresso "
@@ -3185,7 +3192,8 @@ namespace KerbNavigator.Maneuvers
                     + "num periastro na órbita baixa do destino, com a chegada onde a correção sai mais barata: em geral no "
                     + "encontro ou numa aproximação, mas depois de um grande desvio pode ser outra data. O encontro aparece no mapa na hora. Se o rumo já está certo, "
                     + "nenhum nó é criado. Quanto antes a correção, mais barata: o desvio se divide pelo tempo de "
-                    + "voo restante."),
+                    + "voo restante."
+                    + "\n\nSe der para comprar uma chegada mais cedo, aparecem tarifas sob o botão: «Econômica» é o impulso mais barato; «Premium» e «Com tudo!» chegam antes enquanto correção e frenagem couberem na metade ou em tudo o que resta. Um clique na linha coloca o nó. Num destino com atmosfera a frenagem não conta no limite.\n\nSe a nave já voa para uma lua, a transferência ao alvo avisa primeiro se o encontro vier sozinho numa órbita posterior; apertar de novo coloca o nó."),
                 new HelpSection("Retorno de uma lua",
                     "Um nó de partida de uma lua para o seu planeta com o periastro em «Periastro do retorno»: por "
                     + "padrão, metade da altura da atmosfera se o planeta tiver uma (35 km em Kerbin: entrada e pouso), "
@@ -3596,7 +3604,8 @@ namespace KerbNavigator.Maneuvers
                     + "来るようにし、到着は修正が最も安くなる時刻を選びます。普通は遭遇や接近の時刻ですが、"
                     + "大きくずれた後は別の日付になることもあります。目的地との遭遇はすぐ"
                     + "マップに表示されます。軌道がすでに正しければノードは作りません。修正は早いほど安く済みま"
-                    + "す：ずれを残りの飛行時間で割った量だからです。"),
+                    + "す：ずれを残りの飛行時間で割った量だからです。"
+                    + "\n\nより早い到着を買える場合、ボタンの下に料金プランが出ます。「エコノミー」は最も安い噴射、「プレミアム」と「全力！」は修正と減速が残量の半分または全部に収まる範囲で早く着きます。行をクリックするとノードが置かれます。大気のある目的地では減速は上限に含めません。\n\nすでに衛星へ向かっている機体では、後の周回で自然に接近する場合、まずそれを知らせます。もう一度押すとノードを置きます。"),
                 new HelpSection("衛星からの帰還",
                     "衛星から惑星へ向かう離脱ノードで、近点を「帰還の近点」の高度にします。既定値は、大気のある"
                     + "惑星では大気の高さの半分（Kerbinでは35 km：突入と着陸）、大気がなければ低軌道です。欄の下に"
@@ -3939,7 +3948,8 @@ namespace KerbNavigator.Maneuvers
                     "逃逸点火完成后-载具正在离开出发天体的引力范围或已经离开-按钮会在 3 分钟后放置一个修正"
                     + "节点。它的瞄准方式与逃逸节点相同：近拱点位于目标的低轨道高度；到达时刻选在修正最省处：通常在交会或接近时，"
                     + "偏差很大时也可能是另一个日期。与目标的交会会立即显示在地图上。如果航向已经正确，则不创建节点。修正越早越省："
-                    + "偏差要除以剩余的飞行时间。"),
+                    + "偏差要除以剩余的飞行时间。"
+                    + "\n\n如果可以花燃料换更早到达，按钮下方会出现各档：“经济舱”是最省的点火，“豪华舱”和“梭哈！”更早到达，前提是修正加减速不超过剩余的一半或全部。点击一行即放置节点。目标有大气时，减速不计入上限。\n\n如果飞船已在飞往卫星的途中，而后续某一圈会自然相遇，会先告诉你；再按一次才放置节点。"),
                 new HelpSection("从卫星返回",
                     "从卫星飞向其行星的离开节点，近拱点在「返回近拱点」的高度：有大气的行星默认取大气高度的一半"
                     + "（Kerbin 为 35 km：进入并着陆），没有大气则取低轨道。输入框下方给出两个价格：从最近一圈出发的"

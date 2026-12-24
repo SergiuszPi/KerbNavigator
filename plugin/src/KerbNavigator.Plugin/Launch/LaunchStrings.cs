@@ -61,7 +61,6 @@ namespace KerbNavigator.Launch
         {
             { Lang.English, new Dictionary<string, string>
             {
-                { "rowCheaper", "cheaper" },
                 { "dPicked", "Chosen window" },
                 { "pickedCheaper", "cheaper than the nearest, within a year" },
                 { "listTitle", "Launch windows" },
@@ -75,7 +74,6 @@ namespace KerbNavigator.Launch
                 { "computing", "computing..." },
                 { "rowOpen", "{0} · open" },
                 { "openLeft", "open · {0} left" },
-                { "rowOpenLeft", "best in {0} · open · {1} left" },
                 { "noWindow", "no window" },
                 { "noNeighbours", "Nothing else orbits the same centre as {0}: pick another origin below." },
                 { "star", "{0} is the central star: pick a planet or a moon as the origin." },
@@ -123,6 +121,7 @@ namespace KerbNavigator.Launch
                 { "aero", "{0} has an atmosphere: aerobraking can take most of the braking." },
                 { "dayUnit", "d" },
                 { "gap", " " },
+                { "minIn", "lowest Δv in {0}" }, { "now", "now" }, { "hourUnit", "h" },
                 { "dv", "{0:N0} m/s" },
                 { "km", "{0:N0} km" },
                 { "headerWait", "{0} in {1}" },
@@ -130,7 +129,6 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Russian, new Dictionary<string, string>
             {
-                { "rowCheaper", "дешевле" },
                 { "dPicked", "Выбрано окно" },
                 { "pickedCheaper", "дешевле ближайшего, в пределах года" },
                 { "listTitle", "Окна запуска" },
@@ -145,7 +143,6 @@ namespace KerbNavigator.Launch
                 { "computing", "считаю..." },
                 { "rowOpen", "{0} · открыто" },
                 { "openLeft", "открыто · ещё {0}" },
-                { "rowOpenLeft", "лучш. окно {0} · открыто · ещё {1}" },
                 { "noWindow", "окна нет" },
                 { "noNeighbours", "Вокруг того же центра, что и {0}, больше ничего не обращается: выберите ниже другое «Откуда»." },
                 { "star", "{0} - центральное светило: выберите «Откуда» планету или спутник." },
@@ -193,6 +190,7 @@ namespace KerbNavigator.Launch
                 { "aero", "У тела {0} есть атмосфера: большую часть торможения может взять она." },
                 { "dayUnit", "д" },
                 { "gap", " " },
+                { "minIn", "минимум Δv через {0}" }, { "now", "сейчас" }, { "hourUnit", "ч" },
                 { "dv", "{0:N0} м/с" },
                 { "km", "{0:N0} км" },
                 { "headerWait", "{0} через {1}" },
@@ -200,7 +198,6 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Polish, new Dictionary<string, string>
             {
-                { "rowCheaper", "taniej" },
                 { "dPicked", "Wybrane okno" },
                 { "pickedCheaper", "tańsze od najbliższego, w ciągu roku" },
                 { "listTitle", "Okna startowe" },
@@ -215,7 +212,6 @@ namespace KerbNavigator.Launch
                 { "computing", "liczę..." },
                 { "rowOpen", "{0} · otwarte" },
                 { "openLeft", "otwarte · jeszcze {0}" },
-                { "rowOpenLeft", "najl. za {0} · otwarte · jeszcze {1}" },
                 { "noWindow", "brak okna" },
                 { "noNeighbours", "Wokół tego samego centrum co {0} nic więcej nie krąży: wybierz poniżej inne „Skąd”." },
                 { "star", "{0} to gwiazda centralna: jako „Skąd” wybierz planetę lub księżyc." },
@@ -263,6 +259,7 @@ namespace KerbNavigator.Launch
                 { "aero", "Ciało {0} ma atmosferę: większą część hamowania może przejąć ona." },
                 { "dayUnit", "d." },
                 { "gap", " " },
+                { "minIn", "najniższe Δv za {0}" }, { "now", "teraz" }, { "hourUnit", "godz." },
                 { "dv", "{0:N0} m/s" },
                 { "km", "{0:N0} km" },
                 { "headerWait", "{0} za {1}" },
@@ -270,7 +267,6 @@ namespace KerbNavigator.Launch
             } },
             { Lang.German, new Dictionary<string, string>
             {
-                { "rowCheaper", "günstiger" },
                 { "dPicked", "Gewähltes Fenster" },
                 { "pickedCheaper", "günstiger als das nächste, binnen eines Jahres" },
                 { "listTitle", "Startfenster" },
@@ -284,7 +280,6 @@ namespace KerbNavigator.Launch
                 { "computing", "rechne..." },
                 { "rowOpen", "{0} · offen" },
                 { "openLeft", "offen · noch {0}" },
-                { "rowOpenLeft", "bestes in {0} · offen · noch {1}" },
                 { "noWindow", "kein Fenster" },
                 { "noNeighbours", "Um dasselbe Zentrum wie {0} kreist sonst nichts: unten einen anderen Start wählen." },
                 { "star", "{0} ist der Zentralstern: als Start einen Planeten oder Mond wählen." },
@@ -332,6 +327,7 @@ namespace KerbNavigator.Launch
                 { "aero", "{0} hat eine Atmosphäre: Aerobremsen kann den Großteil des Bremsens übernehmen." },
                 { "dayUnit", "T" },
                 { "gap", " " },
+                { "minIn", "niedrigstes Δv in {0}" }, { "now", "jetzt" }, { "hourUnit", "h" },
                 { "dv", "{0:N0} m/s" },
                 { "km", "{0:N0} km" },
                 { "headerWait", "{0} in {1}" },
@@ -339,7 +335,6 @@ namespace KerbNavigator.Launch
             } },
             { Lang.French, new Dictionary<string, string>
             {
-                { "rowCheaper", "moins cher" },
                 { "dPicked", "Fenêtre choisie" },
                 { "pickedCheaper", "moins chère que la plus proche, dans l’année" },
                 { "listTitle", "Fenêtres de lancement" },
@@ -353,7 +348,6 @@ namespace KerbNavigator.Launch
                 { "computing", "calcul..." },
                 { "rowOpen", "{0} · ouverte" },
                 { "openLeft", "ouverte · encore {0}" },
-                { "rowOpenLeft", "meill. dans {0} · ouverte · encore {1}" },
                 { "noWindow", "pas de fenêtre" },
                 { "noNeighbours", "Rien d'autre ne tourne autour du même centre que {0} : choisissez un autre départ ci-dessous." },
                 { "star", "{0} est l'étoile centrale : choisissez une planète ou une lune comme départ." },
@@ -401,6 +395,7 @@ namespace KerbNavigator.Launch
                 { "aero", "{0} a une atmosphère : l'aérofreinage peut assurer l'essentiel du freinage." },
                 { "dayUnit", "j" },
                 { "gap", " " },
+                { "minIn", "Δv minimal dans {0}" }, { "now", "maintenant" }, { "hourUnit", "h" },
                 { "dv", "{0:N0} m/s" },
                 { "km", "{0:N0} km" },
                 { "headerWait", "{0} dans {1}" },
@@ -408,7 +403,6 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Spanish, new Dictionary<string, string>
             {
-                { "rowCheaper", "más barata" },
                 { "dPicked", "Ventana elegida" },
                 { "pickedCheaper", "más barata que la más cercana, dentro de un año" },
                 { "listTitle", "Ventanas de lanzamiento" },
@@ -422,7 +416,6 @@ namespace KerbNavigator.Launch
                 { "computing", "calculando..." },
                 { "rowOpen", "{0} · abierta" },
                 { "openLeft", "abierta · quedan {0}" },
-                { "rowOpenLeft", "mejor en {0} · abierta · quedan {1}" },
                 { "noWindow", "sin ventana" },
                 { "noNeighbours", "Nada más orbita el mismo centro que {0}: elige otra salida abajo." },
                 { "star", "{0} es la estrella central: elige un planeta o una luna como salida." },
@@ -470,6 +463,7 @@ namespace KerbNavigator.Launch
                 { "aero", "{0} tiene atmósfera: el aerofrenado puede cubrir casi todo el frenado." },
                 { "dayUnit", "d" },
                 { "gap", " " },
+                { "minIn", "Δv mínimo en {0}" }, { "now", "ahora" }, { "hourUnit", "h" },
                 { "dv", "{0:N0} m/s" },
                 { "km", "{0:N0} km" },
                 { "headerWait", "{0} en {1}" },
@@ -477,7 +471,6 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Italian, new Dictionary<string, string>
             {
-                { "rowCheaper", "più economica" },
                 { "dPicked", "Finestra scelta" },
                 { "pickedCheaper", "più economica della più vicina, entro un anno" },
                 { "listTitle", "Finestre di lancio" },
@@ -491,7 +484,6 @@ namespace KerbNavigator.Launch
                 { "computing", "calcolo..." },
                 { "rowOpen", "{0} · aperta" },
                 { "openLeft", "aperta · ancora {0}" },
-                { "rowOpenLeft", "migl. tra {0} · aperta · ancora {1}" },
                 { "noWindow", "nessuna finestra" },
                 { "noNeighbours", "Nient'altro orbita attorno allo stesso centro di {0}: scegli un'altra partenza qui sotto." },
                 { "star", "{0} è la stella centrale: scegli un pianeta o una luna come partenza." },
@@ -539,6 +531,7 @@ namespace KerbNavigator.Launch
                 { "aero", "{0} ha un'atmosfera: l'aerofrenata può coprire gran parte della frenata." },
                 { "dayUnit", "g" },
                 { "gap", " " },
+                { "minIn", "Δv minimo tra {0}" }, { "now", "ora" }, { "hourUnit", "h" },
                 { "dv", "{0:N0} m/s" },
                 { "km", "{0:N0} km" },
                 { "headerWait", "{0} tra {1}" },
@@ -546,7 +539,6 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Portuguese, new Dictionary<string, string>
             {
-                { "rowCheaper", "mais barata" },
                 { "dPicked", "Janela escolhida" },
                 { "pickedCheaper", "mais barata que a mais próxima, dentro de um ano" },
                 { "listTitle", "Janelas de lançamento" },
@@ -560,7 +552,6 @@ namespace KerbNavigator.Launch
                 { "computing", "calculando..." },
                 { "rowOpen", "{0} · aberta" },
                 { "openLeft", "aberta · faltam {0}" },
-                { "rowOpenLeft", "melhor em {0} · aberta · faltam {1}" },
                 { "noWindow", "sem janela" },
                 { "noNeighbours", "Nada mais orbita o mesmo centro que {0}: escolha outra partida abaixo." },
                 { "star", "{0} é a estrela central: escolha um planeta ou uma lua como partida." },
@@ -608,6 +599,7 @@ namespace KerbNavigator.Launch
                 { "aero", "{0} tem atmosfera: a aerofrenagem pode cobrir quase toda a frenagem." },
                 { "dayUnit", "d" },
                 { "gap", " " },
+                { "minIn", "Δv mínimo em {0}" }, { "now", "agora" }, { "hourUnit", "h" },
                 { "dv", "{0:N0} m/s" },
                 { "km", "{0:N0} km" },
                 { "headerWait", "{0} em {1}" },
@@ -615,7 +607,6 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Japanese, new Dictionary<string, string>
             {
-                { "rowCheaper", "割安" },
                 { "dPicked", "選んだウィンドウ" },
                 { "pickedCheaper", "直近より安い（1年以内）" },
                 { "listTitle", "打ち上げウィンドウ" },
@@ -629,7 +620,6 @@ namespace KerbNavigator.Launch
                 { "computing", "計算中..." },
                 { "rowOpen", "{0} · 開いている" },
                 { "openLeft", "開いている · 残り{0}" },
-                { "rowOpenLeft", "最適まで{0} · 開いている · 残り{1}" },
                 { "noWindow", "ウィンドウなし" },
                 { "noNeighbours", "{0}と同じ中心を回る天体はほかにありません。下で別の出発地を選んでください。" },
                 { "star", "{0}は中心の恒星です。出発地には惑星か衛星を選んでください。" },
@@ -677,6 +667,7 @@ namespace KerbNavigator.Launch
                 { "aero", "{0}には大気があります。エアロブレーキで減速の大半をまかなえます。" },
                 { "dayUnit", "日" },
                 { "gap", "" },
+                { "minIn", "Δv最小まで{0}" }, { "now", "今すぐ" }, { "hourUnit", "時間" },
                 { "dv", "{0:N0} m/s" },
                 { "km", "{0:N0} km" },
                 { "headerWait", "{0} あと{1}" },
@@ -684,7 +675,6 @@ namespace KerbNavigator.Launch
             } },
             { Lang.Chinese, new Dictionary<string, string>
             {
-                { "rowCheaper", "更省" },
                 { "dPicked", "所选窗口" },
                 { "pickedCheaper", "比最近的窗口省（一年内）" },
                 { "listTitle", "发射窗口" },
@@ -698,7 +688,6 @@ namespace KerbNavigator.Launch
                 { "computing", "计算中..." },
                 { "rowOpen", "{0} · 已开启" },
                 { "openLeft", "已开启 · 剩余{0}" },
-                { "rowOpenLeft", "距最佳{0} · 已开启 · 剩余{1}" },
                 { "noWindow", "无窗口" },
                 { "noNeighbours", "没有其他天体与{0}绕同一中心运行：请在下方选择其他出发地。" },
                 { "star", "{0}是中心恒星：请选择行星或卫星作为出发地。" },
@@ -746,6 +735,7 @@ namespace KerbNavigator.Launch
                 { "aero", "{0}有大气层：气动减速可以承担大部分减速。" },
                 { "dayUnit", "天" },
                 { "gap", "" },
+                { "minIn", "距Δv最低{0}" }, { "now", "现在" }, { "hourUnit", "时" },
                 { "dv", "{0:N0} m/s" },
                 { "km", "{0:N0} km" },
                 { "headerWait", "{0} 还有{1}" },

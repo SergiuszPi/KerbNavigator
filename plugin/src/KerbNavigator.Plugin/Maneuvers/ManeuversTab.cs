@@ -409,6 +409,16 @@ namespace KerbNavigator.Maneuvers
         private string _execSettings;
         private string _status;
         private string _statusText;
+
+        // --- Варианты «Исправить траекторию» (2026-12-24): показаны под кнопкой, пока не выбран один.
+        private List<ManeuverBuilder.CorrectionChoice> _choices;
+        private readonly List<string> _choiceTexts = new List<string>();
+        private Guid _choiceVessel;
+        private string _choiceTarget;
+        private int _pendingChoice = -1;
+
+        /// <summary>О какой встрече на дальнем витке уже сказано: повторное «Построить» ставит узел.</summary>
+        private string _waitShown;
         private Built _built;
         private int _hovered = -1;
 
@@ -660,6 +670,19 @@ namespace KerbNavigator.Maneuvers
             {
                 _pendingCreate = false;
                 Create(now);
+                _dirty = true;
+            }
+            if (_choices != null && !ChoicesHold())
+            {
+                _choices = null;
+                _status = null;
+                _dirty = true;
+            }
+            if (_pendingChoice >= 0)
+            {
+                int index = _pendingChoice;
+                _pendingChoice = -1;
+                PickCorrection(index);
                 _dirty = true;
             }
             if (_pendingCorrect)
@@ -1580,6 +1603,21 @@ namespace KerbNavigator.Maneuvers
                 return T("corrNone");
             }
 
+            // Встреча и так будет, только не на этом витке (2026-12-24): первое нажатие говорит об этом и узла не ставит,
+            // второе - ставит.
+            if (!double.IsNaN(transfer.WaitArrival))
+            {
+                string wait = TargetName(target) + "|" + Math.Round(transfer.WaitArrival / 60.0);
+                if (_waitShown != wait)
+                {
+                    _waitShown = wait;
+                    double dv = transfer.Departure.DeltaV.Length + (transfer.Turn != null ? transfer.Turn.Node.DeltaV.Length : 0.0);
+                    return string.Format(T("waitTurns"), Duration(transfer.WaitArrival - Planetarium.GetUniversalTime()),
+                        transfer.WaitTurn, Dv(dv));
+                }
+            }
+            _waitShown = null;
+
             plans.Add(transfer.Departure);
             if (transfer.Matches)
             {
@@ -2169,6 +2207,7 @@ namespace KerbNavigator.Maneuvers
         private void CorrectNode()
         {
             _status = null;
+            _choices = null;
             _built = null;
             _executor.ClearOutcome();
             if (_route == null || _route.Kind != RouteKind.Transfer)
@@ -2186,30 +2225,79 @@ namespace KerbNavigator.Maneuvers
 
             try
             {
-                EjectionPlan plan;
-                string error = ManeuverBuilder.Correct(_route, out plan);
+                List<ManeuverBuilder.CorrectionChoice> choices;
+                string error = ManeuverBuilder.Correct(_route, out choices);
                 if (error != null)
                 {
                     _status = string.Format(T(error), Name(target));
                     return;
                 }
-                _built = new Built
+                if (choices.Count == 1)
                 {
-                    First = plan.BurnTime,
-                    FirstDv = plan.DeltaV.Length,
-                    Plan = plan,
-                    Correction = true,
-                    Target = _route.To.Id,
-                };
-                // Узел коррекции построен - цепочки отлёта больше нет.
-                _chainRoute = null;
-                _turnBody = null;
+                    PlaceCorrection(choices[0].Plan);
+                    return;
+                }
+
+                // Вариантов несколько - узел поставит щелчок по строке.
+                _choices = choices;
+                _choiceVessel = FlightGlobals.ActiveVessel.id;
+                _choiceTarget = _route.To.Id;
+                double now = Planetarium.GetUniversalTime();
+                _choiceTexts.Clear();
+                foreach (ManeuverBuilder.CorrectionChoice choice in choices)
+                {
+                    _choiceTexts.Add(string.Format(T("corrOption"), TravelBar.Name(choice.Tariff),
+                        FineDv(choice.Plan.DeltaV.Length), Duration(choice.Plan.Arrival - now), Dv(choice.Plan.Capture)));
+                }
+                _status = T("corrPick");
             }
             catch (Exception e)
             {
                 Debug.LogWarning(Tag + " узел коррекции не построился: " + e);
                 _status = T("corrFailed");
             }
+        }
+
+        private void PlaceCorrection(EjectionPlan plan)
+        {
+            ManeuverBuilder.PlaceCorrection(FlightGlobals.ActiveVessel, _route.To.Id, plan);
+            _built = new Built
+            {
+                First = plan.BurnTime,
+                FirstDv = plan.DeltaV.Length,
+                Plan = plan,
+                Correction = true,
+                Target = _route.To.Id,
+            };
+            // Узел коррекции построен - цепочки отлёта больше нет.
+            _chainRoute = null;
+            _turnBody = null;
+        }
+
+        /// <summary>Щелчок по варианту поправки. Момент узла уже близко или прошёл - варианты считаются заново.</summary>
+        private void PickCorrection(int index)
+        {
+            if (_choices == null || index >= _choices.Count || !ChoicesHold())
+            {
+                return;
+            }
+            EjectionPlan plan = _choices[index].Plan;
+            if (plan.BurnTime < Planetarium.GetUniversalTime() + 30.0)
+            {
+                CorrectNode();
+                return;
+            }
+            _choices = null;
+            _status = null;
+            PlaceCorrection(plan);
+        }
+
+        /// <summary>Варианты посчитаны для этого аппарата и этой цели.</summary>
+        private bool ChoicesHold()
+        {
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            return _choices != null && vessel != null && vessel.id == _choiceVessel
+                && _route != null && _route.Kind == RouteKind.Transfer && _route.To.Id == _choiceTarget;
         }
 
         /// <summary>
@@ -2284,6 +2372,7 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Нажата «Удалить узлы»: исполнитель сначала останавливается - его узла не станет.</summary>
         private void RemoveNodes()
         {
+            _choices = null;
             if (_executor.Running)
             {
                 _executor.Stop();
@@ -4320,6 +4409,16 @@ namespace KerbNavigator.Maneuvers
                 _pendingCorrect = true;
             }
             GUI.enabled = was;
+            if (_choices != null)
+            {
+                for (int i = 0; i < _choiceTexts.Count; i++)
+                {
+                    if (GUILayout.Button(_choiceTexts[i], _styles.Button, GUILayout.Width(width)))
+                    {
+                        _pendingChoice = i;
+                    }
+                }
+            }
             // Почему бледна - в строке итогов под кнопками, как у остальных.
             if (Event.current.type == EventType.Repaint)
             {

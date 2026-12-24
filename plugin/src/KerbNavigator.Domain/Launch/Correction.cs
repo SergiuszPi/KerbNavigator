@@ -105,6 +105,116 @@ namespace KerbNavigator.Domain.Launch
             };
         }
 
+        /// <summary>Торможение у цели после импульса <paramref name="plan"/>, м/с; <c>NaN</c> - путь не доходит.</summary>
+        public static double Capture(EjectionLeg leg, EjectionPlan plan)
+        {
+            Vec3 r, v;
+            leg.Parking(plan.BurnTime, out r, out v);
+            return Capture(leg, plan.BurnTime, r, v, plan.DeltaV, plan.Arrival);
+        }
+
+        private static double Capture(EjectionLeg leg, double burnTime, Vec3 r, Vec3 v, Vec3 dv, double arrival)
+        {
+            Vec3 position, velocity;
+            if (!Aiming.Arrive(leg, burnTime, r, v + dv, arrival, out position, out velocity))
+            {
+                return double.NaN;
+            }
+            Vec3 target, targetSpeed;
+            leg.To(arrival, out target, out targetSpeed);
+            return WindowFinder.LowOrbitBurn((velocity - targetSpeed).Length, leg.ToMu, leg.ToPeriapsis);
+        }
+
+        /// <summary>
+        /// Самое раннее прибытие, при котором поправка вместе с торможением укладывается в <paramref name="limit"/>
+        /// м/с (2026-12-24): тарифы «Премиум» и «На все 100!» у «Исправить траекторию». Прежде кнопка брала только
+        /// самый дешёвый импульс и после быстрого перелёта могла отодвинуть прибытие на годы (Ева → Плоцк ×1,01 на
+        /// половине пути - 347 м/с вместо 832, а лететь в 10 раз дольше). <c>null</c> - заметно раньше, чем по
+        /// <paramref name="cheapest"/>, не прилететь.
+        /// </summary>
+        /// <param name="brakes">Торможение считается в пределе; у тела с атмосферой его гасит воздух.</param>
+        public static EjectionPlan Earliest(EjectionLeg leg, EjectionPlan cheapest, double limit, bool brakes)
+        {
+            double burnTime = cheapest.BurnTime;
+            Vec3 r, v;
+            leg.Parking(burnTime, out r, out v);
+            double start;
+            Vec3 position, velocity, target, targetSpeed;
+            if (!(limit > 0.0) || !Aiming.LeaveSphere(leg, burnTime, r, v, out start, out position, out velocity))
+            {
+                return null;
+            }
+            leg.To(start, out target, out targetSpeed);
+            double semiMajor = 0.5 * (position.Length + target.Length);
+            double hohmann = Math.PI * Math.Sqrt(semiMajor * semiMajor * semiMajor / leg.CenterMu);
+            double first = start + ScanFrom * hohmann;
+            double last = burnTime + WindowFinder.Gain * (cheapest.Arrival - burnTime);
+            if (!(last > first))
+            {
+                return null;
+            }
+
+            double step = (last - first) / ScanSteps;
+            Func<double, bool> fits = arrival =>
+            {
+                Vec3 dv;
+                if (!Aiming.FromLambert(leg, burnTime, r, v, arrival, out dv))
+                {
+                    return false;
+                }
+                double braking = brakes ? Capture(leg, burnTime, r, v, dv, arrival) : 0.0;
+                return dv.Length + braking <= limit;
+            };
+            for (int i = 0; i <= ScanSteps; i++)
+            {
+                double at = first + i * step;
+                if (!fits(at))
+                {
+                    continue;
+                }
+                double low = i > 0 ? at - step : at, high = at;
+                for (int n = 0; n < ArrivalSteps; n++)
+                {
+                    double mid = 0.5 * (low + high);
+                    if (fits(mid))
+                    {
+                        high = mid;
+                    }
+                    else
+                    {
+                        low = mid;
+                    }
+                }
+
+                // Ламберт целит в центр цели, наведение - в точку у неё: цена чуть сдвигается.
+                Vec3 aimed;
+                if (!Aiming.FromLambert(leg, burnTime, r, v, high, out aimed))
+                {
+                    continue;
+                }
+                Vec3 to, toSpeed;
+                leg.To(high, out to, out toSpeed);
+                double miss = Aiming.Refine(leg, burnTime, r, v, high, Vec3.Cross(to, toSpeed), ref aimed);
+                double capture = Capture(leg, burnTime, r, v, aimed, high);
+                if (!Aiming.Converged(leg, miss) || !(aimed.Length + (brakes ? capture : 0.0) <= limit * 1.02))
+                {
+                    continue;
+                }
+                return new EjectionPlan
+                {
+                    BurnTime = burnTime,
+                    DeltaV = aimed,
+                    NodeDeltaV = Ejection.ToNode(r, v, aimed),
+                    Aimed = true,
+                    Miss = miss,
+                    Arrival = high,
+                    Capture = capture,
+                    Closest = cheapest.Closest,
+                };
+            }
+            return null;
+        }
+
         /// <summary>Поиск момента прибытия, где импульс меньше; помнит лучший.</summary>
         private sealed class ArrivalSearch
         {

@@ -22,6 +22,7 @@ namespace KerbNavigator.Checks
             CheckCorrectionOnCourse();
             CheckCorrectionOffCourse();
             CheckCorrectionArrivalScan();
+            CheckCorrectionEarliest();
             CheckCorrectionCheapestPass();
             CheckCorrectionFirstEntry();
             CheckCorrectionShortPaths();
@@ -116,6 +117,34 @@ namespace KerbNavigator.Checks
             }
             True(title + ": наведение сошлось везде", aimed);
             Near(title + ": наибольшая поправка на верном пути, м/с (было " + was + ")", worst, 0.0, 1.0);
+        }
+
+        /// <summary>
+        /// Тарифы поправки (2026-12-24): после разгона с ошибкой самый дешёвый импульс прилетает намного позже; при
+        /// пределе «поправка и торможение» находится более раннее прибытие, и чем больше предел, тем раньше.
+        /// </summary>
+        private static void CheckCorrectionEarliest()
+        {
+            StockBody kerbin = Stock["kerbin"], duna = Stock["duna"];
+            FlownPath path = Flown(kerbin, duna, 1.0);
+            EjectionPlan cheapest = path.Fix(0.1);
+            double burn = path.TimeAt(0.1);
+            EjectionLeg leg = path.LegAt(0.1);
+            double capture = Correction.Capture(leg, cheapest);
+            True("Дюна: торможение у дешёвой поправки посчитано", capture > 0.0);
+            double limit = cheapest.DeltaV.Length + capture + 3000.0;
+            EjectionPlan sooner = Correction.Earliest(leg, cheapest, limit, true);
+            EjectionPlan soonest = Correction.Earliest(leg, cheapest, limit + 4000.0, true);
+            True("Дюна: быстрее нашлось", sooner != null && soonest != null);
+            if (sooner != null && soonest != null)
+            {
+                True("прибытие раньше дешёвого хотя бы на десятую",
+                    sooner.Arrival - burn <= WindowFinder.Gain * (cheapest.Arrival - burn) + 1.0);
+                True("поправка с торможением в пределе", sooner.DeltaV.Length + sooner.Capture <= limit * 1.02);
+                True("больше предел - раньше прибытие", soonest.Arrival < sooner.Arrival);
+            }
+            True("без запаса сверх дешёвого - быстрее нет",
+                Correction.Earliest(leg, cheapest, cheapest.DeltaV.Length, true) == null);
         }
 
         /// <summary>

@@ -157,6 +157,29 @@ namespace KerbNavigator.Domain.Launch
         }
 
         /// <summary>
+        /// Срок в строке тарифа (2026-12-24): «48 д», ближе десяти суток - «3 д 04 ч», меньше суток - «04:18:55».
+        /// Прежние «48 д 02:15:43» вместе со столбцом «В пути» в строку не входили, а секунды за месяцы до старта
+        /// ничего не решают.
+        /// </summary>
+        public static string Short(double seconds, double dayLength, string dayUnit, string hourUnit, string gap)
+        {
+            long whole = WholeDay(dayLength);
+            var total = (long)Math.Floor(Math.Max(0.0, seconds));
+            long days = total / whole;
+            if (days == 0)
+            {
+                return Countdown(seconds, dayLength, dayUnit, gap);
+            }
+            string text = days.ToString(CultureInfo.InvariantCulture) + gap + dayUnit;
+            return days >= FullDays
+                ? text
+                : text + " " + (total % whole / 3600).ToString("00", CultureInfo.InvariantCulture) + gap + hourUnit;
+        }
+
+        /// <summary>С этого числа суток часы в коротком сроке не пишутся.</summary>
+        private const long FullDays = 10;
+
+        /// <summary>
         /// Сколько окну ещё быть открытым - целыми сутками, «289 д»; меньше
         /// суток - «05:12». Сутки - вниз: «ещё 3 д» не обещает лишнего.
         /// </summary>

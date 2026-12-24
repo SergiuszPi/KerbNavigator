@@ -98,17 +98,18 @@ namespace KerbNavigator.Launch
         private const float RowHeight = 28f;
 
         /// <summary>
-        /// Столбцы списка: отсчёт и цена. Остальное - названию тела: 113 px,
-        /// вдвое меньше прежнего (решено 2026-10-27), «Минмус» - 63. Отсчёт за
-        /// счёт этого шире на 113 px: у открытого окна в нём и лучший момент, и
-        /// остаток, «лучш. окно 85 д 02:11 · открыто · ещё 289 д» - 331 px
-        /// шрифтом игры (Calibri 18).
+        /// <summary>
+        /// Столбцы строк тарифов: срок, время в пути и цена. Остальное - названию тарифа. До 2026-12-24 срок занимал 343 px:
+        /// в нём стояли и лучший момент, и остаток открытого окна, теперь это пишет строка планеты.
         /// </summary>
-        private const float WhenWidth = 343f;
+        private const float WhenWidth = 180f;
+        private const float FlightWidth = 130f;
         private const float DvWidth = 100f;
 
-        /// <summary>В быстрых режимах у срока отнимается столбец «В пути» (2026-12-23): там важно, насколько короче.</summary>
-        private const float FlightWidth = 110f;
+        private const float OfferIndent = 12f;
+
+        /// <summary>Между названием планеты и пометками в её строке.</summary>
+        private const float StatusGap = 14f;
 
         /// <summary>Столбец названий в подробностях окна - как в справочнике.</summary>
         private const float LabelWidth = 200f;
@@ -137,54 +138,60 @@ namespace KerbNavigator.Launch
             // Окон у пары несколько (ближайшее, по разгону, дешёвое), и с одним запомненным они вытесняли бы друг друга.
             public readonly Dictionary<LaunchWindow, Route> Priced = new Dictionary<LaunchWindow, Route>();
 
-            // Быстрый перелёт: что просить у хранилища и что показано, пока новое ищется.
-            public string FastKey;
-            public LaunchWindow FastFrom;
-            public double FastLimit;
+            public readonly Quick Premium = new Quick();
+            public readonly Quick Full = new Quick();
+        }
+
+        /// <summary>Планета в списке - готовые надписи: отрисовка только читает.</summary>
+        private sealed class Row
+        {
+            public string Id;
+            public string Name;
+
+            /// <summary>Справа от названия: открытое окно, нехватка запаса, поиск. Обычно <c>null</c>.</summary>
+            public string Status;
+
+            /// <summary>Окно эконома открыто - зелёным.</summary>
+            public bool Lit;
+
+            /// <summary>Не долететь вовсе: строки серые.</summary>
+            public bool Grey;
+
+            public readonly List<Offer> Offers = new List<Offer>(4);
+
+            /// <summary>Подзаголовок над строкой: с неё начинаются окна планеты. Иначе <c>null</c>.</summary>
+            public string Section;
+        }
+
+        /// <summary>Строка тарифа под планетой.</summary>
+        private sealed class Offer
+        {
+            public Tariff Tariff;
+            public LaunchWindow Window;
+            public string Name;
+            public string When;
+
+            /// <summary>Отсчёт с секундами - подсказкой: в строке он короткий.</summary>
+            public string Tip;
+
+            public string Flight;
+            public string Dv;
+            public bool Lit;
+        }
+
+        /// <summary>Поиск быстрого окна одного режима: что просить и что показано, пока новое ищется.</summary>
+        private sealed class Quick
+        {
+            public string Key;
+            public LaunchWindow From;
+            public double Limit;
             public Entry Last;
             public string LastKey;
-            public TravelMode LastMode;
 
             // Сколько снять с предела, если цена по маршруту вышла выше доли, и для какого счёта это снято.
             public double Cut;
             public int Cuts;
             public string CutFor;
-        }
-
-        /// <summary>Строка списка - готовые надписи: отрисовка только читает.</summary>
-        private sealed class Row
-        {
-            public string Id;
-            public string Name;
-            public string When;
-
-            /// <summary>Короче <see cref="When"/>, если тот не влезет в столбец; иначе то же.</summary>
-            public string WhenShort;
-
-            /// <summary><see cref="When"/> влезает в столбец - меряет отрисовка, раз на строку.</summary>
-            public bool? Fits;
-
-            /// <summary>Время в пути - только в быстрых режимах.</summary>
-            public string Flight;
-
-            /// <summary>Под строкой: почему показан экономный перелёт. Обычно <c>null</c>.</summary>
-            public string Note;
-
-            /// <summary>Не долететь вовсе: строка серая.</summary>
-            public bool Grey;
-
-            public string Dv;
-            public bool Lit;
-
-            // Вторая строчка, «дешевле»; нет такого окна - CheaperWhen пуст.
-            public string CheaperWhen;
-            public string CheaperWhenShort;
-            public bool? CheaperFits;
-            public string CheaperDv;
-            public bool CheaperLit;
-
-            /// <summary>Подзаголовок над строкой: с неё начинаются окна планеты. Иначе <c>null</c>.</summary>
-            public string Section;
         }
 
         /// <summary>
@@ -231,6 +238,12 @@ namespace KerbNavigator.Launch
         private string _pendingCheaper;
         private bool _cheaperClicked;
         private bool _formCheaper;
+
+        /// <summary>Окно формы: его строка тарифа подсвечена.</summary>
+        private LaunchWindow _formWindow;
+
+        /// <summary>Курсор над строкой тарифа: подсказка рисуется после прокрутки, поверх всего.</summary>
+        private string _rowTip;
         private readonly List<string> _seriesKeys = new List<string>();
         private readonly List<LaunchWindow> _series = new List<LaunchWindow>();
 
@@ -555,15 +568,17 @@ namespace KerbNavigator.Launch
                 WindowStore.Want(pair.Key, pair.Route, WindowCost.Total, now);
             }
 
-            if (TravelState.Mode != TravelMode.Economy)
+            // Быстрые - после экономных: ищутся от них.
+            if (TravelState.Budget.Known)
             {
-                // Быстрые - после экономных: ищутся от них. Следующее и дешёвое окно в этих режимах не показаны.
-                WantFast(_formPair, now);
+                if (_formPair != null)
+                {
+                    WantFast(_formPair, now);
+                }
                 foreach (Pair pair in _listPairs)
                 {
                     WantFast(pair, now);
                 }
-                return;
             }
 
             double after;
@@ -586,35 +601,41 @@ namespace KerbNavigator.Launch
 
         private void WantFast(Pair pair, double now)
         {
-            if (pair == null || pair.FastKey == null || pair.FastFrom == null)
+            WantFast(pair, pair.Premium, now);
+            WantFast(pair, pair.Full, now);
+        }
+
+        private static void WantFast(Pair pair, Quick quick, double now)
+        {
+            if (quick.Key == null || quick.From == null)
             {
                 return;
             }
             Entry found;
-            WindowStore.WantFast(pair.FastKey, pair.Route, pair.FastFrom, pair.FastLimit, WindowCost.Total, now, now, out found);
+            WindowStore.WantFast(quick.Key, pair.Route, quick.From, quick.Limit, WindowCost.Total, now, now, out found);
         }
 
         /// <summary>
-        /// Окно пары по режиму «Лететь» (2026-12-23) и его ключ. Предел - доля остатка (запас без коррекций, взлёта и
+        /// Окно пары по режиму (2026-12-23) и его ключ. Предел - доля остатка (запас без коррекций, взлёта и
         /// посадки на эту цель); у пары со спутником в него входит и остальная дорога, поэтому окну достаётся разница
         /// между долей и ценой экономного маршрута сверх цены его окна. Не уложиться или выигрыша нет - экономное, а
         /// почему - в <paramref name="verdict"/>. <c>null</c> - ещё ищется, <paramref name="searching"/>.
         /// </summary>
-        private Entry Pick(Pair pair, double now, out string key, out TravelVerdict verdict, out double shortage,
-            out bool searching)
+        private Entry Pick(Pair pair, TravelMode mode, double now, out string key, out TravelVerdict verdict,
+            out double shortage, out bool searching)
         {
             key = pair.Key;
             verdict = TravelVerdict.Chosen;
             shortage = 0.0;
             searching = false;
-            pair.FastKey = null;
-            TravelMode mode = TravelState.Mode;
             Entry cheap = Find(pair);
-            if (mode == TravelMode.Economy || !Usable(cheap, now))
+            if (mode == TravelMode.Economy || !TravelState.Budget.Known || !Usable(cheap, now))
             {
                 return cheap;
             }
 
+            Quick quick = mode == TravelMode.Full ? pair.Full : pair.Premium;
+            quick.Key = null;
             double rest = TravelState.Budget.Rest(TravelState.Surface(pair.TargetId));
             double allowed = TravelBudget.Share(mode) * rest;
             double price = Price(pair, cheap.Window);
@@ -624,24 +645,24 @@ namespace KerbNavigator.Launch
                 return cheap;
             }
 
-            string state = mode + "|" + Math.Round(allowed) + "|" + Math.Round(cheap.Window.Departure);
-            if (pair.CutFor != state)
+            string state = Math.Round(allowed) + "|" + Math.Round(cheap.Window.Departure);
+            if (quick.CutFor != state)
             {
-                pair.CutFor = state;
-                pair.Cut = 0.0;
-                pair.Cuts = 0;
+                quick.CutFor = state;
+                quick.Cut = 0.0;
+                quick.Cuts = 0;
             }
 
-            double limit = cheap.Window.Cost + allowed - price - pair.Cut;
+            double limit = cheap.Window.Cost + allowed - price - quick.Cut;
             if (limit <= cheap.Window.Cost)
             {
                 verdict = TravelVerdict.NoFaster;
                 return cheap;
             }
             string fastKey = WindowStore.FastKey(pair.Key, limit, WindowCost.Total);
-            pair.FastKey = fastKey;
-            pair.FastFrom = cheap.Window;
-            pair.FastLimit = limit;
+            quick.Key = fastKey;
+            quick.From = cheap.Window;
+            quick.Limit = limit;
             Entry fast = Find(fastKey);
             bool ready = fast != null && fast.Economy == cheap.Window
                          && (fast.Window == null || !LaunchClock.Stale(fast.Window, now));
@@ -657,27 +678,26 @@ namespace KerbNavigator.Launch
                 double over = Price(pair, fast.Window) - allowed;
                 if (over <= 1.0)
                 {
-                    pair.Last = fast;
-                    pair.LastKey = fastKey;
-                    pair.LastMode = mode;
+                    quick.Last = fast;
+                    quick.LastKey = fastKey;
                     key = fastKey;
                     return fast;
                 }
-                if (pair.Cuts >= MaxCuts)
+                if (quick.Cuts >= MaxCuts)
                 {
                     verdict = TravelVerdict.NoFaster;
                     return cheap;
                 }
-                pair.Cuts++;
-                pair.Cut += over + 10.0;
+                quick.Cuts++;
+                quick.Cut += over + 10.0;
                 _dirty = true;
             }
 
             // Пока ищется - прежние числа того же режима: запас меняется после каждого разгона.
-            if (pair.LastMode == mode && Usable(pair.Last, now))
+            if (Usable(quick.Last, now))
             {
-                key = pair.LastKey;
-                return pair.Last;
+                key = quick.LastKey;
+                return quick.Last;
             }
             searching = true;
             return null;
@@ -753,6 +773,7 @@ namespace KerbNavigator.Launch
             _shownSecond = second;
             _shownLang = ModLanguage.Current;
             _shownMode = TravelState.Mode;
+            _formWindow = null;
 
             RefreshList(now);
             RefreshForm(now);
@@ -797,40 +818,14 @@ namespace KerbNavigator.Launch
             var windows = new List<LaunchWindow>(_listPairs.Count);
             foreach (Pair pair in _listPairs)
             {
-                string pickedKey;
-                TravelVerdict verdict;
-                double shortage;
-                bool searching;
-                Entry entry = Pick(pair, now, out pickedKey, out verdict, out shortage, out searching);
-                bool lit;
-                string whenShort;
-                var row = new Row
-                {
-                    Id = pair.TargetId,
-                    Name = Name(pair.TargetId),
-                    When = RowWhen(entry, now, out lit, out whenShort),
-                    WhenShort = whenShort,
-                    Lit = lit,
-                    Dv = Usable(entry, now) ? RowDv(pair, entry.Window) : string.Empty,
-                    Flight = Usable(entry, now) ? Duration(entry.Window.FlightTime) : string.Empty,
-                    Note = searching ? TravelStrings.T("searching") : TravelBar.Verdict(verdict, shortage, false),
-                    Grey = verdict == TravelVerdict.TooFar,
-                };
-
-                string cheaperKey = null;
-                Entry cheaper = _shownMode == TravelMode.Economy ? Cheaper(pair, now, out cheaperKey) : null;
-                if (Usable(cheaper, now))
-                {
-                    row.CheaperWhen = RowWhen(cheaper, now, out row.CheaperLit, out row.CheaperWhenShort);
-                    row.CheaperDv = RowDv(pair, cheaper.Window);
-                }
-
+                Row row = MakeRow(pair, now);
                 string rowOwner = WindowOwner(pair);
                 if (rowOwner != null && rowOwner != owner)
                 {
                     owner = rowOwner;
                     row.Section = string.Format(T("parentWindows"), Name(owner));
                 }
+                Entry entry = Find(pair);
                 _rows.Add(row);
                 windows.Add(Usable(entry, now) ? entry.Window : null);
             }
@@ -847,6 +842,98 @@ namespace KerbNavigator.Launch
                     : string.Format(T("headerOpen"), _rows[first].Name);
                 _headerLit = _rows[first].Lit;
             }
+        }
+
+        /// <summary>Планета с её тарифами (2026-12-24, <see cref="Tariffs.Lines"/>).</summary>
+        private Row MakeRow(Pair pair, double now)
+        {
+            var row = new Row { Id = pair.TargetId, Name = Name(pair.TargetId) };
+            Entry economy = Find(pair);
+            if (!Usable(economy, now))
+            {
+                bool lit;
+                row.Status = When(economy, now, out lit);
+                return row;
+            }
+
+            string key;
+            TravelVerdict verdict;
+            double shortage;
+            bool searching;
+            Entry premium = Pick(pair, TravelMode.Fast, now, out key, out verdict, out shortage, out searching);
+            bool looking = searching;
+            string lack = verdict == TravelVerdict.TooFar || verdict == TravelVerdict.NoReturn
+                ? TravelBar.Verdict(verdict, shortage)
+                : null;
+            row.Grey = verdict == TravelVerdict.TooFar;
+            Entry full = Pick(pair, TravelMode.Full, now, out key, out verdict, out shortage, out searching);
+            looking |= searching;
+
+            string cheaperKey;
+            Entry cheaper = Cheaper(pair, now, out cheaperKey);
+            bool fast = TravelState.Budget.Known;
+            foreach (TariffLine line in Tariffs.Lines(
+                Quote(pair, cheaper, now), Quote(pair, economy, now),
+                fast ? Quote(pair, premium, now) : new TariffLine(), fast ? Quote(pair, full, now) : new TariffLine()))
+            {
+                row.Offers.Add(MakeOffer(pair, line, now));
+            }
+
+            LaunchWindow w = economy.Window;
+            WindowPhase phase = LaunchClock.Phase(w, now);
+            row.Lit = phase == WindowPhase.Open || phase == WindowPhase.PastBest;
+            var status = new List<string>(3);
+            if (row.Lit)
+            {
+                status.Add(string.Format(T("openLeft"),
+                    LaunchClock.Left(w.ClosesAt - now, _calendar.Day, T("dayUnit"), T("gap"))));
+            }
+            if (phase == WindowPhase.Open)
+            {
+                status.Add(string.Format(T("minIn"), Short(w.Departure - now)));
+            }
+            if (lack != null)
+            {
+                status.Add(lack);
+            }
+            else if (looking)
+            {
+                status.Add(TravelStrings.T("searching"));
+            }
+            row.Status = status.Count > 0 ? string.Join(" · ", status.ToArray()) : null;
+            return row;
+        }
+
+        /// <summary>Окно с ценой для порядка строк; нет окна - пустая строка тарифа.</summary>
+        private TariffLine Quote(Pair pair, Entry entry, double now)
+        {
+            return Usable(entry, now)
+                ? new TariffLine { Window = entry.Window, Dv = Price(pair, entry.Window) }
+                : new TariffLine();
+        }
+
+        private Offer MakeOffer(Pair pair, TariffLine line, double now)
+        {
+            LaunchWindow w = line.Window;
+            WindowPhase phase = LaunchClock.Phase(w, now);
+            return new Offer
+            {
+                Tariff = line.Tariff,
+                Window = w,
+                Name = TravelBar.Name(line.Tariff),
+                When = phase == WindowPhase.PastBest ? T("now") : Short(w.Departure - now),
+                Tip = phase == WindowPhase.PastBest
+                    ? string.Format(T("openLeft"), Countdown(w.ClosesAt - now))
+                    : Countdown(w.Departure - now),
+                Lit = phase == WindowPhase.Open || phase == WindowPhase.PastBest,
+                Flight = Duration(w.FlightTime),
+                Dv = RowDv(pair, w),
+            };
+        }
+
+        private string Short(double seconds)
+        {
+            return LaunchClock.Short(seconds, _calendar.Day, T("dayUnit"), T("hourUnit"), T("gap"));
         }
 
         /// <summary>
@@ -940,8 +1027,8 @@ namespace KerbNavigator.Launch
             TravelVerdict verdict;
             double shortage;
             bool searching;
-            Entry entry = Pick(_formPair, now, out _formKey, out verdict, out shortage, out searching);
-            if (_cheaperFor != null && economy)
+            Entry entry = Pick(_formPair, _shownMode, now, out _formKey, out verdict, out shortage, out searching);
+            if (_cheaperFor != null && economy && _formKey != null)
             {
                 string cheaperKey;
                 Entry cheaper = Cheaper(_formPair, now, out cheaperKey);
@@ -962,13 +1049,14 @@ namespace KerbNavigator.Launch
                 {
                     Label = TravelStrings.T("mode"),
                     Value = searching ? TravelStrings.T("searching")
-                        : TravelBar.Verdict(verdict, shortage, false) ?? TravelBar.Name(_shownMode),
+                        : TravelBar.Verdict(verdict, shortage) ?? TravelBar.Name(_shownMode == TravelMode.Full ? Tariff.Full : Tariff.Premium),
                 });
             }
 
             if (Usable(entry, now))
             {
                 LaunchWindow w = entry.Window;
+                _formWindow = w;
                 if (_formCheaper)
                 {
                     Add("dPicked", T("pickedCheaper"), false);
@@ -1406,30 +1494,6 @@ namespace KerbNavigator.Launch
             }
         }
 
-        /// <summary>
-        /// Срок в строке списка. У открытого окна с лучшим моментом впереди -
-        /// и отсчёт до него, и сколько окну ещё быть открытым (решено
-        /// 2026-10-27): «лучш. окно 3 д 02:11 · открыто · ещё 29 д». Прежде
-        /// там был один отсчёт - «3 д 02:11:05 · открыто», - и рядом с
-        /// «открыто · ещё 26 д» у окна, чей лучший момент прошёл, было не
-        /// понять, что считают оба. Прежняя строка остаётся запасной, в
-        /// <paramref name="fallback"/>: вдруг длинная не влезет в столбец.
-        /// </summary>
-        private string RowWhen(Entry entry, double now, out bool lit, out string fallback)
-        {
-            string when = When(entry, now, out lit);
-            fallback = when;
-            if (!lit || LaunchClock.Phase(entry.Window, now) != WindowPhase.Open)
-            {
-                return when;
-            }
-
-            LaunchWindow w = entry.Window;
-            return string.Format(T("rowOpenLeft"),
-                LaunchClock.Countdown(w.Departure - now, _calendar.Day, T("dayUnit"), T("gap"), false),
-                LaunchClock.Left(w.ClosesAt - now, _calendar.Day, T("dayUnit"), T("gap")));
-        }
-
         private string Countdown(double seconds)
         {
             return LaunchClock.Countdown(seconds, _calendar.Day, T("dayUnit"), T("gap"));
@@ -1493,11 +1557,10 @@ namespace KerbNavigator.Launch
             }
 
             float width = TextWidth;
-            bool noShip = false;
             if (_bodies != null)
             {
                 // Переключатель, правило и что входит в цену - над прокруткой: их должно быть видно всегда (2026-12-23).
-                noShip = TravelBar.Draw(width, _styles.Toggle, _styles.Label, _styles.MutedLabel);
+                TravelBar.Draw(width, _styles.Label, _styles.MutedLabel);
                 if (_startLine != null)
                 {
                     GUILayout.Label(_startLine, _styles.MutedLabel, GUILayout.Width(width));
@@ -1543,10 +1606,11 @@ namespace KerbNavigator.Launch
 
             if (Event.current.type == EventType.Repaint)
             {
-                if (noShip && GUI.enabled)
+                if (_rowTip != null && GUI.enabled)
                 {
-                    HoverTip.Draw(TravelStrings.T("noShip"), _styles, Host.WindowRect);
+                    HoverTip.Draw(_rowTip, _styles, Host.WindowRect);
                 }
+                _rowTip = null;
                 if (_buildTip != null && GUI.enabled)
                 {
                     HoverTip.Draw(_buildTip, _styles, Host.WindowRect);
@@ -1581,91 +1645,53 @@ namespace KerbNavigator.Launch
 
         private void DrawList(float width)
         {
-            bool flights = _shownMode != TravelMode.Economy;
-            float whenWidth = flights ? WhenWidth - FlightWidth : WhenWidth;
+            float whenWidth = WhenWidth;
             // Подписи столбцов - с отступами строки, чтобы стоять над своими значениями.
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUILayout.Space(_styles.Row.padding.left);
             GUILayout.Label(T("colTarget"), _styles.TipLabel, GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
             GUILayout.Label(T("colWhen"), _styles.TipLabel, GUILayout.Width(whenWidth));
-            if (flights)
-            {
-                GUILayout.Label(TravelStrings.T("colFlight"), _styles.TipLabel, GUILayout.Width(FlightWidth));
-            }
+            GUILayout.Label(TravelStrings.T("colFlight"), _styles.TipLabel, GUILayout.Width(FlightWidth));
             GUILayout.Label(T("colDv"), _styles.TipLabel, GUILayout.Width(DvWidth));
             GUILayout.Space(_styles.Row.padding.right);
             GUILayout.EndHorizontal();
 
-            Event e = Event.current;
             foreach (Row row in _rows)
             {
                 if (row.Section != null)
                 {
                     GUILayout.Label(row.Section, _styles.MutedLabel, GUILayout.Width(width));
                 }
-
-                GUILayout.BeginHorizontal(row.Id == _target && !_formCheaper ? _styles.RowActive : _styles.Row,
-                    GUILayout.Width(width), GUILayout.Height(RowHeight));
-                Color color = GUI.color;
-                if (row.Grey)
+                DrawPlanet(row, width);
+                foreach (Offer offer in row.Offers)
                 {
-                    GUI.color = new Color(color.r, color.g, color.b, 0.5f * color.a);
-                }
-                GUILayout.Label(row.Name, _styles.ListLabel,
-                    GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
-                if (row.Fits == null)
-                {
-                    row.Fits = row.When == row.WhenShort
-                               || _styles.ListValue.CalcSize(new GUIContent(row.When)).x <= whenWidth;
-                }
-                GUILayout.Label(row.Fits.Value ? row.When : row.WhenShort,
-                    row.Lit ? _styles.ListValueLit : _styles.ListValue,
-                    GUILayout.Width(whenWidth), GUILayout.Height(RowHeight - 6f));
-                if (flights)
-                {
-                    GUILayout.Label(row.Flight, _styles.ListValue, GUILayout.Width(FlightWidth),
-                        GUILayout.Height(RowHeight - 6f));
-                }
-                GUILayout.Label(row.Dv, _styles.ListValue, GUILayout.Width(DvWidth), GUILayout.Height(RowHeight - 6f));
-                GUI.color = color;
-                GUILayout.EndHorizontal();
-
-                // Клик по строке - цель формы: подробности окна этой планеты.
-                Rect rect = GUILayoutUtility.GetLastRect();
-                if (e.type == EventType.MouseDown && e.button == 0 && GUI.enabled && rect.Contains(e.mousePosition))
-                {
-                    _form.PickTarget(row.Id);
-                    _pendingCheaper = null;
-                    _cheaperClicked = true;
-                }
-
-                if (row.Note != null)
-                {
-                    GUILayout.Label(row.Note, _styles.TipLabel, GUILayout.Width(width));
-                }
-                if (row.CheaperWhen != null)
-                {
-                    DrawCheaper(row, width);
+                    DrawOffer(row, offer, width);
                 }
             }
         }
 
-        /// <summary>Вторая строчка под целью: окно дешевле ближайшего. Щелчок отдаёт его форме.</summary>
-        private void DrawCheaper(Row row, float width)
+        /// <summary>Строка планеты: название и то, что у всех её тарифов общее, - открытое окно или нехватка запаса.</summary>
+        private void DrawPlanet(Row row, float width)
         {
-            GUILayout.BeginHorizontal(row.Id == _target && _formCheaper ? _styles.RowActive : _styles.Row,
+            GUILayout.BeginHorizontal(row.Id == _target && row.Offers.Count == 0 ? _styles.RowActive : _styles.Row,
                 GUILayout.Width(width), GUILayout.Height(RowHeight));
-            GUILayout.Label(T("rowCheaper"), _styles.TipLabel,
-                GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
-            if (row.CheaperFits == null)
+            Color color = GUI.color;
+            if (row.Grey)
             {
-                row.CheaperFits = row.CheaperWhen == row.CheaperWhenShort
-                                  || _styles.ListValue.CalcSize(new GUIContent(row.CheaperWhen)).x <= WhenWidth;
+                GUI.color = new Color(color.r, color.g, color.b, 0.5f * color.a);
             }
-            GUILayout.Label(row.CheaperFits.Value ? row.CheaperWhen : row.CheaperWhenShort,
-                row.CheaperLit ? _styles.ListValueLit : _styles.ListValue,
-                GUILayout.Width(WhenWidth), GUILayout.Height(RowHeight - 6f));
-            GUILayout.Label(row.CheaperDv, _styles.ListValue, GUILayout.Width(DvWidth), GUILayout.Height(RowHeight - 6f));
+            GUILayout.Label(row.Name, _styles.ListLabel, GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(false));
+            if (row.Status != null)
+            {
+                GUILayout.Space(StatusGap);
+                GUILayout.Label(row.Status, row.Lit ? _styles.ListValueLit : _styles.TipLabel,
+                    GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
+            }
+            else
+            {
+                GUILayout.FlexibleSpace();
+            }
+            GUI.color = color;
             GUILayout.EndHorizontal();
 
             Event e = Event.current;
@@ -1673,7 +1699,44 @@ namespace KerbNavigator.Launch
                 && GUILayoutUtility.GetLastRect().Contains(e.mousePosition))
             {
                 _form.PickTarget(row.Id);
-                _pendingCheaper = _origin + "|" + row.Id;
+                _pendingCheaper = null;
+                _cheaperClicked = true;
+            }
+        }
+
+        /// <summary>Строка тарифа. Щелчок отдаёт это окно форме и «Построить манёвр».</summary>
+        private void DrawOffer(Row row, Offer offer, float width)
+        {
+            bool active = row.Id == _target && offer.Window == _formWindow;
+            GUILayout.BeginHorizontal(active ? _styles.RowActive : _styles.Row,
+                GUILayout.Width(width), GUILayout.Height(RowHeight));
+            Color color = GUI.color;
+            if (row.Grey)
+            {
+                GUI.color = new Color(color.r, color.g, color.b, 0.5f * color.a);
+            }
+            GUILayout.Space(OfferIndent);
+            GUILayout.Label(offer.Name, _styles.TipLabel,
+                GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
+            GUILayout.Label(offer.When, offer.Lit ? _styles.ListValueLit : _styles.ListValue,
+                GUILayout.Width(WhenWidth), GUILayout.Height(RowHeight - 6f));
+            GUILayout.Label(offer.Flight, _styles.ListValue, GUILayout.Width(FlightWidth),
+                GUILayout.Height(RowHeight - 6f));
+            GUILayout.Label(offer.Dv, _styles.ListValue, GUILayout.Width(DvWidth), GUILayout.Height(RowHeight - 6f));
+            GUI.color = color;
+            GUILayout.EndHorizontal();
+
+            Event e = Event.current;
+            Rect rect = GUILayoutUtility.GetLastRect();
+            if (e.type == EventType.Repaint && offer.Tip != null && rect.Contains(e.mousePosition))
+            {
+                _rowTip = offer.Tip;
+            }
+            if (e.type == EventType.MouseDown && e.button == 0 && GUI.enabled && rect.Contains(e.mousePosition))
+            {
+                _form.PickTarget(row.Id);
+                TravelState.Pick(Tariffs.Mode(offer.Tariff));
+                _pendingCheaper = offer.Tariff == Tariff.Bum ? _origin + "|" + row.Id : null;
                 _cheaperClicked = true;
                 e.Use();
             }

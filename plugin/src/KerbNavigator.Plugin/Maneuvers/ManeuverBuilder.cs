@@ -1,3 +1,5 @@
+using KerbNavigator.Domain.PathFinder;
+using KerbNavigator.PathFinder.Game;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -398,16 +400,23 @@ namespace KerbNavigator.Maneuvers
             return null;
         }
 
-        /// <summary>
-        /// Узел коррекции в пути (кнопка «Исправить траекторию», 2026-10-27):
-        /// через 3 минуты, нацелен по коническим сечениям на ту же точку у цели,
-        /// что и узел разгона (<see cref="Correction.Plan"/>). <c>null</c> -
-        /// поставлен; «corrNone» - курс и так верный, узла нет; иначе ключ
-        /// строки ошибки. Предусловия - <see cref="CorrectBlocker"/>.
-        /// </summary>
-        public static string Correct(TransferRoute route, out EjectionPlan plan)
+        /// <summary>Вариант поправки: тариф и план узла.</summary>
+        public struct CorrectionChoice
         {
-            plan = null;
+            public Tariff Tariff;
+            public EjectionPlan Plan;
+        }
+
+        /// <summary>
+        /// «Исправить траекторию» (кнопка - с 2026-10-27): варианты узла через 3 минуты по тарифам (2026-12-24), от
+        /// дешёвого к дорогому. Эконом - самый дешёвый импульс; «Премиум» и «На все 100!» - самое раннее прибытие, при
+        /// котором поправка с торможением укладывается в половину остатка и в весь остаток. Остаток меряется сейчас:
+        /// запас переключателя в пути держит старое число. <c>null</c> - варианты есть; «corrNone» - курс и так верный;
+        /// иначе ключ строки ошибки. Предусловия - <see cref="CorrectBlocker"/>.
+        /// </summary>
+        public static string Correct(TransferRoute route, out List<CorrectionChoice> choices)
+        {
+            choices = null;
             Vessel vessel = FlightGlobals.ActiveVessel;
             CelestialBody from = FlightGlobals.GetBodyByName(route.From.Id);
             CelestialBody to = FlightGlobals.GetBodyByName(route.To.Id);
@@ -447,27 +456,66 @@ namespace KerbNavigator.Maneuvers
                 return "corrPhase";
             }
 
-            plan = Correction.Plan(leg, burnTime);
-            if (plan == null)
+            EjectionPlan cheapest = Correction.Plan(leg, burnTime);
+            if (cheapest == null)
             {
                 return "corrFailed";
             }
-            if (plan.DeltaV.Length < NoCorrection)
+            if (cheapest.DeltaV.Length < NoCorrection)
             {
                 // Наведение не сошлось - импульса нет, но курс от этого не верный (2026-11-04).
-                return plan.Aimed ? "corrNone" : "corrFailed";
+                return cheapest.Aimed ? "corrNone" : "corrFailed";
+            }
+            cheapest.Capture = Correction.Capture(leg, cheapest);
+            choices = Choices(leg, cheapest, to);
+            return null;
+        }
+
+        private static List<CorrectionChoice> Choices(EjectionLeg leg, EjectionPlan cheapest, CelestialBody to)
+        {
+            EjectionPlan premium = null, full = null;
+            double stock = VesselDv.IsReady() ? VesselDv.Mixed(0.0) : double.NaN;
+            if (cheapest.Aimed && stock > 0.0)
+            {
+                double rest = stock * (1.0 - TravelBudget.Reserve) - RouteTravel.Landing(PathGraph.Get(), to.bodyName);
+                // У тела с атмосферой торможение берёт на себя воздух, как у «Маршрутов» с галочкой.
+                premium = Correction.Earliest(leg, cheapest, TravelBudget.FastShare * rest, !to.atmosphere);
+                full = Correction.Earliest(leg, cheapest, rest, !to.atmosphere);
             }
 
+            var choices = new List<CorrectionChoice>(3);
+            var plans = new Dictionary<LaunchWindow, EjectionPlan>();
+            foreach (TariffLine line in Tariffs.Lines(new TariffLine(), Line(cheapest, plans), Line(premium, plans),
+                Line(full, plans)))
+            {
+                choices.Add(new CorrectionChoice { Tariff = line.Tariff, Plan = plans[line.Window] });
+            }
+            return choices;
+        }
+
+        private static TariffLine Line(EjectionPlan plan, Dictionary<LaunchWindow, EjectionPlan> plans)
+        {
+            if (plan == null)
+            {
+                return new TariffLine();
+            }
+            var window = new LaunchWindow { FlightTime = plan.Arrival - plan.BurnTime };
+            plans[window] = plan;
+            return new TariffLine { Window = window, Dv = plan.DeltaV.Length };
+        }
+
+        /// <summary>Ставит узел выбранного варианта поправки.</summary>
+        public static void PlaceCorrection(Vessel vessel, string targetId, EjectionPlan plan)
+        {
             PatchedConicSolver solver = vessel.patchedConicSolver;
             ManeuverNode node = solver.AddManeuverNode(plan.BurnTime);
             node.DeltaV = new Vector3d(plan.NodeDeltaV.X, plan.NodeDeltaV.Y, plan.NodeDeltaV.Z);
             solver.UpdateFlightPlan();
 
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                "[KerbNavigator] коррекция к {0}: Δv {1:0.00} м/с, наведение {2} (промах {3:0.0} км), сближение до неё {4:0.000} Гм",
-                route.To.Id, plan.DeltaV.Length, plan.Aimed ? "сошлось" : "не сошлось", plan.Miss / 1000.0,
-                plan.Closest / 1e9));
-            return null;
+                "[KerbNavigator] коррекция к {0}: Δv {1:0.00} м/с, наведение {2} (промах {3:0.0} км), сближение до неё {4:0.000} Гм, прибытие {5:0} с, торможение {6:0} м/с",
+                targetId, plan.DeltaV.Length, plan.Aimed ? "сошлось" : "не сошлось", plan.Miss / 1000.0,
+                plan.Closest / 1e9, plan.Arrival, plan.Capture));
         }
 
         /// <summary>Аппарат уходит из сферы тела: гипербола или апоцентр за границей сферы.</summary>

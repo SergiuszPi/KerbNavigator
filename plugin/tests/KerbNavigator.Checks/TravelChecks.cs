@@ -59,6 +59,7 @@ namespace KerbNavigator.Checks
             CheckFast();
             CheckBudget();
             CheckRoutes();
+            CheckTariffs();
         }
 
         private static void CheckFast()

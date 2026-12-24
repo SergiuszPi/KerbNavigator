@@ -208,15 +208,31 @@ namespace KerbNavigator.PathFinder
         /// <summary>Подписи под таблицей: по какому окну посчитан каждый перелёт.</summary>
         private readonly List<string> _windowNotes = new List<string>();
 
-        // --- «Лететь» (2026-12-23): почему показан не тот режим, что выбран, и чем рискует быстрый прилёт. Собираются
-        // вместе с маршрутом: строки под таблицей меняются только с ним.
-        private RouteTravel _travel;
+        // --- Тарифы перелёта (2026-12-24; до этого переключатель «Лететь»): строки под разгоном каждого участка, выбор
+        // один на весь маршрут. Собираются вместе с маршрутом: строки под таблицей меняются только с ним.
+        private readonly Dictionary<TravelMode, RouteTravel> _travels = new Dictionary<TravelMode, RouteTravel>();
         private Route _travelBase;
-        private TravelMode _travelMode;
         private int _travelVersion = -1;
         private int _travelPassed;
         private string _travelNote;
         private bool _fastAero;
+
+        /// <summary>Выбран «Бомж-тур»: первый участок - по дешёвому окну года.</summary>
+        private bool _bum;
+        private bool? _pendingBum;
+
+        /// <summary>Номер шага разгона → строки тарифов под ним.</summary>
+        private readonly Dictionary<int, List<Offer>> _offers = new Dictionary<int, List<Offer>>();
+        private int _offerRows;
+
+        private sealed class Offer
+        {
+            public Tariff Tariff;
+            public string Name;
+            public string Dv;
+            public string Flight;
+            public bool Picked;
+        }
 
         /// <summary>Быстрое окно ещё ищется: просьба повторяется каждый кадр.</summary>
         private bool _travelSearching;
@@ -314,7 +330,7 @@ namespace KerbNavigator.PathFinder
             _graph = null;
             _baseRoute = null;
             _route = null;
-            _travel = null;
+            _travels.Clear();
             _travelBase = null;
             _travelNote = null;
             _fastAero = false;
@@ -859,7 +875,7 @@ namespace KerbNavigator.PathFinder
             }
 
             // Плюс строка «Обратный путь», если он есть.
-            int rows = _route.Steps.Count + (_returnTrip ? 1 : 0);
+            int rows = _route.Steps.Count + (_returnTrip ? 1 : 0) + _offerRows;
             float natural = Mathf.Clamp(rows * StepRowHeight + 16f, 120f, MaxStepAreaHeight);
             if (_frame <= 0f)
             {
@@ -1216,10 +1232,7 @@ namespace KerbNavigator.PathFinder
                 GUILayout.Label(Strings.T("aeroInfo"), _styles.MutedLabel);
             }
 
-            if (TravelBar.Draw(TravelWidth, _styles.Toggle, _styles.Label, _styles.MutedLabel))
-            {
-                GUI.tooltip = TravelStrings.T("noShip");
-            }
+            TravelBar.Draw(TravelWidth, _styles.Label, _styles.MutedLabel);
 
             _styles.DrawSeparator();
             _stepsDrawn = 0f;
@@ -1624,33 +1637,63 @@ namespace KerbNavigator.PathFinder
             double now = LaunchScan.Now;
             TravelMode mode = TravelState.Mode;
             _travelPassed = PassedForTravel();
-            RouteTravel travel = RouteTravel.Apply(_baseRoute, _graph, now,
-                (string fromId, string toId, double notBefore, out LaunchWindow window) =>
-                    WindowStore.Planets(fromId, toId, now, notBefore, out window),
-                (string fromId, string toId, double notBefore, LaunchWindow economy, double limit, WindowCost by,
-                        out LaunchWindow window) =>
-                    WindowStore.FastPlanets(fromId, toId, now, notBefore, economy, limit, by, out window),
-                TravelState.Budget, mode, _travelPassed, WithMoonPlans);
-
-            // Быстрое окно ищется заново (сменился запас) - пока прежние числа, а не скачок к экономным и обратно.
-            bool again = travel.Pending;
-            bool searching = travel.Pending && !travel.Legs.Exists(leg => leg.Source == LegSource.Pending);
-            if (searching && _travel != null && _travelBase == _baseRoute && _travelMode == mode)
+            if (_travelBase != _baseRoute)
             {
-                travel = _travel;
-                searching = false;
-            }
-            else if (!travel.Pending)
-            {
-                _travel = travel;
+                _travels.Clear();
                 _travelBase = _baseRoute;
-                _travelMode = mode;
+                _bum = false;
+            }
+
+            // Все тарифы считаются разом: строки стоят рядом.
+            var variants = new Dictionary<TravelMode, RouteTravel>();
+            bool again = false;
+            bool searching = false;
+            foreach (TravelMode each in new[] { TravelMode.Economy, TravelMode.Fast, TravelMode.Full })
+            {
+                if (each != TravelMode.Economy && !TravelState.Budget.Known)
+                {
+                    continue;
+                }
+                RouteTravel made = Travel(each, now, null);
+
+                // Быстрое окно ищется заново (сменился запас) - пока прежние числа, а не скачок к экономным и обратно.
+                bool fastOnly = made.Pending && !made.Legs.Exists(leg => leg.Source == LegSource.Pending);
+                again |= made.Pending;
+                RouteTravel old;
+                if (!made.Pending)
+                {
+                    _travels[each] = made;
+                }
+                else if (fastOnly && _travels.TryGetValue(each, out old))
+                {
+                    made = old;
+                }
+                else if (each == mode)
+                {
+                    searching = fastOnly;
+                }
+                variants[each] = made;
             }
             _travelSearching = again;
+
+            RouteTravel bum = null;
+            WindowLeg first = variants[TravelMode.Economy].Legs.Find(leg => leg.First && !leg.IsReturn);
+            if (first != null && first.Window != null)
+            {
+                LaunchWindow cheaper = CheaperWindow(first, now);
+                if (cheaper != null)
+                {
+                    bum = Travel(TravelMode.Economy, now, cheaper);
+                }
+            }
+
+            RouteTravel travel = _bum && bum != null ? bum : variants[mode];
+            BuildOffers(variants, bum, travel);
+
             _windowLegs.Clear();
             _windowLegs.AddRange(travel.Legs);
             Route route = WithMoonPlans(travel.Route, _windowLegs);
-            if (mode != TravelMode.Economy)
+            if (mode != TravelMode.Economy && travel != bum)
             {
                 _travelNote = searching ? TravelStrings.T("searching")
                     : travel.Pending ? null
@@ -1665,6 +1708,115 @@ namespace KerbNavigator.PathFinder
             _windowSecond = (long)System.Math.Floor(now);
             RefreshWindowNotes(now);
             return route;
+        }
+
+        /// <summary>Маршрут одного режима. <paramref name="cheaper"/> - окно первого участка вместо ближайшего.</summary>
+        private RouteTravel Travel(TravelMode mode, double now, LaunchWindow cheaper)
+        {
+            int leg = 0;
+            return RouteTravel.Apply(_baseRoute, _graph, now,
+                (string fromId, string toId, double notBefore, out LaunchWindow window) =>
+                {
+                    if (cheaper != null && leg++ == 0)
+                    {
+                        window = cheaper;
+                        return true;
+                    }
+                    return WindowStore.Planets(fromId, toId, now, notBefore, out window);
+                },
+                (string fromId, string toId, double notBefore, LaunchWindow economy, double limit, WindowCost by,
+                        out LaunchWindow window) =>
+                    WindowStore.FastPlanets(fromId, toId, now, notBefore, economy, limit, by, out window),
+                TravelState.Budget, mode, _travelPassed, WithMoonPlans);
+        }
+
+        /// <summary>Строки тарифов под разгоном каждого участка, у которого есть окно.</summary>
+        private void BuildOffers(Dictionary<TravelMode, RouteTravel> variants, RouteTravel bum, RouteTravel picked)
+        {
+            _offers.Clear();
+            _offerRows = 0;
+            GameCalendar calendar = AtlasScan.Calendar();
+            var steps = new List<int>();
+            for (int i = 0; picked.Route != null && i < picked.Route.Steps.Count; i++)
+            {
+                if (picked.Route.Steps[i].Kind == ManeuverKind.TransferBurn)
+                {
+                    steps.Add(i);
+                }
+            }
+
+            for (int k = 0; k < steps.Count && k < picked.Legs.Count; k++)
+            {
+                if (picked.Legs[k].Window == null)
+                {
+                    continue;
+                }
+                List<TariffLine> lines = Tariffs.Lines(
+                    k == 0 ? Quote(bum, k) : new TariffLine(), Quote(Variant(variants, TravelMode.Economy), k),
+                    Quote(Variant(variants, TravelMode.Fast), k), Quote(Variant(variants, TravelMode.Full), k));
+                if (lines.Count < 2)
+                {
+                    continue;
+                }
+                var offers = new List<Offer>(lines.Count);
+                foreach (TariffLine line in lines)
+                {
+                    offers.Add(new Offer
+                    {
+                        Tariff = line.Tariff,
+                        Name = TravelBar.Name(line.Tariff),
+                        Dv = string.Format("{0:N0}", line.Dv),
+                        Flight = Duration(line.Window.FlightTime, calendar),
+                        Picked = line.Window == picked.Legs[k].Window,
+                    });
+                }
+                _offers[steps[k]] = offers;
+                _offerRows += offers.Count;
+            }
+        }
+
+        private static RouteTravel Variant(Dictionary<TravelMode, RouteTravel> variants, TravelMode mode)
+        {
+            RouteTravel found;
+            return variants.TryGetValue(mode, out found) ? found : null;
+        }
+
+        /// <summary>Цена участка по тарифу: разгон и всё торможение у его цели.</summary>
+        private TariffLine Quote(RouteTravel travel, int index)
+        {
+            var line = new TariffLine();
+            if (travel == null || index >= travel.Legs.Count || travel.Legs[index].Window == null)
+            {
+                return line;
+            }
+            Route route = WithMoonPlans(travel.Route, travel.Legs);
+            int leg = -1;
+            double dv = 0.0;
+            foreach (Step step in route.Steps)
+            {
+                if (step.Kind == ManeuverKind.TransferBurn)
+                {
+                    if (++leg == index)
+                    {
+                        dv = step.DvMax;
+                    }
+                    continue;
+                }
+                if (leg != index)
+                {
+                    continue;
+                }
+                if (step.BodyId != travel.Legs[index].ToId
+                    || step.Kind != ManeuverKind.PlaneChange && step.Kind != ManeuverKind.Capture
+                    && step.Kind != ManeuverKind.Circularize)
+                {
+                    break;
+                }
+                dv += step.DvMax;
+            }
+            line.Window = travel.Legs[index].Window;
+            line.Dv = dv;
+            return line;
         }
 
         /// <summary>
@@ -1730,7 +1882,13 @@ namespace KerbNavigator.PathFinder
             WindowStore.Pump();
             double now = LaunchScan.Now;
             _moonPrices.Pump(now, Time.realtimeSinceStartup);
-            bool waiting = _travelSearching || TravelState.Version != _travelVersion
+            bool picked = _pendingBum.HasValue;
+            if (picked)
+            {
+                _bum = _pendingBum.Value;
+                _pendingBum = null;
+            }
+            bool waiting = picked || _travelSearching || TravelState.Version != _travelVersion
                 || TravelState.Mode != TravelMode.Economy && _travelPassed != PassedForTravel()
                 || _windowLegs.Exists(leg => leg.Source == LegSource.Pending);
             if (waiting || WindowStore.Version != _windowVersion || _moonPrices.Version != _moonVersion
@@ -1783,14 +1941,6 @@ namespace KerbNavigator.PathFinder
                             _windowNotes.Add(string.Format(Strings.T("winOpen"), pair,
                                 Duration(w.ClosesAt - now, calendar)));
                         }
-                        if (w.Limit > 0.0)
-                        {
-                            _windowNotes.Add(string.Format(TravelStrings.T("legFast"), pair, Duration(w.FlightTime, calendar)));
-                        }
-                        else if (leg.First && !leg.IsReturn && TravelState.Mode == TravelMode.Economy)
-                        {
-                            AddCheaperNote(leg, pair, now, calendar);
-                        }
                         break;
                 }
             }
@@ -1801,20 +1951,15 @@ namespace KerbNavigator.PathFinder
             }
         }
 
-        /// <summary>Вторая подпись первого участка: в пределах года есть окно дешевле того, по которому счёт.</summary>
-        private void AddCheaperNote(WindowLeg leg, string pair, double now, GameCalendar calendar)
+        /// <summary>Дешёвое окно года для первого участка - «Бомж-тур»; <c>null</c> - нет или ещё ищется.</summary>
+        private LaunchWindow CheaperWindow(WindowLeg leg, double now)
         {
             IBodyData target = _graph.Bodies.ById(leg.ToId);
-            // Только _baseRoute: подписи пишутся изнутри WithWindows, когда _route ещё не присвоен. С _route 0.8.5
+            // Только _baseRoute: зовётся изнутри WithWindows, когда _route ещё не присвоен. С _route 0.8.5
             // падала, если окно к первому счёту уже было в хранилище, и вкладка рассыпалась (2026-12-18).
             bool byAir = _baseRoute.Options != null && _baseRoute.Options.Aerobraking && target != null
                 && target.CanAerobrake();
-            LaunchWindow cheaper = WindowStore.CheaperPlanets(leg.FromId, leg.ToId, now, calendar.Year, byAir);
-            if (cheaper != null)
-            {
-                _windowNotes.Add(string.Format(Strings.T("winCheaper"), pair,
-                    Duration(cheaper.Departure - now, calendar), cheaper.DepartureDv, cheaper.ArrivalDv));
-            }
+            return WindowStore.CheaperPlanets(leg.FromId, leg.ToId, now, AtlasScan.Calendar().Year, byAir);
         }
 
         /// <summary>Срок по календарю игры - как в Kerb Window Finder и справочнике.</summary>
@@ -2022,6 +2167,14 @@ namespace KerbNavigator.PathFinder
                         e.Use();
                     }
                 }
+                List<Offer> offers;
+                if (!passed && _offers.TryGetValue(i, out offers))
+                {
+                    foreach (Offer offer in offers)
+                    {
+                        DrawOffer(offer, maneuverWidth, valueWidth);
+                    }
+                }
             }
 
             GUILayout.EndScrollView();
@@ -2083,7 +2236,29 @@ namespace KerbNavigator.PathFinder
             }
         }
 
-        /// <summary>Ширина переключателя «Лететь» и подписей под ним: две колонки тел с зазором.</summary>
+        /// <summary>Строка тарифа под разгоном: название, цена участка и время в пути. Щелчок выбирает тариф маршрута.</summary>
+        private void DrawOffer(Offer offer, float maneuverWidth, float valueWidth)
+        {
+            GUILayout.BeginHorizontal(offer.Picked ? _styles.StepPicked : _styles.StepRow);
+            GUILayout.Space(OfferIndent);
+            GUILayout.Label(offer.Name, _styles.PassedLabel, GUILayout.Width(maneuverWidth - OfferIndent));
+            GUILayout.Label(offer.Dv, _styles.ValueLabel, GUILayout.Width(valueWidth));
+            GUILayout.Label(offer.Flight, _styles.PassedLabel);
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+
+            Event e = Event.current;
+            if (e.type == EventType.MouseDown && e.button == 0 && GUILayoutUtility.GetLastRect().Contains(e.mousePosition))
+            {
+                TravelState.Pick(Tariffs.Mode(offer.Tariff));
+                _pendingBum = offer.Tariff == Tariff.Bum;
+                e.Use();
+            }
+        }
+
+        private const float OfferIndent = 16f;
+
+        /// <summary>Ширина подписей о тарифах: две колонки тел с зазором.</summary>
         private const float TravelWidth = 542f;
 
         /// <summary>Что входит в «Итого» при нынешних галочках (2026-12-23): число на «Окнах запуска» считается иначе.</summary>

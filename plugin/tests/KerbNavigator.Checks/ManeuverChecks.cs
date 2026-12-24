@@ -1108,6 +1108,34 @@ namespace KerbNavigator.Checks
             Same("почти на орбите цели: посчитан", Hohmann.ToTarget(ShapeAt(high, earliest), minmus.StateAt, minmusMu, minmusLow,
                 minmusSphere, false, earliest, out transfer), PlanTrouble.None);
             True("почти на орбите цели: не поправка", !transfer.Underway);
+
+            // Встреча на следующих витках (2026-12-24): апоцентр в полторы орбиты Минмуса, перицентр аргументами по кругу.
+            int waits = 0;
+            bool inside = true;
+            for (int turn = 0; turn < 360; turn += 5)
+            {
+                var wide = new KeplerOrbit
+                {
+                    Mu = KerbinMu, SemiMajorAxis = 0.5 * (700000.0 + 1.5 * minmus.SemiMajorAxis),
+                    Eccentricity = (1.5 * minmus.SemiMajorAxis - 700000.0) / (1.5 * minmus.SemiMajorAxis + 700000.0),
+                    Inclination = minmus.Inclination, Lan = minmus.Lan, ArgumentOfPeriapsis = turn, Epoch = earliest,
+                };
+                OrbitShape shape = ShapeAt(wide, earliest);
+                TargetTransfer found;
+                if (Hohmann.ToTarget(shape, minmus.StateAt, minmusMu, minmusLow, minmusSphere, false, earliest, out found)
+                        != PlanTrouble.None || double.IsNaN(found.WaitArrival))
+                {
+                    continue;
+                }
+                waits++;
+                Vec3 at, atSpeed, ship, shipSpeed;
+                minmus.StateAt(found.WaitArrival, out at, out atSpeed);
+                shape.StateAt(found.WaitArrival, out ship, out shipSpeed);
+                inside = inside && (ship - at).Length <= minmusSphere && found.WaitTurn >= 2
+                         && found.WaitArrival - earliest > shape.Period;
+            }
+            True("дальние витки: встреча без топлива где-то находится", waits > 0);
+            True("дальние витки: в названный момент аппарат в сфере, и это не первый виток", inside);
         }
 
         /// <summary>
