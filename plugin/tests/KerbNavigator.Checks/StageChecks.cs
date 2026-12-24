@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using KerbNavigator.Domain.PathFinder;
+using Newtonsoft.Json.Linq;
 
 namespace KerbNavigator.Checks
 {
@@ -180,6 +181,75 @@ namespace KerbNavigator.Checks
             f.Coast();
         }
 
+        /// <summary>Маршрут автора: Кербин - Муна - Минмус и обратно.</summary>
+        private static void CheckNextManeuver()
+        {
+            Console.WriteLine("Построить манёвр по маршруту:");
+
+            var tree = new JArray();
+            foreach (string pair in new[] { "sun:", "kerbin:sun", "mun:kerbin", "minmus:kerbin", "duna:sun" })
+            {
+                string[] parts = pair.Split(':');
+                var body = new JObject { { "id", parts[0] } };
+                if (parts[1].Length > 0)
+                {
+                    body.Add("parent", parts[1]);
+                }
+                tree.Add(body);
+            }
+            var bodies = new FixtureBodySet(tree, "kerbin");
+            List<Step> route = Steps("Ascent:kerbin", "Ejection:kerbin", "Capture:mun", "Descent:mun", "Ascent:mun",
+                "TransferBurn:mun", "Capture:minmus", "Descent:minmus", "Ascent:minmus", "Ejection:minmus",
+                "Capture:kerbin", "Descent:kerbin");
+            Next("на столе - взлёт", route, 0, bodies, ManeuverAction.Ascent, null);
+            Next("станция на орбите Кербина - переход к Муне", route, 1, bodies, ManeuverAction.ToMoon, "mun");
+            Next("у Муны - скругление", route, 2, bodies, ManeuverAction.Circularize, null);
+            Next("дальше посадка", route, 3, bodies, ManeuverAction.Landing, null);
+            Next("с Муны на Минмус - через возврат", route, 5, bodies, ManeuverAction.Return, "minmus");
+            Next("с Минмуса домой - возврат", route, 9, bodies, ManeuverAction.Return, "kerbin");
+            NextManeuver back = NextManeuver.Of(route, 5, bodies, "kerbin");
+            if (back != null && back.Action == ManeuverAction.ToMoon && back.From == "kerbin" && back.To == "minmus")
+            {
+                Pass("вернулись с Муны к Кербину - отсюда уже переход к Минмусу");
+            }
+            else
+            {
+                Fail("у Кербина перед Минмусом ждали переход к нему");
+            }
+
+            List<Step> duna = Steps("Ejection:kerbin", "PlaneChange:duna", "Capture:duna", "Ejection:duna",
+                "Capture:kerbin");
+            Next("к другой планете", duna, 0, bodies, ManeuverAction.Transfer, "duna");
+            Next("поправка плоскости своей страницы не имеет", duna, 1, bodies, ManeuverAction.Circularize, null);
+            Next("с Дюны домой - переход, а не возврат с луны", duna, 3, bodies, ManeuverAction.Transfer, "kerbin");
+            Next("с Муны к другой планете", Steps("Ejection:mun", "Capture:duna"), 0, bodies,
+                ManeuverAction.Transfer, "duna");
+
+            if (NextManeuver.Of(route, route.Count, bodies) == null)
+            {
+                Pass("всё пройдено - кнопки нет");
+            }
+            else
+            {
+                Fail("всё пройдено, а кнопка есть");
+            }
+        }
+
+        private static void Next(string what, List<Step> steps, int passed, IBodySet bodies,
+            ManeuverAction action, string to)
+        {
+            NextManeuver next = NextManeuver.Of(steps, passed, bodies);
+            if (next != null && next.Action == action && next.To == to)
+            {
+                Pass(what);
+            }
+            else
+            {
+                Fail(string.Format("{0}: ждали {1} {2}, вышло {3}", what, action, to,
+                    next == null ? "ничего" : next.Action + " " + next.To));
+            }
+        }
+
         /// <summary>Расход на выбранный перелёт, <see cref="TripSpend"/>. 18 922 - станция автора.</summary>
         private static void CheckTripSpend()
         {
@@ -338,6 +408,7 @@ namespace KerbNavigator.Checks
             Fact("захват несёт её расход", f.At(3), 160.0);
 
             CheckTripSpend();
+            CheckNextManeuver();
         }
     }
 }

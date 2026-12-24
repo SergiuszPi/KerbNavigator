@@ -11,6 +11,8 @@ using KerbNavigator.Spacecrafts.Bridge;
 using KerbNavigator.Ui;
 using UnityEngine;
 using Entry = KerbNavigator.Launch.WindowStore.Entry;
+using ManeuverAction = KerbNavigator.Domain.PathFinder.ManeuverAction;
+using NextManeuver = KerbNavigator.Domain.PathFinder.NextManeuver;
 
 namespace KerbNavigator.Maneuvers
 {
@@ -506,6 +508,48 @@ namespace KerbNavigator.Maneuvers
             _op = Operation.Transfer;
             _form.Choose(origin, target);
             _routeFor = null;
+            _pendingCreate = true;
+            _dirty = true;
+        }
+
+        /// <summary>
+        /// «Построить манёвр» в «Маршрутах»: выбрать операцию и тела следующего этапа и поставить узел -
+        /// так же, как <see cref="OpenTransfer"/> из «Окон запуска». Взлёт и посадка узлов не имеют,
+        /// кнопка на них бледная.
+        /// </summary>
+        public void OpenFor(NextManeuver next)
+        {
+            if (next.Action == ManeuverAction.Transfer)
+            {
+                OpenTransfer(next.From, next.To);
+                return;
+            }
+
+            _form.Collapse();
+            _page = Page.Build;
+            switch (next.Action)
+            {
+                case ManeuverAction.Circularize:
+                    // У захвата орбита ещё пролётная, апоцентра у неё нет.
+                    _op = Operation.Circularize;
+                    _circWhen = Moment.Periapsis;
+                    break;
+                case ManeuverAction.Return:
+                    _op = Operation.Return;
+                    break;
+                case ManeuverAction.ToMoon:
+                    _op = Operation.Hohmann;
+                    _toTarget = true;
+                    CelestialBody moon = FlightGlobals.Bodies.Find(b => b.bodyName.ToLowerInvariant() == next.To);
+                    if (moon != null && FlightGlobals.fetch != null)
+                    {
+                        // С обходом блокировки ввода: мышь стоит на нашем окне, а оно может держать замок.
+                        FlightGlobals.fetch.SetVesselTarget(moon, true);
+                    }
+                    break;
+                default:
+                    return;
+            }
             _pendingCreate = true;
             _dirty = true;
         }

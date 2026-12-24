@@ -239,6 +239,12 @@ namespace KerbNavigator.PathFinder
         private bool _travelSearching;
 
         private int _windowVersion = -1;
+        /// <summary>«Построить манёвр»: этап, причина бледной кнопки и есть ли она вообще. Считается в Update.</summary>
+        private NextManeuver _nextManeuver;
+        private bool _pendingManeuver;
+        private bool _buildShown;
+        private string _buildHint;
+
         private bool _pendingAeroInfo;
         private bool _aeroInfo;
 
@@ -1061,6 +1067,82 @@ namespace KerbNavigator.PathFinder
             // игрок смотрит на ракету, а не в таблицу, - а именно в этот момент
             // надо запомнить, сколько к нему было потрачено.
             UpdateProgress();
+
+            if (_pendingManeuver)
+            {
+                _pendingManeuver = false;
+                GoToManeuver();
+            }
+            RefreshBuild();
+        }
+
+        private void RefreshBuild()
+        {
+            _nextManeuver = null;
+            _buildHint = null;
+            _buildShown = Shown && _route != null;
+            if (!_buildShown)
+            {
+                return;
+            }
+            if (!HighLogic.LoadedSceneIsFlight || FlightGlobals.ActiveVessel == null)
+            {
+                _buildHint = Strings.T("buildFlight");
+                return;
+            }
+
+            _buildHint = global::KerbNavigator.Maneuvers.ResearchGate.Hint(PluginFeature.Nodes);
+            if (_buildHint != null)
+            {
+                return;
+            }
+
+            _nextManeuver = FindNextManeuver();
+            if (_nextManeuver == null)
+            {
+                _buildHint = Strings.T("buildDone");
+            }
+            else if (_nextManeuver.Action == ManeuverAction.Ascent || _nextManeuver.Action == ManeuverAction.Landing)
+            {
+                _buildHint = Strings.T("buildStep");
+            }
+        }
+
+        private NextManeuver FindNextManeuver()
+        {
+            if (_route == null || _bodies == null || !HighLogic.LoadedSceneIsFlight || Host == null || Host.LoadingNow)
+            {
+                return null;
+            }
+
+            Vessel active = FlightGlobals.ActiveVessel;
+            if (active == null || active.id != _routeVessel)
+            {
+                return null;
+            }
+
+            // Без «Учитывать пройденное» все этапы показаны впереди, а открывать взлёт аппарату на орбите незачем.
+            int passed = _passedSteps;
+            if (!_countProgress)
+            {
+                LandingLog log = Log(active);
+                int closed = log != null && log.Ledger != null && log.Ledger.Signature == _routeSignature
+                    ? log.Ledger.PassedSteps
+                    : 0;
+                passed = System.Math.Max(SeenSteps(), closed);
+            }
+            return NextManeuver.Of(_route.Steps, passed, _bodies, active.mainBody.bodyName.ToLowerInvariant());
+        }
+
+        private void GoToManeuver()
+        {
+            var maneuvers = Host.Find<global::KerbNavigator.Maneuvers.ManeuversTab>();
+            if (maneuvers == null || _nextManeuver == null)
+            {
+                return;
+            }
+            maneuvers.OpenFor(_nextManeuver);
+            Host.Show(maneuvers);
         }
 
         /// <summary>
@@ -1254,6 +1336,25 @@ namespace KerbNavigator.PathFinder
             Rect footerTop = repaint ? GUILayoutUtility.GetLastRect() : new Rect();
 
             GUILayout.BeginHorizontal();
+
+            // Слева, вровень с текстом вкладки, как «Закрыть» справа.
+            if (_buildShown)
+            {
+                bool was = GUI.enabled;
+                GUI.enabled = was && _buildHint == null;
+                if (GUILayout.Button(Strings.T("buildNode"), _styles.Button,
+                        GUILayout.Height(global::KerbNavigator.Ui.WindowStyles.CloseHeight)))
+                {
+                    _pendingManeuver = true;
+                }
+                GUI.enabled = was;
+                // Бледная кнопка свою подсказку не показывает: кладём сами, рисует DrawTooltip.
+                if (_buildHint != null && Event.current.type == EventType.Repaint
+                    && GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition))
+                {
+                    GUI.tooltip = _buildHint;
+                }
+            }
 
             // Справа и своей ширины, а не растянутой на остаток ряда: как на остальных вкладках.
             GUILayout.FlexibleSpace();
