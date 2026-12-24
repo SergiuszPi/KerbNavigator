@@ -1646,6 +1646,14 @@ namespace KerbNavigator.Launch
 
             GUILayout.EndScrollView();
 
+            // 2026-12-24, снимок автора: над подвалом всплывала подсказка строки, ушедшей под обрез прокрутки. В её
+            // координатах курсор там попадает на скрытую строку.
+            if (Event.current.type == EventType.Repaint
+                && !GUILayoutUtility.GetLastRect().Contains(Event.current.mousePosition))
+            {
+                _rowTip = null;
+            }
+
             // Подвал - под прокруткой, а не в ней (2026-12-23, замечание автора: «Закрыть» уезжала вместе со списком).
             // Ширина - с местом полосы прокрутки, как у Kerb Maneuvers.
             _styles.DrawSeparator();

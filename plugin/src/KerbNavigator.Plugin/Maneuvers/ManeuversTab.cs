@@ -3647,6 +3647,12 @@ namespace KerbNavigator.Maneuvers
             GUI.enabled = was;
             GUILayout.EndScrollView();
             Rect area = GUILayoutUtility.GetLastRect();
+            // Кнопка поправки может быть под обрезом прокрутки, а курсор над подвалом в её координатах - на ней
+            // (2026-12-24, как у строк «Окон запуска»).
+            if (Event.current.type == EventType.Repaint && !area.Contains(Event.current.mousePosition))
+            {
+                _correctUnder = false;
+            }
             GUI.enabled = was && locked == null;
             DrawFooter(width + Host.ScrollbarWidth + 2f);
             GUI.enabled = was;
