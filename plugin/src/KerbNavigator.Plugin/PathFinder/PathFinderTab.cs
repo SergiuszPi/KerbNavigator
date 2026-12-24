@@ -228,6 +228,7 @@ namespace KerbNavigator.PathFinder
         private sealed class Offer
         {
             public Tariff Tariff;
+            public TravelMode Mode;
             public string Name;
             public string Dv;
             public string Flight;
@@ -1687,8 +1688,16 @@ namespace KerbNavigator.PathFinder
                 }
             }
 
+            List<List<TariffLine>> offers = OfferLines(variants, bum);
+            // «На все 100!» выбраны, а такой строки нет ни у одного участка - быстрый вариант один и зовётся «Премиум».
+            if (mode == TravelMode.Full && variants.ContainsKey(TravelMode.Fast)
+                && !offers.Exists(leg => leg.Exists(l => l.Tariff == Tariff.Full))
+                && offers.Exists(leg => leg.Exists(l => l.Tariff == Tariff.Premium && l.Mode == TravelMode.Fast)))
+            {
+                mode = TravelMode.Fast;
+            }
             RouteTravel travel = _bum && bum != null ? bum : variants[mode];
-            BuildOffers(variants, bum, travel);
+            BuildOffers(offers, travel);
 
             _windowLegs.Clear();
             _windowLegs.AddRange(travel.Legs);
@@ -1730,8 +1739,24 @@ namespace KerbNavigator.PathFinder
                 TravelState.Budget, mode, _travelPassed, WithMoonPlans);
         }
 
-        /// <summary>Строки тарифов под разгоном каждого участка, у которого есть окно.</summary>
-        private void BuildOffers(Dictionary<TravelMode, RouteTravel> variants, RouteTravel bum, RouteTravel picked)
+        /// <summary>Тарифы каждого участка; у участка без окна - пусто.</summary>
+        private List<List<TariffLine>> OfferLines(Dictionary<TravelMode, RouteTravel> variants, RouteTravel bum)
+        {
+            RouteTravel economy = variants[TravelMode.Economy];
+            var all = new List<List<TariffLine>>();
+            for (int k = 0; k < economy.Legs.Count; k++)
+            {
+                all.Add(economy.Legs[k].Window == null
+                    ? new List<TariffLine>()
+                    : Tariffs.Lines(
+                        k == 0 ? Quote(bum, k) : new TariffLine(), Quote(economy, k),
+                        Quote(Variant(variants, TravelMode.Fast), k), Quote(Variant(variants, TravelMode.Full), k)));
+            }
+            return all;
+        }
+
+        /// <summary>Строки тарифов под разгоном каждого участка, где есть из чего выбирать.</summary>
+        private void BuildOffers(List<List<TariffLine>> all, RouteTravel picked)
         {
             _offers.Clear();
             _offerRows = 0;
@@ -1745,15 +1770,9 @@ namespace KerbNavigator.PathFinder
                 }
             }
 
-            for (int k = 0; k < steps.Count && k < picked.Legs.Count; k++)
+            for (int k = 0; k < steps.Count && k < picked.Legs.Count && k < all.Count; k++)
             {
-                if (picked.Legs[k].Window == null)
-                {
-                    continue;
-                }
-                List<TariffLine> lines = Tariffs.Lines(
-                    k == 0 ? Quote(bum, k) : new TariffLine(), Quote(Variant(variants, TravelMode.Economy), k),
-                    Quote(Variant(variants, TravelMode.Fast), k), Quote(Variant(variants, TravelMode.Full), k));
+                List<TariffLine> lines = all[k];
                 if (lines.Count < 2)
                 {
                     continue;
@@ -1764,6 +1783,7 @@ namespace KerbNavigator.PathFinder
                     offers.Add(new Offer
                     {
                         Tariff = line.Tariff,
+                        Mode = line.Mode,
                         Name = TravelBar.Name(line.Tariff),
                         Dv = string.Format("{0:N0}", line.Dv),
                         Flight = Duration(line.Window.FlightTime, calendar),
@@ -2250,7 +2270,8 @@ namespace KerbNavigator.PathFinder
             Event e = Event.current;
             if (e.type == EventType.MouseDown && e.button == 0 && GUILayoutUtility.GetLastRect().Contains(e.mousePosition))
             {
-                TravelState.Pick(Tariffs.Mode(offer.Tariff));
+                TravelState.Pick(offer.Tariff == Tariff.Premium || offer.Tariff == Tariff.Full
+                    ? offer.Mode : TravelMode.Economy);
                 _pendingBum = offer.Tariff == Tariff.Bum;
                 e.Use();
             }

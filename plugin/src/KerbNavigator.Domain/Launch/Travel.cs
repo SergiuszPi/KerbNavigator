@@ -8,7 +8,7 @@ namespace KerbNavigator.Domain.Launch
         /// <summary>Самый дешёвый перелёт, как было всегда.</summary>
         Economy = 0,
 
-        /// <summary>Самый короткий за половину остатка: вторая половина - на обратный путь.</summary>
+        /// <summary>Самый короткий за середину между экономным и всем остатком (<see cref="TravelBudget.Limit"/>).</summary>
         Fast = 1,
 
         /// <summary>Самый короткий за весь остаток.</summary>
@@ -52,7 +52,10 @@ namespace KerbNavigator.Domain.Launch
 
         public const int ReservePercent = 10;
 
-        /// <summary>Доля остатка на дорогу туда в режиме <see cref="TravelMode.Fast"/>.</summary>
+        /// <summary>
+        /// Половина: у <see cref="TravelMode.Fast"/> - того, что остаётся сверх экономного; в дороге с возвратом - всего
+        /// остатка на каждый конец.
+        /// </summary>
         public const double FastShare = 0.5;
 
         /// <summary>Запас изменился меньше чем на эту долю - предел прежний.</summary>
@@ -78,10 +81,14 @@ namespace KerbNavigator.Domain.Launch
             return Stock * (1.0 - Reserve) - surface;
         }
 
-        /// <summary>Доля остатка на дорогу туда. Экономному предела нет, меряется всем остатком.</summary>
-        public static double Share(TravelMode mode)
+        /// <summary>
+        /// Предел дороги туда, м/с. «Премиум» - середина между экономным <paramref name="price"/> и всем остатком
+        /// (решено автором 2026-12-24): с половиной остатка, как было, на корабле с малым запасом оставались «Эконом» и
+        /// «На все 100!» без «Премиума». Экономному предела нет, меряется всем остатком.
+        /// </summary>
+        public static double Limit(TravelMode mode, double price, double rest)
         {
-            return mode == TravelMode.Fast ? FastShare : 1.0;
+            return mode == TravelMode.Fast && price < rest ? price + FastShare * (rest - price) : rest;
         }
 
         /// <summary>Корабля нет.</summary>

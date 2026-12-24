@@ -199,9 +199,12 @@ namespace KerbNavigator.Domain.PathFinder
             // Обратно «На весь запас» - самой дешёвой дорогой, всё прочее - на дорогу туда. Дорога туда уже позади -
             // остаток и есть то, что берегли на возврат. И та, и другая не трогают того, без чего не обойтись другой.
             double half = TravelBudget.FastShare * Rest;
-            double outLimit = mode == TravelMode.Full ? Rest - Back : Math.Min(half, Rest - Back);
+            // Без возврата беречь половину не для чего: «Премиум» - середина, как в «Окнах» (2026-12-24).
+            bool roundTrip = Legs.Exists(leg => leg.IsReturn);
+            double outLimit = mode == TravelMode.Full ? Rest - Back
+                : roundTrip ? Math.Min(half, Rest - Back) : TravelBudget.Limit(mode, Out, Rest);
             double backLimit = !outward ? Rest : mode == TravelMode.Full ? 0.0 : Math.Min(half, Rest - Out);
-            if (mode == TravelMode.Fast && outward && Out > half)
+            if (mode == TravelMode.Fast && roundTrip && outward && Out > half)
             {
                 Verdict = TravelVerdict.NoReturn;
             }

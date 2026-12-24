@@ -167,6 +167,7 @@ namespace KerbNavigator.Launch
         private sealed class Offer
         {
             public Tariff Tariff;
+            public TravelMode Mode;
             public LaunchWindow Window;
             public string Name;
             public string When;
@@ -637,8 +638,8 @@ namespace KerbNavigator.Launch
             Quick quick = mode == TravelMode.Full ? pair.Full : pair.Premium;
             quick.Key = null;
             double rest = TravelState.Budget.Rest(TravelState.Surface(pair.TargetId));
-            double allowed = TravelBudget.Share(mode) * rest;
             double price = Price(pair, cheap.Window);
+            double allowed = TravelBudget.Limit(mode, price, rest);
             verdict = TravelChoice.Check(price, allowed, rest, out shortage);
             if (verdict != TravelVerdict.Chosen)
             {
@@ -862,19 +863,20 @@ namespace KerbNavigator.Launch
             bool searching;
             Entry premium = Pick(pair, TravelMode.Fast, now, out key, out verdict, out shortage, out searching);
             bool looking = searching;
-            string lack = verdict == TravelVerdict.TooFar || verdict == TravelVerdict.NoReturn
-                ? TravelBar.Verdict(verdict, shortage)
-                : null;
-            row.Grey = verdict == TravelVerdict.TooFar;
+            string lack = null;
+            if (TravelState.Budget.Known)
+            {
+                // Дороже половины остатка - назад не на чем: это стоит сказать, хотя «Премиуму» половина уже не предел.
+                double rest = TravelState.Budget.Rest(TravelState.Surface(pair.TargetId));
+                TravelVerdict way = TravelChoice.Check(Price(pair, economy.Window), TravelBudget.FastShare * rest, rest,
+                    out shortage);
+                lack = way == TravelVerdict.Chosen ? null : TravelBar.Verdict(way, shortage);
+                row.Grey = way == TravelVerdict.TooFar;
+            }
             Entry full = Pick(pair, TravelMode.Full, now, out key, out verdict, out shortage, out searching);
             looking |= searching;
 
-            string cheaperKey;
-            Entry cheaper = Cheaper(pair, now, out cheaperKey);
-            bool fast = TravelState.Budget.Known;
-            foreach (TariffLine line in Tariffs.Lines(
-                Quote(pair, cheaper, now), Quote(pair, economy, now),
-                fast ? Quote(pair, premium, now) : new TariffLine(), fast ? Quote(pair, full, now) : new TariffLine()))
+            foreach (TariffLine line in Lines(pair, economy, premium, full, now))
             {
                 row.Offers.Add(MakeOffer(pair, line, now));
             }
@@ -904,6 +906,15 @@ namespace KerbNavigator.Launch
             return row;
         }
 
+        private List<TariffLine> Lines(Pair pair, Entry economy, Entry premium, Entry full, double now)
+        {
+            string cheaperKey;
+            Entry cheaper = Cheaper(pair, now, out cheaperKey);
+            bool fast = TravelState.Budget.Known;
+            return Tariffs.Lines(Quote(pair, cheaper, now), Quote(pair, economy, now),
+                fast ? Quote(pair, premium, now) : new TariffLine(), fast ? Quote(pair, full, now) : new TariffLine());
+        }
+
         /// <summary>Окно с ценой для порядка строк; нет окна - пустая строка тарифа.</summary>
         private TariffLine Quote(Pair pair, Entry entry, double now)
         {
@@ -919,6 +930,7 @@ namespace KerbNavigator.Launch
             return new Offer
             {
                 Tariff = line.Tariff,
+                Mode = line.Mode,
                 Window = w,
                 Name = TravelBar.Name(line.Tariff),
                 When = phase == WindowPhase.PastBest ? T("now") : Short(w.Departure - now),
@@ -1027,7 +1039,23 @@ namespace KerbNavigator.Launch
             TravelVerdict verdict;
             double shortage;
             bool searching;
-            Entry entry = Pick(_formPair, _shownMode, now, out _formKey, out verdict, out shortage, out searching);
+            // Название и окно - те, что в строке планеты: быстрый вариант бывает один и зовётся «Премиум».
+            TravelMode mode = _shownMode;
+            Tariff shownTariff = mode == TravelMode.Full ? Tariff.Full : Tariff.Premium;
+            Entry cheapEntry = Find(_formPair);
+            if (mode != TravelMode.Economy && Usable(cheapEntry, now))
+            {
+                string key;
+                Entry premium = Pick(_formPair, TravelMode.Fast, now, out key, out verdict, out shortage, out searching);
+                Entry full = Pick(_formPair, TravelMode.Full, now, out key, out verdict, out shortage, out searching);
+                TariffLine line;
+                if (Tariffs.Find(Lines(_formPair, cheapEntry, premium, full, now), mode, out line))
+                {
+                    shownTariff = line.Tariff;
+                    mode = line.Mode;
+                }
+            }
+            Entry entry = Pick(_formPair, mode, now, out _formKey, out verdict, out shortage, out searching);
             if (_cheaperFor != null && economy && _formKey != null)
             {
                 string cheaperKey;
@@ -1049,7 +1077,7 @@ namespace KerbNavigator.Launch
                 {
                     Label = TravelStrings.T("mode"),
                     Value = searching ? TravelStrings.T("searching")
-                        : TravelBar.Verdict(verdict, shortage) ?? TravelBar.Name(_shownMode == TravelMode.Full ? Tariff.Full : Tariff.Premium),
+                        : TravelBar.Verdict(verdict, shortage) ?? TravelBar.Name(shownTariff),
                 });
             }
 
@@ -1735,7 +1763,8 @@ namespace KerbNavigator.Launch
             if (e.type == EventType.MouseDown && e.button == 0 && GUI.enabled && rect.Contains(e.mousePosition))
             {
                 _form.PickTarget(row.Id);
-                TravelState.Pick(Tariffs.Mode(offer.Tariff));
+                TravelState.Pick(offer.Tariff == Tariff.Premium || offer.Tariff == Tariff.Full
+                    ? offer.Mode : TravelMode.Economy);
                 _pendingCheaper = offer.Tariff == Tariff.Bum ? _origin + "|" + row.Id : null;
                 _cheaperClicked = true;
                 e.Use();

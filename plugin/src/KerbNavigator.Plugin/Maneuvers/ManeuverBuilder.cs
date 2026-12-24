@@ -479,7 +479,9 @@ namespace KerbNavigator.Maneuvers
             {
                 double rest = stock * (1.0 - TravelBudget.Reserve) - RouteTravel.Landing(PathGraph.Get(), to.bodyName);
                 // У тела с атмосферой торможение берёт на себя воздух, как у «Маршрутов» с галочкой.
-                premium = Correction.Earliest(leg, cheapest, TravelBudget.FastShare * rest, !to.atmosphere);
+                double price = cheapest.DeltaV.Length + (to.atmosphere ? 0.0 : cheapest.Capture);
+                premium = Correction.Earliest(leg, cheapest, TravelBudget.Limit(TravelMode.Fast, price, rest),
+                    !to.atmosphere);
                 full = Correction.Earliest(leg, cheapest, rest, !to.atmosphere);
             }
 

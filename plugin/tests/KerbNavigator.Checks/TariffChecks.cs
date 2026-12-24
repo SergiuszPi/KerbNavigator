@@ -27,8 +27,14 @@ namespace KerbNavigator.Checks
                 "Bum Economy Premium Full");
             Same("без корабля - бомж-тур и эконом",
                 Order(Tariffs.Lines(Offer(100, 4194), Offer(90, 5436), none, none)), "Bum Economy");
-            Same("премиум не заметно быстрее эконома - его нет",
-                Order(Tariffs.Lines(none, Offer(90, 5436), Offer(85, 6000), Offer(40, 12100))), "Economy Full");
+            Same("премиум чуть быстрее эконома, на все 100 заметно быстрее - оба",
+                Order(Tariffs.Lines(none, Offer(90, 5436), Offer(85, 6000), Offer(40, 12100))), "Economy Premium Full");
+            List<TariffLine> alone = Tariffs.Lines(none, Offer(90, 5436), Offer(90, 5436), Offer(40, 12100));
+            Same("быстрый вариант один - зовётся премиум", Order(alone), "Economy Premium");
+            Same("а считан как на все 100", alone[1].Mode.ToString(), "Full");
+            TariffLine found;
+            True("выбраны «на все 100», строка одна - она", Tariffs.Find(alone, TravelMode.Full, out found)
+                                                           && found.Tariff == Tariff.Premium);
             Same("на все 100 не заметно быстрее премиума - его нет",
                 Order(Tariffs.Lines(none, Offer(90, 5436), Offer(60, 7900), Offer(58, 12100))), "Economy Premium");
             Same("порядок по цене, а не по названию тарифа",

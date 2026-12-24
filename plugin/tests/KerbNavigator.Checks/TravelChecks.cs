@@ -164,8 +164,9 @@ namespace KerbNavigator.Checks
             // 10 000 м/с на орбите, посадка на Муну 580: 9 000 − 580 = 8 420, половина - 4 210.
             True("первый замер", budget.Observe("a", 10000.0, null, false, true));
             Near("остаток", budget.Rest(580.0), 8420.0, 1e-9);
-            Near("быстро - половина", TravelBudget.Share(TravelMode.Fast) * budget.Rest(580.0), 4210.0, 1e-9);
-            Near("на весь запас - всё", TravelBudget.Share(TravelMode.Full), 1.0, 1e-9);
+            Near("премиум - середина между экономом 2 000 и остатком 8 420",
+                TravelBudget.Limit(TravelMode.Fast, 2000.0, budget.Rest(580.0)), 5210.0, 1e-9);
+            Near("на весь запас - всё", TravelBudget.Limit(TravelMode.Full, 2000.0, budget.Rest(580.0)), 8420.0, 1e-9);
             // На столе Кербина ещё и взлёт 3 400: 10 % - от всего запаса, а не от того, что после взлёта.
             Near("взлёт и посадка", budget.Rest(3400.0 + 580.0), 5020.0, 1e-9);
 
@@ -267,7 +268,7 @@ namespace KerbNavigator.Checks
                         new RouteOptions { Aerobraking = air, ReturnTrip = home });
                     var budget = new TravelBudget();
                     budget.Observe("s", 14000.0, up ? "Kerbin" : null, false, true);
-                    double before = double.NaN;
+                    double before = double.NaN, cheapThere = double.NaN;
                     foreach (TravelMode mode in new[] { TravelMode.Economy, TravelMode.Fast, TravelMode.Full })
                     {
                         RouteTravel travel = RouteTravel.Apply(map, graph, 0.0, economy, fast, budget, mode, 0);
@@ -290,6 +291,7 @@ namespace KerbNavigator.Checks
                         if (mode == TravelMode.Economy)
                         {
                             before = flight;
+                            cheapThere = there;
                             continue;
                         }
                         bool ok = there + back <= rest + 1.0 || travel.Verdict == TravelVerdict.TooFar;
@@ -301,7 +303,7 @@ namespace KerbNavigator.Checks
                         shorter &= flight <= before * 1.0001;
                         if (mode == TravelMode.Fast && travel.Verdict == TravelVerdict.Chosen)
                         {
-                            half &= there <= 0.5 * rest + 1.0;
+                            half &= there <= (home ? 0.5 * rest : cheapThere + 0.5 * (rest - cheapThere)) + 1.0;
                         }
                         // Без возврата в 12 600 м/с к Дюне быстрее выходит всегда.
                         some &= target != "duna" || home || travel.Verdict == TravelVerdict.Chosen && flight < 0.9 * before;
@@ -322,7 +324,7 @@ namespace KerbNavigator.Checks
                 }
             }
             True("дорога укладывается в остаток" + (bad != null ? " (не так: " + bad + ")" : ""), inside);
-            True("«Быстро» - туда не дороже половины", half);
+            True("«Премиум»: с возвратом туда не дороже половины, без него - середины", half);
             True("не дольше экономного", shorter);
             True("Дюна без возврата - быстрее при любых галочках", some);
             True("«На весь запас» с возвратом: обратно - дешёвым окном", order);
