@@ -1,6 +1,3 @@
-using System;
-using System.Text;
-
 namespace KerbNavigator.Domain
 {
     /// <summary>
@@ -42,45 +39,6 @@ namespace KerbNavigator.Domain
                 return false;
             }
             return asks == 0 || launches - lastAskLaunch >= RepeatAfterLaunches;
-        }
-    }
-
-    /// <summary>
-    /// Адрес формы с уже проставленной оценкой: поля заполняются параметрами адреса (в Google Форме это
-    /// «Получить ссылку с заполненными ответами», <c>entry.&lt;число&gt;</c>). Мод сам ничего не отправляет:
-    /// адрес только открывается в браузере, а отправляет игрок кнопкой на странице формы.
-    /// </summary>
-    public static class RatingForm
-    {
-        /// <summary>
-        /// Адрес для открытия в браузере. Пустой, если форма не задана (<paramref name="form"/> пуст): тогда окно не
-        /// показывается вовсе. <paramref name="stars"/> 0 - без оценки (кнопка «Оценить плагин» в настройках). <paramref name="language"/> - код
-        /// интерфейса Google (<c>ru</c>, <c>zh-CN</c>), игрок приходит на форму на языке окна мода (2026-12-17); пусто - не добавлять.
-        /// </summary>
-        public static string Url(string form, string scoreEntry, string versionEntry, int stars, string version,
-            string language = "")
-        {
-            if (string.IsNullOrEmpty(form))
-            {
-                return "";
-            }
-
-            var url = new StringBuilder(form);
-            url.Append(form.IndexOf('?') >= 0 ? '&' : '?').Append("usp=pp_url");
-            // hl меняет только язык интерфейса формы (кнопки, подписи), текст вопросов остаётся тот, что написан в ней.
-            if (!string.IsNullOrEmpty(language) && form.IndexOf("hl=", StringComparison.Ordinal) < 0)
-            {
-                url.Append("&hl=").Append(Uri.EscapeDataString(language));
-            }
-            if (stars > 0 && !string.IsNullOrEmpty(scoreEntry))
-            {
-                url.Append('&').Append(scoreEntry).Append('=').Append(Math.Min(stars, 5));
-            }
-            if (!string.IsNullOrEmpty(version) && !string.IsNullOrEmpty(versionEntry))
-            {
-                url.Append('&').Append(versionEntry).Append('=').Append(Uri.EscapeDataString(version));
-            }
-            return url.ToString();
         }
     }
 }

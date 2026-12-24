@@ -1,9 +1,10 @@
 using System;
+using System.Collections.Generic;
 using KerbNavigator.Domain;
 
 namespace KerbNavigator.Checks
 {
-    /// <summary>Проверки окна оценки: когда спрашивать (<see cref="RatingPolicy"/>) и адрес формы (<see cref="RatingForm"/>).</summary>
+    /// <summary>Проверки окна оценки: когда спрашивать (<see cref="RatingPolicy"/>) и отправка в форму (<see cref="FeedbackPost"/>, <see cref="LogExcerpt"/>).</summary>
     internal static class RatingChecks
     {
         private static int _passed;
@@ -26,33 +27,66 @@ namespace KerbNavigator.Checks
             True("«Больше не спрашивать»: не спрашивать", !RatingPolicy.ShouldAsk(100, RatingPolicy.Declined, 1, 10));
             True("обновление со старой версии без ключей: 40-й запуск, не спрашивали - спросить", RatingPolicy.ShouldAsk(40, O, 0, 0));
 
-            const string form = "https://docs.google.com/forms/d/e/ABC/viewform";
-            Same("адрес со звёздами и версией",
-                RatingForm.Url(form, "entry.111", "entry.222", 4, "0.8.1"),
-                form + "?usp=pp_url&entry.111=4&entry.222=0.8.1");
-            Same("форма уже с параметрами: через &",
-                RatingForm.Url(form + "?hl=ru", "entry.111", "entry.222", 5, "0.8.1"),
-                form + "?hl=ru&usp=pp_url&entry.111=5&entry.222=0.8.1");
-            Same("без оценки (кнопка в настройках): только версия",
-                RatingForm.Url(form, "entry.111", "entry.222", 0, "0.8.1"),
-                form + "?usp=pp_url&entry.222=0.8.1");
-            Same("оценка выше пяти обрезается",
-                RatingForm.Url(form, "entry.111", "entry.222", 9, "0.8.1"),
-                form + "?usp=pp_url&entry.111=5&entry.222=0.8.1");
-            Same("язык окна идёт в hl",
-                RatingForm.Url(form, "entry.111", "entry.222", 4, "0.8.1", "zh-CN"),
-                form + "?usp=pp_url&hl=zh-CN&entry.111=4&entry.222=0.8.1");
-            Same("в адресе формы уже есть hl: свой не добавляется",
-                RatingForm.Url(form + "?hl=de", "entry.111", "entry.222", 4, "0.8.1", "ru"),
-                form + "?hl=de&usp=pp_url&entry.111=4&entry.222=0.8.1");
-            Same("форма не задана: пустой адрес", RatingForm.Url("", "entry.111", "entry.222", 3, "0.8.1"), "");
-            Same("пробел и плюс в версии кодируются",
-                RatingForm.Url(form, "entry.111", "entry.222", 3, "0.8.1 +x"),
-                form + "?usp=pp_url&entry.111=3&entry.222=0.8.1%20%2Bx");
+            Feedback();
 
             Console.WriteLine();
             Console.WriteLine("Зелёных: " + _passed + ", красных: " + _failed);
             return _failed == 0 ? 0 : 1;
+        }
+
+        private static void Feedback()
+        {
+            const string form = "https://docs.google.com/forms/d/e/ABC/viewform";
+            const string post = "https://docs.google.com/forms/d/e/ABC/formResponse";
+            Same("адрес приёма из адреса формы", FeedbackPost.Endpoint(form), post);
+            Same("параметры адреса отбрасываются", FeedbackPost.Endpoint(form + "?usp=pp_url&hl=ru"), post);
+            Same("форма не задана: пусто", FeedbackPost.Endpoint(""), "");
+            Same("чужой сайт: пусто", FeedbackPost.Endpoint("https://example.com/viewform"), "");
+
+            Same("тело запроса: кодирование, пустые поля пропущены",
+                FeedbackPost.Body(new[]
+                {
+                    Field("entry.1", "a b&c=d+"), Field("entry.2", ""), Field("", "x"), Field("entry.3", "да\n"),
+                }),
+                "entry.1=a%20b%26c%3Dd%2B&entry.3=%D0%B4%D0%B0%0A");
+            // «я» кодируется шестью знаками; 40 000 букв длиннее предела EscapeDataString.
+            True("длинный текст не бросает и кодируется целиком",
+                FeedbackPost.Body(new[] { Field("e", new string('я', 40000)) }).Length == 2 + 6 * 40000);
+            True("эмодзи на границе куска не разрезается",
+                FeedbackPost.Body(new[] { Field("e", new string('a', 15999) + "\U0001F680") }).EndsWith("%F0%9F%9A%80"));
+
+            string[] log =
+            {
+                "[LOG 10:00:00.000] чужая строка",
+                "[LOG 10:00:01.000] [KerbNavigator] загружен",
+                "[EXC 10:00:02.000] NullReferenceException: boom",
+                "\tKerbNavigator.Foo.Bar ()",
+                "[LOG 10:00:03.000] снова чужая",
+                "  чужое продолжение",
+                "[ERR 10:00:04.000] [KerbNavigator] сбой",
+                "[ERR 10:00:05.000] [KerbNavigator] сбой",
+                "[ERR 10:00:06.000] [KerbNavigator] сбой",
+                @"[LOG 10:00:07.000] [KerbNavigator] сохранены в C:\Users\Ivan Petrov\Desktop\a.zip",
+            };
+            Same("свои строки и исключения со стеком, повторы свёрнуты, имя скрыто",
+                LogExcerpt.Build(log, "Ivan Petrov"),
+                "[LOG 10:00:01.000] [KerbNavigator] загружен\n"
+                + "[EXC 10:00:02.000] NullReferenceException: boom\n"
+                + "\tKerbNavigator.Foo.Bar ()\n"
+                + "[ERR 10:00:04.000] [KerbNavigator] сбой\n"
+                + "(повторов: 2)\n"
+                + @"[LOG 10:00:07.000] [KerbNavigator] сохранены в C:\Users\<user>\Desktop\a.zip");
+            Same("длиннее предела: остаётся конец целыми строками",
+                LogExcerpt.Build(new[] { "[KerbNavigator] первая", "[KerbNavigator] вторая" }, null, 30),
+                "[KerbNavigator] вторая");
+            Same("путь Linux и имя вне пути",
+                LogExcerpt.Anonymize("/home/sergey/ksp; user=Sergey", "Sergey"), "/home/<user>/ksp; user=<user>");
+            Same("короткое имя не вырезает куски слов", LogExcerpt.Anonymize("open pc", "pc"), "open pc");
+        }
+
+        private static KeyValuePair<string, string> Field(string key, string value)
+        {
+            return new KeyValuePair<string, string>(key, value);
         }
 
         private static void True(string name, bool ok)

@@ -556,13 +556,18 @@ namespace KerbNavigator
             // «Закрыть» - окно плагина. Кнопка на панели пока остаётся нажатой.
             if (RatingPrompt.Pending)
             {
-                RatingPrompt.Run(delegate
+                RatingPrompt.Run(delegate(int score)
                 {
                     if (_button != null)
                     {
                         _button.SetTrue(false);
                     }
                     OpenWindowNow();
+                    // После открытия: закрытое окно страницу бы сбросило.
+                    if (score > 0)
+                    {
+                        _settings.ShowReview(score);
+                    }
                 });
                 return;
             }
@@ -819,8 +824,6 @@ namespace KerbNavigator
                 _settings.Update();
                 step = "ссылка поддержки";
                 SupportLink.Update();
-                step = "форма оценки";
-                RatingPrompt.Update();
                 step = "фильтр туров";
                 TourFilter.Update();
                 // Панель SAS игры с пустым списком режимов выключает SAS, и автопилоты стоят (SasModes, 2026-12-08).

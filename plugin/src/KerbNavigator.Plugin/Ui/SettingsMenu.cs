@@ -11,7 +11,7 @@ namespace KerbNavigator.Ui
     /// Настройки под шестерёнкой в заголовке окна: «туристы только в системе родной планеты»
     /// (<see cref="TourPatch"/>, <see cref="TourFilter"/>), с пояснением и счётчиком снятых туров; место окон
     /// (<see cref="WindowPlace"/>); «Включить отладку» (<see cref="DebugMode"/>) и «Скачать логи»
-    /// (<see cref="LogDownload"/>); внизу - «Поддержать автора» (<see cref="SupportLink"/>).
+    /// (<see cref="LogDownload"/>); «Сообщить о проблеме» и отзыв - своей страницей (<see cref="FeedbackPage"/>); внизу - «Поддержать автора» (<see cref="SupportLink"/>).
     /// <para>
     /// С 2026-12-10 это панель вместо содержимого вкладки, как «ИИ» и справка (просьба автора): выпадающее меню
     /// рисовалось абсолютными координатами, и с выбором места не поместилось бы в окно. Рисование только ставит
@@ -54,6 +54,7 @@ namespace KerbNavigator.Ui
 
         private readonly LogDownload _logs = new LogDownload();
         private readonly DebugCheats _cheats = new DebugCheats();
+        private readonly FeedbackPage _feedback = new FeedbackPage();
 
         private bool _open;
         private bool? _pendingOpen;
@@ -63,6 +64,7 @@ namespace KerbNavigator.Ui
         private bool _toggleTours;
         private bool _toggleDebug;
         private bool _downloadLogs;
+        private bool _report;
         private bool _toggleIgniButton;
         private WindowPlace? _pendingPlace;
         private Page? _pendingPage;
@@ -101,12 +103,27 @@ namespace KerbNavigator.Ui
 
         public bool Typing
         {
-            get { return _open && (_cheats.Typing || _page == Page.Parts && RelicLink.Typing); }
+            get
+            {
+                return _open && (_feedback.Open
+                    ? _feedback.Typing
+                    : _cheats.Typing || _page == Page.Parts && RelicLink.Typing);
+            }
         }
 
         public void Request(bool open)
         {
             _pendingOpen = open;
+            // Шестерёнка и ярлыки вкладок ведут из настроек, а не на их прошлую страницу.
+            _feedback.Close();
+        }
+
+        /// <summary>Страница отзыва поверх чего угодно: кнопка «Оценить плагин» и звёзды окна оценки. Не из отрисовки.</summary>
+        public void ShowReview(int score)
+        {
+            _pendingOpen = null;
+            _open = true;
+            _feedback.ShowReview(score);
         }
 
         /// <summary>Окно мода закрыли или сменилась сцена. Не из отрисовки.</summary>
@@ -114,6 +131,7 @@ namespace KerbNavigator.Ui
         {
             _pendingOpen = null;
             _open = false;
+            _feedback.Close();
             _cheats.Reset();
         }
 
@@ -150,6 +168,17 @@ namespace KerbNavigator.Ui
                 LocalSettings.SetInt(PlaceKey, (int)_pendingPlace.Value);
                 _pendingPlace = null;
             }
+            if (_report)
+            {
+                _report = false;
+                _feedback.ShowReport();
+            }
+            int score;
+            if (RatingPrompt.TakeRequest(out score))
+            {
+                ShowReview(score);
+            }
+            _feedback.Update();
             UpdatePages();
             if (_open && _page == Page.Debug && DebugMode.On)
             {
@@ -204,6 +233,11 @@ namespace KerbNavigator.Ui
             float width = host.WindowWidth - styles.Window.padding.left - styles.Window.padding.right
                           - host.ScrollbarWidth - 2f;
             float full = width + host.ScrollbarWidth + 2f;
+            if (_feedback.Open)
+            {
+                _feedback.Draw(styles, width);
+                return;
+            }
             GUILayout.Label(SettingsStrings.T("title"), styles.SectionHeader, GUILayout.Width(width));
             var pages = new List<Page> { Page.General, Page.Debug };
             if (_igni)
@@ -415,6 +449,12 @@ namespace KerbNavigator.Ui
                 Note(styles, SettingsStrings.T("igniHideHint"), width);
             }
 
+            if (FeedbackPage.ReportConfigured)
+            {
+                styles.DrawSeparator();
+                DrawReportButton(styles);
+            }
+
             if (RatingPrompt.Configured && !SupportLink.Visible)
             {
                 styles.DrawSeparator();
@@ -455,10 +495,22 @@ namespace KerbNavigator.Ui
                 _downloadLogs = true;
             }
             GUI.enabled = was;
+            if (FeedbackPage.ReportConfigured)
+            {
+                DrawReportButton(styles);
+            }
             GUILayout.EndHorizontal();
             if (_logs.Status != null)
             {
                 Note(styles, _logs.Status, width);
+            }
+        }
+
+        private void DrawReportButton(WindowStyles styles)
+        {
+            if (GUILayout.Button(FeedbackStrings.T("reportButton"), styles.Button, GUILayout.ExpandWidth(false)))
+            {
+                _report = true;
             }
         }
 
