@@ -30,6 +30,11 @@ namespace KerbNavigator.Launch
             return string.Format(AtlasText.Numbers(AtlasTab.Language), T(key), value);
         }
 
+        public static string Format(string key, double first, double second)
+        {
+            return string.Format(AtlasText.Numbers(AtlasTab.Language), T(key), first, second);
+        }
+
         /// <summary>
         /// Недостача на «Маршрутах». Ниже там строка «Не хватает» без доли на коррекции, и число у неё другое, поэтому доля
         /// названа прямо.
@@ -53,6 +58,8 @@ namespace KerbNavigator.Launch
             {
                 { "bum", "Hobo tour" }, { "economy", "Economy" }, { "fast", "Premium" }, { "full", "All in!" },
                 { "stock", "Ship has {0:N0} m/s" },
+                { "stockWord", "Stock" },
+                { "shortTotal", "Needs {0:N0} in all, short by {1:N0} m/s" },
                 { "rule", "Fares differ only in departure, transfer and capture. Ascent, landing and error correction are already taken off the ship's stock." },
                 { "noShip", "Premium and All in! are limited by the ship's Δv: open the tab in flight or in the editor." },
                 { "colFlight", "Flight" },
@@ -73,6 +80,8 @@ namespace KerbNavigator.Launch
             {
                 { "bum", "Бомж-тур" }, { "economy", "Эконом" }, { "fast", "Премиум" }, { "full", "На все 100!" },
                 { "stock", "Запас {0:N0} м/с" },
+                { "stockWord", "Запас" },
+                { "shortTotal", "Всего нужно {0:N0}, не хватит {1:N0} м/с" },
                 { "rule", "Тарифы отличаются только отлётом, перелётом и захватом. Взлёт, посадка и коррекция ошибок уже вычтены из запаса корабля." },
                 { "noShip", "Премиум и «На все 100!» считаются по запасу Δv корабля: откройте вкладку в полёте или в ангаре." },
                 { "colFlight", "В пути" },
@@ -93,6 +102,8 @@ namespace KerbNavigator.Launch
             {
                 { "bum", "Dziad-tour" }, { "economy", "Ekonom" }, { "fast", "Premium" }, { "full", "Na maksa!" },
                 { "stock", "Zapas {0:N0} m/s" },
+                { "stockWord", "Zapas" },
+                { "shortTotal", "Potrzeba {0:N0}, zabraknie {1:N0} m/s" },
                 { "rule", "Taryfy różnią się tylko odlotem, przelotem i przechwyceniem. Start, lądowanie i korekta błędów są już odjęte od zapasu statku." },
                 { "noShip", "Premium i „Na maksa!” zależą od zapasu Δv statku: otwórz kartę w locie lub w hangarze." },
                 { "colFlight", "W drodze" },
@@ -113,6 +124,8 @@ namespace KerbNavigator.Launch
             {
                 { "bum", "Pennertour" }, { "economy", "Economy" }, { "fast", "Premium" }, { "full", "Volle Pulle!" },
                 { "stock", "Vorrat {0:N0} m/s" },
+                { "stockWord", "Vorrat" },
+                { "shortTotal", "Nötig {0:N0}, es fehlen {1:N0} m/s" },
                 { "rule", "Die Tarife unterscheiden sich nur bei Abflug, Transfer und Einfangen. Aufstieg, Landung und eine Fehlerkorrektur sind vom Vorrat schon abgezogen." },
                 { "noShip", "Premium und „Volle Pulle!“ hängen vom Δv des Schiffs ab: Öffne den Reiter im Flug oder im Editor." },
                 { "colFlight", "Flugzeit" },
@@ -133,6 +146,8 @@ namespace KerbNavigator.Launch
             {
                 { "bum", "Plan clodo" }, { "economy", "Éco" }, { "fast", "Premium" }, { "full", "À fond !" },
                 { "stock", "Réserve {0:N0} m/s" },
+                { "stockWord", "Réserve" },
+                { "shortTotal", "Il faut {0:N0}, il manque {1:N0} m/s" },
                 { "rule", "Les tarifs ne diffèrent que par le départ, le transfert et la capture. L'ascension, l'atterrissage et une correction d'erreurs sont déjà déduits de la réserve." },
                 { "noShip", "Premium et « À fond ! » dépendent du Δv du vaisseau : ouvrez l'onglet en vol ou dans l'éditeur." },
                 { "colFlight", "Vol" },
@@ -153,6 +168,8 @@ namespace KerbNavigator.Launch
             {
                 { "bum", "Plan cutre" }, { "economy", "Turista" }, { "fast", "Premium" }, { "full", "¡A tope!" },
                 { "stock", "Reserva {0:N0} m/s" },
+                { "stockWord", "Reserva" },
+                { "shortTotal", "Hacen falta {0:N0}, faltan {1:N0} m/s" },
                 { "rule", "Las tarifas solo difieren en la salida, el traslado y la captura. El ascenso, el aterrizaje y la corrección de errores ya están descontados de la reserva." },
                 { "noShip", "Premium y «¡A tope!» dependen del Δv de la nave: abre la pestaña en vuelo o en el editor." },
                 { "colFlight", "Vuelo" },
@@ -173,6 +190,8 @@ namespace KerbNavigator.Launch
             {
                 { "bum", "Da barbone" }, { "economy", "Economy" }, { "fast", "Premium" }, { "full", "A tutta!" },
                 { "stock", "Riserva {0:N0} m/s" },
+                { "stockWord", "Riserva" },
+                { "shortTotal", "Servono {0:N0}, mancano {1:N0} m/s" },
                 { "rule", "Le tariffe differiscono solo per partenza, trasferimento e cattura. Ascesa, atterraggio e la correzione degli errori sono già sottratti dalla riserva." },
                 { "noShip", "Premium e «A tutta!» dipendono dal Δv della nave: apri la scheda in volo o nell'editor." },
                 { "colFlight", "Volo" },
@@ -193,6 +212,8 @@ namespace KerbNavigator.Launch
             {
                 { "bum", "Mochileiro" }, { "economy", "Econômica" }, { "fast", "Premium" }, { "full", "Com tudo!" },
                 { "stock", "Reserva {0:N0} m/s" },
+                { "stockWord", "Reserva" },
+                { "shortTotal", "São precisos {0:N0}, faltam {1:N0} m/s" },
                 { "rule", "As tarifas mudam só a partida, a transferência e a captura. Subida, pouso e a correção de erros já foram descontados da reserva." },
                 { "noShip", "Premium e «Com tudo!» dependem do Δv da nave: abra a aba em voo ou no editor." },
                 { "colFlight", "Voo" },
@@ -213,6 +234,8 @@ namespace KerbNavigator.Launch
             {
                 { "bum", "貧乏旅行" }, { "economy", "エコノミー" }, { "fast", "プレミアム" }, { "full", "全力！" },
                 { "stock", "残量 {0:N0} m/s" },
+                { "stockWord", "残量" },
+                { "shortTotal", "必要 {0:N0}、不足 {1:N0} m/s" },
                 { "rule", "料金プランで変わるのは出発、遷移、捕獲だけです。上昇、着陸、誤差修正は残量から差し引き済みです。" },
                 { "noShip", "プレミアムと「全力！」は機体のΔvで決まります。飛行中か組立棟でこのタブを開いてください。" },
                 { "colFlight", "飛行時間" },
@@ -233,6 +256,8 @@ namespace KerbNavigator.Launch
             {
                 { "bum", "穷游" }, { "economy", "经济舱" }, { "fast", "豪华舱" }, { "full", "梭哈！" },
                 { "stock", "余量 {0:N0} m/s" },
+                { "stockWord", "余量" },
+                { "shortTotal", "共需 {0:N0}，还差 {1:N0} m/s" },
                 { "rule", "各档只在出发、转移和捕获上不同。上升、着陆和误差修正已从飞船余量中扣除。" },
                 { "noShip", "豪华舱和「梭哈！」取决于飞船的 Δv。请在飞行中或装配厂里打开此页。" },
                 { "colFlight", "飞行时间" },

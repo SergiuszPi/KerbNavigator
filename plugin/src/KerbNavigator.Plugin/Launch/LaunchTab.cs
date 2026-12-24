@@ -148,6 +148,9 @@ namespace KerbNavigator.Launch
             public string Id;
             public string Name;
 
+            /// <summary>Статус в две строки - строка планеты выше.</summary>
+            public bool Tall;
+
             /// <summary>Справа от названия: открытое окно, нехватка запаса, поиск. Обычно <c>null</c>.</summary>
             public string Status;
 
@@ -230,6 +233,9 @@ namespace KerbNavigator.Launch
         private string _homeId;
         private bool _fromHome;
         private bool? _pendingFromHome;
+
+        private bool _infoOpen;
+        private bool _pendingInfo;
         private bool _fromHomeOffered;
         private string _fromHomeLabel;
 
@@ -388,6 +394,11 @@ namespace KerbNavigator.Launch
         public override void Update()
         {
             _help.Update();
+            if (_pendingInfo)
+            {
+                _pendingInfo = false;
+                _infoOpen = !_infoOpen;
+            }
 
             if (Host == null || !Host.WindowVisible || !LaunchScan.Ready)
             {
@@ -871,7 +882,11 @@ namespace KerbNavigator.Launch
                 double rest = TravelState.Budget.Rest(TravelState.Surface(pair.TargetId));
                 TravelVerdict way = TravelChoice.Check(Price(pair, economy.Window), TravelBudget.FastShare * rest, rest,
                     out shortage);
-                lack = way == TravelVerdict.Chosen ? null : TravelBar.Verdict(way, shortage * (1.0 + DvMargin.Planets));
+                double missing = shortage * (1.0 + DvMargin.Planets);
+                lack = way == TravelVerdict.Chosen ? null
+                    : way == TravelVerdict.TooFar
+                        ? TravelStrings.Format("shortTotal", Math.Ceiling(TravelState.Budget.Stock + missing), Math.Ceiling(missing))
+                        : TravelBar.Verdict(way, missing);
                 row.Grey = way == TravelVerdict.TooFar;
             }
             Entry full = Pick(pair, TravelMode.Full, now, out key, out verdict, out shortage, out searching);
@@ -903,7 +918,17 @@ namespace KerbNavigator.Launch
             {
                 status.Add(TravelStrings.T("searching"));
             }
+            // Открытое окно и нехватка вместе в одну строку не влезают: нехватка уходит на вторую.
+            row.Tall = row.Lit && lack != null;
+            if (row.Tall)
+            {
+                status.RemoveAt(status.Count - 1);
+            }
             row.Status = status.Count > 0 ? string.Join(" · ", status.ToArray()) : null;
+            if (row.Tall)
+            {
+                row.Status += "\n" + lack;
+            }
             return row;
         }
 
@@ -1586,16 +1611,6 @@ namespace KerbNavigator.Launch
             }
 
             float width = TextWidth;
-            if (_bodies != null)
-            {
-                // Переключатель, правило и что входит в цену - над прокруткой: их должно быть видно всегда (2026-12-23).
-                TravelBar.Draw(width, _styles.Label, _styles.MutedLabel);
-                if (_startLine != null)
-                {
-                    GUILayout.Label(_startLine, _styles.MutedLabel, GUILayout.Width(width));
-                }
-                _styles.DrawSeparator();
-            }
             _scroll = GUILayout.BeginScrollView(_scroll, false, false,
                 GUIStyle.none, _styles.VerticalScrollbar, GUILayout.ExpandHeight(true));
 
@@ -1620,7 +1635,7 @@ namespace KerbNavigator.Launch
                 }
 
                 GUILayout.Space(10f);
-                GUILayout.Label(T("formTitle"), _styles.SectionHeader, GUILayout.Width(width));
+                DrawFormTitle(width);
                 _form.DrawForm(width, PickerButtonWidth, _styles, Name, T("from"), T("to"), _origin, _target);
                 _form.DrawPanel(width, _styles, Name, _origin, _target);
                 DrawDetails(width);
@@ -1654,21 +1669,49 @@ namespace KerbNavigator.Launch
         /// </summary>
         private void DrawListTitle(float width)
         {
-            if (!_fromHomeOffered)
-            {
-                GUILayout.Label(T("listTitle"), _styles.SectionHeader, GUILayout.Width(width));
-                return;
-            }
-
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUILayout.Label(T("listTitle"), _styles.SectionHeader, GUILayout.ExpandWidth(false));
-            GUILayout.Space(FromHomeGap);
-            bool on = _styles.Check(_fromHome, _fromHomeLabel);
-            if (on != _fromHome)
+            GUILayout.Space(8f);
+            if (GUILayout.Button("?", _styles.InfoButton, GUILayout.Width(22f), GUILayout.Height(22f)))
             {
-                _pendingFromHome = on;
+                _pendingInfo = true;
+            }
+            if (_fromHomeOffered)
+            {
+                GUILayout.Space(FromHomeGap);
+                bool on = _styles.Check(_fromHome, _fromHomeLabel);
+                if (on != _fromHome)
+                {
+                    _pendingFromHome = on;
+                }
             }
             GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+
+            // 2026-12-24, снимок автора: правило тарифов и состав Δv стояли над списком всегда и занимали пять строк.
+            if (_infoOpen)
+            {
+                GUILayout.Label(TravelState.Budget.Known ? TravelStrings.Rule() : TravelStrings.T("noShip"),
+                    _styles.MutedLabel, GUILayout.Width(width));
+                if (_startLine != null)
+                {
+                    GUILayout.Label(_startLine, _styles.MutedLabel, GUILayout.Width(width));
+                }
+            }
+        }
+
+        /// <summary>Заголовок формы и в той же строке запас корабля - число под столбцом Δv (2026-12-24).</summary>
+        private void DrawFormTitle(float width)
+        {
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            GUILayout.Label(T("formTitle"), _styles.SectionHeader, GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
+            if (TravelState.Budget.Known)
+            {
+                GUILayout.Label(TravelStrings.T("stockWord"), _styles.ListValue, GUILayout.Width(FlightWidth));
+                GUILayout.Label(string.Format(T("dv"), TravelState.Budget.Stock), _styles.ListValue,
+                    GUILayout.Width(DvWidth));
+                GUILayout.Space(_styles.Row.padding.right);
+            }
             GUILayout.EndHorizontal();
         }
 
@@ -1703,7 +1746,7 @@ namespace KerbNavigator.Launch
         private void DrawPlanet(Row row, float width)
         {
             GUILayout.BeginHorizontal(row.Id == _target && row.Offers.Count == 0 ? _styles.RowActive : _styles.Row,
-                GUILayout.Width(width), GUILayout.Height(RowHeight));
+                GUILayout.Width(width), GUILayout.Height(row.Tall ? RowHeight * 1.6f : RowHeight));
             Color color = GUI.color;
             if (row.Grey)
             {
@@ -1714,7 +1757,7 @@ namespace KerbNavigator.Launch
             {
                 GUILayout.Space(StatusGap);
                 GUILayout.Label(row.Status, row.Lit ? _styles.ListValueLit : _styles.TipLabel,
-                    GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
+                    GUILayout.Height((row.Tall ? RowHeight * 1.6f : RowHeight) - 6f), GUILayout.ExpandWidth(true), GUILayout.MinWidth(0f));
             }
             else
             {
