@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 using KerbNavigator.Domain.Launch;
@@ -159,16 +160,18 @@ namespace KerbNavigator.Checks
             Console.WriteLine("Запас корабля на перелёт:");
             var budget = new TravelBudget();
             True("корабля нет", !budget.Known);
-            Near("доля на коррекции в подписях - та же, что в расчёте", TravelBudget.ReservePercent, 100.0 * TravelBudget.Reserve, 1e-9);
+            Near("доли запаса в справке - те же, что в расчёте",
+                DvMargin.SurfacePercent + DvMargin.PlanetsPercent + DvMargin.LocalPercent,
+                100.0 * (DvMargin.Surface + DvMargin.Planets + DvMargin.Local), 1e-9);
 
-            // 10 000 м/с на орбите, посадка на Муну 580: 9 000 − 580 = 8 420, половина - 4 210.
+            // 10 000 м/с на орбите, посадка на Муну 580 с запасом 10 % - 638; (10 000 − 638) / 1,2 = 7 801,7.
             True("первый замер", budget.Observe("a", 10000.0, null, false, true));
-            Near("остаток", budget.Rest(580.0), 8420.0, 1e-9);
-            Near("премиум - середина между экономом 2 000 и остатком 8 420",
-                TravelBudget.Limit(TravelMode.Fast, 2000.0, budget.Rest(580.0)), 5210.0, 1e-9);
-            Near("на весь запас - всё", TravelBudget.Limit(TravelMode.Full, 2000.0, budget.Rest(580.0)), 8420.0, 1e-9);
-            // На столе Кербина ещё и взлёт 3 400: 10 % - от всего запаса, а не от того, что после взлёта.
-            Near("взлёт и посадка", budget.Rest(3400.0 + 580.0), 5020.0, 1e-9);
+            Near("остаток", budget.Rest(580.0), 9362.0 / 1.2, 1e-9);
+            Near("премиум - середина между экономом 2 000 и остатком 7 802",
+                TravelBudget.Limit(TravelMode.Fast, 2000.0, budget.Rest(580.0)), 2000.0 + 0.5 * (9362.0 / 1.2 - 2000.0), 1e-9);
+            Near("на весь запас - всё", TravelBudget.Limit(TravelMode.Full, 2000.0, budget.Rest(580.0)), 9362.0 / 1.2, 1e-9);
+            // На столе Кербина ещё и взлёт 3 400: (10 000 − 3 980 × 1,1) / 1,2.
+            Near("взлёт и посадка", budget.Rest(3400.0 + 580.0), 4685.0, 1e-9);
 
             True("ушло 4 % - число прежнее", !budget.Observe("a", 9600.0, null, false, true));
             True("двигатель работает - число прежнее", !budget.Observe("a", 6000.0, null, true, true));
@@ -335,7 +338,25 @@ namespace KerbNavigator.Checks
             Route far = RouteFinder.Find(graph, new NodeId("kerbin", NodeKind.Surface), new NodeId("moho", NodeKind.Surface),
                 new RouteOptions { Aerobraking = true });
             RouteTravel no = RouteTravel.Apply(far, graph, 0.0, economy, fast, poor, TravelMode.Fast, 0);
-            Near("не хватает: недостача = взлёт, посадка и дорога − 90 % запаса", no.Shortage, no.Route.TotalMax - 2700.0, 0.5);
+            double[] rates = DvMargin.Rates(no.Route, graph.Bodies);
+            double needed = no.Route.Steps.Select((s, i) => s.DvMax * (1.0 + rates[i])).Sum();
+            Near("не хватает: недостача = дорога с запасом на ошибки − запас", no.Shortage, needed - 3000.0, 0.5);
+
+            Route moho = RouteFinder.Find(graph, new NodeId("kerbin", NodeKind.Surface), new NodeId("ike", NodeKind.Surface),
+                new RouteOptions { Aerobraking = false });
+            double[] ike = DvMargin.Rates(moho, graph.Bodies);
+            var kinds = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < ike.Length; i++)
+            {
+                kinds.Add(moho.Steps[i].Kind + ":" + moho.Steps[i].BodyId + "=" + Math.Round(100.0 * ike[i]));
+            }
+            Console.WriteLine("    " + string.Join(" ", kinds.ToArray()));
+            True("Кербин → Айк: взлёт и посадка 10 %, разгон от Кербина и захват у Дюны 20 %, к Айку 5 %",
+                ike[0] == DvMargin.Surface && ike[ike.Length - 1] == DvMargin.Surface && ike.Contains(DvMargin.Planets)
+                && ike.Contains(DvMargin.Local));
+            Route mun = RouteFinder.Find(graph, new NodeId("kerbin", NodeKind.Low), new NodeId("mun", NodeKind.Low));
+            True("Кербин → Муна: всё внутри системы, 5 %",
+                DvMargin.Rates(mun, graph.Bodies).All(r => r == DvMargin.Local));
             True("  и маршрут экономный", no.Verdict == TravelVerdict.TooFar && no.Legs[0].Window.Limit == 0.0);
 
             FastLookup busy = (string a, string b, double from, LaunchWindow e, double limit, WindowCost by, out LaunchWindow w) =>

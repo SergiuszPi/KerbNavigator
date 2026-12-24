@@ -1,4 +1,5 @@
 using System;
+using KerbNavigator.Domain.PathFinder;
 
 namespace KerbNavigator.Domain.Launch
 {
@@ -32,8 +33,8 @@ namespace KerbNavigator.Domain.Launch
     }
 
     /// <summary>
-    /// Запас корабля и что из него можно отдать на перелёт. Остаток - запас без <see cref="Reserve"/> на коррекции, без
-    /// взлёта и без посадки (правило автора, 2026-12-23): эти три вычета от режима не зависят, а режим делит остаток.
+    /// Запас корабля и что из него можно отдать на перелёт. Остаток - запас без взлёта, посадки и запаса
+    /// на ошибки (<see cref="DvMargin"/>): эти вычеты от режима не зависят, а режим делит остаток.
     /// <para>
     /// Запас держится, а не идёт за калькулятором игры: от него зависит предел цены, и каждый его шаг - новый поиск по
     /// всем планетам. Пока работает двигатель, не меняется вовсе, а потом - только если ушёл больше чем на
@@ -44,14 +45,6 @@ namespace KerbNavigator.Domain.Launch
     /// </summary>
     public sealed class TravelBudget
     {
-        /// <summary>
-        /// Доля запаса на коррекции в пути, её назначил автор. Подписи и справка берут число отсюда
-        /// (<see cref="ReservePercent"/>).
-        /// </summary>
-        public const double Reserve = 0.10;
-
-        public const int ReservePercent = 10;
-
         /// <summary>
         /// Половина: у <see cref="TravelMode.Fast"/> - того, что остаётся сверх экономного; в дороге с возвратом - всего
         /// остатка на каждый конец.
@@ -73,12 +66,17 @@ namespace KerbNavigator.Domain.Launch
         public string Ground { get; private set; }
 
         /// <summary>
-        /// Остаток после вычетов, м/с; <paramref name="surface"/> - взлёты и посадки. Меньше нуля - не хватает уже на них:
-        /// недостача считается от этого же числа.
+        /// Сколько из запаса можно отдать самому перелёту, м/с: без взлётов и посадок <paramref name="surface"/> и без
+        /// запаса на ошибки (<see cref="DvMargin"/>). Меньше нуля - не хватает уже на них.
         /// </summary>
         public double Rest(double surface)
         {
-            return Stock * (1.0 - Reserve) - surface;
+            return Flight(Stock, surface);
+        }
+
+        public static double Flight(double stock, double surface)
+        {
+            return (stock - surface * (1.0 + DvMargin.Surface)) / (1.0 + DvMargin.Planets);
         }
 
         /// <summary>

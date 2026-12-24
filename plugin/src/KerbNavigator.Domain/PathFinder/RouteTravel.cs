@@ -35,13 +35,13 @@ namespace KerbNavigator.Domain.PathFinder
         /// <summary>Быстрые окна ещё ищутся: <see cref="Route"/> пока экономный.</summary>
         public bool Pending { get; private set; }
 
-        /// <summary>Взлёты и посадки, что ещё впереди, м/с.</summary>
+        /// <summary>Взлёты и посадки, что ещё впереди, с запасом на ошибки, м/с.</summary>
         public double Surface { get; private set; }
 
-        /// <summary>Остаток запаса после них и доли на коррекции, м/с.</summary>
+        /// <summary>Остаток запаса после них, м/с.</summary>
         public double Rest { get; private set; }
 
-        /// <summary>Дорога туда и обратно экономно, без взлётов и посадок, м/с. Только то, что впереди.</summary>
+        /// <summary>Дорога туда и обратно экономно, без взлётов и посадок, с запасом на ошибки, м/с. Только то, что впереди.</summary>
         public double Out { get; private set; }
         public double Back { get; private set; }
 
@@ -79,7 +79,7 @@ namespace KerbNavigator.Domain.PathFinder
                 }
             }
 
-            made.Share(priced != null ? priced(cheap, legs) : cheap, budget, mode, passed);
+            made.Share(priced != null ? priced(cheap, legs) : cheap, graph.Bodies, budget, mode, passed);
             if (made.Verdict == TravelVerdict.TooFar)
             {
                 return made;
@@ -135,7 +135,7 @@ namespace KerbNavigator.Domain.PathFinder
 
                 double surface, there, back;
                 bool outward;
-                Sum(priced != null ? priced(quick, fastLegs) : quick, passed, out surface, out there, out back, out outward);
+                Sum(priced != null ? priced(quick, fastLegs) : quick, graph.Bodies, passed, out surface, out there, out back, out outward);
                 double over = there + back - made.Rest;
                 if (over <= 0.5)
                 {
@@ -143,7 +143,7 @@ namespace KerbNavigator.Domain.PathFinder
                     made.Legs = fastLegs;
                     return made;
                 }
-                cut += over + 1.0;
+                cut += over / (1.0 + DvMargin.Planets) + 1.0;
             }
             if (made.Verdict == TravelVerdict.Chosen)
             {
@@ -152,39 +152,42 @@ namespace KerbNavigator.Domain.PathFinder
             return made;
         }
 
-        private static void Sum(Route route, int passed, out double surface, out double there, out double back, out bool outward)
+        private static void Sum(Route route, IBodySet bodies, int passed, out double surface, out double there, out double back, out bool outward)
         {
             surface = there = back = 0.0;
             outward = false;
+            // С запасом на ошибки: сравнивается с запасом корабля целиком.
+            double[] rates = DvMargin.Rates(route, bodies);
             for (int i = passed; i < route.Steps.Count; i++)
             {
                 Step step = route.Steps[i];
+                double dv = step.DvMax * (1.0 + rates[i]);
                 if (step.Kind == ManeuverKind.Ascent || step.Kind == ManeuverKind.Descent)
                 {
-                    surface += step.DvMax;
+                    surface += dv;
                 }
                 else if (step.IsReturn)
                 {
-                    back += step.DvMax;
+                    back += dv;
                 }
                 else
                 {
-                    there += step.DvMax;
+                    there += dv;
                     outward = true;
                 }
             }
         }
 
         /// <summary>Делит остаток между дорогой туда и обратно и переводит доли в пределы окон.</summary>
-        private void Share(Route economy, TravelBudget budget, TravelMode mode, int passed)
+        private void Share(Route economy, IBodySet bodies, TravelBudget budget, TravelMode mode, int passed)
         {
             double surface, there, back;
             bool outward;
-            Sum(economy, passed, out surface, out there, out back, out outward);
+            Sum(economy, bodies, passed, out surface, out there, out back, out outward);
             Surface = surface;
             Out = there;
             Back = back;
-            Rest = budget.Rest(surface);
+            Rest = budget.Stock - surface;
             _limits = new double[Legs.Count];
             _by = new WindowCost[Legs.Count];
 
@@ -224,7 +227,8 @@ namespace KerbNavigator.Domain.PathFinder
             for (int k = 0; k < Legs.Count; k++)
             {
                 WindowLeg leg = Legs[k];
-                double spare = leg.IsReturn ? (backLimit - Back) / legsBack : (outLimit - Out) / legsOut;
+                double spare = (leg.IsReturn ? (backLimit - Back) / legsBack : (outLimit - Out) / legsOut)
+                    / (1.0 + DvMargin.Planets);
                 if (spare <= 0.0 || !leg.IsReturn && !outward)
                 {
                     continue;

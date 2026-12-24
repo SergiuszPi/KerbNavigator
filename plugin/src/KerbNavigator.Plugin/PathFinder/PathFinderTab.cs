@@ -829,18 +829,22 @@ namespace KerbNavigator.PathFinder
         /// Итог по шагам, которые ещё предстоят. Диапазон - из-за коррекции
         /// наклонения: она может не понадобиться вовсе.
         /// </summary>
-        private void RemainingTotals(out double min, out double max)
+        /// <summary>Впереди - с запасом на ошибки (<see cref="DvMargin"/>); <paramref name="margin"/> - он один.</summary>
+        private void RemainingTotals(out double min, out double max, out double margin)
         {
             min = 0.0;
             max = 0.0;
+            margin = 0.0;
+            double[] rates = DvMargin.Rates(_route, _bodies);
 
             for (int i = _passedSteps; i < _route.Steps.Count; i++)
             {
                 double dv, dvMax;
                 bool atmospheric;
                 RemainingStep(i, out dv, out dvMax, out atmospheric);
-                min += dv;
-                max += dvMax;
+                min += dv * (1.0 + rates[i]);
+                max += dvMax * (1.0 + rates[i]);
+                margin += dvMax * rates[i];
             }
         }
 
@@ -1386,10 +1390,14 @@ namespace KerbNavigator.PathFinder
                 return;
             }
 
-            _scrollWaypoint = GUILayout.BeginScrollView(_scrollWaypoint, _styles.Panel,
-                GUILayout.Height(150f));
+            // 2026-12-24, снимок автора: список шёл во всю ширину окна и всегда высотой 150, и от Кербина к Минмусу, где
+            // выбирать можно одну Муну, выглядел развалившимся. Теперь он под кнопкой, её ширины и по числу пунктов.
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(string.Empty, _styles.ListLabel, GUILayout.Width(125f));
+            _scrollWaypoint = GUILayout.BeginScrollView(_scrollWaypoint, _styles.Panel, GUILayout.Width(220f),
+                GUILayout.Height(Mathf.Min(150f, (candidates.Count + 1) * 30f + 10f)));
 
-            if (GUILayout.Button(Strings.T("noStopover"), _styles.Button))
+            if (GUILayout.Button(Strings.T("noStopover"), _styles.Button, GUILayout.Height(26f)))
             {
                 _waypointIndex = -1;
                 _waypointPickerOpen = false;
@@ -1401,7 +1409,7 @@ namespace KerbNavigator.PathFinder
                 BodyRow row = _rows[i];
                 string label = (row.Depth > 0 ? "    " : "") + row.Body.Name;
 
-                if (GUILayout.Button(label, _styles.Button))
+                if (GUILayout.Button(label, _styles.Button, GUILayout.Height(26f)))
                 {
                     _waypointIndex = i;
                     _waypointPickerOpen = false;
@@ -1410,6 +1418,8 @@ namespace KerbNavigator.PathFinder
             }
 
             GUILayout.EndScrollView();
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
         }
 
         private void DrawOptions()
@@ -2227,8 +2237,17 @@ namespace KerbNavigator.PathFinder
 
             DrawStageHint();
 
-            double totalMin, totalMax;
-            RemainingTotals(out totalMin, out totalMax);
+            double totalMin, totalMax, margin;
+            RemainingTotals(out totalMin, out totalMax, out margin);
+
+            if (margin >= 0.5)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(TravelStrings.T("reserve"), _styles.Label, GUILayout.Width(235f));
+                GUILayout.Label(string.Format("{0:N0} ", margin), _styles.ValueLabel);
+                GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
+            }
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(Strings.T("total"), _styles.SectionHeader, GUILayout.Width(235f));
@@ -2240,7 +2259,11 @@ namespace KerbNavigator.PathFinder
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
 
-            GUILayout.Label(Included(), _styles.MutedLabel, GUILayout.Width(TravelWidth));
+            string included = Included();
+            if (included != null)
+            {
+                GUILayout.Label(included, _styles.MutedLabel, GUILayout.Width(TravelWidth));
+            }
             if (_travelNote != null)
             {
                 GUILayout.Label(_travelNote, _styles.WarningLabel);
@@ -2291,7 +2314,11 @@ namespace KerbNavigator.PathFinder
             (_landing ? counted : skipped).Add(Strings.T("optLanding"));
             (_aerobraking ? counted : skipped).Add(Strings.T("optAerobrake"));
             (_returnTrip ? counted : skipped).Add(Strings.T("optReturn"));
-            skipped.Add(string.Format(TravelStrings.T("corrections"), TravelBudget.ReservePercent));
+            // Всё отмечено - перечислять нечего.
+            if (skipped.Count == 0)
+            {
+                return null;
+            }
             string with = string.Join(", ", counted.ToArray());
             string without = string.Join(", ", skipped.ToArray());
             // Немецкие существительные - с большой буквы и посреди фразы.
@@ -2491,11 +2518,13 @@ namespace KerbNavigator.PathFinder
             inAtmosphere = 0.0;
             inVacuum = 0.0;
 
+            double[] rates = DvMargin.Rates(_route, _bodies);
             for (int i = _passedSteps; i < _route.Steps.Count; i++)
             {
                 double dv, dvMax;
                 bool atmospheric;
                 RemainingStep(i, out dv, out dvMax, out atmospheric);
+                dvMax *= 1.0 + rates[i];
 
                 if (atmospheric)
                 {
@@ -2595,8 +2624,8 @@ namespace KerbNavigator.PathFinder
 
             // Сравниваем с ВЕРХНЕЙ границей: если коррекция наклонения
             // понадобится полностью, запаса должно хватить и на неё.
-            double totalMin, totalMax;
-            RemainingTotals(out totalMin, out totalMax);
+            double totalMin, totalMax, margin;
+            RemainingTotals(out totalMin, out totalMax, out margin);
             double shortfall = totalMax - available;
 
             GUILayout.BeginHorizontal();

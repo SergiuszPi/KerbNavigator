@@ -641,6 +641,7 @@ namespace KerbNavigator.Launch
             double price = Price(pair, cheap.Window);
             double allowed = TravelBudget.Limit(mode, price, rest);
             verdict = TravelChoice.Check(price, allowed, rest, out shortage);
+            shortage *= 1.0 + DvMargin.Planets;   // не хватает топлива вместе с запасом на ошибки
             if (verdict != TravelVerdict.Chosen)
             {
                 return cheap;
@@ -870,7 +871,7 @@ namespace KerbNavigator.Launch
                 double rest = TravelState.Budget.Rest(TravelState.Surface(pair.TargetId));
                 TravelVerdict way = TravelChoice.Check(Price(pair, economy.Window), TravelBudget.FastShare * rest, rest,
                     out shortage);
-                lack = way == TravelVerdict.Chosen ? null : TravelBar.Verdict(way, shortage);
+                lack = way == TravelVerdict.Chosen ? null : TravelBar.Verdict(way, shortage * (1.0 + DvMargin.Planets));
                 row.Grey = way == TravelVerdict.TooFar;
             }
             Entry full = Pick(pair, TravelMode.Full, now, out key, out verdict, out shortage, out searching);
