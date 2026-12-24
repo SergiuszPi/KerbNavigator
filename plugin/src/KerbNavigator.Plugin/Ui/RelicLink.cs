@@ -26,6 +26,7 @@ namespace KerbNavigator.Ui
         private static PropertyInfo _storyInstance;
         private static FieldInfo _storyFound;
         private static FieldInfo _storyStudied;
+        private static FieldInfo _storyBody;
         private static PropertyInfo _storyStudying;
         private static PropertyInfo _storyRemaining;
 
@@ -73,15 +74,23 @@ namespace KerbNavigator.Ui
             }
         }
 
+        /// <summary>История корабля для статьи тела <paramref name="bodyId"/>; <c>null</c> - писать в ней нечего.</summary>
+        public static List<KeyValuePair<string, string>> Story(string bodyId)
+        {
+            var parts = new List<KeyValuePair<string, string>>();
+            AddStory(parts, bodyId);
+            return parts.Count > 0 ? parts : null;
+        }
+
         /// <summary>
-        /// Дописывает в статью историю корабля: не больше, чем открыто в этом сохранении, по тем же правилам, что в окне
-        /// KerbRelic. Не найден - ничего.
+        /// Дописывает в статью тела историю корабля, если он лежит там: не больше, чем открыто в этом сохранении, по тем
+        /// же правилам, что в окне KerbRelic. Не найден - ничего.
         /// </summary>
-        public static void AddStory(List<KeyValuePair<string, string>> parts)
+        public static void AddStory(List<KeyValuePair<string, string>> parts, string bodyId)
         {
             Search();
             object story = FoundStory();
-            if (story == null)
+            if (story == null || BodyOf(story) != bodyId)
             {
                 return;
             }
@@ -89,7 +98,8 @@ namespace KerbNavigator.Ui
             IgniLink.Add(parts, "Ship", 1, 1);
             if ((bool)_storyStudied.GetValue(story))
             {
-                IgniLink.Add(parts, "Ship", 2, 4);
+                // Ship2 и Ship3 - история корабля именно на Игни, на других телах от них только общий раздел.
+                IgniLink.Add(parts, "Ship", bodyId == IgniLink.BodyId ? 2 : 4, 4);
                 return;
             }
             string wait = (bool)_storyStudying.GetValue(story, null)
@@ -101,7 +111,7 @@ namespace KerbNavigator.Ui
             }
         }
 
-        /// <summary>Докуда открыта история: сменилось - статью собрать заново.</summary>
+        /// <summary>Где и докуда открыта история: сменилось - статью собрать заново. В журнал не писать: тут тело.</summary>
         public static string StoryStage()
         {
             Search();
@@ -110,11 +120,19 @@ namespace KerbNavigator.Ui
             {
                 return "none";
             }
-            if ((bool)_storyStudied.GetValue(story))
-            {
-                return "all";
-            }
-            return (bool)_storyStudying.GetValue(story, null) ? Remaining(story) : "found";
+            string stage = (bool)_storyStudied.GetValue(story) ? "all"
+                : (bool)_storyStudying.GetValue(story, null) ? Remaining(story) : "found";
+            // Тело - тоже: кнопка отладки переносит корабль, не меняя хода истории.
+            return BodyOf(story) + " " + stage;
+        }
+
+        /// <summary>
+        /// Имя тела, где лежит корабль; пусто - место ещё не выбрано. С 2026-12-24 тело у каждого сохранения своё, а в
+        /// версии KerbRelic без поля корабль всегда на Игни.
+        /// </summary>
+        private static string BodyOf(object story)
+        {
+            return _storyBody == null ? IgniLink.BodyId : (string)_storyBody.GetValue(story);
         }
 
         /// <summary>Ход истории этого сохранения; <c>null</c> - звездолёт не найден, мода или сохранения нет.</summary>
@@ -168,6 +186,7 @@ namespace KerbNavigator.Ui
             {
                 _storyFound = story.GetField("found", ModPage.Members);
                 _storyStudied = story.GetField("studied", ModPage.Members);
+                _storyBody = story.GetField("shipBody", ModPage.Members);
                 _storyStudying = story.GetProperty("Studying", ModPage.Members);
                 _storyRemaining = story.GetProperty("Remaining", ModPage.Members);
                 // Последним и только целиком: есть Instance - есть и остальное.

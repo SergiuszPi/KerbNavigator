@@ -262,7 +262,8 @@ namespace KerbNavigator.Atlas
             }
 
             // История звездолёта открывается по ходу игры, и окно в это время может быть открыто.
-            if (_story != null && Time.unscaledTime >= _nextStoryCheck)
+            // Смотрим и у статьи без разделов о корабле: находка или перенос могли добавить их как раз в неё.
+            if (Time.unscaledTime >= _nextStoryCheck)
             {
                 _nextStoryCheck = Time.unscaledTime + 1f;
                 _dirty |= RelicLink.StoryStage() != _storyStage;
@@ -365,6 +366,7 @@ namespace KerbNavigator.Atlas
             _paragraphs = new string[0];
             _notes.Clear();
             _story = null;
+            _storyStage = RelicLink.StoryStage();
             if (_selected == null)
             {
                 return;
@@ -391,16 +393,14 @@ namespace KerbNavigator.Atlas
             _title = profile.Name;
             _facts = FactSheet.Build(profile, lang, AtlasScan.Calendar());
 
+            // У Игни история из её мода (2026-12-23, просьба автора). Разделы о корабле - в статье того тела, где он
+            // лежит (2026-12-24): KerbRelic кладёт его на случайное, а они всё ещё писались у Игни.
+            _story = profile.Id == IgniLink.BodyId ? IgniLink.Story() : RelicLink.Story(profile.Id);
+
             BodyArticle article = BodyArticles.Find(profile.Id);
             if (article == null)
             {
-                // Тела нет в справочнике - остаётся его описание из самой игры.
-                // У Игни вместо пометки - история из её мода (2026-12-23, просьба автора).
-                if (profile.Id == IgniLink.BodyId)
-                {
-                    _storyStage = RelicLink.StoryStage();
-                    _story = IgniLink.Story();
-                }
+                // Тела нет в справочнике - остаётся его описание из самой игры, а без истории ещё и пометка об этом.
                 if (_story == null)
                 {
                     _notes.Add(AtlasText.T(lang, "noArticle"));

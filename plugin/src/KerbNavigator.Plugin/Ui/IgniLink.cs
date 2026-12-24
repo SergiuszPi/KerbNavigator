@@ -125,8 +125,8 @@ namespace KerbNavigator.Ui
 
         /// <summary>
         /// История для «Атласа»: заголовок и текст по разделам, на языке игры - тексты лежат в переводах Игни. Разделы о
-        /// звездолёте дописывает KerbRelic, когда он установлен и корабль найден. В конце справка из окна Игни: своей
-        /// кнопки у него рядом с нами может не быть. <c>null</c> - мода или текстов нет.
+        /// звездолёте дописывает KerbRelic, когда он установлен и найденный корабль лежит на Игни. В конце
+        /// справка из окна Игни: своей кнопки у него рядом с нами может не быть. <c>null</c> - мода или текстов нет.
         /// </summary>
         public static List<KeyValuePair<string, string>> Story()
         {
@@ -136,7 +136,7 @@ namespace KerbNavigator.Ui
             {
                 return null;
             }
-            RelicLink.AddStory(parts);
+            RelicLink.AddStory(parts, BodyId);
             Add(parts, "Route");
             Add(parts, "Help3");
             return parts;
