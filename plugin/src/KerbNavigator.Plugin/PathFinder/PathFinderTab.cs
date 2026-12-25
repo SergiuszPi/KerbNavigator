@@ -1916,7 +1916,7 @@ namespace KerbNavigator.PathFinder
                         Tariff = line.Tariff,
                         Mode = line.Mode,
                         Name = TravelBar.Name(line.Tariff),
-                        Dv = string.Format("{0:N0}", line.Dv),
+                        Dv = Number("{0:N0}", line.Dv),
                         Flight = Duration(line.Window.FlightTime, calendar),
                         Picked = line.Window == picked.Legs[k].Window,
                     });
@@ -2043,13 +2043,12 @@ namespace KerbNavigator.PathFinder
                 || TravelState.Mode != TravelMode.Economy && _travelPassed != PassedForTravel()
                 || _windowLegs.Exists(leg => leg.Source == LegSource.Pending);
             if (waiting || WindowStore.Version != _windowVersion || _moonPrices.Version != _moonVersion
-                || (long)System.Math.Floor(now) != _windowSecond)
+                || (long)System.Math.Floor(now) != _windowSecond
+                // Строки тарифов хранят готовый текст. Без пересборки они держали прежний язык до следующей
+                // секунды игры, а на паузе и дольше (2026-12-25: японское окно с португальскими тарифами).
+                || _windowLang != Strings.Current)
             {
                 _route = WithWindows();
-            }
-            else if (_windowLang != Strings.Current)
-            {
-                RefreshWindowNotes(now);
             }
         }
 
@@ -2282,7 +2281,7 @@ namespace KerbNavigator.PathFinder
 
                     GUILayout.Label(
                         spent.HasValue
-                            ? string.Format(Strings.T("actualSpent"), spent.Value)
+                            ? Number(Strings.T("actualSpent"), spent.Value)
                             : Strings.T("passed"),
                         _styles.PassedNote);
                 }
@@ -2294,7 +2293,7 @@ namespace KerbNavigator.PathFinder
                     // она раздувала столбец, и таблица получала горизонтальную прокрутку
                     // (автор, 2026-12-22).
                     GUILayout.Label(
-                        string.Format(Strings.T("aeroEngine"), step.DvBeforeAerobraking),
+                        Number(Strings.T("aeroEngine"), step.DvBeforeAerobraking),
                         _styles.WarningNote);
                 }
 
@@ -2373,7 +2372,7 @@ namespace KerbNavigator.PathFinder
             {
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(TravelStrings.T("reserve"), _styles.Label, GUILayout.Width(235f));
-                GUILayout.Label(string.Format("{0:N0} ", margin), _styles.ValueLabel);
+                GUILayout.Label(Number("{0:N0} ", margin), _styles.ValueLabel);
                 GUILayout.FlexibleSpace();
                 GUILayout.EndHorizontal();
             }
@@ -2382,8 +2381,8 @@ namespace KerbNavigator.PathFinder
             GUILayout.Label(Strings.T("total"), _styles.SectionHeader, GUILayout.Width(235f));
             GUILayout.Label(
                 totalMax > totalMin
-                    ? string.Format("{0:N0} – {1:N0} ", totalMin, totalMax)
-                    : string.Format("{0:N0} ", totalMin),
+                    ? Number("{0:N0} – {1:N0} ", totalMin, totalMax)
+                    : Number("{0:N0} ", totalMin),
                 _styles.SectionHeader);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
@@ -2476,7 +2475,7 @@ namespace KerbNavigator.PathFinder
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(Strings.T("inAtmosphere"), _styles.Label, GUILayout.Width(235f));
-            GUILayout.Label(string.Format("{0:N0} ", inAtmosphere), _styles.ValueLabel);
+            GUILayout.Label(Number("{0:N0} ", inAtmosphere), _styles.ValueLabel);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             GUILayout.Label(Strings.T("aslHint"),
@@ -2484,7 +2483,7 @@ namespace KerbNavigator.PathFinder
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(Strings.T("inVacuum"), _styles.Label, GUILayout.Width(235f));
-            GUILayout.Label(string.Format("{0:N0} ", inVacuum), _styles.ValueLabel);
+            GUILayout.Label(Number("{0:N0} ", inVacuum), _styles.ValueLabel);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
         }
@@ -2535,14 +2534,14 @@ namespace KerbNavigator.PathFinder
             // «нижние ступени закрывают взлёт» перестаёт быть правдой.
             if (twr < 1.0)
             {
-                GUILayout.Label(string.Format(Strings.T("twrCannotLift"), twr),
+                GUILayout.Label(Number(Strings.T("twrCannotLift"), twr),
                     _styles.WarningLabel);
                 return;
             }
 
             if (twr < 1.2)
             {
-                GUILayout.Label(string.Format(Strings.T("twrLow"), twr),
+                GUILayout.Label(Number(Strings.T("twrLow"), twr),
                     _styles.WarningLabel);
             }
         }
@@ -2702,7 +2701,7 @@ namespace KerbNavigator.PathFinder
             // 2 498). Теперь одно: по нему идут «Не хватает» и «Окна запуска».
             GUILayout.BeginHorizontal();
             GUILayout.Label(Strings.T("vesselHas"), _styles.Label, GUILayout.Width(235f));
-            GUILayout.Label(string.Format("{0:N0} ", available), _styles.ValueLabel);
+            GUILayout.Label(Number("{0:N0} ", available), _styles.ValueLabel);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
 
@@ -2718,12 +2717,12 @@ namespace KerbNavigator.PathFinder
             if (shortfall > 0.0)
             {
                 GUILayout.Label(Strings.T("shortBy"), _styles.SectionHeader, GUILayout.Width(235f));
-                GUILayout.Label(string.Format("{0:N0} ", shortfall), _styles.WarningLabel);
+                GUILayout.Label(Number("{0:N0} ", shortfall), _styles.WarningLabel);
             }
             else
             {
                 GUILayout.Label(Strings.T("margin"), _styles.SectionHeader, GUILayout.Width(235f));
-                GUILayout.Label(string.Format("+{0:N0} ", -shortfall), _styles.ValueLabel);
+                GUILayout.Label(Number("+{0:N0} ", -shortfall), _styles.ValueLabel);
             }
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
@@ -2890,8 +2889,8 @@ namespace KerbNavigator.PathFinder
                 GUILayout.Width(235f), GUILayout.Height(26f));
             GUILayout.Label(
                 max > min
-                    ? string.Format("{0:N0} – {1:N0}", min, max)
-                    : string.Format("{0:N0}", min),
+                    ? Number("{0:N0} – {1:N0}", min, max)
+                    : Number("{0:N0}", min),
                 _styles.ValueLabel, GUILayout.Height(26f));
             GUILayout.FlexibleSpace();
 
@@ -2913,7 +2912,7 @@ namespace KerbNavigator.PathFinder
         {
             double? started = index < _passedSteps ? null : AscentRemaining(index);
             return started.HasValue
-                ? string.Format("{0:N0}", started.Value)
+                ? Number("{0:N0}", started.Value)
                 : FormatDv(_route.Steps[index], MergedPlaneChange(index));
         }
 
@@ -2936,6 +2935,16 @@ namespace KerbNavigator.PathFinder
                 maneuver = Mathf.Max(maneuver, TextWidth(_styles.Label, ManeuverLabel(step.Kind)));
                 value = Mathf.Max(value, TextWidth(_styles.ValueLabel, StepValue(i)));
                 body = Mathf.Max(body, TextWidth(_styles.Label, BodyName(step.BodyId)));
+            }
+            // Строки тарифов стоят в тех же столбцах, с отступом. Пока считались одни этапы, японское «エコノミー»
+            // наезжало на число: названия этапов там короче названий тарифов (2026-12-25).
+            foreach (List<Offer> offers in _offers.Values)
+            {
+                foreach (Offer offer in offers)
+                {
+                    maneuver = Mathf.Max(maneuver, OfferIndent + TextWidth(_styles.Label, offer.Name));
+                    value = Mathf.Max(value, TextWidth(_styles.ValueLabel, offer.Dv));
+                }
             }
         }
 
@@ -2968,15 +2977,24 @@ namespace KerbNavigator.PathFinder
                 // Один проход атмосферы гасит сотни м/с, а не километры, поэтому в конце строки показана и цена двигателем
                 // (см. DrawSteps).
                 return max > 0.0
-                    ? string.Format(Strings.T("aeroRange"), min, max)
+                    ? Number(Strings.T("aeroRange"), min, max)
                     : Strings.T("aeroZero");
             }
 
             if (max > min)
             {
-                return string.Format("{0:N0} – {1:N0}", min, max);
+                return Number("{0:N0} – {1:N0}", min, max);
             }
-            return string.Format("{0:N0}", min);
+            return Number("{0:N0}", min);
+        }
+
+        /// <summary>
+        /// Числа - по языку окна, как в «Окнах запуска». Без него в русском окне стояло «10,675», и читалось
+        /// это как дробь (2026-12-25).
+        /// </summary>
+        private static string Number(string format, params object[] args)
+        {
+            return string.Format(AtlasText.Numbers(AtlasTab.Language), format, args);
         }
 
         private string BodyName(string bodyId)

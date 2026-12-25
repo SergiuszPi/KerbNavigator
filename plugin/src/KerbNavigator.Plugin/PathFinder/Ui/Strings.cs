@@ -177,7 +177,7 @@ namespace KerbNavigator.PathFinder.Ui
                 { "mCircularize", "Kołowanie orbity" },
                 { "mTransfer", "Przelot międzyplanetarny" },
                 { "mTransferBurn", "Rozpęd na przelot" },
-                { "windows", "Okna: {0}." },
+                { "windows", "Okna: {0}" },
                 { "winIn", "{0} za {1}" },
                 { "winOpen", "{0} otwarte jeszcze {1}" },
                 { "winMoonShip", "Odlot policzony z orbity tego statku: {0}." },
