@@ -279,6 +279,9 @@ Finder открывает Kerb Maneuvers. Поле числа под фокус�
 виден в счётчике. Шестерёнка нарисована кодом (`Ui/GearIcon.cs`, `Sdf`): глифа «⚙» в
 шрифте игры может не быть. Строки - `Ui/SettingsStrings.cs`, на десяти языках окна.
 
+Крестик закрытия окна с 2026-12-25 тоже нарисован кодом (`Ui/CrossIcon.cs`): глиф «×» стоит в строке шрифта ниже
+середины и сидел в кнопке не по центру.
+
 ### Настройки: отладка и логи
 
 С 2026-12-10 настройки - панель вместо содержимого вкладки, как «ИИ» (`Ui/SettingsMenu.cs`, просьба автора): с
@@ -3881,7 +3884,7 @@ plugin/
     KerbNavigatorLauncher.cs, NavigatorTab.cs, LoadingMask.cs, HarmonyCheck.cs (есть ли Harmony для правок)
     RecoveryButtonFix.cs               оживляет кнопку «Вернуть аппарат», когда игра перестала её проверять
     Ui/                                WindowStyles (общие), ModLanguage, ModIcon, TabHelp, BodyPicker («откуда - куда»),
-                                       AiPanel, AiAsk, AiStrings, AiHelp - панель «Спросить ИИ» и запрос по ключу; SettingsMenu, SettingsStrings, GearIcon - настройки под шестерёнкой; IgniLink, RelicLink, ModPage - связь с модами «Игни» и KerbRelic; DebugMode, DebugCheats, LogDownload, SaveDialog - отладка и логи;
+                                       AiPanel, AiAsk, AiStrings, AiHelp - панель «Спросить ИИ» и запрос по ключу; SettingsMenu, SettingsStrings, GearIcon - настройки под шестерёнкой; CrossIcon - крестик закрытия окна; IgniLink, RelicLink, ModPage - связь с модами «Игни» и KerbRelic; DebugMode, DebugCheats, LogDownload, SaveDialog - отладка и логи;
                                        LocalSettings - общий файл settings.cfg; SupportLink - ссылка «Поддержать автора» (меню и справка);
                                        VisitIcons - значки «Посещено»: космонавт, ровер, зонд; HoverTip - подсказка у курсора
     Tours/                             TourPatch - правка Harmony: игра составляет ближние туры;

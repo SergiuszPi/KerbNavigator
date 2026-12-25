@@ -1174,14 +1174,15 @@ namespace KerbNavigator
 
             GUILayout.Label("Kerb Navigator", _styles.WindowTitle);
 
-            // Кнопки заголовка - пустые, глиф отдельной надписью поверх:
-            // только так он гарантированно попадает в центр квадрата.
+            // Кнопки заголовка - пустые, глиф отдельной надписью поверх: у кнопки
+            // скина свои отступы. Крестик - картинкой (CrossIcon).
             var closeRect = new Rect(_windowRect.width - 36f, 10f, 26f, 26f);
             if (GUI.Button(closeRect, GUIContent.none, _styles.CloseButton))
             {
                 _pendingClose = true;
             }
-            GUI.Label(closeRect, "×", _styles.CloseGlyph);
+            GUI.DrawTexture(new Rect(closeRect.center.x - CrossIcon.Size / 2f, closeRect.center.y - CrossIcon.Size / 2f,
+                CrossIcon.Size, CrossIcon.Size), CrossIcon.Texture);
 
             // Справка - у той вкладки, что её написала. Место под неё
             // держится и без неё: кнопка языка не прыгает при переключении.
