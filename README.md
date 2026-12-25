@@ -47,7 +47,7 @@ an issue on GitHub with the date and time you sent it; do not repeat the text th
 
 ## Status
 
-Version 0.8.7, early. The calculations are checked automatically (a console run of the model without the game).
+Version 0.9.0, early. The calculations are checked automatically (a console run of the model without the game).
 Autopilots do not replace the player's attention: watch the vessel and
 save before complex maneuvers.
 
