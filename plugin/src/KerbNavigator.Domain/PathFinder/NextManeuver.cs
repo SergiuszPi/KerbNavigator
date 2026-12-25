@@ -41,6 +41,22 @@ namespace KerbNavigator.Domain.PathFinder
         }
 
         /// <summary>
+        /// Имя тела в игре по идентификатору маршрута (в нижнем регистре); <c>null</c> - такого нет. 2026-12-25, снимок
+        /// автора: кнопка отдавала «Манёврам» kerbin и duna, и те отвечали «Такого тела в игре нет».
+        /// </summary>
+        public static string GameName(string id, IReadOnlyList<string> names)
+        {
+            for (int i = 0; i < names.Count; i++)
+            {
+                if (names[i].ToLowerInvariant() == id)
+                {
+                    return names[i];
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
         /// <c>null</c> - открывать нечего: всё пройдено. Поправка плоскости, перелёт и смена орбиты
         /// своей страницы не имеют и пропускаются.
         /// </summary>

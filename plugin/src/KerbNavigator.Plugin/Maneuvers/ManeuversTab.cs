@@ -384,6 +384,8 @@ namespace KerbNavigator.Maneuvers
 
         // --- Нажатия.
         private bool _pendingCreate;
+        /// <summary>Пара тел, ради которой нажали «Построить манёвр» в другой вкладке: ждём, пока посчитается её окно.</summary>
+        private string _createPair;
         private bool _pendingExecute;
         private bool _pendingRemove;
         private bool _pendingCorrect;
@@ -509,6 +511,7 @@ namespace KerbNavigator.Maneuvers
             _form.Choose(origin, target);
             _routeFor = null;
             _pendingCreate = true;
+            _createPair = _pickedFor;
             _dirty = true;
         }
 
@@ -519,9 +522,17 @@ namespace KerbNavigator.Maneuvers
         /// </summary>
         public void OpenFor(NextManeuver next)
         {
+            // Маршрут называет тела по-своему (kerbin), форма и игра - по-своему (Kerbin).
+            List<string> names = FlightGlobals.Bodies.ConvertAll(b => b.bodyName);
+            string from = NextManeuver.GameName(next.From, names);
+            string to = NextManeuver.GameName(next.To, names);
+            _createPair = null;
             if (next.Action == ManeuverAction.Transfer)
             {
-                OpenTransfer(next.From, next.To);
+                if (from != null && to != null)
+                {
+                    OpenTransfer(from, to);
+                }
                 return;
             }
 
@@ -540,7 +551,7 @@ namespace KerbNavigator.Maneuvers
                 case ManeuverAction.ToMoon:
                     _op = Operation.Hohmann;
                     _toTarget = true;
-                    CelestialBody moon = FlightGlobals.Bodies.Find(b => b.bodyName.ToLowerInvariant() == next.To);
+                    CelestialBody moon = FlightGlobals.GetBodyByName(to);
                     if (moon != null && FlightGlobals.fetch != null)
                     {
                         // С обходом блокировки ввода: мышь стоит на нашем окне, а оно может держать замок.
@@ -710,7 +721,30 @@ namespace KerbNavigator.Maneuvers
                 WindowStore.Want(_routeKey, _route, WindowCost.Total, now);
             }
 
-            if (_pendingCreate)
+            // Из «Маршрутов» узел просят раньше, чем посчитано окно пары (2026-12-25): ждём его. Игрок выбрал другое -
+            // просьба забыта.
+            if (_pendingCreate && _createPair != null)
+            {
+                Entry asked = WindowStore.Find(_routeKey);
+                if (_page != Page.Build || _op != Operation.Transfer || _routeFor != _createPair)
+                {
+                    _pendingCreate = false;
+                    _createPair = null;
+                }
+                else if (_routeKey != null && (asked == null || asked.Window != null && LaunchClock.Stale(asked.Window, now)))
+                {
+                    if (_status != T("buildWait"))
+                    {
+                        _status = T("buildWait");
+                        _dirty = true;
+                    }
+                }
+                else
+                {
+                    _createPair = null;
+                }
+            }
+            if (_pendingCreate && _createPair == null)
             {
                 _pendingCreate = false;
                 Create(now);
@@ -4724,6 +4758,7 @@ namespace KerbNavigator.Maneuvers
             {
                 case 0:
                     _pendingCreate = true;
+                    _createPair = null;
                     break;
                 case 1:
                     _pendingExecute = true;

@@ -233,6 +233,17 @@ namespace KerbNavigator.Checks
             {
                 Fail("всё пройдено, а кнопка есть");
             }
+            // 2026-12-25, снимок автора: в форме перехода стояли kerbin и duna, «Такого тела в игре нет».
+            string[] bodyNames = { "Sun", "Kerbin", "Duna" };
+            if (NextManeuver.GameName("kerbin", bodyNames) == "Kerbin" && NextManeuver.GameName("duna", bodyNames) == "Duna"
+                && NextManeuver.GameName("eeloo", bodyNames) == null)
+            {
+                Pass("манёврам отдаются имена тел игры, а не идентификаторы маршрута");
+            }
+            else
+            {
+                Fail("по kerbin и duna ждали Kerbin и Duna");
+            }
         }
 
         private static void Next(string what, List<Step> steps, int passed, IBodySet bodies,
