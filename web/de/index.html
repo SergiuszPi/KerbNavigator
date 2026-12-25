@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.8.7&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.9.0&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Unterstützen</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>Ein Fenster, um Flüge zu planen und auszuführen: Raumschiffe, Delta-v-Routen, Startfenster, Manöver mit Autopiloten und ein Himmelskörper-Atlas.</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.8.7&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.9.0&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Herunterladen</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Übersicht</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Was ist neu in Version 0.8.7?</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Was ist neu in Version 0.9.0?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Installation</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">KI fragen</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Hilfe</label>
@@ -172,27 +172,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Neu in Version 0.8.7</h2>
+      <h2>Neu in Version 0.9.0</h2>
       <div class="cols">
         <div class="card">
-          <h3>Kerbals umbenennen</h3>
-          <p>Das Kerbal-Symbol in der Zeile eines Schiffs im Tab „Raumschiffe“ öffnet die Besatzung: Jeder Kerbal kann einen neuen Namen bekommen. Der Tab funktioniert jetzt auch im VAB und SPH. Ein Kerbal, der in einem aktiven Auftrag genannt ist, behält seinen Namen.</p>
+          <h3>Problem melden und die Mod direkt im Spiel bewerten</h3>
+          <p>Kein GitHub-Konto nötig: Schreib einfach, was kaputt ist. Die Zeilen der Mod und die Fehler aus dem Spiel-Log werden von selbst angehängt, der Windows-Benutzername wird aus Pfaden entfernt; wenn du das Log nicht senden willst, entferne den Haken. Mit dem Bericht gehen die Versionen der Mod und des Spiels und die Fenstersprache mit. Gesendet wird erst, wenn du auf „Senden“ klickst. Bericht und Bewertung gehen an das Google-Formular des Autors.</p>
         </div>
         <div class="card">
-          <h3>Rückkehr zum Planeten</h3>
-          <p>Bei der Rückkehr von einem Mond gibt es nun eine Tabelle von schnell bis am günstigsten: Zeit bis zum Eintritt in die Sphäre, Δv und Aufpreis.</p>
+          <h3>Flugtarife: billiger oder schneller</h3>
+          <p>In „Startfenster“ und „Routen“ stehen die Varianten nebeneinander: „Pennertour“, „Economy“, „Premium“ und „Volle Pulle!“, mit Δv und Flugzeit. Die schnellen Tarife richten sich nach dem Vorrat deines Schiffs. „Flugbahn korrigieren“ bietet auch eine frühere Ankunft an, wenn der Vorrat reicht.</p>
         </div>
         <div class="card">
-          <h3>KI aus dem Atlas fragen</h3>
-          <p>Ein Knopf neben dem Artikeltitel hängt diesen Körper samt Route und Startfenster an die Frage an.</p>
+          <h3>Von der Route zum Manöver</h3>
+          <p>Die Taste „Manöver erstellen“ unter „Routen“ setzt den Knoten für die nächste Etappe. Die „Fehlerkorrektur“ ist jetzt in der Summe enthalten: 10 % bei Aufstieg und Landung, 20 % beim Flug zwischen Planeten, 5 % innerhalb eines Systems.</p>
         </div>
         <div class="card">
-          <h3>Genauere Manöver</h3>
-          <p>Ein Knoten wird bis auf 0,02 m/s statt 0,1 ausgeführt, Rendezvous verfehlen das Ziel viel weniger. Die Punktlandung verbraucht nach dem Bremsen keinen Treibstoff mehr für den Flug zur Seite.</p>
+          <h3>Bremsen nach einem schnellen Flug</h3>
+          <p>Ein langes Einfangmanöver bei mehreren Kilometern pro Sekunde endet jetzt in der geplanten Umlaufbahn. Vorher wurde sie stark gestreckt, und bei schwachem Schub konnte die Bahn an der Oberfläche enden. Dafür bleiben 5 % des Schubs in Reserve.</p>
+        </div>
+        <div class="card">
+          <h3>Ein bequemeres Fenster</h3>
+          <p>Klicks gehen nicht mehr durch das Fenster zu den Teilen des Schiffs. „Schließen“ gibt es auf jeder Registerkarte, gleich groß und immer am selben Platz. Die Tabelle der Startfenster ist besser lesbar. Die gewählte Fenstersprache wird gemerkt.</p>
         </div>
         <div class="card">
           <h3>Fehlerbehebungen</h3>
-          <p>Der Routen-Tab markiert keine nicht geflogenen Etappen mehr als erledigt, und seine Tabelle passt ohne waagerechtes Scrollen. Die Rendezvous-Knöpfe stehen in einer Reihe. Die Felder zur Bahnhöhe aktualisieren sich direkt nach dem Setzen des Knotens. Die Sterne im Bewertungsfenster sind nicht mehr gestaucht.</p>
+          <p>Beim Flug zu einem Mond erkennt die Mod eine Begegnung, die auf einem der nächsten Umläufe von selbst eintritt, und setzt keinen überflüssigen Knoten. Die Symbole in der Schiffsliste sagen, was ein Klick tut. Hinweise verdeckter Zeilen erscheinen nicht mehr über den unteren Tasten. Die Meldung zum erstellten Knoten verschwindet mit dem Knoten und erscheint nicht bei einem anderen Schiff.</p>
         </div>
       </div>
     </section>
@@ -231,7 +235,7 @@
               <p>Der KI-Knopf in der Fensterleiste stellt eine Frage mit Zahlen aus deinem Spiel zusammen: Schiff, Himmelskörper, Route. „Für KI kopieren“ legt den Text nur in die Zwischenablage, du fügst ihn in einen beliebigen KI-Chat ein. „Fragen“ antwortet im Fenster mit deinem eigenen Schlüssel für einen Dienst mit OpenAI-kompatibler API.</p>
             </div>
             <div class="card">
-              <p>Das ist der einzige Netzzugriff der Mod. Gesendet wird nichts, bis du Adresse, Modell und Schlüssel deines Dienstes eingibst und die Warnung bestätigst. Danach sendet jedes „Fragen“ per HTTPS nur an diese Adresse: deine Frage, die angehängten Daten (ohne Schiffsnamen), den Modellnamen und deinen Schlüssel. Der Autor der Mod bekommt nichts. Andere installierte Mods können den Schlüssel lesen, nimm daher einen eigenen Schlüssel mit Ausgabenlimit.</p>
+              <p>Die Mod geht nur auf Knopfdruck ins Netz: „Fragen“ hier und „Senden“ auf den Seiten für Bericht und Bewertung. Bericht und Bewertung gehen an das Google-Formular des Autors. „Fragen“ sendet nichts, bis du Adresse, Modell und Schlüssel deines Dienstes eingibst und die Warnung bestätigst. Danach sendet jeder Klick per HTTPS nur an diese Adresse: deine Frage, die angehängten Daten (ohne Schiffsnamen), den Modellnamen und deinen Schlüssel. Der Autor der Mod bekommt davon nichts. Andere installierte Mods können den Schlüssel lesen, nimm daher einen eigenen Schlüssel mit Ausgabenlimit.</p>
             </div>
           </div>
           <figure class="shot"><img src="../img/de/ai.png" alt="KI fragen" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
@@ -244,15 +248,20 @@
       <div class="p p-help">
     <section id="help">
       <h2>Hilfe und Feedback</h2>
-      <div class="cols">
-        <div class="card">
-          <h3>Fehler gefunden oder eine Idee?</h3>
-          <p>Eröffne ein Issue auf <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a>. Hänge bei einem Fehlerbericht die <code>[KerbNavigator]</code>-Zeilen aus <code>KSP.log</code> im Spielordner an.</p>
-        </div>
-        <div class="card">
-          <h3>Aus dem Quellcode bauen</h3>
-          <p>Du brauchst das .NET SDK und ein installiertes KSP 1.12.5. Die Bauschritte stehen in der <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
-        </div>
+      <div class="tabs">
+        <article class="tab">
+          <div class="stack">
+            <div class="card">
+              <h3>Fehler gefunden oder eine Idee?</h3>
+              <p>Melde es direkt aus dem Spiel: die Taste &#9881; in der Kopfzeile des Fensters, dann „Problem melden“. Die Zeilen der Mod und die Fehler aus dem Log werden von selbst angehängt, und gesendet wird erst mit „Senden“. Du kannst auch ein Issue auf <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a> eröffnen: Hänge die <code>[KerbNavigator]</code>-Zeilen aus <code>KSP.log</code> im Spielordner an.</p>
+            </div>
+            <div class="card">
+              <h3>Aus dem Quellcode bauen</h3>
+              <p>Du brauchst das .NET SDK und ein installiertes KSP 1.12.5. Die Bauschritte stehen in der <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
+            </div>
+          </div>
+          <figure class="shot"><img src="../img/en/feedback.png" alt="Fehler gefunden oder eine Idee?" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
       </div>
     </section>
 
@@ -272,10 +281,10 @@
             <div><dt>Lizenz</dt><dd>GPL-3.0</dd></div>
             <div><dt>Spielversion</dt><dd>1.12.5</dd></div>
             <div><dt>Autor</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Mod-Version</dt><dd>0.8.7</dd></div>
+            <div><dt>Mod-Version</dt><dd>0.9.0</dd></div>
             <div><dt>Quellcode</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Sprachen</dt><dd>10</dd></div>
-            <div><dt>Mod unterstützen</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Einen Kaffee spendieren</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.8.7&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a></dd></div>
+            <div><dt>Mod unterstützen</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Einen Kaffee spendieren</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSfvThmwCxJII9UTrpOplk-29MlEwfFEmYVBiV0DtmGw7yu7Gg/viewform?usp=pp_url&entry.225517812=0.9.0&hl=de"><span aria-hidden="true">&#9733;</span> Plugin bewerten</a></dd></div>
             <div><dt>Abhängigkeiten</dt><dd>Erforderlich: HarmonyKSP<br>Optional: Breaking Ground</dd></div>
           </dl>
         </section>

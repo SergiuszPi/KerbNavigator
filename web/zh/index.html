@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 支持</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>一个窗口，从规划飞行到执行飞行：载具、Δv 航线、发射窗口、带自动驾驶的机动和天体图鉴。</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">下载</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">介绍</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">版本 0.8.7 有什么新内容？</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">版本 0.9.0 有什么新内容？</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">安装</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">询问 AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">帮助</label>
@@ -172,27 +172,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>版本 0.8.7 更新内容</h2>
+      <h2>版本 0.9.0 更新内容</h2>
       <div class="cols">
         <div class="card">
-          <h3>给小绿人改名</h3>
-          <p>在“载具查找”页的载具行点击小绿人图标即可打开乘员列表，给任意小绿人起新名字。该页现在在 VAB 和 SPH 中也可使用。已接合同中点名的小绿人不能改名。</p>
+          <h3>在游戏里报告问题、评价模组</h3>
+          <p>不需要 GitHub 账号：写下哪里出了问题即可。游戏日志中的模组行和错误会自动附上，路径中的 Windows 用户名会被删除；不想发送日志就取消勾选。报告会一并带上模组和游戏版本以及窗口语言。点击“发送”之前不会发送任何内容。报告和评价都会发送到作者的 Google 表单。</p>
         </div>
         <div class="card">
-          <h3>返回行星</h3>
-          <p>从卫星返回时现在提供从最快到最省的方案表：进入行星引力范围的时间、Δv 和额外消耗。</p>
+          <h3>航行票价：更省或更快</h3>
+          <p>“发射窗口”和“路线”里并排列出“穷游”“经济舱”“豪华舱”和“梭哈！”，附带 Δv 和飞行时间。较快的票价按飞船的余量计算。余量足够时，“修正轨道”也会提供更早到达的方案。</p>
         </div>
         <div class="card">
-          <h3>从图集向 AI 提问</h3>
-          <p>文章标题旁的按钮会把该天体连同路线和发射窗口附加到问题中。</p>
+          <h3>从路线直接到机动</h3>
+          <p>“路线”里的“创建机动”按钮为下一段航程设置节点。“误差修正”现在计入总计：起飞和着陆 10 %，行星间转移 20 %，同一系统内 5 %。</p>
         </div>
         <div class="card">
-          <h3>机动更精确</h3>
-          <p>节点执行到剩余 0.02 m/s（原为 0.1），交会偏差小得多。定点着陆在减速后不再耗费燃料横向飞行。</p>
+          <h3>快速转移后的减速</h3>
+          <p>以每秒数公里速度进行的长时间捕获点火，现在能进入计划轨道。以前轨道会被拉得很扁，推力弱时轨迹可能撞上地表。为此保留 5 % 的推力作为余量。</p>
+        </div>
+        <div class="card">
+          <h3>更顺手的窗口</h3>
+          <p>点击不再穿过窗口落到飞船部件上。每个标签页都有“关闭”按钮，大小一致、位置固定。发射窗口表格更易读。所选的窗口语言会被记住。</p>
         </div>
         <div class="card">
           <h3>修复</h3>
-          <p>路线页不再把没飞过的阶段标记为已完成，表格无需横向滚动。交会按钮排成一行。轨道高度输入框在建立节点后立即更新。评分窗口中的星星不再被压扁。</p>
+          <p>前往卫星时，模组能发现在之后某一圈自然发生的交会，不再多放节点。载具列表的图标会提示点击后的操作。被遮住的行的提示不再浮现在底部按钮上。已创建节点的提示会随节点一起消失，也不会在其他载具上显示。</p>
         </div>
       </div>
     </section>
@@ -231,7 +235,7 @@
               <p>窗口顶部的 AI 按钮会用游戏中的数据（载具、天体、航线）组成一个问题。“复制给 AI”只把文本放进剪贴板，可粘贴到任意 AI 聊天。“提问”用你自己的密钥（服务需兼容 OpenAI API）在窗口内给出回答。</p>
             </div>
             <div class="card">
-              <p>这是模组唯一的联网功能。在你填写服务地址、模型和密钥并接受警告之前，不会发送任何内容。之后每按一次“提问”，仅通过 HTTPS 向你指定的地址发送：你的问题、附带的数据（不含载具名称）、模型名称和密钥。模组作者收不到任何内容。其他已安装的模组可以读取密钥，请使用带消费上限的单独密钥。</p>
+              <p>只有在你按下按钮时模组才会联网：这里的“提问”，以及报告和评价页面的“发送”。报告和评价都会发送到作者的 Google 表单。在你填写服务地址、模型和密钥并接受警告之前，“提问”不会发送任何内容。之后每按一次，仅通过 HTTPS 向你指定的地址发送：你的问题、附带的数据（不含载具名称）、模型名称和密钥。这些内容不会发给模组作者。其他已安装的模组可以读取密钥，请使用带消费上限的单独密钥。</p>
             </div>
           </div>
           <figure class="shot"><img src="../img/zh/ai.png" alt="询问 AI" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
@@ -244,15 +248,20 @@
       <div class="p p-help">
     <section id="help">
       <h2>帮助与反馈</h2>
-      <div class="cols">
-        <div class="card">
-          <h3>发现错误或有想法？</h3>
-          <p>请在 <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a> 上提交 issue。报告错误时，请附上游戏文件夹中 <code>KSP.log</code> 里带有 <code>[KerbNavigator]</code> 的行。</p>
-        </div>
-        <div class="card">
-          <h3>从源代码构建</h3>
-          <p>需要 .NET SDK 和已安装的 KSP 1.12.5。构建步骤见 <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>。</p>
-        </div>
+      <div class="tabs">
+        <article class="tab">
+          <div class="stack">
+            <div class="card">
+              <h3>发现错误或有想法？</h3>
+              <p>可以直接在游戏里报告：点窗口标题栏的 &#9881; 按钮，再点“报告问题”。日志中的模组行和错误会自动附上，点击“发送”之前不会发送任何内容。也可以在 <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a> 提交 issue：请附上游戏文件夹中 <code>KSP.log</code> 里的 <code>[KerbNavigator]</code> 行。</p>
+            </div>
+            <div class="card">
+              <h3>从源代码构建</h3>
+              <p>需要 .NET SDK 和已安装的 KSP 1.12.5。构建步骤见 <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>。</p>
+            </div>
+          </div>
+          <figure class="shot"><img src="../img/en/feedback.png" alt="发现错误或有想法？" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
       </div>
     </section>
 
@@ -272,10 +281,10 @@
             <div><dt>许可证</dt><dd>GPL-3.0</dd></div>
             <div><dt>游戏版本</dt><dd>1.12.5</dd></div>
             <div><dt>作者</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>模组版本</dt><dd>0.8.7</dd></div>
+            <div><dt>模组版本</dt><dd>0.9.0</dd></div>
             <div><dt>源代码</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>语言数量</dt><dd>10</dd></div>
-            <div><dt>支持模组</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 请作者喝杯咖啡</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a></dd></div>
+            <div><dt>支持模组</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 请作者喝杯咖啡</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a></dd></div>
             <div><dt>依赖</dt><dd>必需：HarmonyKSP<br>可选：Breaking Ground</dd></div>
           </dl>
         </section>

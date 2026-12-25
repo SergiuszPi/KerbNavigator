@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 応援</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>飛行の計画から実行までをひとつのウィンドウで。機体、Δv ルート、打ち上げウィンドウ、オートパイロット付きマニューバ、天体アトラス。</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">ダウンロード</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">概要</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">バージョン 0.8.7 の新機能は？</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">バージョン 0.9.0 の新機能は？</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">インストール</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">AI に聞く</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">ヘルプ</label>
@@ -172,27 +172,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>バージョン 0.8.7 の更新内容</h2>
+      <h2>バージョン 0.9.0 の更新内容</h2>
       <div class="cols">
         <div class="card">
-          <h3>カーバルの改名</h3>
-          <p>「機体検索」タブの機体の行にあるカーバルのアイコンで乗員一覧が開き、どのカーバルにも新しい名前を付けられます。このタブはVABとSPHでも使えるようになりました。受諾中の契約に名前があるカーバルは改名できません。</p>
+          <h3>ゲーム内から不具合の報告と MOD の評価</h3>
+          <p>GitHub のアカウントは不要です。何が壊れたかを書くだけです。ゲームのログにある MOD の行とエラーは自動で添付され、パス内の Windows ユーザー名は削除されます。ログを送りたくない場合はチェックを外してください。報告と一緒に MOD とゲームのバージョン、ウィンドウの言語も送られます。「送信」を押すまで何も送られません。報告と評価は作者の Google フォームに送られます。</p>
         </div>
         <div class="card">
-          <h3>惑星への帰還</h3>
-          <p>衛星からの帰還で、速いものから最も安いものまでの選択肢を表で示します。惑星の勢力圏に入るまでの時間、Δv、追加コストが分かります。</p>
+          <h3>移動の料金プラン：安くか、速くか</h3>
+          <p>「打ち上げ窓」と「経路」に「貧乏旅行」「エコノミー」「プレミアム」「全力！」が Δv と飛行時間つきで並びます。速いプランは機体の残量から計算します。「軌道を修正」も、残量が足りれば早い到着を提案します。</p>
         </div>
         <div class="card">
-          <h3>アトラスからAIに質問</h3>
-          <p>記事タイトルの横のボタンで、その天体を経路と打ち上げ窓と一緒に質問に添付できます。</p>
+          <h3>経路からそのままマニューバへ</h3>
+          <p>「経路」の「マニューバーを作成」ボタンは次の区間のノードを置きます。「誤差修正」は合計に含まれるようになりました：上昇と着陸は 10 %、惑星間の移動は 20 %、同じ系の中は 5 % です。</p>
         </div>
         <div class="card">
-          <h3>より正確なマニューバ</h3>
-          <p>ノードは残り0.1m/sではなく0.02m/sまで実行するため、ランデブーのずれがかなり小さくなりました。地点着陸は減速後の横移動で燃料を使わなくなりました。</p>
+          <h3>高速移動のあとの減速</h3>
+          <p>秒速数キロでの長い捕捉噴射が、計画どおりの軌道で終わるようになりました。以前は軌道が大きく伸び、推力が弱いと地表にぶつかる軌道になることがありました。そのために推力の 5 % を予備にしています。</p>
+        </div>
+        <div class="card">
+          <h3>使いやすくなったウィンドウ</h3>
+          <p>クリックがウィンドウを通り抜けて機体の部品に届くことはなくなりました。「閉じる」はすべてのタブに同じ大きさで同じ位置にあります。打ち上げ窓の表は読みやすくなりました。選んだ言語は記憶されます。</p>
         </div>
         <div class="card">
           <h3>修正</h3>
-          <p>経路タブで、飛んでいない区間が通過済みになることはなくなり、表は横スクロールなしで収まります。ランデブーのボタンは1列になりました。軌道高度の欄はノード作成直後に更新されます。評価ウィンドウの星がつぶれなくなりました。</p>
+          <p>衛星への移動では、後の周回で自然に起きる遭遇を見つけて、余分なノードを置きません。機体一覧のアイコンは、クリックで何が起きるかを表示します。隠れた行のツールチップが下のボタンの上に出なくなりました。作成したノードの表示はノードと一緒に消え、別の機体では表示されません。</p>
         </div>
       </div>
     </section>
@@ -231,7 +235,7 @@
               <p>ウィンドウ上部の AI ボタンは、ゲーム内の数値 (機体、天体、ルート) を入れた質問文を作ります。「AI 用にコピー」はテキストをクリップボードに入れるだけで、好きな AI チャットに貼り付けられます。「質問する」は、OpenAI 互換 API を持つサービスの自分のキーを使い、ウィンドウ内に回答を表示します。</p>
             </div>
             <div class="card">
-              <p>MOD がネットワークを使うのはこれだけです。サービスのアドレス、モデル、キーを入力して注意書きに同意するまで何も送信しません。その後は「質問する」を押すたびに、指定したアドレスにだけ HTTPS で、質問、添付したデータ (機体名は含まない)、モデル名、キーを送ります。MOD 作者には何も届きません。他の MOD はキーを読めるため、利用上限を付けた専用のキーを使ってください。</p>
+              <p>MOD がネットワークを使うのは、ボタンを押したときだけです。ここの「質問する」と、報告と評価のページの「送信」です。報告と評価は作者の Google フォームに送られます。「質問する」は、サービスのアドレス、モデル、キーを入力して注意書きに同意するまで何も送信しません。その後は押すたびに、指定したアドレスにだけ HTTPS で、質問、添付したデータ (機体名は含まない)、モデル名、キーを送ります。これらは MOD 作者には届きません。他の MOD はキーを読めるため、利用上限を付けた専用のキーを使ってください。</p>
             </div>
           </div>
           <figure class="shot"><img src="../img/ja/ai.png" alt="AI に聞く" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
@@ -244,15 +248,20 @@
       <div class="p p-help">
     <section id="help">
       <h2>ヘルプとフィードバック</h2>
-      <div class="cols">
-        <div class="card">
-          <h3>不具合やアイデアがありますか？</h3>
-          <p><a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a> で issue を作成してください。不具合の報告には、ゲームフォルダの <code>KSP.log</code> にある <code>[KerbNavigator]</code> の行を添付してください。</p>
-        </div>
-        <div class="card">
-          <h3>ソースからビルド</h3>
-          <p>.NET SDK とインストール済みの KSP 1.12.5 が必要です。ビルド手順は <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a> にあります。</p>
-        </div>
+      <div class="tabs">
+        <article class="tab">
+          <div class="stack">
+            <div class="card">
+              <h3>不具合やアイデアがありますか？</h3>
+              <p>ゲームから直接報告できます。ウィンドウ上部の &#9881; ボタンから「不具合を報告」を選びます。ログの MOD の行とエラーは自動で添付され、「送信」を押すまで何も送られません。<a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a> で Issue を作成することもできます。その場合はゲームフォルダーの <code>KSP.log</code> から <code>[KerbNavigator]</code> の行を添付してください。</p>
+            </div>
+            <div class="card">
+              <h3>ソースからビルド</h3>
+              <p>.NET SDK とインストール済みの KSP 1.12.5 が必要です。ビルド手順は <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a> にあります。</p>
+            </div>
+          </div>
+          <figure class="shot"><img src="../img/en/feedback.png" alt="不具合やアイデアがありますか？" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
       </div>
     </section>
 
@@ -272,10 +281,10 @@
             <div><dt>ライセンス</dt><dd>GPL-3.0</dd></div>
             <div><dt>ゲームのバージョン</dt><dd>1.12.5</dd></div>
             <div><dt>作者</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>MOD のバージョン</dt><dd>0.8.7</dd></div>
+            <div><dt>MOD のバージョン</dt><dd>0.9.0</dd></div>
             <div><dt>ソースコード</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>対応言語数</dt><dd>10</dd></div>
-            <div><dt>MOD を応援</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> コーヒーをごちそうする</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a></dd></div>
+            <div><dt>MOD を応援</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> コーヒーをごちそうする</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=ja"><span aria-hidden="true">&#9733;</span> プラグインを評価</a></dd></div>
             <div><dt>依存関係</dt><dd>必須: HarmonyKSP<br>任意: Breaking Ground</dd></div>
           </dl>
         </section>

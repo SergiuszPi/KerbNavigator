@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Support</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>One window for planning flights and flying them: vessels, delta-v routes, launch windows, maneuvers with autopilots and a body atlas.</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Download</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Information</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">What's new in version 0.8.7?</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">What's new in version 0.9.0?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Install</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Ask AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Help</label>
@@ -172,27 +172,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>What's new in version 0.8.7</h2>
+      <h2>What's new in version 0.9.0</h2>
       <div class="cols">
         <div class="card">
-          <h3>Rename your kerbals</h3>
-          <p>Press the kerbal icon in a vessel row on the Spacecrafts Finder tab to see the crew and give any kerbal a new name. The tab now also works in the VAB and SPH. A kerbal named in an active contract keeps the name.</p>
+          <h3>Report a problem and rate the mod from the game</h3>
+          <p>No GitHub account needed: just write what broke. The mod lines and errors from the game log are attached by themselves, with the Windows user name removed from paths; untick the box if you do not want to send the log. The mod and game versions and the window language go with the report. Nothing is sent until you press "Send". Both the report and the rating go to the author's Google Form.</p>
         </div>
         <div class="card">
-          <h3>Return to a planet</h3>
-          <p>Returning from a moon now offers a table of options from fast to cheapest, with the time to the sphere entry, the delta-v and the extra cost.</p>
+          <h3>Transfer fares: cheaper or faster</h3>
+          <p>Window Finder and Path Finder show the options side by side: "Hobo tour", "Economy", "Premium" and "All in!", with delta-v and flight time. The fast fares are based on the stock of your ship. "Fix trajectory" also offers an earlier arrival when the stock allows.</p>
         </div>
         <div class="card">
-          <h3>Ask AI from the Atlas</h3>
-          <p>A button next to the article title attaches that body to your question, together with the route and the launch window.</p>
+          <h3>From a route to a maneuver</h3>
+          <p>The "Build maneuver" button in Path Finder places the node for the next step. "Error correction" is now part of the total: 10 % on ascent and landing, 20 % on a transfer between planets, 5 % within one system.</p>
         </div>
         <div class="card">
-          <h3>More precise maneuvers</h3>
-          <p>A node is finished at 0.02 m/s left instead of 0.1, so rendezvous misses are much smaller. Landing at a point no longer spends fuel on hovering sideways after braking.</p>
+          <h3>Braking after a fast transfer</h3>
+          <p>A long capture burn at several kilometers per second now ends in the planned orbit. Before, the orbit came out very stretched, and with weak thrust the path could hit the surface. 5 % of the thrust is kept in reserve for this.</p>
+        </div>
+        <div class="card">
+          <h3>A handier window</h3>
+          <p>Clicks no longer go through the window to the parts of the ship. "Close" is on every tab, the same size and always in place. The launch window table is easier to read. The language you pick is remembered.</p>
         </div>
         <div class="card">
           <h3>Fixes</h3>
-          <p>Path Finder no longer marks steps you have not flown as passed, and its table fits without horizontal scrolling. Rendezvous buttons are in one row. Orbit height fields update right after the node is built. The stars in the rating window are no longer squashed.</p>
+          <p>On a transfer to a moon the mod notices an encounter that will happen by itself on one of the next orbits and places no extra node. Icons in the vessel list say what a click will do. Tooltips of hidden rows no longer pop up over the bottom buttons. The message about a built node disappears together with the node and is not shown on another vessel.</p>
         </div>
       </div>
     </section>
@@ -231,7 +235,7 @@
               <p>The "Ask AI" button in the window header builds a question with numbers from your game: the vessel, the body, the route. "Copy for AI" only puts the text on the clipboard, so you can paste it into any AI chat. "Ask" answers inside the window with your own key for a service with an OpenAI-compatible API.</p>
             </div>
             <div class="card">
-              <p>This is the only network access of the mod. Nothing is sent until you enter the address, model and key of your service and accept the warning. Then each press of "Ask" sends over HTTPS, only to the address you gave: your question, the attached data (without the vessel name), the model name and your key. Nothing goes to the mod author. Other installed mods can read the key, so use a separate key with a spending limit.</p>
+              <p>The mod goes online only when you press a button: "Ask" here, and "Send" on the report and rating pages. Both the report and the rating go to the author's Google Form. "Ask" sends nothing until you enter the address, model and key of your service and accept the warning. Then each press sends over HTTPS, only to the address you gave: your question, the attached data (without the vessel name), the model name and your key. None of this goes to the mod author. Other installed mods can read the key, so use a separate key with a spending limit.</p>
             </div>
           </div>
           <figure class="shot"><img src="img/en/ai.png" alt="Ask AI" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
@@ -244,15 +248,20 @@
       <div class="p p-help">
     <section id="help">
       <h2>Help and feedback</h2>
-      <div class="cols">
-        <div class="card">
-          <h3>Found a bug or have an idea?</h3>
-          <p>Open an issue on <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a>. For a bug report, attach the <code>[KerbNavigator]</code> lines from <code>KSP.log</code> in your game folder.</p>
-        </div>
-        <div class="card">
-          <h3>Build from source</h3>
-          <p>You need the .NET SDK and an installed KSP 1.12.5. The build steps are in the <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
-        </div>
+      <div class="tabs">
+        <article class="tab">
+          <div class="stack">
+            <div class="card">
+              <h3>Found a bug or have an idea?</h3>
+              <p>Report it right from the game: the &#9881; button in the window header, then "Report a problem". The mod lines and errors from the log are attached by themselves, and nothing is sent until you press "Send". You can also open an issue on <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a>: attach the <code>[KerbNavigator]</code> lines from <code>KSP.log</code> in your game folder.</p>
+            </div>
+            <div class="card">
+              <h3>Build from source</h3>
+              <p>You need the .NET SDK and an installed KSP 1.12.5. The build steps are in the <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
+            </div>
+          </div>
+          <figure class="shot"><img src="img/en/feedback.png" alt="Found a bug or have an idea?" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
       </div>
     </section>
 
@@ -272,10 +281,10 @@
             <div><dt>License</dt><dd>GPL-3.0</dd></div>
             <div><dt>Game version</dt><dd>1.12.5</dd></div>
             <div><dt>Author</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Mod version</dt><dd>0.8.7</dd></div>
+            <div><dt>Mod version</dt><dd>0.9.0</dd></div>
             <div><dt>Source code</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Languages</dt><dd>10</dd></div>
-            <div><dt>Support this mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Buy me a coffee</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a></dd></div>
+            <div><dt>Support this mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Buy me a coffee</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=en"><span aria-hidden="true">&#9733;</span> Rate the plugin</a></dd></div>
             <div><dt>Dependencies</dt><dd>Required: HarmonyKSP<br>Optional: Breaking Ground</dd></div>
           </dl>
         </section>

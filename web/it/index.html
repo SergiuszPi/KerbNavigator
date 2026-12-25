@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=it"><span aria-hidden="true">&#9733;</span> Valuta il plugin</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=it"><span aria-hidden="true">&#9733;</span> Valuta il plugin</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Sostieni</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>Un'unica finestra per pianificare i voli ed eseguirli: veicoli, rotte in delta-v, finestre di lancio, manovre con autopiloti e un atlante dei corpi celesti.</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=it"><span aria-hidden="true">&#9733;</span> Valuta il plugin</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=it"><span aria-hidden="true">&#9733;</span> Valuta il plugin</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Scarica</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Panoramica</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Cosa c'è di nuovo nella versione 0.8.7?</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Cosa c'è di nuovo nella versione 0.9.0?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Installazione</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Chiedi all'IA</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Aiuto</label>
@@ -172,27 +172,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Novità della versione 0.8.7</h2>
+      <h2>Novità della versione 0.9.0</h2>
       <div class="cols">
         <div class="card">
-          <h3>Rinominare i kerbal</h3>
-          <p>L'icona del kerbal nella riga di un veicolo, nella scheda dei veicoli, apre l'equipaggio: a ogni kerbal si può dare un nome nuovo. La scheda ora funziona anche nel VAB e nell'SPH. Un kerbal citato in un contratto attivo mantiene il suo nome.</p>
+          <h3>Segnala un problema e valuta la mod dal gioco</h3>
+          <p>Non serve un account GitHub: basta scrivere cosa non funziona. Le righe della mod e gli errori del log di gioco vengono allegati da soli, il nome utente di Windows viene tolto dai percorsi; togli la spunta se non vuoi inviare il log. Con la segnalazione partono le versioni della mod e del gioco e la lingua della finestra. Non viene inviato nulla finché non premi «Invia». La segnalazione e la valutazione arrivano al modulo Google dell'autore.</p>
         </div>
         <div class="card">
-          <h3>Ritorno a un pianeta</h3>
-          <p>Al ritorno da una luna c'è ora una tabella di opzioni, dalla veloce alla più economica: tempo all'ingresso nella sfera, Δv e costo in più.</p>
+          <h3>Tariffe di trasferimento: più economico o più veloce</h3>
+          <p>In «Finestre» e «Percorsi» le varianti stanno fianco a fianco: «Da barbone», «Economy», «Premium» e «A tutta!», con Δv e durata del volo. Le tariffe veloci si calcolano sulla riserva del tuo veicolo. Anche «Correggi traiettoria» propone di arrivare prima, se la riserva basta.</p>
         </div>
         <div class="card">
-          <h3>Chiedere all'IA dall'atlante</h3>
-          <p>Un pulsante accanto al titolo dell'articolo allega quel corpo alla domanda, con il percorso e la finestra di lancio.</p>
+          <h3>Dal percorso alla manovra</h3>
+          <p>Il pulsante «Crea manovra» in «Percorsi» mette il nodo per la tappa successiva. La «Correzione degli errori» ora rientra nel totale: 10 % per decollo e atterraggio, 20 % per un trasferimento tra pianeti, 5 % all'interno di un sistema.</p>
         </div>
         <div class="card">
-          <h3>Manovre più precise</h3>
-          <p>Un nodo viene eseguito fino a 0,02 m/s residui invece di 0,1, quindi i rendezvous mancano il bersaglio molto meno. L'atterraggio su un punto non spreca più carburante per spostarsi di lato dopo la frenata.</p>
+          <h3>Frenata dopo un trasferimento veloce</h3>
+          <p>Una lunga manovra di cattura a diversi chilometri al secondo ora termina nell'orbita prevista. Prima l'orbita veniva molto allungata e, con poca spinta, la traiettoria poteva finire sulla superficie. Per questo il 5 % della spinta resta di riserva.</p>
+        </div>
+        <div class="card">
+          <h3>Una finestra più comoda</h3>
+          <p>I clic non attraversano più la finestra fino alle parti del veicolo. «Chiudi» è in ogni scheda, della stessa grandezza e sempre al suo posto. La tabella delle finestre di lancio si legge meglio. La lingua scelta viene ricordata.</p>
         </div>
         <div class="card">
           <h3>Correzioni</h3>
-          <p>La scheda dei percorsi non segna più come superate tappe mai volate, e la sua tabella sta senza scorrimento orizzontale. I pulsanti del rendezvous sono su una sola riga. I campi della quota orbitale si aggiornano subito dopo aver creato il nodo. Le stelle nella finestra di valutazione non sono più schiacciate.</p>
+          <p>In un trasferimento verso una luna la mod nota un incontro che avverrà da solo in una delle orbite successive e non mette un nodo in più. Le icone nell'elenco dei veicoli dicono cosa farà un clic. I suggerimenti delle righe nascoste non compaiono più sopra i pulsanti in basso. Il messaggio sul nodo creato scompare insieme al nodo e non viene mostrato su un altro veicolo.</p>
         </div>
       </div>
     </section>
@@ -231,7 +235,7 @@
               <p>Il pulsante IA in cima alla finestra compone una domanda con i numeri della tua partita: veicolo, corpo, rotta. «Copia per l'IA» mette solo il testo negli appunti, da incollare in qualsiasi chat IA. «Chiedi» risponde nella finestra con la tua chiave di un servizio con API compatibile con OpenAI.</p>
             </div>
             <div class="card">
-              <p>È l'unico accesso alla rete della mod. Non viene inviato nulla finché non inserisci indirizzo del servizio, modello e chiave e accetti l'avvertenza. Poi ogni «Chiedi» invia in HTTPS, solo a quell'indirizzo: la tua domanda, i dati allegati (senza il nome del veicolo), il nome del modello e la tua chiave. All'autore della mod non arriva nulla. Altre mod installate possono leggere la chiave: usa una chiave separata con un limite di spesa.</p>
+              <p>La mod va in rete solo quando premi un pulsante: «Chiedi» qui e «Invia» nelle pagine di segnalazione e valutazione. La segnalazione e la valutazione arrivano al modulo Google dell'autore. «Chiedi» non invia nulla finché non inserisci indirizzo del servizio, modello e chiave e accetti l'avvertenza. Poi ogni pressione invia in HTTPS, solo a quell'indirizzo: la tua domanda, i dati allegati (senza il nome del veicolo), il nome del modello e la tua chiave. All'autore della mod non arriva nulla di tutto questo. Altre mod installate possono leggere la chiave: usa una chiave separata con un limite di spesa.</p>
             </div>
           </div>
           <figure class="shot"><img src="../img/it/ai.png" alt="Chiedi all'IA" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
@@ -244,15 +248,20 @@
       <div class="p p-help">
     <section id="help">
       <h2>Aiuto e segnalazioni</h2>
-      <div class="cols">
-        <div class="card">
-          <h3>Hai trovato un errore o hai un'idea?</h3>
-          <p>Apri una segnalazione su <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a>. Per la segnalazione di un errore, allega le righe <code>[KerbNavigator]</code> di <code>KSP.log</code> nella cartella del gioco.</p>
-        </div>
-        <div class="card">
-          <h3>Compilare dai sorgenti</h3>
-          <p>Servono l'SDK .NET e KSP 1.12.5 installato. I passi di compilazione sono nel <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
-        </div>
+      <div class="tabs">
+        <article class="tab">
+          <div class="stack">
+            <div class="card">
+              <h3>Hai trovato un errore o hai un'idea?</h3>
+              <p>Segnalalo direttamente dal gioco: il pulsante &#9881; nell'intestazione della finestra, poi «Segnala un problema». Le righe della mod e gli errori del log vengono allegati da soli, e non viene inviato nulla finché non premi «Invia». Puoi anche aprire una segnalazione su <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a>: allega le righe <code>[KerbNavigator]</code> di <code>KSP.log</code>, nella cartella del gioco.</p>
+            </div>
+            <div class="card">
+              <h3>Compilare dai sorgenti</h3>
+              <p>Servono l'SDK .NET e KSP 1.12.5 installato. I passi di compilazione sono nel <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
+            </div>
+          </div>
+          <figure class="shot"><img src="../img/en/feedback.png" alt="Hai trovato un errore o hai un'idea?" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
       </div>
     </section>
 
@@ -272,10 +281,10 @@
             <div><dt>Licenza</dt><dd>GPL-3.0</dd></div>
             <div><dt>Versione del gioco</dt><dd>1.12.5</dd></div>
             <div><dt>Autore</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Versione della mod</dt><dd>0.8.7</dd></div>
+            <div><dt>Versione della mod</dt><dd>0.9.0</dd></div>
             <div><dt>Codice sorgente</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Lingue</dt><dd>10</dd></div>
-            <div><dt>Sostieni la mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Offri un caffè</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.8.7&hl=it"><span aria-hidden="true">&#9733;</span> Valuta il plugin</a></dd></div>
+            <div><dt>Sostieni la mod</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Offri un caffè</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=it"><span aria-hidden="true">&#9733;</span> Valuta il plugin</a></dd></div>
             <div><dt>Dipendenze</dt><dd>Obbligatorio: HarmonyKSP<br>Facoltativo: Breaking Ground</dd></div>
           </dl>
         </section>

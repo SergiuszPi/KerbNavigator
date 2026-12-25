@@ -22,7 +22,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb Navigator" title="Kerb Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.8.7&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.9.0&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Поддержать</a>
     </nav>
     <details class="langs">
@@ -79,14 +79,14 @@
         <p>Одно окно, чтобы спланировать полёт и выполнить его: аппараты, маршруты в Δv, пусковые окна, манёвры с автопилотами и справочник по телам.</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.8.7&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.9.0&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">Скачать</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">Обзор</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Что нового в версии 0.8.7?</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">Что нового в версии 0.9.0?</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">Установка</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">Спросить ИИ</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">Помощь</label>
@@ -172,27 +172,31 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>Что нового в версии 0.8.7</h2>
+      <h2>Что нового в версии 0.9.0</h2>
       <div class="cols">
         <div class="card">
-          <h3>Переименование кербонавтов</h3>
-          <p>Значок кербонавта в строке аппарата на вкладке «Поиск кораблей» открывает экипаж: любому кербонавту можно дать новое имя. Вкладка теперь работает и в VAB с SPH. Кербонавт, записанный в принятом контракте, остаётся со своим именем.</p>
+          <h3>Сообщить о проблеме и оценить мод прямо из игры</h3>
+          <p>Регистрация на GitHub не нужна: достаточно написать, что сломалось. Строки мода и ошибки из лога игры прикладываются сами, имя пользователя Windows из путей вырезается; если лог отправлять не хотите, снимите галку. Вместе с отчётом уходят версии мода и игры и язык окна. Пока не нажата «Отправить», ничего не отправляется. И отчёт, и оценка уходят в Google Форму автора.</p>
         </div>
         <div class="card">
-          <h3>Возврат к планете</h3>
-          <p>При возврате с луны теперь есть таблица вариантов от быстрого до самого дешёвого: время до входа в сферу планеты, Δv и переплата.</p>
+          <h3>Тарифы перелёта: дешевле или быстрее</h3>
+          <p>В окнах запуска и маршрутах варианты стоят рядом: «Бомж-тур», «Эконом», «Премиум» и «На все 100!», с Δv и временем в пути. Быстрые тарифы считаются по запасу вашего корабля. «Исправить траекторию» тоже предлагает прилететь раньше, если запаса хватает.</p>
         </div>
         <div class="card">
-          <h3>Спросить ИИ из Атласа</h3>
-          <p>Кнопка рядом с названием статьи прикладывает это тело к вопросу вместе с маршрутом и окном запуска.</p>
+          <h3>Из маршрута в манёвр</h3>
+          <p>Кнопка «Построить манёвр» на вкладке «Маршруты» ставит узел для следующего этапа. «Коррекция ошибок» теперь входит в итог: 10 % на взлёт и посадку, 20 % на перелёт между планетами, 5 % внутри одной системы.</p>
         </div>
         <div class="card">
-          <h3>Манёвры точнее</h3>
-          <p>Узел дожимается до остатка 0,02 м/с вместо 0,1, поэтому промахи при сближении намного меньше. Посадка в точку после торможения больше не тратит топливо на полёт вбок.</p>
+          <h3>Торможение после быстрого перелёта</h3>
+          <p>Долгий манёвр захвата на скорости в несколько километров в секунду теперь приводит на запланированную орбиту. Раньше орбита выходила сильно вытянутой, а при слабой тяге траектория могла упереться в поверхность. Для этого 5 % тяги держатся в резерве.</p>
+        </div>
+        <div class="card">
+          <h3>Окно стало удобнее</h3>
+          <p>Щелчки больше не проходят сквозь окно к деталям корабля. «Закрыть» есть на каждой вкладке, одного размера и всегда на месте. Таблица окон запуска читается легче. Выбранный язык окна запоминается.</p>
         </div>
         <div class="card">
           <h3>Исправления</h3>
-          <p>Вкладка маршрутов больше не помечает пройденными этапы, которых не было, а её таблица помещается без горизонтальной прокрутки. Кнопки сближения стоят в один ряд. Поля высоты орбиты обновляются сразу после постройки узла. Звёзды в окне оценки больше не сплющены.</p>
+          <p>При перелёте к спутнику мод замечает встречу, которая случится сама на одном из следующих витков, и не ставит лишний узел. Значки в списке кораблей подсказывают, что сделает щелчок. Подсказки скрытых строк не всплывают над нижними кнопками. Надпись о построенном узле пропадает вместе с узлом и не показывается на другом аппарате.</p>
         </div>
       </div>
     </section>
@@ -231,7 +235,7 @@
               <p>Кнопка ИИ в шапке окна собирает вопрос с числами из вашей игры: корабль, тело, маршрут. «Скопировать для ИИ» только кладёт текст в буфер обмена, его можно вставить в любой ИИ-чат. «Спросить» отвечает прямо в окне по вашему ключу от сервиса с OpenAI-совместимым API.</p>
             </div>
             <div class="card">
-              <p>Это единственный выход мода в сеть. Ничего не отправляется, пока вы не впишете адрес сервиса, модель и ключ и не примете предупреждение. Дальше каждое нажатие «Спросить» отправляет по HTTPS и только по указанному вами адресу: ваш вопрос, приложенные данные (без названия корабля), название модели и ваш ключ. Автору мода ничего не уходит. Другие установленные моды могут прочитать ключ, поэтому заведите отдельный ключ с лимитом расходов.</p>
+              <p>Мод выходит в сеть только по нажатию кнопки: «Спросить» здесь и «Отправить» на страницах отчёта и отзыва. И отчёт, и оценка уходят в Google Форму автора. «Спросить» ничего не отправляет, пока вы не впишете адрес сервиса, модель и ключ и не примете предупреждение. Дальше каждое нажатие отправляет по HTTPS и только по указанному вами адресу: ваш вопрос, приложенные данные (без названия корабля), название модели и ваш ключ. Автору мода из этого ничего не уходит. Другие установленные моды могут прочитать ключ, поэтому заведите отдельный ключ с лимитом расходов.</p>
             </div>
           </div>
           <figure class="shot"><img src="../img/ru/ai.png" alt="Спросить ИИ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
@@ -244,15 +248,20 @@
       <div class="p p-help">
     <section id="help">
       <h2>Помощь и обратная связь</h2>
-      <div class="cols">
-        <div class="card">
-          <h3>Нашли ошибку или есть идея?</h3>
-          <p>Откройте обращение на <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a>. К сообщению об ошибке приложите строки <code>[KerbNavigator]</code> из <code>KSP.log</code> в папке игры.</p>
-        </div>
-        <div class="card">
-          <h3>Сборка из исходников</h3>
-          <p>Нужны .NET SDK и установленная KSP 1.12.5. Шаги сборки - в <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
-        </div>
+      <div class="tabs">
+        <article class="tab">
+          <div class="stack">
+            <div class="card">
+              <h3>Нашли ошибку или есть идея?</h3>
+              <p>Напишите прямо из игры: кнопка &#9881; в шапке окна, затем «Сообщить о проблеме». Строки мода и ошибки из лога прикладываются сами, и пока не нажата «Отправить», ничего не уходит. Можно и открыть обращение на <a href="https://github.com/SergiuszPi/KerbNavigator/issues">GitHub</a>: приложите строки <code>[KerbNavigator]</code> из <code>KSP.log</code> в папке игры.</p>
+            </div>
+            <div class="card">
+              <h3>Сборка из исходников</h3>
+              <p>Нужны .NET SDK и установленная KSP 1.12.5. Шаги сборки - в <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
+            </div>
+          </div>
+          <figure class="shot"><img src="../img/en/feedback.png" alt="Нашли ошибку или есть идея?" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+        </article>
       </div>
     </section>
 
@@ -272,10 +281,10 @@
             <div><dt>Лицензия</dt><dd>GPL-3.0</dd></div>
             <div><dt>Версия игры</dt><dd>1.12.5</dd></div>
             <div><dt>Автор</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>Версия мода</dt><dd>0.8.7</dd></div>
+            <div><dt>Версия мода</dt><dd>0.9.0</dd></div>
             <div><dt>Исходный код</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>Языков</dt><dd>10</dd></div>
-            <div><dt>Поддержать мод</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Угостить автора кофе</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.8.7&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a></dd></div>
+            <div><dt>Поддержать мод</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> Угостить автора кофе</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLSeOn-ZgoNluMRt7ZVSLvB-kA8_d9wm7PZjiiYRv1MTrz8N5-w/viewform?usp=pp_url&entry.2048637069=0.9.0&hl=ru"><span aria-hidden="true">&#9733;</span> Оценить плагин</a></dd></div>
             <div><dt>Зависимости</dt><dd>Обязательно: HarmonyKSP<br>По желанию: Breaking Ground</dd></div>
           </dl>
         </section>
