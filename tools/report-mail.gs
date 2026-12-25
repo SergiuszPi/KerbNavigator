@@ -1,6 +1,6 @@
 // Что делает:
 // 1. присылает письмо с каждым новым отчётом из формы «Kerb Navigator: problem reports», вместе с логом, на адрес
-//    того, кто запустил скрипт;
+//    того, кто запустил скрипт, и письмо о каждом новом отзыве из таблицы «Kerb Navigator Rating»;
 // 2. защищает таблицы отчётов и отзывов: перед = + - @ в начале ответа, а также после «;», табуляции и перевода
 //    строки ставится «> ». Форму может заполнить кто угодно, и такой текст после выгрузки в CSV Excel принял бы за
 //    формулу. Апостроф не годится: Google Таблицы его не хранят, и в выгрузке его не будет.
@@ -49,6 +49,16 @@ function guardRow(e) {
       range.getCell(1, column + 1).setValue(safe.slice(0, CELL_LIMIT));
     }
   });
+
+  // Письмо об отзыве шлёт этот же триггер: новый пришлось бы создавать запуском setupReportMail, а так код
+  // достаточно вставить и сохранить (2026-12-25). Отчёты сюда не попадают: о них пишет sendReport.
+  if (range.getSheet().getParent().getId() !== RATING_TABLE_ID) {
+    return;
+  }
+  var lines = titles.filter(function (title) { return e.namedValues[title]; }).map(function (title) {
+    return title.trim() + ': ' + e.namedValues[title][0];  // в названиях вопросов форм оценки есть лишние пробелы
+  });
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Kerb Navigator: новый отзыв', lines.join('\n\n'));
 }
 
 function sendReport(e) {
