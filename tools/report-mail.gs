@@ -3,7 +3,8 @@
 //    того, кто запустил скрипт, и письмо о каждом новом отзыве из таблицы «Kerb Navigator Rating»;
 // 2. защищает таблицы отчётов и отзывов: перед = + - @ в начале ответа, а также после «;», табуляции и перевода
 //    строки ставится «> ». Форму может заполнить кто угодно, и такой текст после выгрузки в CSV Excel принял бы за
-//    формулу. Апостроф не годится: Google Таблицы его не хранят, и в выгрузке его не будет.
+//    формулу. Апостроф не годится: Google Таблицы его не хранят, и в выгрузке его не будет;
+// 3. после каждого нового ответа сортирует вкладку: новые записи сверху.
 // Как запустить: script.google.com, вставить этот файл, выбрать функцию setupReportMail, «Выполнить», дать доступ.
 // Повторный запуск вторых триггеров не создаёт.
 var FORM_ID = '16Zc-snqQw2aCrp0ggNMFMhm0_2h4qSggzaVBdNpsYFE';
@@ -38,21 +39,46 @@ var FORMULA_START = /(^|[;\t\r\n])(?=[ \u00a0\u3000"']*[=+\-@\uFF1D\uFF0B\uFF0D\
 // Больше в ячейку не входит: длинный ответ вместе с добавленными «> » не записался бы и остался бы без защиты.
 var CELL_LIMIT = 50000;
 
-// Меняются только ячейки с присланными ответами: формулы, которые автор сам дописал рядом, остаются формулами.
+// Запускается на каждый новый ответ в таблице отчётов или отзывов. Меняются только столбцы с присланными
+// ответами: формулы, которые автор сам дописал рядом, остаются формулами.
+// Просматриваются все строки вкладки, а не строка из события: после сортировки номер строки другой, и при двух
+// ответах подряд «> » попал бы в чужую, а формула осталась бы.
 function guardRow(e) {
-  var range = e.range;
-  var titles = range.getSheet().getRange(1, range.getColumn(), 1, range.getNumColumns()).getValues()[0];
-  titles.forEach(function (title, column) {
-    var sent = e.namedValues[title];
-    var safe = sent && sent[0].replace(FORMULA_START, '$1> ');
-    if (sent && safe !== sent[0]) {
-      range.getCell(1, column + 1).setValue(safe.slice(0, CELL_LIMIT));
+  var sheet = e.range.getSheet();
+  var titles = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+  // Два ответа подряд запускают два триггера: без очереди один сортировал бы строки, пока другой в них пишет.
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var data = sheet.getRange(2, 1, sheet.getLastRow() - 1, titles.length);
+    var values = data.getValues();
+    var formulas = data.getFormulas();
+    titles.forEach(function (title, column) {
+      if (!e.namedValues[title]) {
+        return;
+      }
+      values.forEach(function (row, index) {
+        var cell = formulas[index][column] || row[column];
+        var safe = typeof cell === 'string' ? cell.replace(FORMULA_START, '$1> ') : cell;
+        if (safe !== cell) {
+          sheet.getRange(index + 2, column + 1).setValue(safe.slice(0, CELL_LIMIT));
+        }
+      });
+    });
+    // Новые записи сверху (просьба автора, 2026-12-25). Первый столбец - отметка времени.
+    try {
+      data.sort({ column: 1, ascending: false });
+    } catch (error) {
+      console.error('Не отсортировалось: ' + error);
     }
-  });
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
 
   // Письмо об отзыве шлёт этот же триггер: новый пришлось бы создавать запуском setupReportMail, а так код
   // достаточно вставить и сохранить (2026-12-25). Отчёты сюда не попадают: о них пишет sendReport.
-  if (range.getSheet().getParent().getId() !== RATING_TABLE_ID) {
+  if (sheet.getParent().getId() !== RATING_TABLE_ID) {
     return;
   }
   var lines = titles.filter(function (title) { return e.namedValues[title]; }).map(function (title) {
