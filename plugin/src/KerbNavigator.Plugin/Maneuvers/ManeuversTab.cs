@@ -214,6 +214,10 @@ namespace KerbNavigator.Maneuvers
             public string HomeBody;
             public double HomePeriapsis;
             public double HomeEntry;
+
+            /// <summary>Аппарат и его узлы, о которых надпись (<see cref="Stamp"/>).</summary>
+            public Guid Vessel;
+            public readonly List<NodeStamp> Nodes = new List<NodeStamp>();
         }
 
         private WindowStyles _styles;
@@ -1343,6 +1347,7 @@ namespace KerbNavigator.Maneuvers
                 built.SecondDv = plans[1].DeltaV.Length;
             }
             _built = built;
+            Stamp();
             // Поле сделало своё, снова за орбитой (2026-11-04): иначе на новой орбите 62,4 × 62,4 км то же
             // «62» попросило бы ещё два узла, уже ради самой разницы.
             if (built.Apsis == "apKept")
@@ -2051,6 +2056,7 @@ namespace KerbNavigator.Maneuvers
                 PlanetBody = _route.From.Id,
                 Target = _route.To.Id,
             };
+            Stamp();
         }
 
         /// <summary>
@@ -2152,6 +2158,7 @@ namespace KerbNavigator.Maneuvers
                 Target = route.To.Id,
                 Chain = chain,
             };
+            Stamp();
             Vessel vessel = FlightGlobals.ActiveVessel;
             _chainRoute = chain.IsChain && vessel != null ? route : null;
             _chainVessel = vessel != null ? vessel.id : Guid.Empty;
@@ -2272,6 +2279,7 @@ namespace KerbNavigator.Maneuvers
                 Periapsis = turn.Periapsis - body.Radius,
                 TurnBody = body.bodyName,
             };
+            Stamp();
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
                 "{0} поворот плоскости перестроен: Δv {1:0.0} м/с через {2:0.0} ч, промах {3:0.0} км, прибытие через {4:0.0} ч, перицентр {5:0.0} км",
                 Tag, turn.Node.DeltaV.Length, (turn.Node.Time - Planetarium.GetUniversalTime()) / 3600.0, turn.Miss / 1000.0,
@@ -2347,6 +2355,7 @@ namespace KerbNavigator.Maneuvers
                 Correction = true,
                 Target = _route.To.Id,
             };
+            Stamp();
             // Узел коррекции построен - цепочки отлёта больше нет.
             _chainRoute = null;
             _turnBody = null;
@@ -2702,7 +2711,49 @@ namespace KerbNavigator.Maneuvers
             // Строка своего напоминания теперь отдельная (2026-11-10): итог нажатий её не сменяет, она стоит, пока
             // напоминание не сработало, - прежде её стирала любая следующая кнопка.
             RefreshRemind(now);
-            _statusText = _built != null ? BuiltText(now) : _status;
+            // Надпись о построенном - пока стоят её узлы и выбран тот же аппарат (2026-12-25).
+            NoteState note = _built == null
+                ? NoteState.Drop
+                : NodeNote.State(vessel != null && vessel.id == _built.Vessel, _built.Nodes, NodePlanner.Stamps(vessel));
+            if (note == NoteState.Drop)
+            {
+                _built = null;
+            }
+            _statusText = note == NoteState.Show ? BuiltText(now) : _status;
+        }
+
+        /// <summary>
+        /// Запомнить, о каких узлах надпись: по ним видно, стоят ли они ещё (<see cref="NodeNote"/>). Берутся сами
+        /// узлы аппарата у моментов надписи: их импульс у игры может отличаться от плана.
+        /// </summary>
+        private void Stamp()
+        {
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            if (_built == null || vessel == null)
+            {
+                return;
+            }
+            var times = new List<double> { _built.First };
+            if (!double.IsNaN(_built.Second))
+            {
+                times.Add(_built.Second);
+            }
+            if (_built.Chain != null)
+            {
+                foreach (var kick in _built.Chain.Nodes)
+                {
+                    times.Add(kick.Time);
+                }
+            }
+            _built.Vessel = vessel.id;
+            _built.Nodes.Clear();
+            foreach (NodeStamp node in NodePlanner.Stamps(vessel))
+            {
+                if (times.Exists(time => Math.Abs(time - node.Time) <= 1.0))
+                {
+                    _built.Nodes.Add(node);
+                }
+            }
         }
 
         /// <summary>Пояснение к операции и почему узел не построить - до нажатия, по полям.</summary>

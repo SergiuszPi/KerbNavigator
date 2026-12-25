@@ -90,6 +90,7 @@ namespace KerbNavigator.Checks
             CheckCompactWindow();
             CheckPilotButtons();
             CheckPauseReminder();
+            CheckNodeNote();
             CheckResearch();
 
             Console.WriteLine(new string('=', 70));
@@ -6856,6 +6857,24 @@ namespace KerbNavigator.Checks
                 !SasModes.NodeRefused(0.97, 0.5));
             True("узел 17,8 м/с, хвост 0,4 - снимет: в разгоне так было и раньше", SasModes.NodeRefused(17.8, 0.4));
             True("ровно 1 м/с остатка - не снимет: у игры строго меньше", !SasModes.NodeRefused(1.13, 1.0));
+        }
+
+        private static void CheckNodeNote()
+        {
+            Console.WriteLine("Надпись о построенном узле:");
+            var built = new[] { new NodeStamp(5000.0, 850.0), new NodeStamp(9000.0, 620.0) };
+            var none = new NodeStamp[0];
+            Same("оба узла на месте - надпись стоит", NodeNote.State(true, built, built), NoteState.Show);
+            // 2026-12-25: прежде надпись держалась и после узла, снятого или выполненного руками.
+            Same("узлы сняли на карте - забыть", NodeNote.State(true, built, none), NoteState.Drop);
+            Same("первый выполнен, второй стоит - забыть: в надписи оба",
+                NodeNote.State(true, built, new[] { built[1] }), NoteState.Drop);
+            Same("узел поправлен руками на 3 м/с - уже другой",
+                NodeNote.State(true, new[] { built[0] }, new[] { new NodeStamp(5000.0, 853.0) }), NoteState.Drop);
+            Same("дрожь в долях секунды и м/с - тот же узел",
+                NodeNote.State(true, new[] { built[0] }, new[] { new NodeStamp(5000.4, 850.2) }), NoteState.Show);
+            Same("выбран соседний аппарат - спрятать, не забывать", NodeNote.State(false, built, none), NoteState.Hide);
+            Same("узлы не запомнились - как прежде", NodeNote.State(true, none, none), NoteState.Show);
         }
 
         private static void CheckPauseReminder()

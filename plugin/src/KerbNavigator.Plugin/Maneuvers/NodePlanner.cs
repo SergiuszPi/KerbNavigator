@@ -191,25 +191,32 @@ namespace KerbNavigator.Maneuvers
             return solver != null && solver.maneuverNodes != null ? solver.maneuverNodes.Count : 0;
         }
 
+        /// <summary>Узлы аппарата: время и величина импульса.</summary>
+        public static List<NodeStamp> Stamps(Vessel vessel)
+        {
+            var stamps = new List<NodeStamp>();
+            PatchedConicSolver solver = vessel != null ? vessel.patchedConicSolver : null;
+            if (solver != null && solver.maneuverNodes != null)
+            {
+                foreach (ManeuverNode node in solver.maneuverNodes)
+                {
+                    if (node != null)
+                    {
+                        stamps.Add(new NodeStamp(node.UT, node.DeltaV.magnitude));
+                    }
+                }
+            }
+            return stamps;
+        }
+
         /// <summary>
-        /// Стоит ли у аппарата именно этот узел: время до секунды, импульс до 0,5 м/с. Поправленный
-        /// руками - уже другой узел, и числа плана о нём неверны.
+        /// Стоит ли у аппарата именно этот узел (<see cref="NodeStamp.Same"/>). Поправленный руками - уже другой узел,
+        /// и числа плана о нём неверны.
         /// </summary>
         public static bool HasNode(Vessel vessel, double time, double deltaV)
         {
-            PatchedConicSolver solver = vessel != null ? vessel.patchedConicSolver : null;
-            if (solver == null || solver.maneuverNodes == null)
-            {
-                return false;
-            }
-            foreach (ManeuverNode node in solver.maneuverNodes)
-            {
-                if (node != null && Math.Abs(node.UT - time) <= 1.0 && Math.Abs(node.DeltaV.magnitude - deltaV) <= 0.5)
-                {
-                    return true;
-                }
-            }
-            return false;
+            var wanted = new NodeStamp(time, deltaV);
+            return Stamps(vessel).Exists(wanted.Same);
         }
 
         /// <summary>Стоит ли у аппарата узел на это время, с точностью до секунды.</summary>
