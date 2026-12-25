@@ -2472,7 +2472,7 @@ namespace KerbNavigator.PathFinder
         private void DrawStageHint()
         {
             double inAtmosphere, inVacuum;
-            RemainingByEnvironment(out inAtmosphere, out inVacuum);
+            RemainingByEnvironment(out inAtmosphere, out inVacuum, out _);
 
             if (inAtmosphere <= 0.0)
             {
@@ -2532,7 +2532,7 @@ namespace KerbNavigator.PathFinder
             }
 
             double gravity = from.GravParameter / (from.Radius * from.Radius);
-            double thrust = from.HasAtmosphere() ? launch.thrustASL : launch.thrustVac;
+            double thrust = from.CanAerobrake() ? launch.thrustASL : launch.thrustVac;
             double twr = thrust / (launch.startMass * gravity);
 
             // Ниже единицы ракета просто не сдвинется с места. Заодно это
@@ -2639,18 +2639,22 @@ namespace KerbNavigator.PathFinder
 
             dv = step.Dv;
             dvMax = step.DvMax;
-            atmospheric = BurnsInAtmosphere(step);
+            atmospheric = AirBudget.InAir(step, _bodies);
         }
 
         /// <summary>
         /// Предстоящее, разложенное по среде. Пройденное не в счёт: ступень на
         /// уже отработанный взлёт закладывать поздно.
         /// </summary>
-        private void RemainingByEnvironment(out double inAtmosphere, out double inVacuum)
+        /// <param name="launch">Что из этого отработают стартовые ступени у земли - см. <see cref="AirBudget.Leading"/>.</param>
+        private void RemainingByEnvironment(out double inAtmosphere, out double inVacuum, out double launch)
         {
             inAtmosphere = 0.0;
             inVacuum = 0.0;
 
+
+            var costs = new List<double>();
+            var air = new List<bool>();
             double[] rates = DvMargin.Rates(_route, _bodies);
             for (int i = _passedSteps; i < _route.Steps.Count; i++)
             {
@@ -2659,6 +2663,8 @@ namespace KerbNavigator.PathFinder
                 RemainingStep(i, out dv, out dvMax, out atmospheric);
                 dvMax *= 1.0 + rates[i];
 
+                costs.Add(dvMax);
+                air.Add(atmospheric);
                 if (atmospheric)
                 {
                     inAtmosphere += dvMax;
@@ -2668,21 +2674,7 @@ namespace KerbNavigator.PathFinder
                     inVacuum += dvMax;
                 }
             }
-        }
-
-        /// <summary>
-        /// Манёвр выполняется в атмосфере: подъём с поверхности или спуск на
-        /// неё у тела с атмосферой. Всё остальное - вакуум.
-        /// </summary>
-        private bool BurnsInAtmosphere(Step step)
-        {
-            if (step.Kind != ManeuverKind.Ascent && step.Kind != ManeuverKind.Descent)
-            {
-                return false;
-            }
-
-            IBodyData body = _bodies != null ? _bodies.ById(step.BodyId) : null;
-            return body != null && body.HasAtmosphere();
+            launch = AirBudget.Leading(costs, air);
         }
 
         /// <summary>
@@ -2719,15 +2711,17 @@ namespace KerbNavigator.PathFinder
             // вакуумную части, ракета раскладывается по ним же. Сравнивать
             // вакуумный итог с маршрутом, где треть бюджета уходит на взлёт,
             // значило врать в оптимистичную сторону.
-            double inAtmosphere, inVacuum;
-            RemainingByEnvironment(out inAtmosphere, out inVacuum);
+            double inAtmosphere, inVacuum, launch;
+            RemainingByEnvironment(out inAtmosphere, out inVacuum, out launch);
 
-            double available = VesselDv.Mixed(inAtmosphere);
+            double available = VesselDv.InSpace() ? VesselDv.Actual() : VesselDv.Mixed(launch);
             if (available <= 0.0)
             {
                 return;
             }
 
+            // В космосе это число игры (2026-12-25, просьба автора): оно настоящее, и расхождение с панелью читается как
+            // ошибка. Свой расчёт по среде - на земле, в воздухе и в ангаре.
             // 2026-12-24, снимок автора: тут стояло число игры, а под ним и над таблицей - посчитанное по среде (2 522 и
             // 2 498). Теперь одно: по нему идут «Не хватает» и «Окна запуска».
             GUILayout.BeginHorizontal();

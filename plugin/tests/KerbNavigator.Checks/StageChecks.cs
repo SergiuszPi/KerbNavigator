@@ -250,6 +250,21 @@ namespace KerbNavigator.Checks
             }
         }
 
+        private static void CheckAirBudget()
+        {
+            Console.WriteLine("Что стартовые ступени отработают в воздухе:");
+
+            // 2026-12-25, снимок автора: станция на орбите Кербина, впереди перелёт к Игни, посадка и взлёт с неё и домой.
+            Fact("перелёт впереди - по вакууму, хоть дальше и есть воздух",
+                AirBudget.Leading(new[] { 8717.0, 5002.0, 750.0, 750.0 }, new[] { false, false, true, true }), 0);
+            Fact("на столе - только взлёт, посадка после перелёта не в счёт",
+                AirBudget.Leading(new[] { 3400.0, 1100.0, 1450.0 }, new[] { true, false, true }), 3400);
+            Fact("нулевой участок (торможение воздухом) не обрывает, спуск и взлёт подряд - вместе",
+                AirBudget.Leading(new[] { 0.0, 500.0, 600.0, 100.0 }, new[] { false, true, true, false }), 1100);
+
+            Console.WriteLine();
+        }
+
         /// <summary>Расход на выбранный перелёт, <see cref="TripSpend"/>. 18 922 - станция автора.</summary>
         private static void CheckTripSpend()
         {
@@ -408,6 +423,7 @@ namespace KerbNavigator.Checks
             Fact("захват несёт её расход", f.At(3), 160.0);
 
             CheckTripSpend();
+            CheckAirBudget();
             CheckNextManeuver();
         }
     }

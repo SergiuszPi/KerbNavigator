@@ -34,7 +34,7 @@ namespace KerbNavigator.PathFinder.Game
         /// Ровно то число, которое игра показывает прямо сейчас: в полёте -
         /// при забортном давлении, в ангаре - для выбранной там ситуации.
         /// <para>
-        /// Идёт в заголовок строки «У ракеты» намеренно. Своё, поправленное на
+        /// Идёт в строку «У ракеты», пока аппарат в космосе. Своё, поправленное на
         /// среду значение - оценка, пусть и обоснованная, а это факт из игры.
         /// Ставить оценку заголовком, а факт примечанием - значит заставлять
         /// игрока сверять два числа и гадать, которому верить.
@@ -141,6 +141,16 @@ namespace KerbNavigator.PathFinder.Game
         public static bool IsReady()
         {
             return Ready(Source());
+        }
+
+        /// <summary>Аппарат вне поверхности и воздуха: тут <see cref="Actual"/> и есть настоящий запас.</summary>
+        public static bool InSpace()
+        {
+            Vessel vessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
+            return vessel != null
+                && (vessel.situation == Vessel.Situations.ORBITING
+                    || vessel.situation == Vessel.Situations.ESCAPING
+                    || vessel.situation == Vessel.Situations.SUB_ORBITAL);
         }
 
         /// <summary>Есть ли смысл показывать сравнение в текущей сцене.</summary>
