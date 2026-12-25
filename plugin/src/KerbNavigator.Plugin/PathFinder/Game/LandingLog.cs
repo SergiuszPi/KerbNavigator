@@ -22,12 +22,6 @@ namespace KerbNavigator.PathFinder.Game
         public bool ReturnTrip;
         public bool ViaLanding;
 
-        /// <summary>Перелёт для счёта расхода: галочки его не меняют.</summary>
-        public string Trip
-        {
-            get { return TripSpend.KeyOf(From, Via, To); }
-        }
-
         /// <summary>
         /// Одной строкой в ConfigNode: полей девять, и заводить под них
         /// вложенный узел ради читаемости сохранения незачем.
@@ -107,7 +101,6 @@ namespace KerbNavigator.PathFinder.Game
         private const string SpentKey = "spent";
         private const string LedgerKey = "stages";
         private const string PlanKey = "plan";
-        private const string TripKey = "trip";
 
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -136,9 +129,6 @@ namespace KerbNavigator.PathFinder.Game
         /// </summary>
         public StageLedger Ledger { get; set; }
 
-        /// <summary>Расход на выбранный перелёт. Идёт при закрытом окне, как и этапы.</summary>
-        public TripSpend Trip { get; private set; } = new TripSpend();
-
         public bool Contains(string bodyId)
         {
             return !string.IsNullOrEmpty(bodyId) && _bodies.Contains(bodyId);
@@ -157,7 +147,6 @@ namespace KerbNavigator.PathFinder.Game
             Spent = 0.0;
             Ledger = null;
             Plan = null;
-            Trip = new TripSpend();
 
             if (node == null)
             {
@@ -180,7 +169,6 @@ namespace KerbNavigator.PathFinder.Game
 
             Plan = MissionPlan.Parse(node.GetValue(PlanKey));
             Ledger = StageLedger.Decode(node.GetValue(LedgerKey));
-            Trip = TripSpend.Decode(node.GetValue(TripKey));
         }
 
         protected override void OnSave(ConfigNode node)
@@ -200,7 +188,6 @@ namespace KerbNavigator.PathFinder.Game
             // Инвариантная культура: у русской локали разделитель - запятая,
             // и число из сохранения потом не прочиталось бы.
             node.AddValue(SpentKey, Spent.ToString("R", Inv));
-            node.AddValue(TripKey, Trip.Encode());
 
             if (Ledger != null)
             {

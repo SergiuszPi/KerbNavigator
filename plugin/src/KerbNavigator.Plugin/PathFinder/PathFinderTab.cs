@@ -1007,10 +1007,6 @@ namespace KerbNavigator.PathFinder
             // Тяга в килоньютонах, масса в тоннах - частное сразу в м/с².
             if (thrust > 0.0)
             {
-                if (log.Plan != null)
-                {
-                    log.Trip.Burn(log.Plan.Trip, log.Spent);
-                }
                 log.Spent += thrust / vessel.totalMass * TimeWarp.fixedDeltaTime;
             }
 
@@ -2402,7 +2398,6 @@ namespace KerbNavigator.PathFinder
                 GUILayout.Label(_travelNote, _styles.WarningLabel);
             }
 
-            DrawTripSpend();
             DrawVesselComparison();
 
 
@@ -2675,25 +2670,6 @@ namespace KerbNavigator.PathFinder
                 }
             }
             launch = AirBudget.Leading(costs, air);
-        }
-
-        /// <summary>
-        /// Сколько Δv ушло на выбранный перелёт. Ноль тоже показывается: по нему видно,
-        /// что отсчёт идёт с этого выбора.
-        /// </summary>
-        private void DrawTripSpend()
-        {
-            LandingLog log = Log(FlightGlobals.ActiveVessel);
-            if (log == null || log.Plan == null)
-            {
-                return;
-            }
-
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(Strings.T("spentTrip"), _styles.Label, GUILayout.Width(235f));
-            GUILayout.Label(string.Format("{0:N0} ", log.Trip.Of(log.Plan.Trip, log.Spent)), _styles.PassedLabel);
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
         }
 
         /// <summary>
