@@ -51,7 +51,7 @@ namespace KerbNavigator.Ui
             _ready = type.GetProperty("Ready", Members);
             _draw = type.GetMethod(_drawName, Members, null, Type.EmptyTypes, null);
             // Необязательный: у прежней версии Игни кнопки рисует сама страница.
-            _buttons = type.GetMethod(_buttonsName, Members, null, Type.EmptyTypes, null);
+            _buttons = _buttonsName == null ? null : type.GetMethod(_buttonsName, Members, null, Type.EmptyTypes, null);
             return _instance != null && _ready != null && _draw != null;
         }
 
@@ -68,9 +68,15 @@ namespace KerbNavigator.Ui
             return Guarded(skin, false);
         }
 
+        /// <summary>Есть ли у страницы кнопки для нижнего ряда.</summary>
+        public bool HasButtons
+        {
+            get { return !Failed && _buttons != null; }
+        }
+
         /// <summary>
         /// Кнопки страницы («Записать» и другие) в нижний ряд окна (2026-12-23). Звать внутри открытого горизонтального
-        /// ряда: «Детали» в полёте сами закрывают его и открывают второй.
+        /// ряда.
         /// </summary>
         public void DrawButtons(ModSkin skin)
         {

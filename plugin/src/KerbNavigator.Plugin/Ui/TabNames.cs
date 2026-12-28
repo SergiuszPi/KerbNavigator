@@ -21,19 +21,21 @@ namespace KerbNavigator.Ui
         private const int Paths = 3;
         private const int Contracts = 4;
         private const int Atlas = 5;
+        private const int Flight = 6;
+        private const int KerbMods = 7;
 
         private static readonly Dictionary<Lang, string[]> Table = new Dictionary<Lang, string[]>
         {
-            { Lang.English, new[] { "Spacecrafts Finder", "Maneuvers", "Window Finder", "Path Finder", "Contracts", "Atlas" } },
-            { Lang.Russian, new[] { "Поиск кораблей", "Манёвры", "Окна запуска", "Маршруты", "Контракты", "Атлас" } },
-            { Lang.Polish, new[] { "Szukaj statków", "Manewry", "Okna startowe", "Trasy", "Kontrakty", "Atlas" } },
-            { Lang.German, new[] { "Raumschiffe", "Manöver", "Startfenster", "Routen", "Verträge", "Atlas" } },
-            { Lang.French, new[] { "Vaisseaux", "Manœuvres", "Fenêtres de tir", "Trajets", "Contrats", "Atlas" } },
-            { Lang.Spanish, new[] { "Naves", "Maniobras", "Ventanas", "Rutas", "Contratos", "Atlas" } },
-            { Lang.Italian, new[] { "Veicoli", "Manovre", "Finestre", "Percorsi", "Contratti", "Atlante" } },
-            { Lang.Portuguese, new[] { "Naves", "Manobras", "Janelas", "Rotas", "Contratos", "Atlas" } },
-            { Lang.Japanese, new[] { "機体検索", "マニューバ", "打ち上げ窓", "経路", "契約", "アトラス" } },
-            { Lang.Chinese, new[] { "载具查找", "机动", "发射窗口", "路线", "合同", "图集" } },
+            { Lang.English, new[] { "Spacecrafts Finder", "Maneuvers", "Window Finder", "Path Finder", "Contracts", "Atlas", "Flights", "Kerb Mods" } },
+            { Lang.Russian, new[] { "Поиск кораблей", "Манёвры", "Окна запуска", "Маршруты", "Контракты", "Атлас", "Перелёты", "Kerb Моды" } },
+            { Lang.Polish, new[] { "Szukaj statków", "Manewry", "Okna startowe", "Trasy", "Kontrakty", "Atlas", "Przeloty", "Kerb Mody" } },
+            { Lang.German, new[] { "Raumschiffe", "Manöver", "Startfenster", "Routen", "Verträge", "Atlas", "Flüge", "Kerb Mods" } },
+            { Lang.French, new[] { "Vaisseaux", "Manœuvres", "Fenêtres de tir", "Trajets", "Contrats", "Atlas", "Vols", "Kerb Mods" } },
+            { Lang.Spanish, new[] { "Naves", "Maniobras", "Ventanas", "Rutas", "Contratos", "Atlas", "Vuelos", "Kerb Mods" } },
+            { Lang.Italian, new[] { "Veicoli", "Manovre", "Finestre", "Percorsi", "Contratti", "Atlante", "Voli", "Kerb Mods" } },
+            { Lang.Portuguese, new[] { "Naves", "Manobras", "Janelas", "Rotas", "Contratos", "Atlas", "Voos", "Kerb Mods" } },
+            { Lang.Japanese, new[] { "機体検索", "マニューバ", "打ち上げ窓", "経路", "契約", "アトラス", "飛行", "Kerb MOD" } },
+            { Lang.Chinese, new[] { "载具查找", "机动", "发射窗口", "路线", "合同", "图集", "飞行", "Kerb 模组" } },
         };
 
         public static string SpacecraftsFinder { get { return Of(Spacecrafts); } }
@@ -42,6 +44,8 @@ namespace KerbNavigator.Ui
         public static string PathFinder { get { return Of(Paths); } }
         public static string ContractsTab { get { return Of(Contracts); } }
         public static string AtlasTab { get { return Of(Atlas); } }
+        public static string Flights { get { return Of(Flight); } }
+        public static string Mods { get { return Of(KerbMods); } }
 
         private static string Of(int index)
         {

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace KerbNavigator.Ui
 {
-    /// <summary>Подвкладки настроек «Игни», по порядку показа.</summary>
+    /// <summary>Страницы «Игни» на вкладке «Kerb Моды», по порядку показа.</summary>
     internal enum IgniPage
     {
         Forecast,
@@ -19,7 +19,7 @@ namespace KerbNavigator.Ui
     }
 
     /// <summary>
-    /// Связь с модом «Игни» (2026-12-23, просьба автора): его ползунки - во вкладке настроек, его история - в «Атласе».
+    /// Связь с модом «Игни» (2026-12-23, просьба автора): его ползунки - на вкладке «Kerb Моды», его история - в «Атласе».
     /// Ссылки на его сборку нет: классы и методы ищутся по именам, рисует страницы он сам.
     /// Прежняя связь (<c>IgniDebug</c>, 2026-12-16) включала его отдельные окна и умерла вместе с ними: класса
     /// <c>IgniSettings</c> у Игни больше нет. Чего-то не нашлось (другая версия) - вкладки нет, в журнале строка.
@@ -103,6 +103,12 @@ namespace KerbNavigator.Ui
                 return error;
             }
             return current.Draw(Skin) ? null : Text(current.Note);
+        }
+
+        /// <summary>Нужен ли странице нижний ряд под кнопки.</summary>
+        public static bool HasButtons(IgniPage page)
+        {
+            return Pages[(int)page].HasButtons;
         }
 
         /// <summary>Кнопки страницы в нижний ряд окна (2026-12-23), см. <see cref="ModPage.DrawButtons"/>.</summary>

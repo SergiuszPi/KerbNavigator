@@ -103,7 +103,7 @@ namespace KerbNavigator.Ui
         {
             get
             {
-                return Configured && !StartNotices.Pending
+                return Configured && !StartNotices.Pending && !RelicLink.RatingAsked
                     && RatingPolicy.ShouldAsk(SupportLink.Launches, LocalSettings.GetInt(StateKey),
                         LocalSettings.GetInt(AsksKey), LocalSettings.GetInt(LastAskKey));
             }

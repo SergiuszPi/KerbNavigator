@@ -18,9 +18,8 @@ namespace KerbNavigator.Ui
     /// намерения, применяет <see cref="Update"/>.
     /// </para>
     /// <para>
-    /// С 2026-12-23 - вкладками (просьба автора): «Общие», «Отладка» и, если кнопка мода «Игни» убрана с панели и включена отладка, «Игни» с подвкладками
-    /// его ползунков (<see cref="IgniLink"/>). Одной лентой они не читались бы. «Детали» - числа деталей мода KerbRelic
-    /// (<see cref="RelicLink"/>): видны при включённой отладке и только когда звездолёт в этом сохранении найден.
+    /// С 2026-12-23 - вкладками (просьба автора): «Общие» и «Отладка». Страницы модов с 2026-12-28 - на своей вкладке окна
+    /// «Kerb Моды» (<see cref="ModsTab"/>); здесь остались только настройки «Убрать кнопку».
     /// </para>
     /// </summary>
     internal sealed class SettingsMenu
@@ -32,16 +31,12 @@ namespace KerbNavigator.Ui
 
         private const string PlaceKey = "windowPlace";
 
-        private const float StripGap = 4f;
         private const float PageHeight = 30f;
-        private const float IgniPageHeight = 28f;
 
         private enum Page
         {
             General,
-            Debug,
-            Igni,
-            Parts
+            Debug
         }
 
         /// <summary>Строки сетки выбора: слева левый край экрана, справа правый.</summary>
@@ -66,24 +61,18 @@ namespace KerbNavigator.Ui
         private bool _downloadLogs;
         private bool _report;
         private bool _toggleIgniButton;
+        private bool _toggleRelicButton;
         private WindowPlace? _pendingPlace;
         private Page? _pendingPage;
-        private IgniPage? _pendingIgniPage;
 
-        // --- Открытая вкладка и подвкладка; живут до перезапуска игры.
+        // --- Открытая вкладка; живёт до перезапуска игры.
         private Page _page;
-        private IgniPage _igniPage;
-        private bool _igniTuners;
-        private const int IgniPagesInRow = 4;
-
-        /// <summary>Кнопка «Игни» убрана с панели, и включена отладка (просьба автора 2026-12-23): пока у Игни есть своё окно, то же самое здесь лишнее. Меняется в Update: между проходами кадра число вкладок меняться не должно.</summary>
-        private bool _igni;
-
-        /// <summary>Видна вкладка «Детали»; тоже меняется в Update.</summary>
-        private bool _parts;
 
         /// <summary>Игни умеет убирать свою кнопку с панели.</summary>
         private bool _igniButton;
+
+        /// <summary>KerbRelic умеет убирать свою кнопку с панели.</summary>
+        private bool _relicButton;
 
         public static WindowPlace WindowPlace
         {
@@ -95,19 +84,17 @@ namespace KerbNavigator.Ui
             get { return _open; }
         }
 
-        /// <summary>Открыт вопрос о смене науки или денег или о звездолёте KerbRelic.</summary>
+        /// <summary>Открыт вопрос о смене науки или денег.</summary>
         public bool HidesWindow
         {
-            get { return _cheats.DialogOpen || RelicLink.DialogOpen; }
+            get { return _cheats.DialogOpen; }
         }
 
         public bool Typing
         {
             get
             {
-                return _open && (_feedback.Open
-                    ? _feedback.Typing
-                    : _cheats.Typing || _page == Page.Parts && RelicLink.Typing);
+                return _open && (_feedback.Open ? _feedback.Typing : _cheats.Typing);
             }
         }
 
@@ -164,6 +151,13 @@ namespace KerbNavigator.Ui
                 _toggleIgniButton = false;
                 IgniLink.HideWindow = !IgniLink.HideWindow;
             }
+            if (_toggleRelicButton)
+            {
+                _toggleRelicButton = false;
+                // До смены: потом копии уже не будет.
+                RelicLink.LeaveWindow();
+                RelicLink.HideWindow = !RelicLink.HideWindow;
+            }
             if (_downloadLogs)
             {
                 _downloadLogs = false;
@@ -197,15 +191,12 @@ namespace KerbNavigator.Ui
             _logs.Update();
         }
 
-        /// <summary>Смена вкладок и то, что исчезло само: мод без планеты, вкладки «Игни» и «Детали» после выключения отладки.</summary>
         private void UpdatePages()
         {
-            if (_pendingPage.HasValue || _pendingIgniPage.HasValue)
+            if (_pendingPage.HasValue)
             {
-                _page = _pendingPage ?? _page;
-                _igniPage = _pendingIgniPage ?? _igniPage;
+                _page = _pendingPage.Value;
                 _pendingPage = null;
-                _pendingIgniPage = null;
                 _scroll = Vector2.zero;
                 // Поле под фокусом с закрытой вкладки держало бы клавиатуру.
                 GUIUtility.keyboardControl = 0;
@@ -214,24 +205,8 @@ namespace KerbNavigator.Ui
             {
                 return;
             }
-            // Прогноз - для игрока, поэтому вкладка есть и без отладки; под отладкой только настройки планеты (2026-12-24).
-            _igni = IgniLink.ReplacesWindow;
-            _igniTuners = DebugMode.On;
-            if (!_igniTuners)
-            {
-                _igniPage = IgniPage.Forecast;
-            }
             _igniButton = IgniLink.CanReplaceWindow;
-            // Отладка нужна и здесь: числа меняют баланс.
-            _parts = DebugMode.On && RelicLink.PartsShown;
-            if (_page == Page.Igni && !_igni || _page == Page.Parts && !_parts)
-            {
-                _page = Page.General;
-            }
-            if (_page == Page.Igni && _igniPage == IgniPage.Surface)
-            {
-                IgniLink.KeepSurface();
-            }
+            _relicButton = RelicLink.CanReplaceWindow;
         }
 
         public void Draw(WindowStyles styles, KerbNavigatorLauncher host)
@@ -246,159 +221,34 @@ namespace KerbNavigator.Ui
             }
             GUILayout.Label(SettingsStrings.T("title"), styles.SectionHeader, GUILayout.Width(width));
             var pages = new List<Page> { Page.General, Page.Debug };
-            if (_igni)
-            {
-                pages.Add(Page.Igni);
-            }
-            if (_parts)
-            {
-                pages.Add(Page.Parts);
-            }
             var labels = new List<string>();
             foreach (Page item in pages)
             {
                 labels.Add(SettingsStrings.T("tab" + item));
             }
-            int page = Strip(styles, labels, pages.IndexOf(_page), full, PageHeight);
+            int page = TabStrip.Draw(styles, labels, pages.IndexOf(_page), full, PageHeight);
             if (page >= 0)
             {
                 _pendingPage = pages[page];
             }
             styles.DrawSeparator();
-            if (_page == Page.Igni && _igniTuners)
-            {
-                DrawIgniPages(styles, full);
-            }
 
             _scroll = GUILayout.BeginScrollView(_scroll, false, false,
                 GUIStyle.none, styles.VerticalScrollbar, GUILayout.ExpandHeight(true));
-            switch (_page)
+            if (_page == Page.Debug)
             {
-                case Page.Debug:
-                    DrawDebug(styles, width);
-                    break;
-                case Page.Igni:
-                    DrawIgni(styles, width);
-                    break;
-                case Page.Parts:
-                    DrawParts(styles, width);
-                    break;
-                default:
-                    DrawGeneral(styles, width);
-                    break;
+                DrawDebug(styles, width);
+            }
+            else
+            {
+                DrawGeneral(styles, width);
             }
             GUILayout.EndScrollView();
 
             styles.DrawSeparator();
-            bool back;
-            if (_page == Page.Igni || _page == Page.Parts)
-            {
-                GUILayout.BeginHorizontal(GUILayout.Width(full));
-                if (_page == Page.Igni)
-                {
-                    IgniLink.DrawButtons(_igniPage);
-                }
-                else
-                {
-                    RelicLink.DrawPartsButtons();
-                }
-                GUILayout.FlexibleSpace();
-                back = GUILayout.Button(SettingsStrings.T("back"), styles.FooterButton, GUILayout.MinWidth(WindowStyles.CloseWidth));
-                GUILayout.EndHorizontal();
-            }
-            else
-            {
-                back = GUILayout.Button(SettingsStrings.T("back"), styles.Button);
-            }
-            if (back)
+            if (GUILayout.Button(SettingsStrings.T("back"), styles.Button))
             {
                 Request(false);
-            }
-        }
-
-        /// <summary>
-        /// Ряд вкладок: ширина по подписям, лишняя поровну, как у ярлыков окна. Возвращает номер нажатой, <c>-1</c> -
-        /// ничего; нажатие по открытой ничего не меняет.
-        /// </summary>
-        private static int Strip(WindowStyles styles, List<string> labels, int current, float width, float height)
-        {
-            var widths = new float[labels.Count];
-            float extra = width - StripGap * (labels.Count - 1);
-            for (int i = 0; i < widths.Length; i++)
-            {
-                // Меряется жирным: им пишется открытая.
-                widths[i] = styles.TabActive.CalcSize(new GUIContent(labels[i])).x;
-                extra -= widths[i];
-            }
-
-            int pressed = -1;
-            GUILayout.BeginHorizontal(GUILayout.Width(width), GUILayout.Height(height));
-            for (int i = 0; i < widths.Length; i++)
-            {
-                if (i > 0)
-                {
-                    GUILayout.Space(StripGap);
-                }
-                if (GUILayout.Button(labels[i], i == current ? styles.TabActive : styles.Tab,
-                        GUILayout.Width(widths[i] + extra / widths.Length), GUILayout.Height(height)) && i != current)
-                {
-                    pressed = i;
-                }
-            }
-            GUILayout.EndHorizontal();
-            return pressed;
-        }
-
-        private void DrawIgniPages(WindowStyles styles, float width)
-        {
-            var labels = new List<string>();
-            foreach (IgniPage item in Enum.GetValues(typeof(IgniPage)))
-            {
-                labels.Add(SettingsStrings.T("igni" + item));
-            }
-            // Семь подписей в один ряд не помещаются: два ряда.
-            for (int from = 0; from < labels.Count; from += IgniPagesInRow)
-            {
-                List<string> row = labels.GetRange(from, Math.Min(IgniPagesInRow, labels.Count - from));
-                int pressed = Strip(styles, row, (int)_igniPage - from, width, IgniPageHeight);
-                if (pressed >= 0)
-                {
-                    _pendingIgniPage = (IgniPage)(from + pressed);
-                }
-            }
-            GUILayout.Space(4f);
-        }
-
-        private void DrawIgni(WindowStyles styles, float width)
-        {
-            GUILayout.BeginVertical(GUILayout.Width(width));
-            string note = IgniLink.Draw(_igniPage, SettingsStrings.T("igniError"));
-            GUILayout.EndVertical();
-            if (note != null)
-            {
-                GUILayout.Label(note, styles.MutedLabel, GUILayout.Width(width));
-            }
-            // Справка о ползунках под прогнозом ни к чему.
-            if (_igniPage == IgniPage.Forecast)
-            {
-                return;
-            }
-            styles.DrawSeparator();
-            foreach (KeyValuePair<string, string> part in IgniLink.TunerHelp())
-            {
-                GUILayout.Label(part.Key, styles.SectionHeader, GUILayout.Width(width));
-                GUILayout.Label(part.Value, styles.Paragraph, GUILayout.Width(width));
-            }
-        }
-
-        private static void DrawParts(WindowStyles styles, float width)
-        {
-            GUILayout.BeginVertical(GUILayout.Width(width));
-            string note = RelicLink.DrawParts(SettingsStrings.T("partsError"));
-            GUILayout.EndVertical();
-            if (note != null)
-            {
-                GUILayout.Label(note, styles.MutedLabel, GUILayout.Width(width));
             }
         }
 
@@ -453,6 +303,16 @@ namespace KerbNavigator.Ui
                     _toggleIgniButton = true;
                 }
                 Note(styles, SettingsStrings.T("igniHideHint"), width);
+            }
+
+            if (_relicButton)
+            {
+                styles.DrawSeparator();
+                if (styles.Check(RelicLink.HideWindow, SettingsStrings.T("relicHide"), width) != RelicLink.HideWindow)
+                {
+                    _toggleRelicButton = true;
+                }
+                Note(styles, SettingsStrings.T("relicHideHint"), width);
             }
 
             if (FeedbackPage.ReportConfigured)

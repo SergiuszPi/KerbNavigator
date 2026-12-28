@@ -19,7 +19,7 @@ namespace KerbNavigator
     internal abstract class NavigatorTab
     {
         /// <summary>Окно, которому принадлежит вкладка. Ставит хозяин до первого вызова.</summary>
-        public KerbNavigatorLauncher Host { get; set; }
+        public virtual KerbNavigatorLauncher Host { get; set; }
 
         /// <summary>Название на ярлыке. Английское на всех языках - так решено для всех вкладок.</summary>
         public abstract string Title { get; }
@@ -30,6 +30,20 @@ namespace KerbNavigator
         /// ярлыков и предел по экрану добавляет хозяин.
         /// </summary>
         public abstract float Height { get; }
+
+        /// <summary>
+        /// Есть ли ярлык в полосе: «Kerb Моды» появляется только с убранной кнопкой мода (2026-12-28). Меняется в Update.
+        /// </summary>
+        public virtual bool Listed
+        {
+            get { return true; }
+        }
+
+        /// <summary>Это она сама или та, что сейчас открыта внутри неё (<see cref="TabGroup"/>).</summary>
+        public virtual bool Holds(NavigatorTab tab)
+        {
+            return tab == this;
+        }
 
         /// <summary>Работает ли вкладка в этой сцене. Недоступная - бледный ярлык, открыть её нельзя.</summary>
         public virtual bool AvailableIn(GameScenes scene)

@@ -1,6 +1,6 @@
 # Kerb Navigator
 
-A mod for Kerbal Space Program 1.12.5: one window and six tabs for planning flights and flying them.
+A mod for Kerbal Space Program 1.12.5: one window with tabs for planning flights and flying them.
 Called Kerb Info until 2026-10-29. Mod page: https://sergiuszpi.github.io/KerbNavigator/
 
 **English** | [Русский](README.ru.md). The interface and in-game help are in 10 languages: English, Russian, Polish,
@@ -12,10 +12,10 @@ German, French, Spanish, Italian, Portuguese, Japanese and Chinese.
 |---|---|
 | Spacecrafts Finder | A list of your vessels: search, jump to a vessel, cleanup of debris and old saves |
 | Maneuvers | Maneuver nodes and their execution; autopilots for ascent, landing, rover, helicopter, airplane (jets), rendezvous and docking |
-| Window Finder | Launch windows with a countdown |
-| Path Finder | A delta-v planner: a route between bodies with launch windows taken into account |
+| Flights | Two pages: Window Finder - launch windows with a countdown; Path Finder - a delta-v planner, a route between bodies with launch windows taken into account |
 | Contracts | Your accepted contracts in one list: reward, full text on click, search and archive |
 | Atlas | A body reference: parameters from the game, a description, a "Visited" mark |
+| Kerb Mods | Only when the toolbar button of another Kerb mod is hidden in the settings: its window lives here |
 
 Works with the stock system and with planet packs: the numbers for a pack's bodies are computed from your game's data.
 

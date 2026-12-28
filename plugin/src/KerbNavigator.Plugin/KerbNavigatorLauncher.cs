@@ -194,11 +194,16 @@ namespace KerbNavigator
         {
             new SpacecraftsTab(),
             new ManeuversTab(),
-            new LaunchTab(),
-            new PathFinderTab(),
+            // «Окна запуска» и «Маршруты» - подвкладки «Перелётов» (2026-12-28): полосе нужно место под «Kerb Моды».
+            new TabGroup(() => TabNames.Flights, new LaunchTab(), new PathFinderTab()),
             new ContractsTab(),
             new AtlasTab(),
+            // Последней: ярлык есть, только когда кнопка одного из модов убрана.
+            new ModsTab(),
         };
+
+        /// <summary>Вкладки, чьи ярлыки сейчас в полосе.</summary>
+        private readonly List<NavigatorTab> _strip = new List<NavigatorTab>();
 
         /// <summary>
         /// Ширины ярлыков и для какой ширины полосы и каких стилей они
@@ -257,7 +262,7 @@ namespace KerbNavigator
         /// разделителем. Снимается в перерисовке: в проходе раскладки
         /// прямоугольники ещё не посчитаны.
         /// </summary>
-        public float ContentTop { get; private set; }
+        public float ContentTop { get; internal set; }
 
         /// <summary>На экране заставка загрузки или идёт смена сцены - окна нет.</summary>
         public bool LoadingNow
@@ -267,7 +272,7 @@ namespace KerbNavigator
 
         internal bool IsShown(NavigatorTab tab)
         {
-            return WindowVisible && _tabs[_current] == tab && tab.AvailableIn(HighLogic.LoadedScene);
+            return WindowVisible && _tabs[_current].Holds(tab) && tab.AvailableIn(HighLogic.LoadedScene);
         }
 
         /// <summary>
@@ -297,7 +302,8 @@ namespace KerbNavigator
         {
             foreach (NavigatorTab tab in _tabs)
             {
-                var found = tab as T;
+                var group = tab as TabGroup;
+                T found = tab as T ?? (group != null ? group.Find<T>() : null);
                 if (found != null)
                 {
                     return found;
@@ -313,10 +319,18 @@ namespace KerbNavigator
         /// </summary>
         internal void Show(NavigatorTab tab)
         {
-            int index = _tabs.IndexOf(tab);
-            if (index >= 0 && index != _current)
+            for (int index = 0; index < _tabs.Count; index++)
             {
-                _pendingTab = index;
+                var group = _tabs[index] as TabGroup;
+                if (_tabs[index] != tab && (group == null || !group.Select(tab)))
+                {
+                    continue;
+                }
+                if (index != _current)
+                {
+                    _pendingTab = index;
+                }
+                return;
             }
         }
 
@@ -556,6 +570,8 @@ namespace KerbNavigator
             // «Закрыть» - окно плагина. Кнопка на панели пока остаётся нажатой.
             if (RatingPrompt.Pending)
             {
+                // Два окна оценки за один запуск, о нас и о KerbRelic, - это слишком (просьба автора 2026-12-28).
+                RelicLink.HoldRating();
                 RatingPrompt.Run(delegate(int score)
                 {
                     if (_button != null)
@@ -586,6 +602,35 @@ namespace KerbNavigator
             }
 
             OpenWindowNow();
+            AskRelicRating();
+        }
+
+        /// <summary>
+        /// Кнопки KerbRelic нет - просьбу оценить его приносим мы, открывая своё окно (просьба автора 2026-12-28). Пока
+        /// вопрос на экране, окно прячется; по звезде открывается копия окна мода со страницей отзыва.
+        /// </summary>
+        private void AskRelicRating()
+        {
+            if (!RelicLink.RatingDue)
+            {
+                return;
+            }
+            RelicLink.AskRating(delegate
+            {
+                if (!_windowOpen)
+                {
+                    if (_button != null)
+                    {
+                        _button.SetTrue(false);
+                    }
+                    OpenWindowNow();
+                }
+                _ai.Request(false);
+                _settings.Request(false);
+                ModsTab mods = Find<ModsTab>();
+                mods.ShowRelic();
+                Show(mods);
+            });
         }
 
         private void OpenWindowNow()
@@ -609,6 +654,7 @@ namespace KerbNavigator
             _langPickerOpen = false;
             _settings.Close();
             _settings.ClearFeedback();
+            RelicLink.LeaveWindow();
             Unlock();
         }
 
@@ -735,13 +781,9 @@ namespace KerbNavigator
             get { return (IgniLink.ReplacesWindow ? 1 : 0) | (RelicReplaced ? 2 : 0); }
         }
 
-        /// <summary>
-        /// Убрана ли кнопка KerbRelic. На 2026-12-23 у мода нет ни окна, ни кнопки, и убирать нечего: появятся - здесь
-        /// настройка игрока, как <see cref="IgniLink.ReplacesWindow"/>. Рисунки уже готовы.
-        /// </summary>
         private static bool RelicReplaced
         {
-            get { return false; }
+            get { return RelicLink.ReplacesWindow; }
         }
 
         /// <summary>
@@ -840,7 +882,7 @@ namespace KerbNavigator
         private readonly LogThrottle _errors = new LogThrottle();
 
         /// <summary>Ошибка из <c>Update</c>: повторяется каждый кадр, поэтому пишется не чаще раза в минуту.</summary>
-        private void ReportError(string source, Exception e)
+        internal void ReportError(string source, Exception e)
         {
             int skipped;
             if (_errors.Allow(source + " " + e.GetType().Name, Time.realtimeSinceStartup, out skipped))
@@ -859,8 +901,7 @@ namespace KerbNavigator
 
         private void SwitchTo(int index)
         {
-            if (index == _current || index < 0 || index >= _tabs.Count
-                || !_tabs[index].AvailableIn(HighLogic.LoadedScene))
+            if (index == _current || index < 0 || index >= _tabs.Count || !Open(_tabs[index]))
             {
                 return;
             }
@@ -876,21 +917,26 @@ namespace KerbNavigator
             }
         }
 
+        /// <summary>Можно ли сейчас открыть вкладку: ярлык есть, и в этой сцене она работает.</summary>
+        private static bool Open(NavigatorTab tab)
+        {
+            return tab.Listed && tab.AvailableIn(HighLogic.LoadedScene);
+        }
+
         /// <summary>
         /// Открытая вкладка недоступна в этой сцене - например, список
         /// аппаратов в редакторе. Тогда на экране первая доступная.
         /// </summary>
         private void EnsureTabAvailable()
         {
-            GameScenes scene = HighLogic.LoadedScene;
-            if (_tabs[_current].AvailableIn(scene))
+            if (Open(_tabs[_current]))
             {
                 return;
             }
 
             for (int i = 0; i < _tabs.Count; i++)
             {
-                if (_tabs[i].AvailableIn(scene))
+                if (Open(_tabs[i]))
                 {
                     SwitchTo(i);
                     return;
@@ -1314,28 +1360,37 @@ namespace KerbNavigator
         {
             const float gap = 4f;
             float inner = _windowRect.width - _styles.Window.padding.left - _styles.Window.padding.right;
-            FitTabs(inner - gap * (_tabs.Count - 1));
+            _strip.Clear();
+            foreach (NavigatorTab listed in _tabs)
+            {
+                if (listed.Listed)
+                {
+                    _strip.Add(listed);
+                }
+            }
+            FitTabs(inner - gap * (_strip.Count - 1));
 
             GUILayout.BeginHorizontal(GUILayout.Height(TabHeight));
             bool was = GUI.enabled;
-            for (int i = 0; i < _tabs.Count; i++)
+            for (int i = 0; i < _strip.Count; i++)
             {
                 if (i > 0)
                 {
                     GUILayout.Space(gap);
                 }
 
-                NavigatorTab tab = _tabs[i];
+                NavigatorTab tab = _strip[i];
+                int index = _tabs.IndexOf(tab);
                 GUI.enabled = was && tab.AvailableIn(HighLogic.LoadedScene);
-                if (GUILayout.Button(tab.Title, i == _current ? _styles.TabActive : _styles.Tab,
+                if (GUILayout.Button(tab.Title, index == _current ? _styles.TabActive : _styles.Tab,
                         GUILayout.Width(_tabWidths[i]), GUILayout.Height(TabHeight)))
                 {
                     // Клик по ярлыку открытой вкладки закрывает панель ИИ и возвращает к ней.
                     _ai.Request(false);
                     _settings.Request(false);
-                    if (i != _current)
+                    if (index != _current)
                     {
-                        _pendingTab = i;
+                        _pendingTab = index;
                     }
                 }
             }
@@ -1351,7 +1406,7 @@ namespace KerbNavigator
         /// </summary>
         private void FitTabs(float available)
         {
-            if (_tabWidths != null && _tabStylesFor == _styles && _tabLangFor == ModLanguage.Current
+            if (_tabWidths != null && _tabWidths.Length == _strip.Count && _tabStylesFor == _styles && _tabLangFor == ModLanguage.Current
                 && Mathf.Approximately(_tabWidthsFor, available))
             {
                 return;
@@ -1360,7 +1415,7 @@ namespace KerbNavigator
             _tabStylesFor = _styles;
             _tabWidthsFor = available;
             _tabLangFor = ModLanguage.Current;
-            _tabWidths = new float[_tabs.Count];
+            _tabWidths = new float[_strip.Count];
 
             for (int size = _styles.Tab.fontSize; ; size--)
             {
@@ -1368,16 +1423,16 @@ namespace KerbNavigator
                 _styles.TabActive.fontSize = size;
 
                 float needed = 0f;
-                for (int i = 0; i < _tabs.Count; i++)
+                for (int i = 0; i < _strip.Count; i++)
                 {
-                    _tabWidths[i] = _styles.TabActive.CalcSize(new GUIContent(_tabs[i].Title)).x;
+                    _tabWidths[i] = _styles.TabActive.CalcSize(new GUIContent(_strip[i].Title)).x;
                     needed += _tabWidths[i];
                 }
 
                 if (needed <= available || size <= MinTabFont)
                 {
-                    float extra = Mathf.Max(0f, (available - needed) / _tabs.Count);
-                    for (int i = 0; i < _tabs.Count; i++)
+                    float extra = Mathf.Max(0f, (available - needed) / _strip.Count);
+                    for (int i = 0; i < _strip.Count; i++)
                     {
                         _tabWidths[i] += extra;
                     }

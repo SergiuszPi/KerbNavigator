@@ -6,23 +6,28 @@ using UnityEngine;
 namespace KerbNavigator.Ui
 {
     /// <summary>
-    /// Связь с модом KerbRelic (2026-12-23, просьба автора): звездолёт вынесен туда из Игни, и «Детали» с историей корабля
-    /// теперь его. Ссылки на его сборку нет, всё ищется по именам. Пока корабль в этом сохранении не найден, здесь нет ни
-    /// вкладки, ни строки о нём: иначе сюжет раскрылся бы раньше времени. Нет мода - тоже.
+    /// Связь с модом KerbRelic (2026-12-23, просьба автора): звездолёт вынесен туда из Игни, и история корабля теперь его.
+    /// Ссылки на его сборку нет, всё ищется по именам. Пока корабль в этом сохранении не найден, в «Атласе» нет ни строки
+    /// о нём: иначе сюжет раскрылся бы раньше времени. Нет мода - тоже.
+    /// <para>
+    /// С 2026-12-28 кнопку мода можно убрать с панели (просьба автора): тогда всё его окно - на вкладке «Kerb Моды», и рисует
+    /// его сам мод (<c>RelicWindow.DrawPage</c>), поэтому копия не расходится с окном. Окно «Оцените мод» без кнопки
+    /// вызываем мы; счёт показов ведёт мод, так что дважды оно не приходит.
+    /// </para>
     /// </summary>
     internal static class RelicLink
     {
         private const string Tag = "[KerbNavigator]";
 
-        /// <summary>Начало имён полей ввода у деталей (<c>PartTuner.FocusPrefix</c>).</summary>
-        private const string FieldPrefix = "kerbIgniPart.";
-
-        private static readonly ModPage Parts = new ModPage("KerbRelic.PartTuner", "Draw", "DrawButtons", "NoteParts");
         private static readonly ModSkin Skin = new ModSkin();
+        private static readonly ModPage Window = new ModPage("KerbRelic.RelicWindow", "DrawPage", null, null);
+        private const string HideKey = "relicHidden";
 
         private static bool _searched;
-        private static bool _partsFound;
         private static Func<bool> _shipDialog;
+        private static bool _windowYields;
+        private static PropertyInfo _windowInstance, _windowBusy, _windowTyping, _windowAside, _windowRatingDue, _ratingAsked;
+        private static MethodInfo _windowLeave, _windowAskRating, _holdRating;
         private static PropertyInfo _storyInstance;
         private static FieldInfo _storyFound;
         private static FieldInfo _storyStudied;
@@ -30,47 +35,133 @@ namespace KerbNavigator.Ui
         private static PropertyInfo _storyStudying;
         private static PropertyInfo _storyRemaining;
 
-        /// <summary>Есть что показать на вкладке «Детали»: мод стоит, и звездолёт в этом сохранении найден.</summary>
-        public static bool PartsShown
+        /// <summary>Эта версия мода умеет убирать свою кнопку и рисоваться в нашем окне.</summary>
+        public static bool CanReplaceWindow
         {
             get
             {
                 Search();
-                return _partsFound && FoundStory() != null;
+                // Копия упала - кнопка мода возвращается: без неё игрок остался бы без окна.
+                return _windowYields && !Window.Failed;
+            }
+        }
+
+        /// <summary>Настройка игрока «Убрать кнопку Kerb Relic», общая для всех сохранений; сначала выключена.</summary>
+        public static bool HideWindow
+        {
+            get { return LocalSettings.Get(HideKey); }
+            set { LocalSettings.Set(HideKey, value); }
+        }
+
+        /// <summary>
+        /// Кнопки KerbRelic на панели нет, и её заменяет наша, со звездолётом. Читает и сам мод, по имени, раз в
+        /// полсекунды, поэтому <b>не переименовывать</b> ни класс, ни свойство.
+        /// </summary>
+        public static bool ReplacesWindow
+        {
+            get { return HideWindow && CanReplaceWindow; }
+        }
+
+        /// <summary>Всё окно мода на нашей вкладке. Только из OnGUI.</summary>
+        public static void DrawWindow()
+        {
+            if (!Window.Failed)
+            {
+                Window.Draw(Skin);
+            }
+        }
+
+        /// <summary>Открыты справка или настройки мода: у них своё «Назад».</summary>
+        public static bool WindowAside
+        {
+            get { return Flag(_windowAside); }
+        }
+
+        /// <summary>Под фокусом поле окна мода. Только из OnGUI.</summary>
+        public static bool WindowTyping
+        {
+            get { return Flag(_windowTyping); }
+        }
+
+        /// <summary>
+        /// Наше окно закрыли или кнопка мода сейчас вернётся: набранное в отчёте и отзыве копии стирается. Пока кнопка
+        /// мода на месте, копии нет, и набранное в его окне не наше.
+        /// </summary>
+        public static void LeaveWindow()
+        {
+            if (ReplacesWindow)
+            {
+                Call(_windowLeave, Instance(), null);
+            }
+        }
+
+        /// <summary>Пора спросить об оценке мода за него: его кнопки нет, и сам он не спросит.</summary>
+        public static bool RatingDue
+        {
+            get { return ReplacesWindow && Flag(_windowRatingDue); }
+        }
+
+        /// <summary>Мод в этот запуск игры уже спрашивал об оценке.</summary>
+        public static bool RatingAsked
+        {
+            get
+            {
+                Search();
+                return _ratingAsked != null && (bool)_ratingAsked.GetValue(null, null);
+            }
+        }
+
+        /// <summary>Мы спросили об оценке себя: мод в этот запуск игры не спрашивает.</summary>
+        public static void HoldRating()
+        {
+            Search();
+            Call(_holdRating, null, null);
+        }
+
+        /// <summary>Окно оценки мода; <paramref name="rated"/> - щёлкнули по звезде, страница отзыва в копии.</summary>
+        public static void AskRating(Action rated)
+        {
+            Call(_windowAskRating, Instance(), new object[] { rated });
+        }
+
+        private static object Instance()
+        {
+            Search();
+            var window = _windowInstance == null ? null : _windowInstance.GetValue(null, null) as MonoBehaviour;
+            return window != null ? window : null;
+        }
+
+        private static bool Flag(PropertyInfo property)
+        {
+            object window = Instance();
+            return property != null && window != null && (bool)property.GetValue(window, null);
+        }
+
+        private static void Call(MethodInfo method, object target, object[] args)
+        {
+            if (method == null || target == null && !method.IsStatic)
+            {
+                return;
+            }
+            try
+            {
+                method.Invoke(target, args);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError(Tag + " KerbRelic." + method.Name + " упал: " + e);
             }
         }
 
         /// <summary>
-        /// Рисует числа деталей. <c>null</c> - нарисованы; иначе надпись вместо них: где они доступны или
-        /// <paramref name="error"/>.
+        /// Мод спрашивает о телепорте, новом месте звездолёта или оценке: IMGUI рисуется поверх диалогов игры.
         /// </summary>
-        public static string DrawParts(string error)
-        {
-            if (Parts.Failed)
-            {
-                return error;
-            }
-            return Parts.Draw(Skin) ? null : IgniLink.Text(Parts.Note);
-        }
-
-        public static void DrawPartsButtons()
-        {
-            Parts.DrawButtons(Skin);
-        }
-
-        /// <summary>Под фокусом поле числа детали. Только из OnGUI.</summary>
-        public static bool Typing
-        {
-            get { return GUI.GetNameOfFocusedControl().StartsWith(FieldPrefix, StringComparison.Ordinal); }
-        }
-
-        /// <summary>Мод спрашивает о телепорте или новом месте звездолёта: IMGUI рисуется поверх диалогов игры.</summary>
         public static bool DialogOpen
         {
             get
             {
                 Search();
-                return _shipDialog != null && _shipDialog();
+                return Flag(_windowBusy) || _shipDialog != null && _shipDialog();
             }
         }
 
@@ -171,7 +262,7 @@ namespace KerbNavigator.Ui
                 }
                 catch (Exception e)
                 {
-                    _partsFound = false;
+                    _windowYields = false;
                     _storyInstance = null;
                     Debug.LogError(Tag + " связь с модом KerbRelic не удалась: " + e);
                 }
@@ -196,10 +287,10 @@ namespace KerbNavigator.Ui
                 }
             }
 
-            _partsFound = Parts.Bind(assembly) & Skin.Bind(assembly, "KerbRelic.RelicSkin");
-            if (!_partsFound || _storyInstance == null)
+            BindWindow(assembly);
+            if (!_windowYields || _storyInstance == null)
             {
-                Debug.LogWarning(Tag + " мод KerbRelic есть, но в этой версии не нашлось чисел деталей или истории");
+                Debug.LogWarning(Tag + " мод KerbRelic есть, но в этой версии не нашлось истории или окна");
             }
 
             Type ship = assembly.GetType("KerbRelic.ShipControls");
@@ -208,6 +299,28 @@ namespace KerbNavigator.Ui
             {
                 _shipDialog = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), dialog.GetGetMethod(true));
             }
+        }
+
+        // Прежняя версия мода без этих имён: настройки «Убрать кнопку» тогда просто нет.
+        private static void BindWindow(Assembly assembly)
+        {
+            Type window = assembly.GetType("KerbRelic.RelicWindow");
+            if (window == null || window.GetMethod("NavigatorReplaces", ModPage.Statics) == null
+                || !Window.Bind(assembly) || !Skin.Bind(assembly, "KerbRelic.RelicSkin"))
+            {
+                return;
+            }
+            _windowInstance = window.GetProperty("Instance", ModPage.Statics);
+            _windowBusy = window.GetProperty("Busy", ModPage.Members);
+            _windowTyping = window.GetProperty("Typing", ModPage.Members);
+            _windowAside = window.GetProperty("Aside", ModPage.Members);
+            _windowRatingDue = window.GetProperty("RatingDue", ModPage.Members);
+            _ratingAsked = window.GetProperty("RatingAsked", ModPage.Statics);
+            _windowLeave = window.GetMethod("LeavePage", ModPage.Members);
+            _windowAskRating = window.GetMethod("AskRating", ModPage.Members);
+            _holdRating = window.GetMethod("HoldRating", ModPage.Statics);
+            _windowYields = _windowBusy != null && _windowTyping != null && _windowAside != null && _windowRatingDue != null
+                            && _ratingAsked != null && _windowLeave != null && _windowAskRating != null && _holdRating != null;
         }
     }
 }
