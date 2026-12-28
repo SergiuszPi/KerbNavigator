@@ -34,7 +34,7 @@
     <Version>0.9.0</Version>
     <AssemblyVersion>0.9.0.0</AssemblyVersion>
     <FileVersion>0.9.0.0</FileVersion>
-    <Authors>Kerb Navigator</Authors>
+    <Authors>Kerb.Navigator</Authors>
     <Product>KerbNavigator</Product>
     <DebugType>portable</DebugType>
     <DeployToKSP Condition="'$(DeployToKSP)' == ''">true</DeployToKSP>

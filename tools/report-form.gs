@@ -3,7 +3,7 @@
 // В журнале выполнения будет ссылка с заполненными ответами: из неё берутся адрес формы и номера полей.
 // Запускать один раз: каждый запуск создаёт новую форму.
 function createReportForm() {
-  var form = FormApp.create('Kerb Navigator: problem reports');
+  var form = FormApp.create('Kerb.Navigator: problem reports');
   // Мод шлёт ответ без входа в Google: ни входа, ни сбора почты.
   form.setCollectEmail(false);
   try { form.setRequireLogin(false); } catch (e) {} // есть только у организаций

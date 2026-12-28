@@ -37,7 +37,7 @@ namespace KerbNavigator.Ui
         private const string LogEntry = "entry.33059440";
 
         /// <summary>Имя мода в отчёте: та же форма потом примет Igni и Relic.</summary>
-        private const string ModName = "Kerb Navigator";
+        private const string ModName = "Kerb.Navigator";
 
         private const string TextName = "feedbackText";
         private const int TextLimit = 4000;

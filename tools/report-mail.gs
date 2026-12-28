@@ -84,7 +84,7 @@ function guardRow(e) {
   var lines = titles.filter(function (title) { return e.namedValues[title]; }).map(function (title) {
     return title.trim() + ': ' + e.namedValues[title][0];  // в названиях вопросов форм оценки есть лишние пробелы
   });
-  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Kerb Navigator: новый отзыв', lines.join('\n\n'));
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Kerb.Navigator: новый отзыв', lines.join('\n\n'));
 }
 
 function sendReport(e) {

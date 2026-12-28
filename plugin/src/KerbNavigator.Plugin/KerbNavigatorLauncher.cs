@@ -1218,7 +1218,7 @@ namespace KerbNavigator
                 e.Use();
             }
 
-            GUILayout.Label("Kerb Navigator", _styles.WindowTitle);
+            GUILayout.Label("Kerb.Navigator", _styles.WindowTitle);
 
             // Кнопки заголовка - пустые, глиф отдельной надписью поверх: у кнопки
             // скина свои отступы. Крестик - картинкой (CrossIcon).
@@ -1339,7 +1339,7 @@ namespace KerbNavigator
                 }
 
                 float left = _styles.Window.padding.left
-                             + _styles.WindowTitle.CalcSize(new GUIContent("Kerb Navigator")).x + 12f;
+                             + _styles.WindowTitle.CalcSize(new GUIContent("Kerb.Navigator")).x + 12f;
                 var rect = new Rect(left, 10f, right - 8f - left, 26f);
                 if (rect.width > 40f)
                 {

@@ -1,4 +1,4 @@
-# Kerb Navigator
+# Kerb.Navigator
 
 A mod for Kerbal Space Program 1.12.5: one window with tabs for planning flights and flying them.
 Called Kerb Info until 2026-10-29. Mod page: https://sergiuszpi.github.io/KerbNavigator/
@@ -88,5 +88,5 @@ The mod is free. If you find it useful, you can say thanks to the author: [Buy M
 
 ## License
 
-[GNU GPL v3.0](LICENSE). Kerbal Space Program is a trademark of its owner; Kerb Navigator is an unofficial fan mod and is
+[GNU GPL v3.0](LICENSE). Kerbal Space Program is a trademark of its owner; Kerb.Navigator is an unofficial fan mod and is
 not affiliated with Squad, Intercept Games or Take-Two.

@@ -2508,6 +2508,10 @@ dotnet run --project plugin/tests/KerbNavigator.Checks
 303. **Имя Kerb.Igni.** Нужен KerbIgni. Настройки, «Общие»: строка «Убрать кнопку Kerb.Igni с панели игры». Включить и
      открыть «Kerb Моды»: подвкладка подписана «Kerb.Igni», планета в текстах по-прежнему Игни.
 
+304. **Имена Kerb.Navigator и Kerb.Relic.** В заголовке окна «Kerb.Navigator»; вопрос об оценке и благодарность
+     называют его так же. С KerbRelic: настройка «Убрать кнопку Kerb.Relic с панели игры», у его окна заголовок
+     «Kerb.Relic».
+
 Если что-то не так - в `KSP.log` искать `[KerbNavigator]`.
 
 ## Что важно помнить

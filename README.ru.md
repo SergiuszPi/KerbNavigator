@@ -1,4 +1,4 @@
-# Kerb Navigator
+# Kerb.Navigator
 
 Мод для Kerbal Space Program 1.12.5: одно окно с вкладками для планирования полётов и управления ими.
 До 2026-10-29 назывался Kerb Info. Страница мода: https://sergiuszpi.github.io/KerbNavigator/
@@ -87,5 +87,5 @@ dotnet run --project plugin/tests/KerbNavigator.Checks -c Release # провер
 
 ## Лицензия
 
-[GNU GPL v3.0](LICENSE). Kerbal Space Program - товарный знак правообладателя; Kerb Navigator - неофициальный
+[GNU GPL v3.0](LICENSE). Kerbal Space Program - товарный знак правообладателя; Kerb.Navigator - неофициальный
 фанатский мод и не связан с Squad, Intercept Games и Take-Two.

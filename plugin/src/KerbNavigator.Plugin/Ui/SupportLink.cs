@@ -133,61 +133,61 @@ namespace KerbNavigator.Ui
             {
                 { "title", "Support the author" },
                 { "button", "Buy the author a coffee" },
-                { "thanks", "Thank you for using Kerb Navigator!" },
+                { "thanks", "Thank you for using Kerb.Navigator!" },
             } },
             { Lang.Russian, new Dictionary<string, string>
             {
                 { "title", "Поддержать автора" },
                 { "button", "Угостить автора кофе" },
-                { "thanks", "Спасибо, что пользуетесь Kerb Navigator!" },
+                { "thanks", "Спасибо, что пользуетесь Kerb.Navigator!" },
             } },
             { Lang.Polish, new Dictionary<string, string>
             {
                 { "title", "Wesprzyj autora" },
                 { "button", "Postaw autorowi kawę" },
-                { "thanks", "Dziękujemy za korzystanie z Kerb Navigator!" },
+                { "thanks", "Dziękujemy za korzystanie z Kerb.Navigator!" },
             } },
             { Lang.German, new Dictionary<string, string>
             {
                 { "title", "Autor unterstützen" },
                 { "button", "Dem Autor einen Kaffee spendieren" },
-                { "thanks", "Danke, dass du Kerb Navigator nutzt!" },
+                { "thanks", "Danke, dass du Kerb.Navigator nutzt!" },
             } },
             { Lang.French, new Dictionary<string, string>
             {
                 { "title", "Soutenir l'auteur" },
                 { "button", "Offrir un café à l'auteur" },
-                { "thanks", "Merci d'utiliser Kerb Navigator !" },
+                { "thanks", "Merci d'utiliser Kerb.Navigator !" },
             } },
             { Lang.Spanish, new Dictionary<string, string>
             {
                 { "title", "Apoyar al autor" },
                 { "button", "Invitar al autor a un café" },
-                { "thanks", "¡Gracias por usar Kerb Navigator!" },
+                { "thanks", "¡Gracias por usar Kerb.Navigator!" },
             } },
             { Lang.Italian, new Dictionary<string, string>
             {
                 { "title", "Sostieni l'autore" },
                 { "button", "Offri un caffè all'autore" },
-                { "thanks", "Grazie per usare Kerb Navigator!" },
+                { "thanks", "Grazie per usare Kerb.Navigator!" },
             } },
             { Lang.Portuguese, new Dictionary<string, string>
             {
                 { "title", "Apoiar o autor" },
                 { "button", "Pagar um café ao autor" },
-                { "thanks", "Obrigado por usar o Kerb Navigator!" },
+                { "thanks", "Obrigado por usar o Kerb.Navigator!" },
             } },
             { Lang.Japanese, new Dictionary<string, string>
             {
                 { "title", "作者を応援する" },
                 { "button", "作者にコーヒーをおごる" },
-                { "thanks", "Kerb Navigator をご利用いただきありがとうございます！" },
+                { "thanks", "Kerb.Navigator をご利用いただきありがとうございます！" },
             } },
             { Lang.Chinese, new Dictionary<string, string>
             {
                 { "title", "支持作者" },
                 { "button", "请作者喝杯咖啡" },
-                { "thanks", "感谢使用 Kerb Navigator！" },
+                { "thanks", "感谢使用 Kerb.Navigator！" },
             } },
         };
     }
