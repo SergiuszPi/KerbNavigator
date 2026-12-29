@@ -345,6 +345,7 @@ namespace KerbNavigator
             _instance = this;
             DontDestroyOnLoad(gameObject);
             SupportLink.CountLaunch();
+            RatingPrompt.Reserve();
             ContentTop = TitleBarHeight + TabStripHeight + 13f;
 
             foreach (NavigatorTab tab in _tabs)
@@ -570,8 +571,6 @@ namespace KerbNavigator
             // «Закрыть» - окно плагина. Кнопка на панели пока остаётся нажатой.
             if (RatingPrompt.Pending)
             {
-                // Два окна оценки за один запуск, о нас и о KerbRelic, - это слишком (просьба автора 2026-12-28).
-                RelicLink.HoldRating();
                 RatingPrompt.Run(delegate(int score)
                 {
                     if (_button != null)
@@ -602,35 +601,6 @@ namespace KerbNavigator
             }
 
             OpenWindowNow();
-            AskRelicRating();
-        }
-
-        /// <summary>
-        /// Кнопки KerbRelic нет - просьбу оценить его приносим мы, открывая своё окно (просьба автора 2026-12-28). Пока
-        /// вопрос на экране, окно прячется; по звезде открывается копия окна мода со страницей отзыва.
-        /// </summary>
-        private void AskRelicRating()
-        {
-            if (!RelicLink.RatingDue)
-            {
-                return;
-            }
-            RelicLink.AskRating(delegate
-            {
-                if (!_windowOpen)
-                {
-                    if (_button != null)
-                    {
-                        _button.SetTrue(false);
-                    }
-                    OpenWindowNow();
-                }
-                _ai.Request(false);
-                _settings.Request(false);
-                ModsTab mods = Find<ModsTab>();
-                mods.ShowRelic();
-                Show(mods);
-            });
         }
 
         private void OpenWindowNow()

@@ -11,8 +11,8 @@ namespace KerbNavigator.Ui
     /// о нём: иначе сюжет раскрылся бы раньше времени. Нет мода - тоже.
     /// <para>
     /// С 2026-12-28 кнопку мода можно убрать с панели (просьба автора): тогда всё его окно - на вкладке «Kerb Моды», и рисует
-    /// его сам мод (<c>RelicWindow.DrawPage</c>), поэтому копия не расходится с окном. Окно «Оцените мод» без кнопки
-    /// вызываем мы; счёт показов ведёт мод, так что дважды оно не приходит.
+    /// его сам мод (<c>RelicWindow.DrawPage</c>), поэтому копия не расходится с окном. Об оценке мод с 2026-12-29
+    /// спрашивает сам, при входе в Космический центр.
     /// </para>
     /// </summary>
     internal static class RelicLink
@@ -26,8 +26,8 @@ namespace KerbNavigator.Ui
         private static bool _searched;
         private static Func<bool> _shipDialog;
         private static bool _windowYields;
-        private static PropertyInfo _windowInstance, _windowBusy, _windowTyping, _windowAside, _windowRatingDue, _ratingAsked;
-        private static MethodInfo _windowLeave, _windowAskRating, _holdRating;
+        private static PropertyInfo _windowInstance, _windowBusy, _windowTyping, _windowAside;
+        private static MethodInfo _windowLeave;
         private static PropertyInfo _storyInstance;
         private static FieldInfo _storyFound;
         private static FieldInfo _storyStudied;
@@ -93,35 +93,6 @@ namespace KerbNavigator.Ui
             {
                 Call(_windowLeave, Instance(), null);
             }
-        }
-
-        /// <summary>Пора спросить об оценке мода за него: его кнопки нет, и сам он не спросит.</summary>
-        public static bool RatingDue
-        {
-            get { return ReplacesWindow && Flag(_windowRatingDue); }
-        }
-
-        /// <summary>Мод в этот запуск игры уже спрашивал об оценке.</summary>
-        public static bool RatingAsked
-        {
-            get
-            {
-                Search();
-                return _ratingAsked != null && (bool)_ratingAsked.GetValue(null, null);
-            }
-        }
-
-        /// <summary>Мы спросили об оценке себя: мод в этот запуск игры не спрашивает.</summary>
-        public static void HoldRating()
-        {
-            Search();
-            Call(_holdRating, null, null);
-        }
-
-        /// <summary>Окно оценки мода; <paramref name="rated"/> - щёлкнули по звезде, страница отзыва в копии.</summary>
-        public static void AskRating(Action rated)
-        {
-            Call(_windowAskRating, Instance(), new object[] { rated });
         }
 
         private static object Instance()
@@ -314,13 +285,8 @@ namespace KerbNavigator.Ui
             _windowBusy = window.GetProperty("Busy", ModPage.Members);
             _windowTyping = window.GetProperty("Typing", ModPage.Members);
             _windowAside = window.GetProperty("Aside", ModPage.Members);
-            _windowRatingDue = window.GetProperty("RatingDue", ModPage.Members);
-            _ratingAsked = window.GetProperty("RatingAsked", ModPage.Statics);
             _windowLeave = window.GetMethod("LeavePage", ModPage.Members);
-            _windowAskRating = window.GetMethod("AskRating", ModPage.Members);
-            _holdRating = window.GetMethod("HoldRating", ModPage.Statics);
-            _windowYields = _windowBusy != null && _windowTyping != null && _windowAside != null && _windowRatingDue != null
-                            && _ratingAsked != null && _windowLeave != null && _windowAskRating != null && _holdRating != null;
+            _windowYields = _windowBusy != null && _windowTyping != null && _windowAside != null && _windowLeave != null;
         }
     }
 }

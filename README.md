@@ -64,6 +64,10 @@ save before complex maneuvers.
 
 The mod is also in [CKAN](https://github.com/KSP-CKAN/CKAN): find it by name, install it and get updates there.
 
+If you delete the old `GameData/KerbNavigator` folder before updating by hand, save your own files from `PluginData`
+first and put them back afterwards: `settings.cfg` (your settings and your answer to the rating question),
+`ai-settings.txt` (your AI key, if you asked the mod to remember it) and `flight-log.csv` (the flight log).
+
 ## Building from source
 
 You need the .NET SDK and an installed KSP 1.12.5. Plugin: C# 7.3, net472.

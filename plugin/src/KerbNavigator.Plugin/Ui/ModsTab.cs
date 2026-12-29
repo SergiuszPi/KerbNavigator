@@ -63,12 +63,6 @@ namespace KerbNavigator.Ui
             get { return _relic && _relicChosen && RelicLink.WindowTyping; }
         }
 
-        /// <summary>После звезды в окне оценки Kerb Relic: его страница отзыва - в копии окна.</summary>
-        public void ShowRelic()
-        {
-            _pendingRelic = true;
-        }
-
         public override void Update()
         {
             _igni = IgniLink.ReplacesWindow;

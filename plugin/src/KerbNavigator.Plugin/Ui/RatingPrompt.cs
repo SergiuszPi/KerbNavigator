@@ -98,15 +98,35 @@ namespace KerbNavigator.Ui
             get { return Form != null && !string.IsNullOrEmpty(Form.Url); }
         }
 
-        /// <summary>Пора ли показать окно сейчас: форма задана, новостей нет, политика разрешает.</summary>
-        public static bool Pending
+        // Один вопрос за запуск игры на три мода (решено автором 2026-12-29). Метки в AppDomain живут до выхода из игры и не
+        // требуют ссылок на соседние сборки. Имена общие с Kerb.Igni и Kerb.Relic: не переименовывать.
+        private const string AskedMark = "KerbMods.RatingAsked", ReservedMark = "KerbMods.RatingReserved";
+
+        private static bool Due
         {
             get
             {
-                return Configured && !StartNotices.Pending && !RelicLink.RatingAsked
-                    && RatingPolicy.ShouldAsk(SupportLink.Launches, LocalSettings.GetInt(StateKey),
-                        LocalSettings.GetInt(AsksKey), LocalSettings.GetInt(LastAskKey));
+                return Configured && RatingPolicy.ShouldAsk(SupportLink.Launches, LocalSettings.GetInt(StateKey),
+                    LocalSettings.GetInt(AsksKey), LocalSettings.GetInt(LastAskKey));
             }
+        }
+
+        /// <summary>
+        /// Один раз за запуск, после его счёта. Игни и Relic спрашивают при входе в Космический центр - раньше, чем игрок
+        /// откроет наше окно; наш вопрос идёт первым, поэтому им этот запуск занят.
+        /// </summary>
+        public static void Reserve()
+        {
+            if (Due)
+            {
+                AppDomain.CurrentDomain.SetData(ReservedMark, true);
+            }
+        }
+
+        /// <summary>Пора ли показать окно сейчас: политика разрешает, новостей нет, другой мод в этот запуск не спрашивал.</summary>
+        public static bool Pending
+        {
+            get { return Due && !StartNotices.Pending && AppDomain.CurrentDomain.GetData(AskedMark) == null; }
         }
 
         /// <summary>Показать окно и вызвать <paramref name="done"/> после любой его кнопки.</summary>
@@ -114,6 +134,7 @@ namespace KerbNavigator.Ui
         {
             // Отмечается при показе, а не при нажатии: как у окна новостей, «Не сейчас» считается и тогда, когда игру
             // закрыли, не дойдя до кнопок.
+            AppDomain.CurrentDomain.SetData(AskedMark, true);
             LocalSettings.SetInt(AsksKey, LocalSettings.GetInt(AsksKey) + 1);
             LocalSettings.SetInt(LastAskKey, SupportLink.Launches);
 
