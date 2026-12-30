@@ -104,7 +104,10 @@ function sendReport(e) {
     answers[title] = item.getResponse();
     return title + ': ' + item.getResponse();
   }).join('\n\n');
-  sendLimited('reports', (answers.Mod || 'Mod') + ' ' + (answers.Version || '') + ': отчёт о проблеме', body);
+  // 2026-12-30: поля шли в тему целиком, а заполнить их может кто угодно. Название мода своё, из версии берутся
+  // только цифры с точками; присланное как есть остаётся в тексте письма.
+  var version = /^\d{1,3}(\.\d{1,3}){1,3}/.exec(answers.Version || '');
+  sendLimited('reports', 'Kerb.Navigator' + (version ? ' ' + version[0] : '') + ': отчёт о проблеме', body);
 }
 
 // Письмо в пределах часового и суточного счёта; сверх них - одно предупреждение в сутки, дальше тишина.
