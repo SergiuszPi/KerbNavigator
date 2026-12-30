@@ -25,7 +25,7 @@
   <div class="wrap">
     <a class="brand" href="#" aria-label="Kerb.Navigator" title="Kerb.Navigator"><img src="../img/icon.svg" alt="" width="30" height="30"><span>KSP 1.12.5</span></a>
     <nav>
-      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
+      <a class="support-link" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.1&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
       <a class="support-link" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 支持</a>
     </nav>
     <details class="langs">
@@ -82,14 +82,14 @@
         <p>一个窗口，从规划飞行到执行飞行：载具、Δv 航线、发射窗口、带自动驾驶的机动和天体图鉴。</p>
       </div>
       <div class="actions">
-        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
+        <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.1&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a>
         <a class="btn" href="https://github.com/SergiuszPi/KerbNavigator/releases/latest">下载</a>
       </div>
     </div>
 
     <div class="pane">
       <input type="radio" name="pane" id="pane-info" checked><label for="pane-info">介绍</label>
-      <input type="radio" name="pane" id="pane-news"><label for="pane-news">版本 0.9.0 有什么新内容？</label>
+      <input type="radio" name="pane" id="pane-news"><label for="pane-news">版本 0.9.1 有什么新内容？</label>
       <input type="radio" name="pane" id="pane-install"><label for="pane-install">安装</label>
       <input type="radio" name="pane" id="pane-ai"><label for="pane-ai">询问 AI</label>
       <input type="radio" name="pane" id="pane-help"><label for="pane-help">帮助</label>
@@ -175,31 +175,19 @@
 
       <div class="p p-news">
     <section id="news">
-      <h2>版本 0.9.0 更新内容</h2>
+      <h2>版本 0.9.1 更新内容</h2>
       <div class="cols">
         <div class="card">
-          <h3>在游戏里报告问题、评价模组</h3>
-          <p>不需要 GitHub 账号：写下哪里出了问题即可。游戏日志中的模组行和错误会自动附上，路径中的 Windows 用户名会被删除；不想发送日志就取消勾选。报告会一并带上模组和游戏版本以及窗口语言。点击“发送”之前不会发送任何内容。报告和评价都会发送到作者的 Google 表单。</p>
+          <h3>飞行合并为一个标签页</h3>
+          <p>“发射窗口”和“路线”现在是“飞行”标签页的两个页面。标题栏中的发射窗口倒计时在两页都能看到。</p>
         </div>
         <div class="card">
-          <h3>航行票价：更省或更快</h3>
-          <p>“发射窗口”和“路线”里并排列出“穷游”“经济舱”“豪华舱”和“梭哈！”，附带 Δv 和飞行时间。较快的票价按飞船的余量计算。余量足够时，“修正轨道”也会提供更早到达的方案。</p>
+          <h3>节日帽子</h3>
+          <p>12 月 20 日至 1 月 10 日，模组窗口的角上会戴着一顶红帽子。</p>
         </div>
         <div class="card">
-          <h3>从路线直接到机动</h3>
-          <p>“路线”里的“创建机动”按钮为下一段航程设置节点。“误差修正”现在计入总计：起飞和着陆 10 %，行星间转移 20 %，同一系统内 5 %。</p>
-        </div>
-        <div class="card">
-          <h3>快速转移后的减速</h3>
-          <p>以每秒数公里速度进行的长时间捕获点火，现在能进入计划轨道。以前轨道会被拉得很扁，推力弱时轨迹可能撞上地表。为此保留 5 % 的推力作为余量。</p>
-        </div>
-        <div class="card">
-          <h3>更顺手的窗口</h3>
-          <p>点击不再穿过窗口落到飞船部件上。每个标签页都有“关闭”按钮，大小一致、位置固定。发射窗口表格更易读。所选的窗口语言会被记住。</p>
-        </div>
-        <div class="card">
-          <h3>修复</h3>
-          <p>前往卫星时，模组能发现在之后某一圈自然发生的交会，不再多放节点。载具列表的图标会提示点击后的操作。被遮住的行的提示不再浮现在底部按钮上。已创建节点的提示会随节点一起消失，也不会在其他载具上显示。</p>
+          <h3>名称</h3>
+          <p>模组名称现在写作 Kerb.Navigator。文件夹、设置和存档保持不变。</p>
         </div>
       </div>
     </section>
@@ -284,10 +272,10 @@
             <div><dt>许可证</dt><dd>GPL-3.0</dd></div>
             <div><dt>游戏版本</dt><dd>1.12.5</dd></div>
             <div><dt>作者</dt><dd><a href="https://github.com/SergiuszPi">SergiuszPi</a></dd></div>
-            <div><dt>模组版本</dt><dd>0.9.0</dd></div>
+            <div><dt>模组版本</dt><dd>0.9.1</dd></div>
             <div><dt>源代码</dt><dd><a href="https://github.com/SergiuszPi/KerbNavigator">KerbNavigator</a></dd></div>
             <div><dt>语言数量</dt><dd>10</dd></div>
-            <div><dt>支持模组</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 请作者喝杯咖啡</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.0&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a></dd></div>
+            <div><dt>支持模组</dt><dd><a class="btn coffee" href="https://buymeacoffee.com/sergiuszpi"><span aria-hidden="true">&#9749;</span> 请作者喝杯咖啡</a> <a class="btn rate" href="https://docs.google.com/forms/d/e/1FAIpQLScbTH28K-xppz8hTGwr_lORQWsJuAlu-rGewHIdu2r6JTYbMA/viewform?usp=pp_url&entry.2090282527=0.9.1&hl=zh-CN"><span aria-hidden="true">&#9733;</span> 评价插件</a></dd></div>
             <div><dt>依赖</dt><dd>必需：HarmonyKSP<br>可选：Breaking Ground</dd></div>
           </dl>
         </section>

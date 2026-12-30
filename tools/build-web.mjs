@@ -4,6 +4,7 @@
 // (2026-12-04): страниц стало десять, по числу языков окна; руками они расходились бы. Снимки окна берутся из
 // web/img/<код>/<файл>.png, а если такого файла нет - из web/img/en/ (английское окно). Результат кладётся в git,
 // сборка GitHub Pages скрипт не запускает.
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -76,12 +77,9 @@ const T = {
     s4: "Optional: the Breaking Ground expansion. Only the helicopter autopilot needs it (the rotors are its parts); the rover, plane and everything else work without it.",
     navNews: "What's new in version %V?", newsH: "What's new in version %V",
     news: [
-      ["Report a problem and rate the mod from the game", "No GitHub account needed: just write what broke. The mod lines and errors from the game log are attached by themselves, with the Windows user name removed from paths; untick the box if you do not want to send the log. The mod and game versions and the window language go with the report. Nothing is sent until you press \"Send\". Both the report and the rating go to the author's Google Form."],
-      ["Transfer fares: cheaper or faster", "Window Finder and Path Finder show the options side by side: \"Hobo tour\", \"Economy\", \"Premium\" and \"All in!\", with delta-v and flight time. The fast fares are based on the stock of your ship. \"Fix trajectory\" also offers an earlier arrival when the stock allows."],
-      ["From a route to a maneuver", "The \"Build maneuver\" button in Path Finder places the node for the next step. \"Error correction\" is now part of the total: 10 % on ascent and landing, 20 % on a transfer between planets, 5 % within one system."],
-      ["Braking after a fast transfer", "A long capture burn at several kilometers per second now ends in the planned orbit. Before, the orbit came out very stretched, and with weak thrust the path could hit the surface. 5 % of the thrust is kept in reserve for this."],
-      ["A handier window", "Clicks no longer go through the window to the parts of the ship. \"Close\" is on every tab, the same size and always in place. The launch window table is easier to read. The language you pick is remembered."],
-      ["Fixes", "On a transfer to a moon the mod notices an encounter that will happen by itself on one of the next orbits and places no extra node. Icons in the vessel list say what a click will do. Tooltips of hidden rows no longer pop up over the bottom buttons. The message about a built node disappears together with the node and is not shown on another vessel."],
+      ["Flights in one tab","Window Finder and Path Finder are now two pages of one \"Flights\" tab. The launch window timer in the header shows on both."],
+      ["Holiday hat","From 20 December to 10 January a red hat sits on the corner of the mod window."],
+      ["The name","The mod is now written Kerb.Navigator. Folders, settings and saves are unchanged."],
     ],
     ckanH: 'With CKAN',
     ckanP: 'Kerb.Navigator is in CKAN: find it by name in the CKAN client, install it and get updates there.',
@@ -135,12 +133,9 @@ const T = {
     s4: "Необязательно: дополнение Breaking Ground. Оно нужно только автопилоту вертолёта (винты - его детали); ровер, самолёт и всё остальное работают без него.",
     navNews: "Что нового в версии %V?", newsH: "Что нового в версии %V",
     news: [
-      ["Сообщить о проблеме и оценить мод прямо из игры", "Регистрация на GitHub не нужна: достаточно написать, что сломалось. Строки мода и ошибки из лога игры прикладываются сами, имя пользователя Windows из путей вырезается; если лог отправлять не хотите, снимите галку. Вместе с отчётом уходят версии мода и игры и язык окна. Пока не нажата «Отправить», ничего не отправляется. И отчёт, и оценка уходят в Google Форму автора."],
-      ["Тарифы перелёта: дешевле или быстрее", "В окнах запуска и маршрутах варианты стоят рядом: «Бомж-тур», «Эконом», «Премиум» и «На все 100!», с Δv и временем в пути. Быстрые тарифы считаются по запасу вашего корабля. «Исправить траекторию» тоже предлагает прилететь раньше, если запаса хватает."],
-      ["Из маршрута в манёвр", "Кнопка «Построить манёвр» на вкладке «Маршруты» ставит узел для следующего этапа. «Коррекция ошибок» теперь входит в итог: 10 % на взлёт и посадку, 20 % на перелёт между планетами, 5 % внутри одной системы."],
-      ["Торможение после быстрого перелёта", "Долгий манёвр захвата на скорости в несколько километров в секунду теперь приводит на запланированную орбиту. Раньше орбита выходила сильно вытянутой, а при слабой тяге траектория могла упереться в поверхность. Для этого 5 % тяги держатся в резерве."],
-      ["Окно стало удобнее", "Щелчки больше не проходят сквозь окно к деталям корабля. «Закрыть» есть на каждой вкладке, одного размера и всегда на месте. Таблица окон запуска читается легче. Выбранный язык окна запоминается."],
-      ["Исправления", "При перелёте к спутнику мод замечает встречу, которая случится сама на одном из следующих витков, и не ставит лишний узел. Значки в списке кораблей подсказывают, что сделает щелчок. Подсказки скрытых строк не всплывают над нижними кнопками. Надпись о построенном узле пропадает вместе с узлом и не показывается на другом аппарате."],
+      ["Перелёты в одной вкладке","«Окна запуска» и «Маршруты» стали двумя страницами вкладки «Перелёты». Таймер пускового окна в заголовке виден на обеих."],
+      ["Праздничный колпак","С 20 декабря по 10 января на углу окна мода сидит красный колпак."],
+      ["Название","Мод теперь пишется Kerb.Navigator. Папки, настройки и сохранения не изменились."],
     ],
     ckanH: 'Через CKAN',
     ckanP: 'Kerb.Navigator есть в CKAN: найдите его по названию в клиенте CKAN, там же приходят обновления.',
@@ -194,12 +189,9 @@ const T = {
     s4: "Opcjonalnie: dodatek Breaking Ground. Potrzebuje go tylko autopilot śmigłowca (wirniki to jego części); łazik, samolot i reszta działają bez niego.",
     navNews: "Co nowego w wersji %V?", newsH: "Co nowego w wersji %V",
     news: [
-      ["Zgłoś problem i oceń moda prosto z gry", "Konto na GitHubie nie jest potrzebne: wystarczy napisać, co się zepsuło. Wiersze moda i błędy z logu gry dołączają się same, nazwa użytkownika Windows jest usuwana ze ścieżek; jeśli nie chcesz wysyłać logu, odznacz pole. Razem ze zgłoszeniem wysyłane są wersje moda i gry oraz język okna. Dopóki nie klikniesz „Wyślij”, nic nie jest wysyłane. Zgłoszenie i ocena trafiają do formularza Google autora."],
-      ["Taryfy przelotu: taniej albo szybciej", "W „Oknach startowych” i „Trasach” warianty stoją obok siebie: „Dziad-tour”, „Ekonom”, „Premium” i „Na maksa!”, z delta-v i czasem lotu. Szybkie taryfy liczone są z zapasu twojego statku. „Popraw trajektorię” też proponuje wcześniejsze przybycie, jeśli zapas na to pozwala."],
-      ["Z trasy od razu do manewru", "Przycisk „Zbuduj manewr” w „Trasach” stawia węzeł dla następnego etapu. „Korekta błędów” wchodzi teraz do sumy: 10 % na start i lądowanie, 20 % na przelot między planetami, 5 % w obrębie jednego układu."],
-      ["Hamowanie po szybkim przelocie", "Długi manewr przechwycenia przy kilku kilometrach na sekundę kończy się teraz na zaplanowanej orbicie. Wcześniej orbita wychodziła mocno wydłużona, a przy słabym ciągu tor mógł kończyć się na powierzchni. Dlatego 5 % ciągu zostaje w rezerwie."],
-      ["Wygodniejsze okno", "Kliknięcia nie przechodzą już przez okno do części statku. „Zamknij” jest na każdej zakładce, tej samej wielkości i zawsze na miejscu. Tabela okien startowych jest czytelniejsza. Wybrany język okna jest zapamiętywany."],
-      ["Poprawki", "W locie na księżyc mod zauważa spotkanie, które nastąpi samo na jednym z kolejnych okrążeń, i nie stawia zbędnego węzła. Ikony na liście statków podpowiadają, co zrobi kliknięcie. Dymki ukrytych wierszy nie wyskakują nad dolnymi przyciskami. Napis o zbudowanym węźle znika razem z węzłem i nie pokazuje się przy innym pojeździe."],
+      ["Przeloty w jednej zakładce","„Okna startowe” i „Trasy” to teraz dwie strony zakładki „Przeloty”. Licznik okna startowego w nagłówku widać na obu."],
+      ["Świąteczna czapka","Od 20 grudnia do 10 stycznia na rogu okna moda wisi czerwona czapka."],
+      ["Nazwa","Nazwę moda piszemy teraz Kerb.Navigator. Foldery, ustawienia i zapisy gry bez zmian."],
     ],
     ckanH: 'Przez CKAN',
     ckanP: 'Kerb.Navigator jest w CKAN: znajdź go po nazwie w kliencie CKAN, tam też przychodzą aktualizacje.',
@@ -253,12 +245,9 @@ const T = {
     s4: "Optional: die Erweiterung Breaking Ground. Nur der Hubschrauber-Autopilot braucht sie (die Rotoren sind ihre Bauteile); Rover, Flugzeug und alles andere funktionieren ohne.",
     navNews: "Was ist neu in Version %V?", newsH: "Neu in Version %V",
     news: [
-      ["Problem melden und die Mod direkt im Spiel bewerten", "Kein GitHub-Konto nötig: Schreib einfach, was kaputt ist. Die Zeilen der Mod und die Fehler aus dem Spiel-Log werden von selbst angehängt, der Windows-Benutzername wird aus Pfaden entfernt; wenn du das Log nicht senden willst, entferne den Haken. Mit dem Bericht gehen die Versionen der Mod und des Spiels und die Fenstersprache mit. Gesendet wird erst, wenn du auf „Senden“ klickst. Bericht und Bewertung gehen an das Google-Formular des Autors."],
-      ["Flugtarife: billiger oder schneller", "In „Startfenster“ und „Routen“ stehen die Varianten nebeneinander: „Pennertour“, „Economy“, „Premium“ und „Volle Pulle!“, mit Δv und Flugzeit. Die schnellen Tarife richten sich nach dem Vorrat deines Schiffs. „Flugbahn korrigieren“ bietet auch eine frühere Ankunft an, wenn der Vorrat reicht."],
-      ["Von der Route zum Manöver", "Die Taste „Manöver erstellen“ unter „Routen“ setzt den Knoten für die nächste Etappe. Die „Fehlerkorrektur“ ist jetzt in der Summe enthalten: 10 % bei Aufstieg und Landung, 20 % beim Flug zwischen Planeten, 5 % innerhalb eines Systems."],
-      ["Bremsen nach einem schnellen Flug", "Ein langes Einfangmanöver bei mehreren Kilometern pro Sekunde endet jetzt in der geplanten Umlaufbahn. Vorher wurde sie stark gestreckt, und bei schwachem Schub konnte die Bahn an der Oberfläche enden. Dafür bleiben 5 % des Schubs in Reserve."],
-      ["Ein bequemeres Fenster", "Klicks gehen nicht mehr durch das Fenster zu den Teilen des Schiffs. „Schließen“ gibt es auf jeder Registerkarte, gleich groß und immer am selben Platz. Die Tabelle der Startfenster ist besser lesbar. Die gewählte Fenstersprache wird gemerkt."],
-      ["Fehlerbehebungen", "Beim Flug zu einem Mond erkennt die Mod eine Begegnung, die auf einem der nächsten Umläufe von selbst eintritt, und setzt keinen überflüssigen Knoten. Die Symbole in der Schiffsliste sagen, was ein Klick tut. Hinweise verdeckter Zeilen erscheinen nicht mehr über den unteren Tasten. Die Meldung zum erstellten Knoten verschwindet mit dem Knoten und erscheint nicht bei einem anderen Schiff."],
+      ["Flüge in einem Reiter","„Startfenster“ und „Routen“ sind jetzt zwei Seiten des Reiters „Flüge“. Der Countdown zum Startfenster in der Titelzeile ist auf beiden zu sehen."],
+      ["Festtagsmütze","Vom 20. Dezember bis zum 10. Januar sitzt eine rote Mütze auf der Ecke des Mod-Fensters."],
+      ["Der Name","Die Mod schreibt sich jetzt Kerb.Navigator. Ordner, Einstellungen und Spielstände bleiben unverändert."],
     ],
     ckanH: 'Mit CKAN',
     ckanP: 'Kerb.Navigator ist in CKAN: im CKAN-Client nach dem Namen suchen, dort kommen auch die Updates.',
@@ -312,12 +301,9 @@ const T = {
     s4: "Facultatif : l'extension Breaking Ground. Seul le pilote d'hélicoptère en a besoin (les rotors en sont des pièces) ; le rover, l'avion et le reste fonctionnent sans elle.",
     navNews: "Quoi de neuf dans la version %V ?", newsH: "Nouveautés de la version %V",
     news: [
-      ["Signaler un problème et noter le mod depuis le jeu", "Pas besoin de compte GitHub : écrivez simplement ce qui ne marche pas. Les lignes du mod et les erreurs du journal du jeu sont jointes automatiquement, le nom d'utilisateur Windows est retiré des chemins ; décochez la case si vous ne voulez pas envoyer le journal. Les versions du mod et du jeu et la langue de la fenêtre partent avec le rapport. Rien n'est envoyé tant que vous n'avez pas cliqué sur « Envoyer ». Le rapport et l'avis arrivent dans le formulaire Google de l'auteur."],
-      ["Tarifs de transfert : moins cher ou plus vite", "Dans « Fenêtres de tir » et « Trajets », les options sont côte à côte : « Plan clodo », « Éco », « Premium » et « À fond ! », avec le Δv et la durée du vol. Les tarifs rapides sont calculés d'après la réserve de votre vaisseau. « Corriger la trajectoire » propose aussi d'arriver plus tôt si la réserve suffit."],
-      ["Du trajet à la manœuvre", "Le bouton « Créer la manœuvre » de « Trajets » place le nœud de l'étape suivante. La « Correction d'erreurs » est désormais comprise dans le total : 10 % au décollage et à l'atterrissage, 20 % pour un transfert entre planètes, 5 % à l'intérieur d'un même système."],
-      ["Freinage après un transfert rapide", "Une longue manœuvre de capture à plusieurs kilomètres par seconde aboutit maintenant à l'orbite prévue. Auparavant l'orbite sortait très allongée, et avec une faible poussée la trajectoire pouvait finir à la surface. Pour cela, 5 % de la poussée restent en réserve."],
-      ["Une fenêtre plus pratique", "Les clics ne traversent plus la fenêtre vers les pièces du vaisseau. « Fermer » est présent sur chaque onglet, de même taille et toujours à sa place. Le tableau des fenêtres de tir est plus lisible. La langue choisie est mémorisée."],
-      ["Corrections", "Lors d'un transfert vers une lune, le mod repère une rencontre qui aura lieu d'elle-même sur une des orbites suivantes et ne place pas de nœud inutile. Les icônes de la liste des vaisseaux indiquent ce que fera un clic. Les infobulles des lignes masquées ne s'affichent plus au-dessus des boutons du bas. Le message sur le nœud créé disparaît avec le nœud et ne s'affiche pas pour un autre vaisseau."],
+      ["Les vols dans un seul onglet","« Fenêtres de tir » et « Trajets » sont désormais deux pages de l’onglet « Vols ». Le compte à rebours de la fenêtre de tir dans l’en-tête est visible sur les deux."],
+      ["Bonnet de fête","Du 20 décembre au 10 janvier, un bonnet rouge est posé sur le coin de la fenêtre du mod."],
+      ["Le nom","Le mod s’écrit désormais Kerb.Navigator. Les dossiers, les réglages et les sauvegardes ne changent pas."],
     ],
     ckanH: 'Avec CKAN',
     ckanP: 'Kerb.Navigator est dans CKAN : cherchez-le par son nom dans le client CKAN, les mises à jour y arrivent aussi.',
@@ -371,12 +357,9 @@ const T = {
     s4: "Opcional: la expansión Breaking Ground. Solo la necesita el piloto del helicóptero (los rotores son piezas suyas); el rover, el avión y lo demás funcionan sin ella.",
     navNews: "¿Qué hay de nuevo en la versión %V?", newsH: "Novedades de la versión %V",
     news: [
-      ["Informa de un problema y valora el mod desde el juego", "No hace falta cuenta de GitHub: basta con escribir qué ha fallado. Las líneas del mod y los errores del registro del juego se adjuntan solos, y el nombre de usuario de Windows se elimina de las rutas; desmarca la casilla si no quieres enviar el registro. Con el informe van las versiones del mod y del juego y el idioma de la ventana. No se envía nada hasta que pulses «Enviar». El informe y la valoración llegan al formulario de Google del autor."],
-      ["Tarifas de traslado: más barato o más rápido", "En «Ventanas» y «Rutas» las opciones aparecen juntas: «Plan cutre», «Turista», «Premium» y «¡A tope!», con Δv y tiempo de vuelo. Las tarifas rápidas se calculan según la reserva de tu nave. «Corregir trayectoria» también ofrece llegar antes si la reserva alcanza."],
-      ["De la ruta a la maniobra", "El botón «Crear maniobra» de «Rutas» coloca el nodo de la siguiente etapa. La «Corrección de errores» ya entra en el total: 10 % en ascenso y aterrizaje, 20 % en un traslado entre planetas, 5 % dentro de un mismo sistema."],
-      ["Frenado tras un traslado rápido", "Una maniobra larga de captura a varios kilómetros por segundo ahora termina en la órbita prevista. Antes la órbita salía muy alargada y, con poco empuje, la trayectoria podía acabar en la superficie. Para ello se guarda un 5 % del empuje en reserva."],
-      ["Una ventana más cómoda", "Los clics ya no atraviesan la ventana hasta las piezas de la nave. «Cerrar» está en todas las pestañas, con el mismo tamaño y siempre en su sitio. La tabla de ventanas de lanzamiento se lee mejor. El idioma elegido se recuerda."],
-      ["Correcciones", "En un traslado a una luna el mod detecta un encuentro que ocurrirá solo en una de las órbitas siguientes y no coloca un nodo de más. Los iconos de la lista de naves dicen qué hará un clic. Las ayudas de filas ocultas ya no aparecen sobre los botones de abajo. El aviso sobre el nodo creado desaparece junto con el nodo y no se muestra en otra nave."],
+      ["Los vuelos en una sola pestaña","«Ventanas» y «Rutas» son ahora dos páginas de la pestaña «Vuelos». La cuenta atrás de la ventana de lanzamiento en el encabezado se ve en las dos."],
+      ["Gorro festivo","Del 20 de diciembre al 10 de enero hay un gorro rojo en la esquina de la ventana del mod."],
+      ["El nombre","El mod se escribe ahora Kerb.Navigator. Las carpetas, los ajustes y las partidas no cambian."],
     ],
     ckanH: 'Con CKAN',
     ckanP: 'Kerb.Navigator está en CKAN: búscalo por su nombre en el cliente CKAN, allí llegan también las actualizaciones.',
@@ -430,12 +413,9 @@ const T = {
     s4: "Facoltativo: l'espansione Breaking Ground. Serve solo al pilota dell'elicottero (i rotori sono suoi componenti); rover, aereo e il resto funzionano senza.",
     navNews: "Cosa c'è di nuovo nella versione %V?", newsH: "Novità della versione %V",
     news: [
-      ["Segnala un problema e valuta la mod dal gioco", "Non serve un account GitHub: basta scrivere cosa non funziona. Le righe della mod e gli errori del log di gioco vengono allegati da soli, il nome utente di Windows viene tolto dai percorsi; togli la spunta se non vuoi inviare il log. Con la segnalazione partono le versioni della mod e del gioco e la lingua della finestra. Non viene inviato nulla finché non premi «Invia». La segnalazione e la valutazione arrivano al modulo Google dell'autore."],
-      ["Tariffe di trasferimento: più economico o più veloce", "In «Finestre» e «Percorsi» le varianti stanno fianco a fianco: «Da barbone», «Economy», «Premium» e «A tutta!», con Δv e durata del volo. Le tariffe veloci si calcolano sulla riserva del tuo veicolo. Anche «Correggi traiettoria» propone di arrivare prima, se la riserva basta."],
-      ["Dal percorso alla manovra", "Il pulsante «Crea manovra» in «Percorsi» mette il nodo per la tappa successiva. La «Correzione degli errori» ora rientra nel totale: 10 % per decollo e atterraggio, 20 % per un trasferimento tra pianeti, 5 % all'interno di un sistema."],
-      ["Frenata dopo un trasferimento veloce", "Una lunga manovra di cattura a diversi chilometri al secondo ora termina nell'orbita prevista. Prima l'orbita veniva molto allungata e, con poca spinta, la traiettoria poteva finire sulla superficie. Per questo il 5 % della spinta resta di riserva."],
-      ["Una finestra più comoda", "I clic non attraversano più la finestra fino alle parti del veicolo. «Chiudi» è in ogni scheda, della stessa grandezza e sempre al suo posto. La tabella delle finestre di lancio si legge meglio. La lingua scelta viene ricordata."],
-      ["Correzioni", "In un trasferimento verso una luna la mod nota un incontro che avverrà da solo in una delle orbite successive e non mette un nodo in più. Le icone nell'elenco dei veicoli dicono cosa farà un clic. I suggerimenti delle righe nascoste non compaiono più sopra i pulsanti in basso. Il messaggio sul nodo creato scompare insieme al nodo e non viene mostrato su un altro veicolo."],
+      ["I voli in un’unica scheda","«Finestre» e «Percorsi» sono ora due pagine della scheda «Voli». Il conto alla rovescia della finestra di lancio nell’intestazione si vede in entrambe."],
+      ["Cappello delle feste","Dal 20 dicembre al 10 gennaio un cappello rosso sta sull’angolo della finestra della mod."],
+      ["Il nome","La mod ora si scrive Kerb.Navigator. Cartelle, impostazioni e salvataggi restano invariati."],
     ],
     ckanH: 'Con CKAN',
     ckanP: 'Kerb.Navigator è in CKAN: cercalo per nome nel client CKAN, lì arrivano anche gli aggiornamenti.',
@@ -489,12 +469,9 @@ const T = {
     s4: "Opcional: a expansão Breaking Ground. Só o piloto do helicóptero precisa dela (os rotores são peças dela); o rover, o avião e o resto funcionam sem ela.",
     navNews: "O que há de novo na versão %V?", newsH: "Novidades da versão %V",
     news: [
-      ["Relate um problema e avalie o mod de dentro do jogo", "Não é preciso conta no GitHub: basta escrever o que quebrou. As linhas do mod e os erros do log do jogo são anexados sozinhos, e o nome de usuário do Windows é removido dos caminhos; desmarque a caixa se não quiser enviar o log. Junto com o relato vão as versões do mod e do jogo e o idioma da janela. Nada é enviado até você clicar em “Enviar”. O relato e a avaliação vão para o formulário Google do autor."],
-      ["Tarifas de transferência: mais barato ou mais rápido", "Em “Janelas” e “Rotas” as opções ficam lado a lado: “Mochileiro”, “Econômica”, “Premium” e “Com tudo!”, com Δv e tempo de voo. As tarifas rápidas são calculadas pela reserva da sua nave. “Corrigir trajetória” também oferece chegar mais cedo se a reserva der."],
-      ["Da rota para a manobra", "O botão “Criar manobra” em “Rotas” coloca o nó da próxima etapa. A “Correção de erros” agora entra no total: 10 % na subida e no pouso, 20 % numa transferência entre planetas, 5 % dentro de um mesmo sistema."],
-      ["Frenagem depois de uma transferência rápida", "Uma manobra longa de captura a vários quilômetros por segundo agora termina na órbita planejada. Antes a órbita saía muito alongada e, com pouco empuxo, a trajetória podia acabar na superfície. Para isso, 5 % do empuxo ficam de reserva."],
-      ["Uma janela mais prática", "Os cliques não atravessam mais a janela até as peças da nave. “Fechar” está em todas as abas, do mesmo tamanho e sempre no lugar. A tabela de janelas de lançamento está mais fácil de ler. O idioma escolhido é lembrado."],
-      ["Correções", "Numa transferência para uma lua o mod percebe um encontro que vai acontecer sozinho numa das próximas órbitas e não coloca um nó a mais. Os ícones da lista de naves dizem o que o clique fará. As dicas de linhas escondidas não aparecem mais sobre os botões de baixo. A mensagem sobre o nó criado some junto com o nó e não aparece em outra nave."],
+      ["Voos em uma só aba","“Janelas” e “Rotas” agora são duas páginas da aba “Voos”. A contagem da janela de lançamento no cabeçalho aparece nas duas."],
+      ["Gorro festivo","De 20 de dezembro a 10 de janeiro há um gorro vermelho no canto da janela do mod."],
+      ["O nome","O mod agora se escreve Kerb.Navigator. Pastas, configurações e jogos salvos não mudam."],
     ],
     ckanH: 'Com o CKAN',
     ckanP: 'O Kerb.Navigator está no CKAN: procure pelo nome no cliente CKAN, as atualizações chegam por lá.',
@@ -548,12 +525,9 @@ const T = {
     s4: "任意: 拡張版 Breaking Ground。必要なのはヘリコプターのオートパイロットだけです（ローターはその部品）。ローバー、飛行機、その他は不要です。",
     navNews: "バージョン %V の新機能は？", newsH: "バージョン %V の更新内容",
     news: [
-      ["ゲーム内から不具合の報告と MOD の評価", "GitHub のアカウントは不要です。何が壊れたかを書くだけです。ゲームのログにある MOD の行とエラーは自動で添付され、パス内の Windows ユーザー名は削除されます。ログを送りたくない場合はチェックを外してください。報告と一緒に MOD とゲームのバージョン、ウィンドウの言語も送られます。「送信」を押すまで何も送られません。報告と評価は作者の Google フォームに送られます。"],
-      ["移動の料金プラン：安くか、速くか", "「打ち上げ窓」と「経路」に「貧乏旅行」「エコノミー」「プレミアム」「全力！」が Δv と飛行時間つきで並びます。速いプランは機体の残量から計算します。「軌道を修正」も、残量が足りれば早い到着を提案します。"],
-      ["経路からそのままマニューバへ", "「経路」の「マニューバーを作成」ボタンは次の区間のノードを置きます。「誤差修正」は合計に含まれるようになりました：上昇と着陸は 10 %、惑星間の移動は 20 %、同じ系の中は 5 % です。"],
-      ["高速移動のあとの減速", "秒速数キロでの長い捕捉噴射が、計画どおりの軌道で終わるようになりました。以前は軌道が大きく伸び、推力が弱いと地表にぶつかる軌道になることがありました。そのために推力の 5 % を予備にしています。"],
-      ["使いやすくなったウィンドウ", "クリックがウィンドウを通り抜けて機体の部品に届くことはなくなりました。「閉じる」はすべてのタブに同じ大きさで同じ位置にあります。打ち上げ窓の表は読みやすくなりました。選んだ言語は記憶されます。"],
-      ["修正", "衛星への移動では、後の周回で自然に起きる遭遇を見つけて、余分なノードを置きません。機体一覧のアイコンは、クリックで何が起きるかを表示します。隠れた行のツールチップが下のボタンの上に出なくなりました。作成したノードの表示はノードと一緒に消え、別の機体では表示されません。"],
+      ["飛行を 1 つのタブに","「打ち上げ窓」と「経路」は「飛行」タブの 2 つのページになりました。タイトル部分の打ち上げ窓のタイマーは両方で表示されます。"],
+      ["お祝いの帽子","12 月 20 日から 1 月 10 日まで、MOD のウィンドウの角に赤い帽子がのります。"],
+      ["名称","MOD の表記は Kerb.Navigator になりました。フォルダー、設定、セーブデータは変わりません。"],
     ],
     ckanH: 'CKAN で',
     ckanP: 'Kerb.Navigator は CKAN に登録されています。CKAN クライアントで名前を検索して導入でき、更新もそこで届きます。',
@@ -607,12 +581,9 @@ const T = {
     s4: "可选：Breaking Ground 扩展包。只有直升机自动驾驶需要它（旋翼是其部件）；探测车、飞机及其他功能无需它。",
     navNews: "版本 %V 有什么新内容？", newsH: "版本 %V 更新内容",
     news: [
-      ["在游戏里报告问题、评价模组", "不需要 GitHub 账号：写下哪里出了问题即可。游戏日志中的模组行和错误会自动附上，路径中的 Windows 用户名会被删除；不想发送日志就取消勾选。报告会一并带上模组和游戏版本以及窗口语言。点击“发送”之前不会发送任何内容。报告和评价都会发送到作者的 Google 表单。"],
-      ["航行票价：更省或更快", "“发射窗口”和“路线”里并排列出“穷游”“经济舱”“豪华舱”和“梭哈！”，附带 Δv 和飞行时间。较快的票价按飞船的余量计算。余量足够时，“修正轨道”也会提供更早到达的方案。"],
-      ["从路线直接到机动", "“路线”里的“创建机动”按钮为下一段航程设置节点。“误差修正”现在计入总计：起飞和着陆 10 %，行星间转移 20 %，同一系统内 5 %。"],
-      ["快速转移后的减速", "以每秒数公里速度进行的长时间捕获点火，现在能进入计划轨道。以前轨道会被拉得很扁，推力弱时轨迹可能撞上地表。为此保留 5 % 的推力作为余量。"],
-      ["更顺手的窗口", "点击不再穿过窗口落到飞船部件上。每个标签页都有“关闭”按钮，大小一致、位置固定。发射窗口表格更易读。所选的窗口语言会被记住。"],
-      ["修复", "前往卫星时，模组能发现在之后某一圈自然发生的交会，不再多放节点。载具列表的图标会提示点击后的操作。被遮住的行的提示不再浮现在底部按钮上。已创建节点的提示会随节点一起消失，也不会在其他载具上显示。"],
+      ["飞行合并为一个标签页","“发射窗口”和“路线”现在是“飞行”标签页的两个页面。标题栏中的发射窗口倒计时在两页都能看到。"],
+      ["节日帽子","12 月 20 日至 1 月 10 日，模组窗口的角上会戴着一顶红帽子。"],
+      ["名称","模组名称现在写作 Kerb.Navigator。文件夹、设置和存档保持不变。"],
     ],
     ckanH: '通过 CKAN',
     ckanP: 'Kerb.Navigator 已收录于 CKAN：在 CKAN 客户端中按名称搜索安装，更新也在那里获取。',
@@ -679,7 +650,36 @@ const NAMES = {
   zh: ['载具查找', '机动', '发射窗口', '路线', '合同', '图集'],
 };
 
-const ONERR = `onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"`;
+
+// Единственный встроенный скрипт страницы; политика пускает его по хешу.
+const SCRIPT = String.raw`
+// Разделы лежат на вкладках, и в скрытый браузер не прокручивает: сначала включается его вкладка. Так работают и плашки
+// на баннере, и старые ссылки вида #install. Кнопка «вверх» видна, когда страница прокручена.
+{
+  const show = (hash) => {
+    const el = /^#[\w-]+$/.test(hash) && document.querySelector(hash);
+    const pane = el && el.closest('.p');
+    if (!pane) return;
+    document.getElementById(pane.classList[1].replace('p-', 'pane-')).checked = true;
+    el.scrollIntoView();
+  };
+  for (const a of document.querySelectorAll('.strip a')) {
+    a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
+  }
+  // Нет снимка - вкладка показывается без него.
+  for (const img of document.querySelectorAll('.shot img')) {
+    const drop = () => { img.closest('.tab').classList.add('noshot'); img.closest('figure').remove(); };
+    if (img.complete && !img.naturalWidth) drop(); else img.addEventListener('error', drop);
+  }
+  addEventListener('hashchange', () => show(location.hash));
+  show(location.hash);
+  const up = document.querySelector('.up');
+  const toggle = () => up.classList.toggle('on', scrollY > 400);
+  addEventListener('scroll', toggle, { passive: true });
+  toggle();
+}
+`;
+const HASH = createHash('sha256').update(SCRIPT).digest('base64');
 
 function page(code) {
   const t = T[code];
@@ -701,7 +701,7 @@ function page(code) {
             <h3>${title}</h3>
             <p>${t[key]}</p>
           </div>
-          <figure class="shot"><img src="${up}img/${shot(file)}/${file}.png" alt="${t.alt(title)}" loading="lazy" ${ONERR}></figure>
+          <figure class="shot"><img src="${up}img/${shot(file)}/${file}.png" alt="${t.alt(title)}" loading="lazy"></figure>
         </article>
 `; }).join('\n');
 
@@ -717,6 +717,9 @@ function page(code) {
 <html lang="${code}">
 <head>
   <meta charset="utf-8">
+  <!-- 2026-12-30: страница берёт только своё и счётчик GoatCounter. Меняете скрипт внизу - пересчитайте sha256, иначе
+       браузер его не запустит: новый хеш он называет сам в консоли. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${HASH}' https://gc.zgo.at/count.v5.js; style-src 'self'; img-src 'self' https://kerbnavigator.goatcounter.com; connect-src https://kerbnavigator.goatcounter.com; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${t.title}</title>
   <meta name="description" content="${t.desc}">
@@ -785,14 +788,14 @@ ${tabs}
             <h3>${t.l1h}</h3>
             <p>${t.l1p}</p>
           </div>
-          <figure class="shot small"><img src="${up}img/languages.png" alt="${t.l1alt}" loading="lazy" ${ONERR}></figure>
+          <figure class="shot small"><img src="${up}img/languages.png" alt="${t.l1alt}" loading="lazy"></figure>
         </article>
         <article class="tab">
           <div>
             <h3>${t.l2h}</h3>
             <p>${t.l2p}</p>
           </div>
-          <figure class="shot"><img src="${up}img/${shot('help')}/help.png" alt="${t.l2alt}" loading="lazy" ${ONERR}></figure>
+          <figure class="shot"><img src="${up}img/${shot('help')}/help.png" alt="${t.l2alt}" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -847,7 +850,7 @@ ${t.news.map(([h, p]) => `        <div class="card">
               <p>${t.aiNet}</p>
             </div>
           </div>
-          <figure class="shot"><img src="${up}img/${shot('ai')}/ai.png" alt="${t.aiH}" loading="lazy" ${ONERR}></figure>
+          <figure class="shot"><img src="${up}img/${shot('ai')}/ai.png" alt="${t.aiH}" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -869,7 +872,7 @@ ${t.news.map(([h, p]) => `        <div class="card">
               <p>${t.buildP}</p>
             </div>
           </div>
-          <figure class="shot"><img src="${up}img/${shot('feedback')}/feedback.png" alt="${t.bugH}" loading="lazy" ${ONERR}></figure>
+          <figure class="shot"><img src="${up}img/${shot('feedback')}/feedback.png" alt="${t.bugH}" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -903,28 +906,7 @@ ${facts}
     <p>${t.privacy}</p>
   </div>
 </footer>
-<script>
-// Разделы лежат на вкладках, и в скрытый браузер не прокручивает: сначала включается его вкладка. Так работают и плашки
-// на баннере, и старые ссылки вида #install. Кнопка «вверх» видна, когда страница прокручена.
-{
-  const show = (hash) => {
-    const el = /^#[\\w-]+$/.test(hash) && document.querySelector(hash);
-    const pane = el && el.closest('.p');
-    if (!pane) return;
-    document.getElementById(pane.classList[1].replace('p-', 'pane-')).checked = true;
-    el.scrollIntoView();
-  };
-  for (const a of document.querySelectorAll('.strip a')) {
-    a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
-  }
-  addEventListener('hashchange', () => show(location.hash));
-  show(location.hash);
-  const up = document.querySelector('.up');
-  const toggle = () => up.classList.toggle('on', scrollY > 400);
-  addEventListener('scroll', toggle, { passive: true });
-  toggle();
-}
-</script>
+<script>${SCRIPT}</script>
 <!-- 2026-12-09: счётчик посещений GoatCounter (без cookie и личных данных), аккаунт kerbnavigator; о нём сказано в подвале -->
 <!-- 2026-12-24: версия count.js закреплена хешем: подменённый скрипт браузер не запустит (SECURITY-CHECKS.md, п. 23) -->
 <script data-goatcounter="https://kerbnavigator.goatcounter.com/count" async src="https://gc.zgo.at/count.v5.js" crossorigin="anonymous" integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"></script>
