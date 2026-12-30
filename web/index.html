@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- 2026-12-30: страница берёт только своё и счётчик GoatCounter. Меняете скрипт внизу - пересчитайте sha256, иначе
+       браузер его не запустит: новый хеш он называет сам в консоли. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a7drkEbL5YBnpcBcfOz8XCGFLqkiIAqxX8OH3BhjxFU=' https://gc.zgo.at/count.v5.js; style-src 'self'; img-src 'self' https://kerbnavigator.goatcounter.com; connect-src https://kerbnavigator.goatcounter.com; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kerb.Navigator - a planning and autopilot window for KSP 1.12.5</title>
   <meta name="description" content="Kerb.Navigator is a Kerbal Space Program 1.12.5 mod: spacecraft finder, delta-v route planner, launch windows, maneuver nodes with autopilots and a body atlas in one window.">
@@ -102,7 +105,7 @@
             <h3>Spacecrafts Finder</h3>
             <p>A list of your vessels with search, a jump to the vessel, and cleanup of debris and old saves. The kerbal icon in a vessel row shows the crew, and every kerbal can be renamed there.</p>
           </div>
-          <figure class="shot"><img src="img/en/spacecrafts.png" alt="Spacecrafts Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/spacecrafts.png" alt="Spacecrafts Finder tab" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-maneuvers">
@@ -110,7 +113,7 @@
             <h3>Maneuvers</h3>
             <p>Maneuver nodes and their execution, plus autopilots for ascent, landing, rover, helicopter, airplane, rendezvous and docking. Features unlock with the tech tree in career and science modes.</p>
           </div>
-          <figure class="shot"><img src="img/en/maneuvers.png" alt="Maneuvers tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/maneuvers.png" alt="Maneuvers tab" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-windows">
@@ -118,7 +121,7 @@
             <h3>Window Finder</h3>
             <p>Launch windows with a countdown, so you know when the next transfer opens and what it costs.</p>
           </div>
-          <figure class="shot"><img src="img/en/windows.png" alt="Window Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/windows.png" alt="Window Finder tab" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-path">
@@ -126,7 +129,7 @@
             <h3>Path Finder</h3>
             <p>A delta-v planner: a route between bodies priced step by step, with launch windows taken into account. Works with the stock system and with planet packs - numbers for pack bodies are computed from your game.</p>
           </div>
-          <figure class="shot"><img src="img/en/path.png" alt="Path Finder tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/path.png" alt="Path Finder tab" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-contracts">
@@ -134,7 +137,7 @@
             <h3>Contracts</h3>
             <p>Your accepted contracts in one list: the title and the funds reward, the whole text on click, search by words and an archive of finished ones.</p>
           </div>
-          <figure class="shot"><img src="img/en/contracts.png" alt="Contracts tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/contracts.png" alt="Contracts tab" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
@@ -142,7 +145,7 @@
             <h3>Atlas</h3>
             <p>A reference for the bodies: parameters read from your game, a short story of each body, and a "Visited" mark.</p>
           </div>
-          <figure class="shot"><img src="img/en/atlas.png" alt="Atlas tab" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/atlas.png" alt="Atlas tab" loading="lazy"></figure>
         </article>
 
       </div>
@@ -156,14 +159,14 @@
             <h3>Ten languages</h3>
             <p>Switch the language with the button in the window header: English, Russian, Polish, German, French, Spanish, Italian, Portuguese, Japanese and Chinese. The interface and the help of every tab change together.</p>
           </div>
-          <figure class="shot small"><img src="img/languages.png" alt="The language menu of Kerb.Navigator" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot small"><img src="img/languages.png" alt="The language menu of Kerb.Navigator" loading="lazy"></figure>
         </article>
         <article class="tab">
           <div>
             <h3>Help on every tab</h3>
             <p>The "?" button in the header opens an explanation of the current tab: what it shows, how to read the numbers and what each control does. The same help is in all ten languages.</p>
           </div>
-          <figure class="shot"><img src="img/en/help.png" alt="The built-in help" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/help.png" alt="The built-in help" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -238,7 +241,7 @@
               <p>The mod goes online only when you press a button: "Ask" here, and "Send" on the report and rating pages. Both the report and the rating go to the author's Google Form. "Ask" sends nothing until you enter the address, model and key of your service and accept the warning. Then each press sends over HTTPS, only to the address you gave: your question, the attached data (without the vessel name), the model name and your key. None of this goes to the mod author. Other installed mods can read the key, so use a separate key with a spending limit.</p>
             </div>
           </div>
-          <figure class="shot"><img src="img/en/ai.png" alt="Ask AI" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/ai.png" alt="Ask AI" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -260,7 +263,7 @@
               <p>You need the .NET SDK and an installed KSP 1.12.5. The build steps are in the <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
             </div>
           </div>
-          <figure class="shot"><img src="img/en/feedback.png" alt="Found a bug or have an idea?" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="img/en/feedback.png" alt="Found a bug or have an idea?" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -314,6 +317,11 @@
   };
   for (const a of document.querySelectorAll('.strip a')) {
     a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
+  }
+  // Нет снимка - вкладка показывается без него.
+  for (const img of document.querySelectorAll('.shot img')) {
+    const drop = () => { img.closest('.tab').classList.add('noshot'); img.closest('figure').remove(); };
+    if (img.complete && !img.naturalWidth) drop(); else img.addEventListener('error', drop);
   }
   addEventListener('hashchange', () => show(location.hash));
   show(location.hash);

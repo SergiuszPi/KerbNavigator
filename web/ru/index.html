@@ -2,6 +2,9 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <!-- 2026-12-30: страница берёт только своё и счётчик GoatCounter. Меняете скрипт внизу - пересчитайте sha256, иначе
+       браузер его не запустит: новый хеш он называет сам в консоли. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a7drkEbL5YBnpcBcfOz8XCGFLqkiIAqxX8OH3BhjxFU=' https://gc.zgo.at/count.v5.js; style-src 'self'; img-src 'self' https://kerbnavigator.goatcounter.com; connect-src https://kerbnavigator.goatcounter.com; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kerb.Navigator - окно планирования и автопилотов для KSP 1.12.5</title>
   <meta name="description" content="Kerb.Navigator - мод для Kerbal Space Program 1.12.5: поиск аппаратов, планировщик Δv, пусковые окна, узлы манёвров с автопилотами и справочник по телам в одном окне.">
@@ -102,7 +105,7 @@
             <h3>Поиск кораблей</h3>
             <p>Список ваших аппаратов с поиском, переходом к аппарату и уборкой мусора и старых сохранений. Значок кербонавта в строке аппарата показывает экипаж, и там любого кербонавта можно переименовать.</p>
           </div>
-          <figure class="shot"><img src="../img/ru/spacecrafts.png" alt="Вкладка Поиск кораблей" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ru/spacecrafts.png" alt="Вкладка Поиск кораблей" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-maneuvers">
@@ -110,7 +113,7 @@
             <h3>Манёвры</h3>
             <p>Узлы манёвров и их исполнение, а также автопилоты взлёта, посадки, ровера, вертолёта, самолёта, сближения и стыковки. В карьере и научном режиме функции открываются вместе с узлами дерева технологий.</p>
           </div>
-          <figure class="shot"><img src="../img/ru/maneuvers.png" alt="Вкладка Манёвры" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ru/maneuvers.png" alt="Вкладка Манёвры" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-windows">
@@ -118,7 +121,7 @@
             <h3>Окна запуска</h3>
             <p>Пусковые окна с обратным отсчётом: когда откроется следующий перелёт и сколько он стоит.</p>
           </div>
-          <figure class="shot"><img src="../img/ru/windows.png" alt="Вкладка Окна запуска" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ru/windows.png" alt="Вкладка Окна запуска" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-path">
@@ -126,7 +129,7 @@
             <h3>Маршруты</h3>
             <p>Планировщик Δv: маршрут между телами с ценой по шагам и учётом пусковых окон. Работает со стоковой системой и с планетными паками: числа для тел пака считаются по данным вашей игры.</p>
           </div>
-          <figure class="shot"><img src="../img/ru/path.png" alt="Вкладка Маршруты" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ru/path.png" alt="Вкладка Маршруты" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-contracts">
@@ -134,7 +137,7 @@
             <h3>Контракты</h3>
             <p>Принятые контракты одним списком: название и награда деньгами, весь текст по клику, поиск по словам и архив завершённых.</p>
           </div>
-          <figure class="shot"><img src="../img/ru/contracts.png" alt="Вкладка Контракты" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ru/contracts.png" alt="Вкладка Контракты" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
@@ -142,7 +145,7 @@
             <h3>Атлас</h3>
             <p>Справочник по телам: параметры из вашей игры, короткий рассказ о каждом теле и отметка «Посещено».</p>
           </div>
-          <figure class="shot"><img src="../img/ru/atlas.png" alt="Вкладка Атлас" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ru/atlas.png" alt="Вкладка Атлас" loading="lazy"></figure>
         </article>
 
       </div>
@@ -156,14 +159,14 @@
             <h3>Десять языков</h3>
             <p>Язык переключается кнопкой в шапке окна: английский, русский, польский, немецкий, французский, испанский, итальянский, португальский, японский и китайский. Вместе с интерфейсом меняется и справка каждой вкладки.</p>
           </div>
-          <figure class="shot small"><img src="../img/languages.png" alt="Меню выбора языка Kerb.Navigator" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot small"><img src="../img/languages.png" alt="Меню выбора языка Kerb.Navigator" loading="lazy"></figure>
         </article>
         <article class="tab">
           <div>
             <h3>Справка на каждой вкладке</h3>
             <p>Кнопка «?» в шапке открывает объяснение текущей вкладки: что она показывает, как читать числа и что делает каждый элемент. Справка есть на всех десяти языках.</p>
           </div>
-          <figure class="shot"><img src="../img/ru/help.png" alt="Встроенная справка" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ru/help.png" alt="Встроенная справка" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -238,7 +241,7 @@
               <p>Мод выходит в сеть только по нажатию кнопки: «Спросить» здесь и «Отправить» на страницах отчёта и отзыва. И отчёт, и оценка уходят в Google Форму автора. «Спросить» ничего не отправляет, пока вы не впишете адрес сервиса, модель и ключ и не примете предупреждение. Дальше каждое нажатие отправляет по HTTPS и только по указанному вами адресу: ваш вопрос, приложенные данные (без названия корабля), название модели и ваш ключ. Автору мода из этого ничего не уходит. Другие установленные моды могут прочитать ключ, поэтому заведите отдельный ключ с лимитом расходов.</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/ru/ai.png" alt="Спросить ИИ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ru/ai.png" alt="Спросить ИИ" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -260,7 +263,7 @@
               <p>Нужны .NET SDK и установленная KSP 1.12.5. Шаги сборки - в <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/en/feedback.png" alt="Нашли ошибку или есть идея?" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/en/feedback.png" alt="Нашли ошибку или есть идея?" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -314,6 +317,11 @@
   };
   for (const a of document.querySelectorAll('.strip a')) {
     a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
+  }
+  // Нет снимка - вкладка показывается без него.
+  for (const img of document.querySelectorAll('.shot img')) {
+    const drop = () => { img.closest('.tab').classList.add('noshot'); img.closest('figure').remove(); };
+    if (img.complete && !img.naturalWidth) drop(); else img.addEventListener('error', drop);
   }
   addEventListener('hashchange', () => show(location.hash));
   show(location.hash);

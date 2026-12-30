@@ -2,6 +2,9 @@
 <html lang="zh">
 <head>
   <meta charset="utf-8">
+  <!-- 2026-12-30: страница берёт только своё и счётчик GoatCounter. Меняете скрипт внизу - пересчитайте sha256, иначе
+       браузер его не запустит: новый хеш он называет сам в консоли. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a7drkEbL5YBnpcBcfOz8XCGFLqkiIAqxX8OH3BhjxFU=' https://gc.zgo.at/count.v5.js; style-src 'self'; img-src 'self' https://kerbnavigator.goatcounter.com; connect-src https://kerbnavigator.goatcounter.com; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kerb.Navigator - 适用于 KSP 1.12.5 的规划与自动驾驶窗口</title>
   <meta name="description" content="Kerb.Navigator 是 Kerbal Space Program 1.12.5 的模组：载具查找、Δv 航线规划、发射窗口、带自动驾驶的机动节点和天体图鉴，全部集中在一个窗口里。">
@@ -102,7 +105,7 @@
             <h3>载具查找</h3>
             <p>你的载具列表，支持搜索、跳转到载具，以及清理残骸和旧存档。载具行中的小绿人图标会显示乘员，可在那里给任意小绿人改名。</p>
           </div>
-          <figure class="shot"><img src="../img/zh/spacecrafts.png" alt="载具查找 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/zh/spacecrafts.png" alt="载具查找 标签页" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-maneuvers">
@@ -110,7 +113,7 @@
             <h3>机动</h3>
             <p>机动节点及其执行，以及起飞、着陆、漫游车、直升机、飞机、交会和对接的自动驾驶。在生涯和科学模式中，功能随科技树解锁。</p>
           </div>
-          <figure class="shot"><img src="../img/zh/maneuvers.png" alt="机动 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/zh/maneuvers.png" alt="机动 标签页" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-windows">
@@ -118,7 +121,7 @@
             <h3>发射窗口</h3>
             <p>带倒计时的发射窗口：下一次转移何时开启、需要多少代价。</p>
           </div>
-          <figure class="shot"><img src="../img/zh/windows.png" alt="发射窗口 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/zh/windows.png" alt="发射窗口 标签页" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-path">
@@ -126,7 +129,7 @@
             <h3>路线</h3>
             <p>Δv 规划器：为天体之间的航线逐步估算成本，并考虑发射窗口。适用于原版星系和行星包：行星包中天体的数值根据你的游戏计算得出。</p>
           </div>
-          <figure class="shot"><img src="../img/zh/path.png" alt="路线 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/zh/path.png" alt="路线 标签页" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-contracts">
@@ -134,7 +137,7 @@
             <h3>合同</h3>
             <p>已接受的合同列表：名称和资金奖励，点击查看全文，支持按词搜索和已结束合同的存档。</p>
           </div>
-          <figure class="shot"><img src="../img/zh/contracts.png" alt="合同 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/zh/contracts.png" alt="合同 标签页" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
@@ -142,7 +145,7 @@
             <h3>图集</h3>
             <p>天体参考：从你的游戏中读取的参数、每个天体的简短介绍，以及“已访问”标记。</p>
           </div>
-          <figure class="shot"><img src="../img/zh/atlas.png" alt="图集 标签页" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/zh/atlas.png" alt="图集 标签页" loading="lazy"></figure>
         </article>
 
       </div>
@@ -156,14 +159,14 @@
             <h3>十种语言</h3>
             <p>用窗口标题栏中的按钮切换语言：英语、俄语、波兰语、德语、法语、西班牙语、意大利语、葡萄牙语、日语和中文。界面切换的同时，每个标签页的帮助也会一起切换。</p>
           </div>
-          <figure class="shot small"><img src="../img/languages.png" alt="Kerb.Navigator 的语言菜单" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot small"><img src="../img/languages.png" alt="Kerb.Navigator 的语言菜单" loading="lazy"></figure>
         </article>
         <article class="tab">
           <div>
             <h3>每个标签页都有帮助</h3>
             <p>标题栏中的“?”按钮会打开当前标签页的说明：它显示什么、如何读取数字，以及每个控件的作用。帮助提供全部十种语言。</p>
           </div>
-          <figure class="shot"><img src="../img/zh/help.png" alt="内置帮助" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/zh/help.png" alt="内置帮助" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -238,7 +241,7 @@
               <p>只有在你按下按钮时模组才会联网：这里的“提问”，以及报告和评价页面的“发送”。报告和评价都会发送到作者的 Google 表单。在你填写服务地址、模型和密钥并接受警告之前，“提问”不会发送任何内容。之后每按一次，仅通过 HTTPS 向你指定的地址发送：你的问题、附带的数据（不含载具名称）、模型名称和密钥。这些内容不会发给模组作者。其他已安装的模组可以读取密钥，请使用带消费上限的单独密钥。</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/zh/ai.png" alt="询问 AI" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/zh/ai.png" alt="询问 AI" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -260,7 +263,7 @@
               <p>需要 .NET SDK 和已安装的 KSP 1.12.5。构建步骤见 <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>。</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/en/feedback.png" alt="发现错误或有想法？" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/en/feedback.png" alt="发现错误或有想法？" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -314,6 +317,11 @@
   };
   for (const a of document.querySelectorAll('.strip a')) {
     a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
+  }
+  // Нет снимка - вкладка показывается без него.
+  for (const img of document.querySelectorAll('.shot img')) {
+    const drop = () => { img.closest('.tab').classList.add('noshot'); img.closest('figure').remove(); };
+    if (img.complete && !img.naturalWidth) drop(); else img.addEventListener('error', drop);
   }
   addEventListener('hashchange', () => show(location.hash));
   show(location.hash);

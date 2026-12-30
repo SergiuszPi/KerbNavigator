@@ -2,6 +2,9 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
+  <!-- 2026-12-30: страница берёт только своё и счётчик GoatCounter. Меняете скрипт внизу - пересчитайте sha256, иначе
+       браузер его не запустит: новый хеш он называет сам в консоли. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a7drkEbL5YBnpcBcfOz8XCGFLqkiIAqxX8OH3BhjxFU=' https://gc.zgo.at/count.v5.js; style-src 'self'; img-src 'self' https://kerbnavigator.goatcounter.com; connect-src https://kerbnavigator.goatcounter.com; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kerb.Navigator - Planungs- und Autopilot-Fenster für KSP 1.12.5</title>
   <meta name="description" content="Kerb.Navigator ist eine Mod für Kerbal Space Program 1.12.5: Raumschiff-Suche, Delta-v-Routenplaner, Startfenster, Manöverknoten mit Autopiloten und ein Himmelskörper-Atlas in einem Fenster.">
@@ -102,7 +105,7 @@
             <h3>Raumschiffe</h3>
             <p>Eine Liste deiner Raumschiffe mit Suche, Sprung zum Schiff und Aufräumen von Trümmern und alten Spielständen. Das Kerbal-Symbol in der Zeile eines Schiffs zeigt die Besatzung, und dort lässt sich jeder Kerbal umbenennen.</p>
           </div>
-          <figure class="shot"><img src="../img/de/spacecrafts.png" alt="Reiter Raumschiffe" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/de/spacecrafts.png" alt="Reiter Raumschiffe" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-maneuvers">
@@ -110,7 +113,7 @@
             <h3>Manöver</h3>
             <p>Manöverknoten und ihre Ausführung sowie Autopiloten für Aufstieg, Landung, Rover, Hubschrauber, Flugzeug, Rendezvous und Andocken. In Karriere und Forschungsmodus werden die Funktionen mit dem Technologiebaum freigeschaltet.</p>
           </div>
-          <figure class="shot"><img src="../img/de/maneuvers.png" alt="Reiter Manöver" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/de/maneuvers.png" alt="Reiter Manöver" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-windows">
@@ -118,7 +121,7 @@
             <h3>Startfenster</h3>
             <p>Startfenster mit Countdown: wann sich der nächste Transfer öffnet und was er kostet.</p>
           </div>
-          <figure class="shot"><img src="../img/de/windows.png" alt="Reiter Startfenster" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/de/windows.png" alt="Reiter Startfenster" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-path">
@@ -126,7 +129,7 @@
             <h3>Routen</h3>
             <p>Ein Delta-v-Planer: eine Route zwischen Himmelskörpern, Schritt für Schritt bewertet, unter Berücksichtigung der Startfenster. Funktioniert mit dem Standardsystem und mit Planetenpaketen - die Zahlen für Körper aus dem Paket werden aus deinem Spiel berechnet.</p>
           </div>
-          <figure class="shot"><img src="../img/de/path.png" alt="Reiter Routen" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/de/path.png" alt="Reiter Routen" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-contracts">
@@ -134,7 +137,7 @@
             <h3>Verträge</h3>
             <p>Deine angenommenen Verträge in einer Liste: Titel und Geldprämie, der ganze Text per Klick, Wortsuche und ein Archiv der abgeschlossenen.</p>
           </div>
-          <figure class="shot"><img src="../img/de/contracts.png" alt="Reiter Verträge" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/de/contracts.png" alt="Reiter Verträge" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
@@ -142,7 +145,7 @@
             <h3>Atlas</h3>
             <p>Ein Nachschlagewerk zu den Himmelskörpern: Parameter aus deinem Spiel, eine kurze Geschichte zu jedem Körper und eine Markierung „Besucht“.</p>
           </div>
-          <figure class="shot"><img src="../img/de/atlas.png" alt="Reiter Atlas" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/de/atlas.png" alt="Reiter Atlas" loading="lazy"></figure>
         </article>
 
       </div>
@@ -156,14 +159,14 @@
             <h3>Zehn Sprachen</h3>
             <p>Die Sprache wechselst du mit der Schaltfläche in der Fensterkopfzeile: Englisch, Russisch, Polnisch, Deutsch, Französisch, Spanisch, Italienisch, Portugiesisch, Japanisch und Chinesisch. Mit der Oberfläche ändert sich auch die Hilfe jedes Reiters.</p>
           </div>
-          <figure class="shot small"><img src="../img/languages.png" alt="Das Sprachmenü von Kerb.Navigator" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot small"><img src="../img/languages.png" alt="Das Sprachmenü von Kerb.Navigator" loading="lazy"></figure>
         </article>
         <article class="tab">
           <div>
             <h3>Hilfe in jedem Reiter</h3>
             <p>Die Schaltfläche „?“ in der Kopfzeile öffnet eine Erklärung des aktuellen Reiters: was er zeigt, wie man die Zahlen liest und was jedes Element tut. Die Hilfe gibt es in allen zehn Sprachen.</p>
           </div>
-          <figure class="shot"><img src="../img/de/help.png" alt="Die eingebaute Hilfe" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/de/help.png" alt="Die eingebaute Hilfe" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -238,7 +241,7 @@
               <p>Die Mod geht nur auf Knopfdruck ins Netz: „Fragen“ hier und „Senden“ auf den Seiten für Bericht und Bewertung. Bericht und Bewertung gehen an das Google-Formular des Autors. „Fragen“ sendet nichts, bis du Adresse, Modell und Schlüssel deines Dienstes eingibst und die Warnung bestätigst. Danach sendet jeder Klick per HTTPS nur an diese Adresse: deine Frage, die angehängten Daten (ohne Schiffsnamen), den Modellnamen und deinen Schlüssel. Der Autor der Mod bekommt davon nichts. Andere installierte Mods können den Schlüssel lesen, nimm daher einen eigenen Schlüssel mit Ausgabenlimit.</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/de/ai.png" alt="KI fragen" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/de/ai.png" alt="KI fragen" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -260,7 +263,7 @@
               <p>Du brauchst das .NET SDK und ein installiertes KSP 1.12.5. Die Bauschritte stehen in der <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/en/feedback.png" alt="Fehler gefunden oder eine Idee?" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/en/feedback.png" alt="Fehler gefunden oder eine Idee?" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -314,6 +317,11 @@
   };
   for (const a of document.querySelectorAll('.strip a')) {
     a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
+  }
+  // Нет снимка - вкладка показывается без него.
+  for (const img of document.querySelectorAll('.shot img')) {
+    const drop = () => { img.closest('.tab').classList.add('noshot'); img.closest('figure').remove(); };
+    if (img.complete && !img.naturalWidth) drop(); else img.addEventListener('error', drop);
   }
   addEventListener('hashchange', () => show(location.hash));
   show(location.hash);

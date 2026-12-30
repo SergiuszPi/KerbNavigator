@@ -2,6 +2,9 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
+  <!-- 2026-12-30: страница берёт только своё и счётчик GoatCounter. Меняете скрипт внизу - пересчитайте sha256, иначе
+       браузер его не запустит: новый хеш он называет сам в консоли. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a7drkEbL5YBnpcBcfOz8XCGFLqkiIAqxX8OH3BhjxFU=' https://gc.zgo.at/count.v5.js; style-src 'self'; img-src 'self' https://kerbnavigator.goatcounter.com; connect-src https://kerbnavigator.goatcounter.com; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kerb.Navigator - KSP 1.12.5 向けの計画・オートパイロットウィンドウ</title>
   <meta name="description" content="Kerb.Navigator は Kerbal Space Program 1.12.5 用の MOD です。機体検索、Δv ルートプランナー、打ち上げウィンドウ、オートパイロット付きのマニューバノード、天体アトラスをひとつのウィンドウにまとめました。">
@@ -102,7 +105,7 @@
             <h3>機体検索</h3>
             <p>検索、機体へのジャンプ、デブリや古いセーブの整理ができる機体リスト。機体の行にあるカーバルのアイコンで乗員を表示し、そこでカーバルの名前を変更できます。</p>
           </div>
-          <figure class="shot"><img src="../img/ja/spacecrafts.png" alt="機体検索 タブ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ja/spacecrafts.png" alt="機体検索 タブ" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-maneuvers">
@@ -110,7 +113,7 @@
             <h3>マニューバ</h3>
             <p>マニューバノードとその実行、さらに上昇、着陸、ローバー、ヘリコプター、飛行機、ランデブー、ドッキングのオートパイロット。キャリアとサイエンスモードでは技術ツリーに合わせて機能が解放されます。</p>
           </div>
-          <figure class="shot"><img src="../img/ja/maneuvers.png" alt="マニューバ タブ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ja/maneuvers.png" alt="マニューバ タブ" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-windows">
@@ -118,7 +121,7 @@
             <h3>打ち上げ窓</h3>
             <p>カウントダウン付きの打ち上げウィンドウ。次の転移がいつ開き、いくらかかるかが分かります。</p>
           </div>
-          <figure class="shot"><img src="../img/ja/windows.png" alt="打ち上げ窓 タブ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ja/windows.png" alt="打ち上げ窓 タブ" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-path">
@@ -126,7 +129,7 @@
             <h3>経路</h3>
             <p>Δv プランナー。天体間のルートを打ち上げウィンドウも考慮して段階ごとに見積もります。標準の太陽系にも惑星パックにも対応し、パックの天体の数値はお使いのゲームから計算されます。</p>
           </div>
-          <figure class="shot"><img src="../img/ja/path.png" alt="経路 タブ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ja/path.png" alt="経路 タブ" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-contracts">
@@ -134,7 +137,7 @@
             <h3>契約</h3>
             <p>受注した契約を一覧表示。名称と報酬の資金、クリックで全文、単語検索、終了した契約のアーカイブ。</p>
           </div>
-          <figure class="shot"><img src="../img/ja/contracts.png" alt="契約 タブ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ja/contracts.png" alt="契約 タブ" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
@@ -142,7 +145,7 @@
             <h3>アトラス</h3>
             <p>天体のリファレンス。ゲームから読み取ったパラメータ、各天体の短い解説、「訪問済み」マークを表示します。</p>
           </div>
-          <figure class="shot"><img src="../img/ja/atlas.png" alt="アトラス タブ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ja/atlas.png" alt="アトラス タブ" loading="lazy"></figure>
         </article>
 
       </div>
@@ -156,14 +159,14 @@
             <h3>10 言語</h3>
             <p>言語はウィンドウ上部のボタンで切り替えます。英語、ロシア語、ポーランド語、ドイツ語、フランス語、スペイン語、イタリア語、ポルトガル語、日本語、中国語。画面と一緒に、各タブのヘルプも切り替わります。</p>
           </div>
-          <figure class="shot small"><img src="../img/languages.png" alt="Kerb.Navigator の言語メニュー" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot small"><img src="../img/languages.png" alt="Kerb.Navigator の言語メニュー" loading="lazy"></figure>
         </article>
         <article class="tab">
           <div>
             <h3>すべてのタブにヘルプ</h3>
             <p>上部の「?」ボタンで、現在のタブの説明が開きます。何が表示されるか、数値の読み方、各操作の意味を確認できます。ヘルプは 10 言語すべてに対応しています。</p>
           </div>
-          <figure class="shot"><img src="../img/ja/help.png" alt="内蔵ヘルプ" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ja/help.png" alt="内蔵ヘルプ" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -238,7 +241,7 @@
               <p>MOD がネットワークを使うのは、ボタンを押したときだけです。ここの「質問する」と、報告と評価のページの「送信」です。報告と評価は作者の Google フォームに送られます。「質問する」は、サービスのアドレス、モデル、キーを入力して注意書きに同意するまで何も送信しません。その後は押すたびに、指定したアドレスにだけ HTTPS で、質問、添付したデータ (機体名は含まない)、モデル名、キーを送ります。これらは MOD 作者には届きません。他の MOD はキーを読めるため、利用上限を付けた専用のキーを使ってください。</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/ja/ai.png" alt="AI に聞く" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/ja/ai.png" alt="AI に聞く" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -260,7 +263,7 @@
               <p>.NET SDK とインストール済みの KSP 1.12.5 が必要です。ビルド手順は <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a> にあります。</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/en/feedback.png" alt="不具合やアイデアがありますか？" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/en/feedback.png" alt="不具合やアイデアがありますか？" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -314,6 +317,11 @@
   };
   for (const a of document.querySelectorAll('.strip a')) {
     a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
+  }
+  // Нет снимка - вкладка показывается без него.
+  for (const img of document.querySelectorAll('.shot img')) {
+    const drop = () => { img.closest('.tab').classList.add('noshot'); img.closest('figure').remove(); };
+    if (img.complete && !img.naturalWidth) drop(); else img.addEventListener('error', drop);
   }
   addEventListener('hashchange', () => show(location.hash));
   show(location.hash);

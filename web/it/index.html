@@ -2,6 +2,9 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
+  <!-- 2026-12-30: страница берёт только своё и счётчик GoatCounter. Меняете скрипт внизу - пересчитайте sha256, иначе
+       браузер его не запустит: новый хеш он называет сам в консоли. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a7drkEbL5YBnpcBcfOz8XCGFLqkiIAqxX8OH3BhjxFU=' https://gc.zgo.at/count.v5.js; style-src 'self'; img-src 'self' https://kerbnavigator.goatcounter.com; connect-src https://kerbnavigator.goatcounter.com; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kerb.Navigator - una finestra di pianificazione e autopiloti per KSP 1.12.5</title>
   <meta name="description" content="Kerb.Navigator è una mod per Kerbal Space Program 1.12.5: ricerca dei veicoli, pianificatore di delta-v, finestre di lancio, nodi di manovra con autopiloti e un atlante dei corpi celesti in un'unica finestra.">
@@ -102,7 +105,7 @@
             <h3>Veicoli</h3>
             <p>Un elenco dei tuoi veicoli con ricerca, salto al veicolo e pulizia di detriti e vecchi salvataggi. L'icona del kerbal nella riga di un veicolo mostra l'equipaggio, dove si può rinominare ogni kerbal.</p>
           </div>
-          <figure class="shot"><img src="../img/it/spacecrafts.png" alt="Scheda Veicoli" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/it/spacecrafts.png" alt="Scheda Veicoli" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-maneuvers">
@@ -110,7 +113,7 @@
             <h3>Manovre</h3>
             <p>Nodi di manovra e la loro esecuzione, più autopiloti per ascesa, atterraggio, rover, elicottero, aereo, rendezvous e attracco. In carriera e in modalità scienza le funzioni si sbloccano con l'albero tecnologico.</p>
           </div>
-          <figure class="shot"><img src="../img/it/maneuvers.png" alt="Scheda Manovre" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/it/maneuvers.png" alt="Scheda Manovre" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-windows">
@@ -118,7 +121,7 @@
             <h3>Finestre</h3>
             <p>Finestre di lancio con conto alla rovescia: quando si apre il prossimo trasferimento e quanto costa.</p>
           </div>
-          <figure class="shot"><img src="../img/it/windows.png" alt="Scheda Finestre" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/it/windows.png" alt="Scheda Finestre" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-path">
@@ -126,7 +129,7 @@
             <h3>Percorsi</h3>
             <p>Un pianificatore di delta-v: una rotta tra i corpi con il costo passo per passo, tenendo conto delle finestre di lancio. Funziona con il sistema originale e con i pacchetti di pianeti: i numeri dei corpi di un pacchetto sono calcolati dal tuo gioco.</p>
           </div>
-          <figure class="shot"><img src="../img/it/path.png" alt="Scheda Percorsi" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/it/path.png" alt="Scheda Percorsi" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-contracts">
@@ -134,7 +137,7 @@
             <h3>Contratti</h3>
             <p>I contratti accettati in un unico elenco: titolo e ricompensa in fondi, tutto il testo con un clic, ricerca per parole e un archivio di quelli conclusi.</p>
           </div>
-          <figure class="shot"><img src="../img/it/contracts.png" alt="Scheda Contratti" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/it/contracts.png" alt="Scheda Contratti" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
@@ -142,7 +145,7 @@
             <h3>Atlante</h3>
             <p>Un riferimento sui corpi celesti: parametri letti dal tuo gioco, una breve storia di ogni corpo e un segno «Visitato».</p>
           </div>
-          <figure class="shot"><img src="../img/it/atlas.png" alt="Scheda Atlante" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/it/atlas.png" alt="Scheda Atlante" loading="lazy"></figure>
         </article>
 
       </div>
@@ -156,14 +159,14 @@
             <h3>Dieci lingue</h3>
             <p>Cambi la lingua con il pulsante nell'intestazione della finestra: inglese, russo, polacco, tedesco, francese, spagnolo, italiano, portoghese, giapponese e cinese. Insieme all'interfaccia cambia anche l'aiuto di ogni scheda.</p>
           </div>
-          <figure class="shot small"><img src="../img/languages.png" alt="Il menu della lingua di Kerb.Navigator" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot small"><img src="../img/languages.png" alt="Il menu della lingua di Kerb.Navigator" loading="lazy"></figure>
         </article>
         <article class="tab">
           <div>
             <h3>Aiuto in ogni scheda</h3>
             <p>Il pulsante «?» nell'intestazione apre una spiegazione della scheda corrente: cosa mostra, come leggere i numeri e a cosa serve ogni elemento. L'aiuto c'è in tutte e dieci le lingue.</p>
           </div>
-          <figure class="shot"><img src="../img/it/help.png" alt="L'aiuto integrato" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/it/help.png" alt="L'aiuto integrato" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -238,7 +241,7 @@
               <p>La mod va in rete solo quando premi un pulsante: «Chiedi» qui e «Invia» nelle pagine di segnalazione e valutazione. La segnalazione e la valutazione arrivano al modulo Google dell'autore. «Chiedi» non invia nulla finché non inserisci indirizzo del servizio, modello e chiave e accetti l'avvertenza. Poi ogni pressione invia in HTTPS, solo a quell'indirizzo: la tua domanda, i dati allegati (senza il nome del veicolo), il nome del modello e la tua chiave. All'autore della mod non arriva nulla di tutto questo. Altre mod installate possono leggere la chiave: usa una chiave separata con un limite di spesa.</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/it/ai.png" alt="Chiedi all'IA" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/it/ai.png" alt="Chiedi all'IA" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -260,7 +263,7 @@
               <p>Servono l'SDK .NET e KSP 1.12.5 installato. I passi di compilazione sono nel <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/en/feedback.png" alt="Hai trovato un errore o hai un'idea?" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/en/feedback.png" alt="Hai trovato un errore o hai un'idea?" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -314,6 +317,11 @@
   };
   for (const a of document.querySelectorAll('.strip a')) {
     a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
+  }
+  // Нет снимка - вкладка показывается без него.
+  for (const img of document.querySelectorAll('.shot img')) {
+    const drop = () => { img.closest('.tab').classList.add('noshot'); img.closest('figure').remove(); };
+    if (img.complete && !img.naturalWidth) drop(); else img.addEventListener('error', drop);
   }
   addEventListener('hashchange', () => show(location.hash));
   show(location.hash);

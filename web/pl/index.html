@@ -2,6 +2,9 @@
 <html lang="pl">
 <head>
   <meta charset="utf-8">
+  <!-- 2026-12-30: страница берёт только своё и счётчик GoatCounter. Меняете скрипт внизу - пересчитайте sha256, иначе
+       браузер его не запустит: новый хеш он называет сам в консоли. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a7drkEbL5YBnpcBcfOz8XCGFLqkiIAqxX8OH3BhjxFU=' https://gc.zgo.at/count.v5.js; style-src 'self'; img-src 'self' https://kerbnavigator.goatcounter.com; connect-src https://kerbnavigator.goatcounter.com; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kerb.Navigator - okno planowania i autopilotów dla KSP 1.12.5</title>
   <meta name="description" content="Kerb.Navigator to mod do Kerbal Space Program 1.12.5: wyszukiwarka statków, planer delta-v, okna startowe, węzły manewrów z autopilotami i atlas ciał niebieskich w jednym oknie.">
@@ -102,7 +105,7 @@
             <h3>Szukaj statków</h3>
             <p>Lista twoich statków z wyszukiwarką, przejściem do wybranego statku oraz sprzątaniem śmieci kosmicznych i starych zapisów. Ikona kerbala w wierszu pojazdu pokazuje załogę i pozwala zmienić imię każdego kerbala.</p>
           </div>
-          <figure class="shot"><img src="../img/pl/spacecrafts.png" alt="Zakładka Szukaj statków" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pl/spacecrafts.png" alt="Zakładka Szukaj statków" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-maneuvers">
@@ -110,7 +113,7 @@
             <h3>Manewry</h3>
             <p>Węzły manewrów i ich wykonanie oraz autopiloty startu, lądowania, łazika, śmigłowca, samolotu, spotkania i dokowania. W karierze i trybie naukowym funkcje odblokowują się wraz z drzewem technologii.</p>
           </div>
-          <figure class="shot"><img src="../img/pl/maneuvers.png" alt="Zakładka Manewry" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pl/maneuvers.png" alt="Zakładka Manewry" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-windows">
@@ -118,7 +121,7 @@
             <h3>Okna startowe</h3>
             <p>Okna startowe z odliczaniem: kiedy otworzy się następny transfer i ile będzie kosztować.</p>
           </div>
-          <figure class="shot"><img src="../img/pl/windows.png" alt="Zakładka Okna startowe" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pl/windows.png" alt="Zakładka Okna startowe" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-path">
@@ -126,7 +129,7 @@
             <h3>Trasy</h3>
             <p>Planer delta-v: trasa między ciałami wyceniona krok po kroku, z uwzględnieniem okien startowych. Działa ze standardowym układem i z paczkami planet: liczby dla ciał z paczki są liczone z danych twojej gry.</p>
           </div>
-          <figure class="shot"><img src="../img/pl/path.png" alt="Zakładka Trasy" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pl/path.png" alt="Zakładka Trasy" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-contracts">
@@ -134,7 +137,7 @@
             <h3>Kontrakty</h3>
             <p>Przyjęte kontrakty na jednej liście: nazwa i nagroda w funduszach, cały tekst po kliknięciu, szukanie słów i archiwum zakończonych.</p>
           </div>
-          <figure class="shot"><img src="../img/pl/contracts.png" alt="Zakładka Kontrakty" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pl/contracts.png" alt="Zakładka Kontrakty" loading="lazy"></figure>
         </article>
 
         <article class="tab" id="mod-atlas">
@@ -142,7 +145,7 @@
             <h3>Atlas</h3>
             <p>Atlas ciał niebieskich: parametry odczytane z twojej gry, krótka opowieść o każdym ciele i znacznik „Odwiedzone”.</p>
           </div>
-          <figure class="shot"><img src="../img/pl/atlas.png" alt="Zakładka Atlas" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pl/atlas.png" alt="Zakładka Atlas" loading="lazy"></figure>
         </article>
 
       </div>
@@ -156,14 +159,14 @@
             <h3>Dziesięć języków</h3>
             <p>Język przełączasz przyciskiem w nagłówku okna: angielski, rosyjski, polski, niemiecki, francuski, hiszpański, włoski, portugalski, japoński i chiński. Razem z interfejsem zmienia się pomoc każdej zakładki.</p>
           </div>
-          <figure class="shot small"><img src="../img/languages.png" alt="Menu wyboru języka Kerb.Navigator" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot small"><img src="../img/languages.png" alt="Menu wyboru języka Kerb.Navigator" loading="lazy"></figure>
         </article>
         <article class="tab">
           <div>
             <h3>Pomoc w każdej zakładce</h3>
             <p>Przycisk „?” w nagłówku otwiera objaśnienie bieżącej zakładki: co pokazuje, jak czytać liczby i do czego służy każdy element. Pomoc jest we wszystkich dziesięciu językach.</p>
           </div>
-          <figure class="shot"><img src="../img/pl/help.png" alt="Wbudowana pomoc" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pl/help.png" alt="Wbudowana pomoc" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -238,7 +241,7 @@
               <p>Mod łączy się z siecią tylko po naciśnięciu przycisku: „Zapytaj” tutaj oraz „Wyślij” na stronach zgłoszenia i oceny. Zgłoszenie i ocena trafiają do formularza Google autora. „Zapytaj” nic nie wysyła, dopóki nie wpiszesz adresu usługi, modelu i klucza i nie zaakceptujesz ostrzeżenia. Potem każde naciśnięcie wysyła przez HTTPS, tylko pod podany adres: twoje pytanie, dołączone dane (bez nazwy statku), nazwę modelu i klucz. Autor moda nic z tego nie dostaje. Inne zainstalowane mody mogą odczytać klucz, więc użyj osobnego klucza z limitem wydatków.</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/pl/ai.png" alt="Zapytaj AI" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/pl/ai.png" alt="Zapytaj AI" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -260,7 +263,7 @@
               <p>Potrzebne są .NET SDK i zainstalowana KSP 1.12.5. Kroki budowania są w <a href="https://github.com/SergiuszPi/KerbNavigator#readme">README</a>.</p>
             </div>
           </div>
-          <figure class="shot"><img src="../img/en/feedback.png" alt="Znalazłeś błąd albo masz pomysł?" loading="lazy" onerror="this.closest('.tab').classList.add('noshot');this.closest('figure').remove()"></figure>
+          <figure class="shot"><img src="../img/en/feedback.png" alt="Znalazłeś błąd albo masz pomysł?" loading="lazy"></figure>
         </article>
       </div>
     </section>
@@ -314,6 +317,11 @@
   };
   for (const a of document.querySelectorAll('.strip a')) {
     a.addEventListener('click', (e) => { e.preventDefault(); show(a.getAttribute('href')); });
+  }
+  // Нет снимка - вкладка показывается без него.
+  for (const img of document.querySelectorAll('.shot img')) {
+    const drop = () => { img.closest('.tab').classList.add('noshot'); img.closest('figure').remove(); };
+    if (img.complete && !img.naturalWidth) drop(); else img.addEventListener('error', drop);
   }
   addEventListener('hashchange', () => show(location.hash));
   show(location.hash);
