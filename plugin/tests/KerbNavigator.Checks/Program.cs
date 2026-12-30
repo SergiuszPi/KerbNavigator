@@ -43,6 +43,8 @@ namespace KerbNavigator.Checks
             failed += RatingChecks.Run() == 0 ? 0 : 1;
             Console.WriteLine();
             failed += LanguageChecks.Run() == 0 ? 0 : 1;
+            Console.WriteLine();
+            failed += HolidayChecks.Run() == 0 ? 0 : 1;
 
             Console.WriteLine();
             Console.WriteLine(failed == 0 ? "Все разделы зелёные." : "Красных разделов: " + failed);

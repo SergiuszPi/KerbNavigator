@@ -19,6 +19,7 @@ namespace KerbNavigator.Ui
         private const float IgniPageHeight = 28f;
         private const int IgniPagesInRow = 4;
 
+        private readonly TabHelp _help;
         private WindowStyles _styles;
         private Vector2 _scroll;
 
@@ -34,6 +35,22 @@ namespace KerbNavigator.Ui
         // --- Клики в отрисовке.
         private bool? _pendingRelic;
         private IgniPage? _pendingIgniPage;
+
+        public ModsTab()
+        {
+            _help = new TabHelp(ModsHelp.Texts, i => i == ModsHelp.Igni ? _igni : i != ModsHelp.Relic || _relic);
+        }
+
+        public override bool HasHelp
+        {
+            get { return true; }
+        }
+
+        public override bool HelpOpen
+        {
+            get { return _help.Open; }
+            set { _help.Request(value); }
+        }
 
         public override string Title
         {
@@ -60,7 +77,7 @@ namespace KerbNavigator.Ui
 
         public override bool Typing
         {
-            get { return _relic && _relicChosen && RelicLink.WindowTyping; }
+            get { return !_help.Open && _relic && _relicChosen && RelicLink.WindowTyping; }
         }
 
         public override void Update()
@@ -69,6 +86,11 @@ namespace KerbNavigator.Ui
             _relic = RelicLink.ReplacesWindow;
             // Прогноз - для игрока и без отладки; настройки планеты только под ней (2026-12-24).
             _tuners = DebugMode.On;
+            if (_help.Update())
+            {
+                // Поле под фокусом с закрытой страницы держало бы клавиатуру.
+                GUIUtility.keyboardControl = 0;
+            }
 
             if (_pendingRelic.HasValue || _pendingIgniPage.HasValue)
             {
@@ -104,6 +126,12 @@ namespace KerbNavigator.Ui
             if (_styles == null || _styles.IsStale)
             {
                 _styles = new WindowStyles();
+            }
+
+            if (_help.Open)
+            {
+                _help.Draw(_styles, Host);
+                return;
             }
 
             RectOffset pad = _styles.Window.padding;

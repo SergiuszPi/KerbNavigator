@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -44,14 +45,17 @@ namespace KerbNavigator.Ui
         };
 
         private readonly Dictionary<Lang, HelpSection[]> _texts;
+        private readonly Func<int, bool> _shows;
         private bool _open;
         private bool? _pending;
         private Vector2 _scroll;
 
         /// <param name="texts">Разделы на каждом языке окна; чего нет - берётся английский.</param>
-        public TabHelp(Dictionary<Lang, HelpSection[]> texts)
+        /// <param name="shows">Показывать ли раздел с этим номером; без неё - все.</param>
+        public TabHelp(Dictionary<Lang, HelpSection[]> texts, Func<int, bool> shows = null)
         {
             _texts = texts;
+            _shows = shows;
         }
 
         public bool Open
@@ -103,10 +107,15 @@ namespace KerbNavigator.Ui
 
             _scroll = GUILayout.BeginScrollView(_scroll, false, false,
                 GUIStyle.none, styles.VerticalScrollbar, GUILayout.ExpandHeight(true));
-            foreach (HelpSection section in Sections)
+            HelpSection[] sections = Sections;
+            for (int i = 0; i < sections.Length; i++)
             {
-                GUILayout.Label(section.Title, styles.SectionHeader, GUILayout.Width(width));
-                GUILayout.Label(section.Body, styles.Paragraph, GUILayout.Width(width));
+                if (_shows != null && !_shows(i))
+                {
+                    continue;
+                }
+                GUILayout.Label(sections[i].Title, styles.SectionHeader, GUILayout.Width(width));
+                GUILayout.Label(sections[i].Body, styles.Paragraph, GUILayout.Width(width));
                 GUILayout.Space(4f);
             }
             SupportLink.DrawInHelp(styles, width);

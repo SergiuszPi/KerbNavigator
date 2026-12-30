@@ -974,7 +974,11 @@ namespace KerbNavigator
             // Утащенное за край так и остаётся, с заголовком на экране (2026-10-30).
             KeepReachable();
 
-            bool overWindow = _windowRect.Contains(MouseGui());
+            // Праздничный колпак (2026-12-30) торчит за край окна, а окно всё за своим краем обрезает: поэтому это
+            // второе окно, без фона, всегда над основным.
+            bool hat = HolidayHat.Shows(DateTime.Now);
+            var hatArea = new Rect(_windowRect.position + SantaHat.Offset, new Vector2(SantaHat.Width, SantaHat.Height));
+            bool overWindow = _windowRect.Contains(MouseGui()) || (hat && hatArea.Contains(MouseGui()));
 
             // Глубина решает, кто получит клик, когда окна разных модов
             // перекрываются. Рисуется сверху тот, чей OnGUI вызвали позже, а
@@ -1005,6 +1009,11 @@ namespace KerbNavigator
                 _dragged = true;
             }
 
+            if (hat)
+            {
+                DrawHat(overWindow);
+            }
+
             // Поле числа под фокусом (2026-10-29, Kerb Maneuvers) - клавиши его,
             // где бы ни был курсор: иначе цифры и пробел ушли бы в игру -
             // группы действий, ступень. Клик мимо окна снимает с поля фокус.
@@ -1020,8 +1029,36 @@ namespace KerbNavigator
             // игру - в центре управления открывает здание, в ангаре ставит
             // деталь, в полёте крутит камеру. Прямоугольник берётся после
             // отрисовки: окно могли утащить мышью.
-            HoldInput(_windowRect.Contains(MouseGui()) || typing);
+            HoldInput(_windowRect.Contains(MouseGui()) || (hat && hatArea.Contains(MouseGui())) || typing);
             Shield(_windowRect);
+        }
+
+        /// <summary>
+        /// Колпак на углу окна. За него тоже можно таскать: он накрывает часть заголовка, и иначе взявшийся там
+        /// не сдвинул бы ничего.
+        /// </summary>
+        private void DrawHat(bool overWindow)
+        {
+            int id = CompactId + 1;
+            Vector2 at = _windowRect.position + SantaHat.Offset;
+            Rect shown = GUI.Window(id, new Rect(at.x, at.y, SantaHat.Width, SantaHat.Height), DrawHatContent,
+                GUIContent.none, GUIStyle.none);
+            if (overWindow)
+            {
+                GUI.BringWindowToFront(id);
+            }
+            if (shown.position != at)
+            {
+                _windowRect.position += shown.position - at;
+                _parkedBelow = _windowRect.yMax > Screen.height;
+                _dragged = true;
+            }
+        }
+
+        private static void DrawHatContent(int id)
+        {
+            GUI.DrawTexture(new Rect(0f, 0f, SantaHat.Width, SantaHat.Height), SantaHat.Texture);
+            GUI.DragWindow();
         }
 
         private void HoldInput(bool hovering)
