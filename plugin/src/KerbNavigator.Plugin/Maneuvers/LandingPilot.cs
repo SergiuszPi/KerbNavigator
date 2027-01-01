@@ -288,6 +288,9 @@ namespace KerbNavigator.Maneuvers
         private double _range;
         private double _brakeDistance;
         private double _brakeTime;
+        /// <summary>Когда начнётся торможение, по расчёту (время игры); <c>NaN</c> - неизвестно. И когда считать снова.</summary>
+        private double _brakeAt = double.NaN;
+        private float _brakeAtNext;
         /// <summary>Сколько плавный спуск уже держит высоту, подходя к точке, с.</summary>
         private double _held;
         private double _predictedAt;
@@ -764,6 +767,8 @@ namespace KerbNavigator.Maneuvers
             _site = new SlopeSite();
             _slopePlanned = false;
             _held = 0.0;
+            _brakeAt = double.NaN;
+            _brakeAtNext = 0f;
             _slopeFrozen = false;
             _slopeNext = 0.0;
             _half = LandingSlope.Half(_vessel.vesselSize.x, _vessel.vesselSize.z);
@@ -1577,6 +1582,7 @@ namespace KerbNavigator.Maneuvers
 
                 case Phase.Coast:
                     Warp();
+                    UpdateBrakeAt();
                     if (_brakeWant > 0.0 && HasEngines())
                     {
                         Current = Phase.Brake;
@@ -2389,6 +2395,36 @@ namespace KerbNavigator.Maneuvers
             }
             isp = flow > 0.0 ? thrust / flow : 0.0;
             return thrust;
+        }
+
+        /// <summary>Сколько секунд до начала торможения, по расчёту; <c>NaN</c> - с воздухом или неизвестно.</summary>
+        public double BrakeIn
+        {
+            get
+            {
+                double left = _brakeAt - Planetarium.GetUniversalTime();
+                return left > 0.0 ? left : double.NaN;
+            }
+        }
+
+        /// <summary>
+        /// Срок торможения для окна (2027-01-01, просьба автора: видеть, через сколько включатся двигатели). Тот же расчёт,
+        /// что у места посадки (<see cref="Descent.BrakeTime"/>); рельеф не в точку - под аппаратом, поэтому «примерно».
+        /// </summary>
+        private void UpdateBrakeAt()
+        {
+            if (_body.atmosphere || Time.realtimeSinceStartup < _brakeAtNext)
+            {
+                return;
+            }
+            _brakeAtNext = Time.realtimeSinceStartup + 2f;
+            double now = Planetarium.GetUniversalTime();
+            OrbitShape shape = NodePlanner.Shape(_vessel.orbit, now);
+            double ground = _settings.ToPoint ? Ground() : TerrainBelow() + _bottom;
+            double until = shape.NextDescent(_body.Radius + ground, now);
+            _brakeAt = double.IsNaN(until)
+                ? double.NaN
+                : Descent.BrakeTime(shape, Axis() * Rate(), _body.Radius, LanderNow(), ground, now, until);
         }
 
         /// <summary>Есть чем тормозить: двигатели работают или их включит ступень.</summary>

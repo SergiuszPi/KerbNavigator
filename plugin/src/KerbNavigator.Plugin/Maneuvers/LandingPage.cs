@@ -450,6 +450,10 @@ namespace KerbNavigator.Maneuvers
                     case LandingPilot.Phase.Coast:
                         line = string.Format(T(_pilot.InAtmosphere ? "lndEntry" : "lndCoast"), Height(_pilot.Height),
                             Speed(_pilot.Speed));
+                        if (!double.IsNaN(_pilot.BrakeIn) && _duration != null)
+                        {
+                            line += " " + string.Format(T("lndBrakeIn"), _duration(_pilot.BrakeIn));
+                        }
                         if (_pilot.ToPoint && !double.IsNaN(_pilot.PointMiss))
                         {
                             line += " " + string.Format(T("lndPointMiss"), Height(_pilot.PointMiss));
