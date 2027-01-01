@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using KerbNavigator.Maneuvers;
 using UnityEngine;
 
 namespace KerbNavigator.Ui
@@ -148,10 +149,16 @@ namespace KerbNavigator.Ui
                 _styles.DrawSeparator();
             }
 
-            // Прокрутка, ряды и «Назад» у копии свои.
+            // Прокрутка, ряды и «Назад» у копии свои. «Закрыть» она в чужом окне не рисует: это наше дело (2027-01-01,
+            // замечание автора: на вкладке её не было). У её справки, настроек и отзыва только своё «Назад», как у нашей
+            // справки.
             if (_relicChosen)
             {
                 RelicLink.DrawWindow();
+                if (!RelicLink.WindowAside)
+                {
+                    DrawFooter(full, false);
+                }
                 return;
             }
             DrawIgni(width, full);
@@ -185,15 +192,24 @@ namespace KerbNavigator.Ui
             }
             GUILayout.EndScrollView();
 
-            // Кнопки страницы внизу и не прокручиваются (просьба автора 2026-12-23).
-            if (IgniLink.HasButtons(_igniPage))
+            DrawFooter(full, IgniLink.HasButtons(_igniPage));
+        }
+
+        /// <summary>
+        /// Нижний ряд под чертой, как на остальных вкладках: «Закрыть» справа, слева кнопки страницы Игни - они внизу и не
+        /// прокручиваются (просьба автора 2026-12-23).
+        /// </summary>
+        private void DrawFooter(float width, bool igniButtons)
+        {
+            _styles.DrawSeparator();
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
+            if (igniButtons)
             {
-                _styles.DrawSeparator();
-                GUILayout.BeginHorizontal(GUILayout.Width(full));
                 IgniLink.DrawButtons(_igniPage);
-                GUILayout.FlexibleSpace();
-                GUILayout.EndHorizontal();
             }
+            GUILayout.FlexibleSpace();
+            ManeuversTab.DrawClose(_styles, Host);
+            GUILayout.EndHorizontal();
         }
 
         private void DrawIgniPages(float width)
