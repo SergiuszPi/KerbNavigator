@@ -315,6 +315,16 @@ namespace KerbNavigator.Ui
                 Note(styles, SettingsStrings.T("relicHideHint"), width);
             }
 
+            if (IgniOffer.Available)
+            {
+                styles.DrawSeparator();
+                GUILayout.Label(SettingsStrings.T("igniOffer"), styles.Paragraph, GUILayout.Width(width));
+                if (GUILayout.Button(SettingsStrings.T("igniPage"), styles.Button, GUILayout.ExpandWidth(false)))
+                {
+                    IgniOffer.RequestOpen();
+                }
+            }
+
             if (FeedbackPage.ReportConfigured)
             {
                 styles.DrawSeparator();

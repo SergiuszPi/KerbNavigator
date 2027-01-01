@@ -9,7 +9,8 @@ namespace KerbNavigator.Ui
     /// <summary>
     /// Окно «Что нового» (2026-12-15). Показывается в игре, при первом нажатии кнопки плагина после смены версии,
     /// а не при запуске: игрок к тому времени загрузил сохранение и сам пришёл к плагину.
-    /// Единственная кнопка - «Закрыть», после неё открывается окно плагина.
+    /// Кнопка «Закрыть», после неё открывается окно плагина. Пока не показан абзац о Kerb.Igni
+    /// (<see cref="IgniOffer"/>), окно открывается и без новостей, а рядом вторая кнопка - страница мода.
     /// <para>
     /// Какая версия уже показана, лежит в <see cref="LocalSettings"/> (ключ <see cref="SeenKey"/>, файл
     /// <c>settings.cfg</c>) и общая для всех сохранений. С 2026-12-17 окно показывает новости <b>всех</b> версий
@@ -62,6 +63,10 @@ namespace KerbNavigator.Ui
         {
             get
             {
+                if (IgniOffer.NewsPending)
+                {
+                    return true;
+                }
                 // Окно открывает только версия не из Silent: одна 0.8.1 в списке игрока окна не вызывает.
                 foreach (int v in PendingVersions(LocalSettings.GetInt(SeenKey), CurrentVersion))
                 {
@@ -89,6 +94,13 @@ namespace KerbNavigator.Ui
             LocalSettings.SetInt(SeenKey, CurrentVersion);
 
             var text = new StringBuilder();
+            // Абзац о Kerb.Igni - первым: ниже он читался бы как новость самой старой из версий.
+            bool offer = IgniOffer.NewsPending;
+            if (offer)
+            {
+                IgniOffer.MarkShown();
+                text.Append(SettingsStrings.T("igniOffer"));
+            }
             foreach (int v in pending)
             {
                 if (pending.Count > 1)
@@ -100,15 +112,30 @@ namespace KerbNavigator.Ui
                     }
                     text.Append("== ").Append(Format(v)).Append(" ==\n");
                 }
+                else if (offer)
+                {
+                    text.Append("\n\n");
+                }
                 text.Append(SettingsStrings.T("news" + v));
             }
+
+            var buttons = new List<DialogGUIBase>();
+            if (offer)
+            {
+                buttons.Add(new DialogGUIButton(SettingsStrings.T("igniPage"), delegate
+                {
+                    IgniOffer.Open();
+                    done();
+                }));
+            }
+            buttons.Add(new DialogGUIButton(SettingsStrings.T("newsClose"), delegate { done(); }));
 
             var dialog = new MultiOptionDialog(
                 "KerbNavigatorNews",
                 text.ToString(),
                 string.Format(SettingsStrings.T("newsTitle"), Format(pending.Count > 0 ? pending[0] : CurrentVersion)),
                 UISkinManager.defaultSkin,
-                new DialogGUIButton(SettingsStrings.T("newsClose"), delegate { done(); }));
+                buttons.ToArray());
 
             PopupDialog.SpawnPopupDialog(
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),

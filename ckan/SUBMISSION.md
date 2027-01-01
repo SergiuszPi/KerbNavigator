@@ -35,6 +35,7 @@
 вертолёта, точки маршрута кликом по местности, выбор окна в Window Finder, исправления.
 2026-12-16: релиз [v0.8.1](https://github.com/SergiuszPi/KerbNavigator/releases/tag/v0.8.1): кнопки точек и посадки
 самолёта на всю ширину окна.
+2027-01-01: [KSP-CKAN/NetKAN#12192](https://github.com/KSP-CKAN/NetKAN/pull/12192) добавляет `suggests: KerbIgni`, чтобы CKAN предлагал мод при установке навигатора.
 
 ## Что готово
 
