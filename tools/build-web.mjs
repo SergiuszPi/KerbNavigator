@@ -41,6 +41,8 @@ const rateUrl = (code) => {
 };
 const HARMONY = 'https://github.com/KSPModdingLibs/HarmonyKSP';
 const CKAN = 'https://github.com/KSP-CKAN/CKAN';
+// 2027-01-01, просьба автора: у страницы Kerb.Igni те же папки языков, что и у нашей.
+const IGNI = 'https://sergiuszpi.github.io/KerbIgni/';
 
 // Порядок - как в меню языков окна. name - как язык называется на самом себе.
 const LANGS = [
@@ -94,6 +96,9 @@ const T = {
     buildP: `You need the .NET SDK and an installed KSP 1.12.5. The build steps are in the <a href="${README}">README</a>.`,
     navSupport: 'Support', coffeeBtn: 'Buy me a coffee', supportH: 'Support the author',
     supportP: 'Kerb.Navigator is free. If it is useful to you, you can buy the author a coffee.',
+    igniH: 'A planet by the same author',
+    igniP: 'Kerb.Igni is a small scorching world between Kerbol and Moho: lava seas around a giant volcano, cold black rock on the other side and a narrow twilight belt where you can live. Its atmosphere is yellow with sulfur, sulfur vents steam and hiss, and sulfur crystals grow on the ground. It is a separate mod for Windows that needs a few other mods, so CKAN is the easiest way to install it.',
+    igniBtn: 'Kerb.Igni page',
     license: `Kerb.Navigator is licensed under the <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program is a trademark of its owner. Kerb.Navigator is an unofficial fan mod and is not affiliated with Squad, Intercept Games or Take-Two.',
     info: 'Information',
@@ -150,6 +155,9 @@ const T = {
     buildP: `Нужны .NET SDK и установленная KSP 1.12.5. Шаги сборки - в <a href="${README}">README</a>.`,
     navSupport: 'Поддержать', coffeeBtn: 'Угостить автора кофе', supportH: 'Поддержать автора',
     supportP: 'Kerb.Navigator бесплатный. Если мод пригодился, автору можно сказать спасибо чашкой кофе.',
+    igniH: 'Планета от того же автора',
+    igniP: 'Kerb.Igni - маленький раскалённый мир между Керболом и Мохо: моря лавы вокруг огромного вулкана, холодный чёрный камень на другой стороне и узкий сумеречный пояс, где можно жить. Атмосфера жёлтая от серы, из серных выходов с шипением бьёт пар, а на земле растут кристаллы серы. Это отдельный мод для Windows, ему нужны другие моды, поэтому проще всего ставить через CKAN.',
+    igniBtn: 'Страница Kerb.Igni',
     license: `Kerb.Navigator распространяется под лицензией <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program - товарный знак правообладателя. Kerb.Navigator - неофициальный фанатский мод и не связан с Squad, Intercept Games и Take-Two.',
     info: 'Обзор',
@@ -206,6 +214,9 @@ const T = {
     buildP: `Potrzebne są .NET SDK i zainstalowana KSP 1.12.5. Kroki budowania są w <a href="${README}">README</a>.`,
     navSupport: 'Wesprzyj', coffeeBtn: 'Postaw autorowi kawę', supportH: 'Wesprzyj autora',
     supportP: 'Kerb.Navigator jest darmowy. Jeśli ci się przydał, możesz postawić autorowi kawę.',
+    igniH: 'Planeta tego samego autora',
+    igniP: 'Kerb.Igni to mały rozpalony świat między Kerbolem a Moho: morza lawy wokół ogromnego wulkanu, zimna czarna skała po drugiej stronie i wąski pas zmierzchu, gdzie da się żyć. Atmosfera jest żółta od siarki, z siarkowych wyziewów z sykiem bucha para, a na ziemi rosną kryształy siarki. To osobny mod dla Windows, który wymaga innych modów, więc najprościej zainstalować go przez CKAN.',
+    igniBtn: 'Strona Kerb.Igni',
     license: `Kerb.Navigator jest udostępniany na licencji <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program jest znakiem towarowym właściciela praw. Kerb.Navigator jest nieoficjalnym modem fanowskim i nie jest związany ze Squad, Intercept Games ani Take-Two.',
     info: 'Informacje',
@@ -262,6 +273,9 @@ const T = {
     buildP: `Du brauchst das .NET SDK und ein installiertes KSP 1.12.5. Die Bauschritte stehen in der <a href="${README}">README</a>.`,
     navSupport: 'Unterstützen', coffeeBtn: 'Einen Kaffee spendieren', supportH: 'Autor unterstützen',
     supportP: 'Kerb.Navigator ist kostenlos. Wenn es dir nützt, kannst du dem Autor einen Kaffee spendieren.',
+    igniH: 'Ein Planet vom selben Autor',
+    igniP: 'Kerb.Igni ist eine kleine glühende Welt zwischen Kerbol und Moho: Lavameere um einen riesigen Vulkan, kalter schwarzer Fels auf der anderen Seite und ein schmaler Dämmerungsgürtel, in dem man leben kann. Die Atmosphäre ist gelb vom Schwefel, aus Schwefelschloten zischt Dampf, und am Boden wachsen Schwefelkristalle. Es ist eine eigene Mod für Windows, die weitere Mods braucht, am einfachsten ist die Installation über CKAN.',
+    igniBtn: 'Seite von Kerb.Igni',
     license: `Kerb.Navigator steht unter der <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program ist eine Marke des Rechteinhabers. Kerb.Navigator ist eine inoffizielle Fan-Mod und steht in keiner Verbindung zu Squad, Intercept Games oder Take-Two.',
     info: 'Übersicht',
@@ -318,6 +332,9 @@ const T = {
     buildP: `Il faut le SDK .NET et KSP 1.12.5 installé. Les étapes de compilation sont dans le <a href="${README}">README</a>.`,
     navSupport: 'Soutenir', coffeeBtn: 'Offrir un café', supportH: "Soutenir l'auteur",
     supportP: "Kerb.Navigator est gratuit. S'il vous est utile, vous pouvez offrir un café à l'auteur.",
+    igniH: 'Une planète du même auteur',
+    igniP: 'Kerb.Igni est un petit monde brûlant entre Kerbol et Moho : des mers de lave autour d\'un volcan géant, une roche noire et froide de l\'autre côté et une étroite bande crépusculaire où l\'on peut vivre. L\'atmosphère est jaune de soufre, la vapeur siffle des évents sulfureux et des cristaux de soufre poussent au sol. C\'est un mod à part pour Windows, qui demande d\'autres mods : le plus simple est de l\'installer avec CKAN.',
+    igniBtn: 'Page de Kerb.Igni',
     license: `Kerb.Navigator est distribué sous licence <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program est une marque de son détenteur. Kerb.Navigator est un mod de fan non officiel, sans lien avec Squad, Intercept Games ou Take-Two.',
     info: 'Présentation',
@@ -374,6 +391,9 @@ const T = {
     buildP: `Necesitas el SDK de .NET y KSP 1.12.5 instalado. Los pasos de compilación están en el <a href="${README}">README</a>.`,
     navSupport: 'Apoyar', coffeeBtn: 'Invitar un café', supportH: 'Apoyar al autor',
     supportP: 'Kerb.Navigator es gratuito. Si te resulta útil, puedes invitar un café al autor.',
+    igniH: 'Un planeta del mismo autor',
+    igniP: 'Kerb.Igni es un pequeño mundo abrasador entre Kerbol y Moho: mares de lava alrededor de un volcán gigante, roca negra y fría al otro lado y una estrecha franja crepuscular donde se puede vivir. La atmósfera es amarilla por el azufre, de las fumarolas sale vapor silbando y en el suelo crecen cristales de azufre. Es un mod aparte para Windows que necesita otros mods, así que lo más fácil es instalarlo con CKAN.',
+    igniBtn: 'Página de Kerb.Igni',
     license: `Kerb.Navigator se distribuye bajo la licencia <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program es una marca de su titular. Kerb.Navigator es un mod no oficial de aficionados y no está vinculado con Squad, Intercept Games ni Take-Two.',
     info: 'Información',
@@ -430,6 +450,9 @@ const T = {
     buildP: `Servono l'SDK .NET e KSP 1.12.5 installato. I passi di compilazione sono nel <a href="${README}">README</a>.`,
     navSupport: 'Sostieni', coffeeBtn: 'Offri un caffè', supportH: "Sostieni l'autore",
     supportP: "Kerb.Navigator è gratuito. Se ti è utile, puoi offrire un caffè all'autore.",
+    igniH: 'Un pianeta dello stesso autore',
+    igniP: 'Kerb.Igni è un piccolo mondo rovente tra Kerbol e Moho: mari di lava attorno a un vulcano gigante, fredda roccia nera dall\'altro lato e una stretta fascia crepuscolare dove si può vivere. L\'atmosfera è gialla di zolfo, dalle fumarole esce vapore sibilando e sul terreno crescono cristalli di zolfo. È una mod a sé per Windows che richiede altre mod, quindi il modo più semplice è installarla con CKAN.',
+    igniBtn: 'Pagina di Kerb.Igni',
     license: `Kerb.Navigator è distribuito con licenza <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program è un marchio del suo titolare. Kerb.Navigator è una mod amatoriale non ufficiale e non è affiliata a Squad, Intercept Games o Take-Two.',
     info: 'Panoramica',
@@ -486,6 +509,9 @@ const T = {
     buildP: `Você precisa do SDK do .NET e do KSP 1.12.5 instalado. Os passos de compilação estão no <a href="${README}">README</a>.`,
     navSupport: 'Apoiar', coffeeBtn: 'Oferecer um café', supportH: 'Apoiar o autor',
     supportP: 'O Kerb.Navigator é gratuito. Se for útil para você, pode oferecer um café ao autor.',
+    igniH: 'Um planeta do mesmo autor',
+    igniP: 'Kerb.Igni é um pequeno mundo escaldante entre Kerbol e Moho: mares de lava em volta de um vulcão gigante, rocha negra e fria do outro lado e uma estreita faixa de crepúsculo onde dá para viver. A atmosfera é amarela de enxofre, das fumarolas sai vapor chiando e no chão crescem cristais de enxofre. É um mod à parte para Windows que precisa de outros mods, então o jeito mais fácil é instalar pelo CKAN.',
+    igniBtn: 'Página do Kerb.Igni',
     license: `O Kerb.Navigator é distribuído sob a licença <a href="${LICENSE}">GNU GPL v3.0</a>.`,
     trademark: 'Kerbal Space Program é uma marca registrada de seu titular. O Kerb.Navigator é um mod não oficial de fãs e não tem vínculo com a Squad, a Intercept Games ou a Take-Two.',
     info: 'Informações',
@@ -542,6 +568,9 @@ const T = {
     buildP: `.NET SDK とインストール済みの KSP 1.12.5 が必要です。ビルド手順は <a href="${README}">README</a> にあります。`,
     navSupport: '応援', coffeeBtn: 'コーヒーをごちそうする', supportH: '作者を応援する',
     supportP: 'Kerb.Navigator は無料です。役に立ったら、作者にコーヒーをごちそうしてもらえると嬉しいです。',
+    igniH: '同じ作者の惑星',
+    igniP: 'Kerb.Igni は、ケルボルとモホの間にある小さな灼熱の世界です。巨大な火山を囲む溶岩の海、反対側の冷たい黒い岩、そして暮らせる細い薄明地帯があります。大気は硫黄で黄色く、硫黄の噴気孔からは蒸気が音を立てて噴き出し、地面には硫黄の結晶が生えています。Windows 向けの別の MOD で、ほかの MOD も必要なため、CKAN での導入が簡単です。',
+    igniBtn: 'Kerb.Igni のページ',
     license: `Kerb.Navigator は <a href="${LICENSE}">GNU GPL v3.0</a> のもとで配布されています。`,
     trademark: 'Kerbal Space Program は権利者の商標です。Kerb.Navigator は非公式のファン MOD であり、Squad、Intercept Games、Take-Two とは関係ありません。',
     info: '概要',
@@ -598,6 +627,9 @@ const T = {
     buildP: `需要 .NET SDK 和已安装的 KSP 1.12.5。构建步骤见 <a href="${README}">README</a>。`,
     navSupport: '支持', coffeeBtn: '请作者喝杯咖啡', supportH: '支持作者',
     supportP: 'Kerb.Navigator 是免费的。如果它对你有帮助，可以请作者喝杯咖啡。',
+    igniH: '同一作者的行星',
+    igniP: 'Kerb.Igni 是位于 Kerbol 与 Moho 之间的炽热小世界：环绕巨型火山的熔岩海、另一面寒冷的黑色岩石，以及一条可以生存的狭窄晨昏带。大气因硫而呈黄色，硫磺喷气孔嘶嘶地喷出蒸汽，地面上生长着硫晶体。它是一个单独的 Windows 模组，需要其他几个模组，用 CKAN 安装最方便。',
+    igniBtn: 'Kerb.Igni 页面',
     license: `Kerb.Navigator 以 <a href="${LICENSE}">GNU GPL v3.0</a> 许可发布。`,
     trademark: 'Kerbal Space Program 是其权利人的商标。Kerb.Navigator 是非官方的玩家模组，与 Squad、Intercept Games 和 Take-Two 无关。',
     info: '介绍',
@@ -798,6 +830,14 @@ ${tabs}
           <figure class="shot"><img src="${up}img/${shot('help')}/help.png" alt="${t.l2alt}" loading="lazy"></figure>
         </article>
       </div>
+    </section>
+
+    <section class="support" id="igni">
+      <div>
+        <h2>${t.igniH}</h2>
+        <p>${t.igniP}</p>
+      </div>
+      <a class="btn" href="${IGNI}${home ? '' : code + '/'}">${t.igniBtn}</a>
     </section>
 
       </div>

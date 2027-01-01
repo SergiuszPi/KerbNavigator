@@ -82,6 +82,13 @@ dotnet run --project plugin/tests/KerbNavigator.Checks -c Release # провер
 Устройство и правила проекта - в `AGENTS.md`, спецификация - в `DEVELOPMENT.md`, список проверок в игре - в
 `plugin/README.md`. Релизный архив собирает `tools/pack-release.sh`.
 
+## Kerb.Igni
+
+Мод с планетой от того же автора: **[Kerb.Igni](https://github.com/SergiuszPi/KerbIgni)**, маленький раскалённый мир
+между Керболом и Мохо с морями лавы, огромным вулканом и узким сумеречным поясом, где можно жить. Атмосфера жёлтая от
+серы, из серных выходов с шипением бьёт пар, а на земле растут кристаллы серы. Это отдельный мод для
+Windows со своими зависимостями, CKAN ставит их сам. Kerb.Navigator работает и без него.
+
 ## Поддержка
 
 Ошибки и предложения - в [Issues](https://github.com/SergiuszPi/KerbNavigator/issues). К сообщению об ошибке

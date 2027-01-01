@@ -83,6 +83,13 @@ The project's structure and rules are in `AGENTS.md`, the specification is in `D
 in-game checks is in `plugin/README.md`. These documents are written in Russian. The release archive is built by
 `tools/pack-release.sh`.
 
+## Kerb.Igni
+
+A planet mod by the same author: **[Kerb.Igni](https://github.com/SergiuszPi/KerbIgni)**, a small scorching world between
+Kerbol and Moho, with lava seas, a giant volcano and a narrow twilight belt where you can live. Its atmosphere is yellow
+with sulfur, sulfur vents steam and hiss, and sulfur crystals grow on the ground. It is a separate mod for
+Windows with its own requirements; CKAN installs them for you. Kerb.Navigator works without it.
+
 ## Support
 
 Bugs and suggestions go to [Issues](https://github.com/SergiuszPi/KerbNavigator/issues). With a bug report, please
