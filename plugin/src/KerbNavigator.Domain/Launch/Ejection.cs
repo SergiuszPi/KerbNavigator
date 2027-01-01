@@ -91,6 +91,12 @@ namespace KerbNavigator.Domain.Launch
         /// <summary>Параметр общего центра - светила или планеты.</summary>
         public double CenterMu;
 
+        /// <summary>
+        /// Нормаль плоскости, в которую класть точку прицела мимо цели (2027-01-01, <see cref="Maneuvers.Hohmann"/>):
+        /// сторона пролёта выбирается под неё. Ноль - как прежде, в плоскости орбиты цели.
+        /// </summary>
+        public Vec3 Level;
+
         /// <summary>Спутники тела отлёта; <c>null</c> - нет.</summary>
         public Satellite[] Satellites;
 

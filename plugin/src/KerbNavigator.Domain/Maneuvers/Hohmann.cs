@@ -37,6 +37,15 @@ namespace KerbNavigator.Domain.Maneuvers
         /// </summary>
         public PlaneTurn Turn;
 
+        /// <summary>
+        /// Цель-тело в стороне от плоскости орбиты, а узел всё равно один (2027-01-01):
+        /// пролёт не в плоскости цели, а над или под ней, и орбита у цели будет наклонной.
+        /// </summary>
+        public bool Leaning;
+
+        /// <summary>При <see cref="Leaning"/> - r × v относительно цели при входе в её сферу: по нему наклон прибытия.</summary>
+        public Vec3 Flyby;
+
         /// <summary>Спутник, из-за которого узел перенесён на следующие витки; <c>null</c> - не переносили.</summary>
         public string Avoided;
 
@@ -123,6 +132,9 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Цена от этой и выше - наведение не сошлось (<see cref="Evaluate"/>).</summary>
         private const double NotAimed = 1e12;
+
+        /// <summary>Насколько перицентр пролёта вне плоскости может отличаться от нужного, долей.</summary>
+        private const double LeanPeriapsisError = 0.1;
 
         /// <summary>Сколько следующих витков пробовать, чтобы обойти другие спутники, как у <see cref="Ejection"/>.</summary>
         private const int AvoidTurns = 40;
@@ -492,11 +504,20 @@ namespace KerbNavigator.Domain.Maneuvers
             if (targetMu > 0.0 && targetPeriapsis > 0.0 && targetSphere > 0.0)
             {
                 TargetTransfer turned = WithTurn(parking, leg, departure, r1, v1, flight, guess, targetSphere);
-                if (turned != null
-                    && turned.Departure.DeltaV.Length + turned.Turn.Node.DeltaV.Length + OneNodeGain < bestCost)
+                double two = turned != null ? Cost(turned) + OneNodeGain : double.PositiveInfinity;
+                if (turned != null ? two < bestCost : !Aiming.Converged(leg, bestMiss))
                 {
-                    transfer = turned;
-                    return PlanTrouble.None;
+                    TargetTransfer leaning = Lean(parking, leg, departure, r1, v1, flight, guess, match, targetSphere);
+                    if (leaning != null && Cost(leaning) <= two)
+                    {
+                        transfer = leaning;
+                        return PlanTrouble.None;
+                    }
+                    if (turned != null)
+                    {
+                        transfer = turned;
+                        return PlanTrouble.None;
+                    }
                 }
                 periapsis = TunePeriapsis(leg, departure, r1, v1, bestArrival, match, targetSphere, ref best, ref bestMiss);
             }
@@ -723,6 +744,57 @@ namespace KerbNavigator.Domain.Maneuvers
         }
 
         /// <summary>
+        /// Один узел с пролётом вне плоскости цели (2027-01-01, полёт автора). Обычное наведение кладёт точку
+        /// прицела в плоскость орбиты цели, и когда та к прибытию в стороне от плоскости аппарата, разгон обязан
+        /// наклонить переход: при 220 км до Муны - 850 м/с против 805, и мод ставил второй узел на 13 м/с. А мимо
+        /// цели всё равно идти в 520 км от центра: сторону пролёта берём такую, чтобы точка легла в плоскость
+        /// аппарата. <c>null</c> - не сошлось или перицентр не тот: у Минмуса (6°, тысячи километров) так не достать.
+        /// </summary>
+        private static TargetTransfer Lean(OrbitShape parking, EjectionLeg leg, double departure, Vec3 r1, Vec3 v1,
+            double flight, Vec3 guess, bool match, double targetSphere)
+        {
+            var leaning = new EjectionLeg
+            {
+                Parking = leg.Parking,
+                ParkingPeriod = leg.ParkingPeriod,
+                To = leg.To,
+                ToMu = leg.ToMu,
+                ToPeriapsis = leg.ToPeriapsis,
+                CenterMu = leg.CenterMu,
+                Level = parking.Normal,
+            };
+            Vec3 dv = guess;
+            double miss, arrival;
+            Search(leaning, departure, r1, v1, departure + flight, match, ref dv, out miss, out arrival);
+            if (!Aiming.Converged(leaning, miss))
+            {
+                return null;
+            }
+            double periapsis = TunePeriapsis(leaning, departure, r1, v1, arrival, match, targetSphere, ref dv, ref miss);
+            if (!(Math.Abs(periapsis - leg.ToPeriapsis) <= LeanPeriapsisError * leg.ToPeriapsis))
+            {
+                return null;
+            }
+
+            Vec3 at, atSpeed, around, aroundSpeed, ra, va;
+            Entry(r1, v1 + dv, leg.CenterMu, departure, arrival, leg.To, targetSphere, out around, out aroundSpeed);
+            Conic.Propagate(r1, v1 + dv, leg.CenterMu, arrival - departure, out ra, out va);
+            leg.To(arrival, out at, out atSpeed);
+            return new TargetTransfer
+            {
+                Departure = new NodePlan(departure, r1, v1, dv),
+                Matches = match,
+                Arrival = new NodePlan(arrival, ra, va, atSpeed - va),
+                ArrivalTime = arrival,
+                Aimed = true,
+                Miss = miss,
+                Periapsis = periapsis,
+                Leaning = true,
+                Flyby = Vec3.Cross(around, aroundSpeed),
+            };
+        }
+
+        /// <summary>
         /// Перицентр у цели, как его посчитает игра: момент входа в её сферу
         /// влияния - делением отрезка по расстоянию до неё на пути вокруг
         /// центра от импульса до прибытия, - и оттуда гипербола вокруг цели.
@@ -731,13 +803,28 @@ namespace KerbNavigator.Domain.Maneuvers
         public static double EntryPeriapsis(Vec3 r0, Vec3 v0, double mu, double departure, double arrival,
             OrbitState target, double targetMu, double sphere)
         {
+            Vec3 r, v;
+            return Entry(r0, v0, mu, departure, arrival, target, sphere, out r, out v)
+                ? Conic.Periapsis(r, v, targetMu)
+                : double.NaN;
+        }
+
+        /// <summary>
+        /// Вход в сферу цели: положение и скорость аппарата относительно неё. <c>false</c> - в момент прибытия путь
+        /// не в сфере.
+        /// </summary>
+        private static bool Entry(Vec3 r0, Vec3 v0, double mu, double departure, double arrival, OrbitState target,
+            double sphere, out Vec3 position, out Vec3 velocity)
+        {
+            position = new Vec3();
+            velocity = new Vec3();
             Vec3 r, v, at, atSpeed;
             double flight = arrival - departure;
             Conic.Propagate(r0, v0, mu, flight, out r, out v);
             target(arrival, out at, out atSpeed);
             if ((r - at).Length > sphere)
             {
-                return double.NaN;
+                return false;
             }
 
             double lo = 0.0;
@@ -758,7 +845,9 @@ namespace KerbNavigator.Domain.Maneuvers
             }
             Conic.Propagate(r0, v0, mu, hi, out r, out v);
             target(departure + hi, out at, out atSpeed);
-            return Conic.Periapsis(r - at, v - atSpeed, targetMu);
+            position = r - at;
+            velocity = v - atSpeed;
+            return true;
         }
 
         /// <summary>

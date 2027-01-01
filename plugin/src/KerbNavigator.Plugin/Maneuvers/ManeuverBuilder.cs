@@ -159,6 +159,10 @@ namespace KerbNavigator.Maneuvers
                 return trouble == EjectionTrouble.Plane ? "buildPlane" : "buildFailed";
             }
             NodePlanner.Place(vessel, chain.Nodes);
+            foreach (NodePlan node in chain.Nodes)
+            {
+                NodeNotes.Add(vessel, node.Time, "nodeDeparture", route.To.Id);
+            }
 
             EjectionPlan plan = chain.Ejection;
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
@@ -306,6 +310,7 @@ namespace KerbNavigator.Maneuvers
             Vec3 r, v;
             StateOf(vessel.orbit)(plan.BurnTime, out r, out v);
             NodePlanner.Place(vessel, new[] { new NodePlan(plan.BurnTime, r, v, plan.DeltaV) });
+            NodeNotes.Add(vessel, plan.BurnTime, "nodeDeparture", route.To.Id);
 
             double now = Planetarium.GetUniversalTime();
             Debug.Log(string.Format(CultureInfo.InvariantCulture,

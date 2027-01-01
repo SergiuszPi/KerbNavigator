@@ -1219,7 +1219,7 @@ namespace KerbNavigator.Maneuvers
                 NodePlanner.StateOf(plane)(t, out rt, out vt);
                 normal = Vec3.Cross(rt, vt);
             }
-            else if (!OrbitBurn.InclinedPlane(r, v, NodePlanner.North(orbit), _settings.Inclination, out normal))
+            else if (!OrbitBurn.NearestPlane(r, v, NodePlanner.North(orbit), _settings.Inclination, out normal))
             {
                 return plain;
             }

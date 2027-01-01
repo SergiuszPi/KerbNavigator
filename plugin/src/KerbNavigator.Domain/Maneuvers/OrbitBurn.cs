@@ -581,6 +581,35 @@ namespace KerbNavigator.Domain.Maneuvers
         }
 
         /// <summary>
+        /// То же, что <see cref="InclinedPlane"/>, а когда такой плоскости через точку нет, - ближайшая к ней: с
+        /// наклонением, равным широте точки (2027-01-01). Взлёт на 0° с космодрома на широте 0,1° не выходит в
+        /// экватор точно, плоскости «0°» через апоцентр не было, и скругление шло по ходу: орбита автора осталась
+        /// с 1,056° вместо долей градуса.
+        /// </summary>
+        public static bool NearestPlane(Vec3 r, Vec3 v, Vec3 north, double inclination, out Vec3 normal)
+        {
+            if (InclinedPlane(r, v, north, inclination, out normal))
+            {
+                return true;
+            }
+            double rn = r.Length;
+            double nn = north.Length;
+            if (rn <= 0.0 || nn <= 0.0)
+            {
+                return false;
+            }
+            Vec3 up = r / rn;
+            Vec3 axis = north / nn;
+            Vec3 along = axis - up * Vec3.Dot(axis, up);
+            if (along.Length < 1e-9)
+            {
+                return false;
+            }
+            normal = along / (inclination <= 90.0 ? along.Length : -along.Length);
+            return true;
+        }
+
+        /// <summary>
         /// Нормаль плоскости с наклонением <paramref name="inclination"/>° через
         /// точку <paramref name="r"/>: из двух таких плоскостей - восходящей и
         /// нисходящей - та, чей ход ближе к скорости <paramref name="v"/>. Нормаль

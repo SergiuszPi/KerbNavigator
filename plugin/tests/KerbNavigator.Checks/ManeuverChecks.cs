@@ -1020,19 +1020,64 @@ namespace KerbNavigator.Checks
             True("Минмус на линии узлов: узел один", transfer.Turn == null);
             Near("Минмус на линии узлов: разгон, м/с", transfer.Departure.DeltaV.Length, 925.5, 3.0);
 
-            // Муна с наклонной орбиты: один узел сходился за счёт наклона - 1 080 м/с.
+            // Муна с наклонной орбиты (5°, до 2027-01-01 было 3°): один узел с пролётом в плоскости Муны сходился за
+            // счёт наклона - 1 080 м/с уже при 3°.
             var tilted = new KeplerOrbit
+            {
+                Mu = KerbinMu, SemiMajorAxis = 675000.0, Eccentricity = 0.0005, Inclination = 5.0, Lan = 100.0,
+                ArgumentOfPeriapsis = 30.0, MeanAnomalyAtEpoch = 1.0, Epoch = earliest,
+            };
+            var mun = new KeplerOrbit { Mu = KerbinMu, SemiMajorAxis = MunSma, MeanAnomalyAtEpoch = 1.7 };
+            // 2027-01-01, полёт автора: стоянка вышла с наклонением 1,056° вместо 0°, Муна к прибытию - в 220 км от
+            // плоскости при сфере 2 430 км. Один узел целился только пролётом в плоскости Муны (850 м/с), и мод
+            // ставил два: 805 + 13. Тот же разгон без второго узла прошёл с перицентром 20 км.
+            var flownParking = new KeplerOrbit
+            {
+                Mu = KerbinMu, SemiMajorAxis = 747200.0, Inclination = 1.055360525, Lan = 356.202234,
+                ArgumentOfPeriapsis = 277.767312, Epoch = 30826366.0,
+            };
+            const double flownFrom = 30826366.0 - 400.0;
+            Same("Муна в стороне от плоскости: посчитан", Hohmann.ToTarget(ShapeAt(flownParking, flownFrom), mun.StateAt,
+                MunMu, MunLowOrbit, MunSphere, false, flownFrom, out transfer), PlanTrouble.None);
+            True("Муна в стороне от плоскости: узел один", transfer.Turn == null && !transfer.Matches);
+            True("Муна в стороне от плоскости: наведение сошлось", transfer.Aimed);
+            Near("Муна в стороне от плоскости: разгон, м/с", transfer.Departure.DeltaV.Length, 805.5, 3.0);
+            Near("Муна в стороне от плоскости: перицентр с точностью 1 %, км", transfer.Periapsis / 1000.0,
+                MunLowOrbit / 1000.0, 2.2);
+
+            True("Муна в стороне от плоскости: это пролёт вне плоскости", transfer.Leaning);
+            Near("Муна в стороне от плоскости: наклон прибытия, °", OrbitShape.Angle(transfer.Flyby, North), 24.0, 4.0);
+
+            // 3°: 12 000 км · sin 3° = 628 км, чуть больше прицельного расстояния - разгон чуть наклоняется, 880 м/с,
+            // но это всё ещё дешевле двух узлов (857 + 37).
+            flownParking = new KeplerOrbit
             {
                 Mu = KerbinMu, SemiMajorAxis = 675000.0, Eccentricity = 0.0005, Inclination = 3.0, Lan = 100.0,
                 ArgumentOfPeriapsis = 30.0, MeanAnomalyAtEpoch = 1.0, Epoch = earliest,
             };
-            var mun = new KeplerOrbit { Mu = KerbinMu, SemiMajorAxis = MunSma, MeanAnomalyAtEpoch = 1.7 };
+            Same("к Муне с 3°: посчитан", Hohmann.ToTarget(ShapeAt(flownParking, earliest), mun.StateAt, MunMu,
+                MunLowOrbit, MunSphere, false, earliest, out transfer), PlanTrouble.None);
+            True("к Муне с 3°: узел один, пролёт вне плоскости", transfer.Turn == null && transfer.Leaning);
+            Near("к Муне с 3°: разгон, м/с", transfer.Departure.DeltaV.Length, 880.0, 3.0);
+
+            // Взлёт на 0° (2027-01-01): над широтой 0,4° плоскости «0°» нет - берётся ближайшая, с наклонением 0,4°.
+            double latitude = 0.4 * Math.PI / 180.0;
+            var over = new Vec3(Math.Cos(latitude), 0.0, Math.Sin(latitude)) * 680000.0;
+            var east = new Vec3(0.0, 2279.0, 20.0);
+            Vec3 nearest;
+            True("0° с широты 0,4°: ровно такой плоскости нет", !OrbitBurn.InclinedPlane(over, east, North, 0.0, out nearest));
+            True("0° с широты 0,4°: ближайшая есть", OrbitBurn.NearestPlane(over, east, North, 0.0, out nearest));
+            Near("0° с широты 0,4°: её наклонение, °", OrbitShape.Angle(nearest, North), 0.4, 1e-6);
+            Near("0° с широты 0,4°: точка в ней", Vec3.Dot(nearest, over) / over.Length, 0.0, 1e-9);
+            True("180° с широты 0,4°: ближайшая обратная", OrbitBurn.NearestPlane(over, east * -1.0, North, 180.0, out nearest));
+            Near("180° с широты 0,4°: её наклонение, °", OrbitShape.Angle(nearest, North), 179.6, 1e-6);
+
             OrbitShape fromTilted = ShapeAt(tilted, earliest);
             Same("к Муне с наклонной: посчитан", Hohmann.ToTarget(fromTilted, mun.StateAt, MunMu, MunLowOrbit, MunSphere,
                 false, earliest, out transfer), PlanTrouble.None);
             True("к Муне с наклонной: узла два", transfer.Turn != null);
             Near("к Муне с наклонной: разгон, м/с", transfer.Departure.DeltaV.Length, 857.0, 3.0);
-            Near("к Муне с наклонной: поворот, м/с", transfer.Turn.Node.DeltaV.Length, 37.0, 3.0);
+            Near("к Муне с наклонной: поворот, м/с", transfer.Turn.Node.DeltaV.Length, 59.0, 3.0);
             Near("к Муне с наклонной: перицентр с точностью 1 %, км", transfer.Periapsis / 1000.0, MunLowOrbit / 1000.0, 2.2);
 
             // В осях с переставленными Y и Z (как у игры) - те же импульсы.

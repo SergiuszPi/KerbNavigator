@@ -175,6 +175,12 @@ namespace KerbNavigator.Maneuvers
             /// <summary>Цель-тело, если она к прибытию вне плоскости и один из узлов поворачивает плоскость.</summary>
             public string TurnBody;
 
+            /// <summary>Гомановский переход: цель, для надписи «что это за манёвр» (<see cref="NodeNotes"/>).</summary>
+            public string NoteTarget;
+
+            /// <summary>Наклон орбиты у цели-тела, °, когда один узел ведёт мимо неё вне плоскости; <c>NaN</c> - не так.</summary>
+            public double Lean = double.NaN;
+
             /// <summary>Гомановский переход и возврат с луны: из-за какого спутника узел перенесён и на сколько секунд.</summary>
             public string Avoided;
             public double Shift;
@@ -414,6 +420,9 @@ namespace KerbNavigator.Maneuvers
         private string _removeHint;
         private string _correctHint;
         private string _execStatus;
+
+        /// <summary>Что за манёвр у ближайшего узла (<see cref="NodeNotes"/>); <c>null</c> - узел не наш.</summary>
+        private string _execNote;
         private string _execSettings;
         private string _status;
         private string _statusText;
@@ -1295,6 +1304,22 @@ namespace KerbNavigator.Maneuvers
             }
         }
 
+        /// <summary>Запомнить, зачем поставлены узлы кнопки «Построить манёвр».</summary>
+        private void NoteNodes(Vessel vessel, List<NodePlan> plans, Built built)
+        {
+            for (int i = 0; i < plans.Count; i++)
+            {
+                if (built.NoteTarget == null)
+                {
+                    NodeNotes.Add(vessel, plans[i].Time, "nodeOp", OperationKeys[(int)_op]);
+                    continue;
+                }
+                string key = i == 0 ? (built.Underway ? "nodeCorrection" : "nodeTo")
+                    : built.TurnBody != null ? "nodeTurn" : "nodeMatch";
+                NodeNotes.Add(vessel, plans[i].Time, key, built.NoteTarget);
+            }
+        }
+
         /// <summary>
         /// Узлы операций у своего тела. Предусловия проверяются ещё раз: с
         /// последней надписи могла пройти секунда, а аппарат - смениться.
@@ -1339,6 +1364,7 @@ namespace KerbNavigator.Maneuvers
             }
 
             NodePlanner.Place(vessel, plans);
+            NoteNodes(vessel, plans, built);
             built.First = plans[0].Time;
             built.FirstDv = plans[0].DeltaV.Length;
             if (plans.Count > 1)
@@ -1711,25 +1737,32 @@ namespace KerbNavigator.Maneuvers
                 plans.Add(transfer.Turn.Node);
                 built.TurnBody = body.bodyName;
             }
+            built.NoteTarget = body != null ? body.bodyName : target.GetDisplayName();
             built.Meet = transfer.ArrivalTime;
             built.Rough = !transfer.Aimed;
             if (body != null && !double.IsNaN(transfer.Periapsis))
             {
                 built.Periapsis = transfer.Periapsis - body.Radius;
             }
+            if (transfer.Leaning)
+            {
+                built.Lean = OrbitShape.Angle(transfer.Flyby, NodePlanner.North(orbit));
+            }
             built.Avoided = transfer.Avoided;
             built.Shift = transfer.Shift;
             built.Crossed = transfer.Crossed;
             built.Underway = transfer.Underway;
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                "{0} переход к {1}: наведение {2} (промах {3:0.0} км), прибытие через {4:0.0} ч, перицентр {5:0.0} км{6}{7}{8}{9}",
+                "{0} переход к {1}: наведение {2} (промах {3:0.0} км), прибытие через {4:0.0} ч, перицентр {5:0.0} км{6}{7}{8}{9}{10}",
                 Tag, TargetName(target), transfer.Aimed ? "сошлось" : "не сошлось", transfer.Miss / 1000.0,
                 (transfer.ArrivalTime - Planetarium.GetUniversalTime()) / 3600.0, built.Periapsis / 1000.0,
                 transfer.Turn != null ? ", цель вне плоскости: второй узел её поворачивает" : "",
                 transfer.Avoided != null ? string.Format(CultureInfo.InvariantCulture,
                     ", перенесён на {0:0} с из-за {1}", transfer.Shift, transfer.Avoided) : "",
                 transfer.Crossed != null ? ", путь через сферу " + transfer.Crossed : "",
-                transfer.Underway ? ", аппарат уже в пути: узел - поправка" : ""));
+                transfer.Underway ? ", аппарат уже в пути: узел - поправка" : "",
+                transfer.Leaning ? string.Format(CultureInfo.InvariantCulture,
+                    ", цель вне плоскости: один узел, наклон прибытия {0:0}°", built.Lean) : ""));
             return null;
         }
 
@@ -2271,6 +2304,7 @@ namespace KerbNavigator.Maneuvers
 
             node.RemoveSelf();
             NodePlanner.Place(vessel, new[] { turn.Node });
+            NodeNotes.Add(vessel, turn.Node.Time, "nodeTurn", body.bodyName);
             _built = new Built
             {
                 First = turn.Node.Time,
@@ -2707,6 +2741,10 @@ namespace KerbNavigator.Maneuvers
             _removeHint = NodePlanner.Count(vessel) > 0 ? null : T("noNodes");
             _execStatus = ExecStatus(now);
             _execSettings = ExecSettings();
+            string noteKey, noteSubject;
+            _execNote = NodeNotes.Next(vessel, out noteKey, out noteSubject)
+                ? string.Format(T(noteKey), noteKey == "nodeOp" ? T(noteSubject) : Name(noteSubject))
+                : null;
 
             // Строка своего напоминания теперь отдельная (2026-11-10): итог нажатий её не сменяет, она стоит, пока
             // напоминание не сработало, - прежде её стирала любая следующая кнопка.
@@ -3286,6 +3324,10 @@ namespace KerbNavigator.Maneuvers
             if (b.TurnBody != null)
             {
                 line += " " + T("builtTurn");
+            }
+            if (!double.IsNaN(b.Lean))
+            {
+                line += " " + string.Format(T("builtLean"), b.Lean.ToString("0", CultureInfo.CurrentCulture));
             }
             if (b.Underway)
             {
@@ -4722,6 +4764,11 @@ namespace KerbNavigator.Maneuvers
         /// <summary>«Выполнять все узлы подряд»: исполнитель читает её в конце каждого узла, поэтому менять можно и на ходу.</summary>
         private void DrawExecAll(WindowStyles styles, float width)
         {
+            if (_execNote != null)
+            {
+                GUILayout.Label(_execNote, styles.Paragraph, GUILayout.Width(width));
+            }
+
             bool all = styles.Check(_all, T("execAll"), width);
             if (all != _all)
             {

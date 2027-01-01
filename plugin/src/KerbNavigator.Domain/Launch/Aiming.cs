@@ -60,7 +60,7 @@ namespace KerbNavigator.Domain.Launch
                 {
                     break;
                 }
-                Vec3 aim = target + Offset(leg, speed - targetSpeed, north);
+                Vec3 aim = target + Offset(leg, speed - targetSpeed, north, target);
                 missed = Newton(leg, burnTime, r, v, arrival, aim, reach - aim, ref dv);
             }
             return missed;
@@ -428,7 +428,7 @@ namespace KerbNavigator.Domain.Launch
         /// идёт в ту же сторону, что <paramref name="north"/> (r × v тела отлёта
         /// или цели вокруг центра): орбита у цели получится прямой.
         /// </summary>
-        private static Vec3 Offset(EjectionLeg leg, Vec3 relative, Vec3 north)
+        private static Vec3 Offset(EjectionLeg leg, Vec3 relative, Vec3 north, Vec3 target)
         {
             double speed = relative.Length;
             if (leg.ToPeriapsis <= 0.0 || leg.ToMu <= 0.0 || speed <= 0.0)
@@ -445,7 +445,33 @@ namespace KerbNavigator.Domain.Launch
                     side = Vec3.Cross(relative, new Vec3(0.0, 1.0, 0.0));
                 }
             }
-            return side / side.Length * b;
+            side = side / side.Length;
+            if (leg.Level.Length > 0.0)
+            {
+                side = Levelled(side, Vec3.Cross(relative / speed, side), leg.Level / leg.Level.Length, target, b);
+            }
+            return side * b;
+        }
+
+        /// <summary>
+        /// Сторона пролёта, при которой точка прицела ближе всего к плоскости с нормалью <paramref name="normal"/>,
+        /// из двух таких - та, что ближе к прямому облёту <paramref name="prograde"/>. <paramref name="across"/> -
+        /// второй орт картинной плоскости.
+        /// </summary>
+        private static Vec3 Levelled(Vec3 prograde, Vec3 across, Vec3 normal, Vec3 target, double b)
+        {
+            double c1 = Vec3.Dot(prograde, normal);
+            double c2 = Vec3.Dot(across, normal);
+            double reach = Math.Sqrt(c1 * c1 + c2 * c2);
+            if (reach < 1e-9)
+            {
+                return prograde;
+            }
+            double wanted = Math.Max(-reach, Math.Min(reach, -Vec3.Dot(target, normal) / b));
+            double middle = Math.Atan2(c2, c1);
+            double half = Math.Acos(wanted / reach);
+            double angle = Math.Cos(middle + half) >= Math.Cos(middle - half) ? middle + half : middle - half;
+            return prograde * Math.Cos(angle) + across * Math.Sin(angle);
         }
 
         private static bool Miss(EjectionLeg leg, double burnTime, Vec3 r, Vec3 v, Vec3 dv, double arrival, Vec3 aim,
