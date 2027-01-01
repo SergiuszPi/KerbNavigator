@@ -297,6 +297,13 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Промах меньше - сход найден, м.</summary>
         public const double Tolerance = 20.0;
 
+        /// <summary>
+        /// Поправка слабее, м/с, не ставится. 2027-01-01, Муна, «Relic.To.Mun.Base»: порог был 0,1, а сход за 23 минуты
+        /// до посадки даёт 5 км на 1 м/с по ходу - промах в 544 м остался без поправки, ей хватало меньше 0,1.
+        /// Исполнитель кончает узел на остатке 0,02 м/с.
+        /// </summary>
+        public const double LeastCorrection = 0.03;
+
         /// <summary>Боковая часть схода - не больше этой доли скорости: дальше от пути цель - дороже, чем стоит.</summary>
         public const double MaxSide = 0.3;
 

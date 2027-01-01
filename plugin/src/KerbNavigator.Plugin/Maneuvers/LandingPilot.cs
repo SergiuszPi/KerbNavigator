@@ -287,6 +287,9 @@ namespace KerbNavigator.Maneuvers
         // Для журнала посадки в точку: сколько до цели вдоль хода и сколько тормозить расчётной тягой, м.
         private double _range;
         private double _brakeDistance;
+        private double _brakeTime;
+        /// <summary>Сколько плавный спуск уже держит высоту, подходя к точке, с.</summary>
+        private double _held;
         private double _predictedAt;
         private double _deorbitTarget;
 
@@ -760,6 +763,7 @@ namespace KerbNavigator.Maneuvers
             _noseOff = 180.0;
             _site = new SlopeSite();
             _slopePlanned = false;
+            _held = 0.0;
             _slopeFrozen = false;
             _slopeNext = 0.0;
             _half = LandingSlope.Half(_vessel.vesselSize.x, _vessel.vesselSize.z);
@@ -1072,7 +1076,7 @@ namespace KerbNavigator.Maneuvers
             bool late = !spot.Lands
                         || (air != null ? spot.EntryAt - at < EntryMin : spot.BrakeAt - at < CorrectionStop);
             bool none = double.IsNaN(miss) || miss < (air != null ? AirTolerance : PointTolerance) || late
-                        || _corrections >= MaxCorrections || dv.Length < 0.1;
+                        || _corrections >= MaxCorrections || dv.Length < PointLanding.LeastCorrection;
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
                 "[KerbNavigator] посадка в точку: промах по расчёту {0:0} м, торможение через {1:0} с{2}", miss,
                 spot.BrakeAt - now,
@@ -1752,7 +1756,22 @@ namespace KerbNavigator.Maneuvers
                 {
                     Vec3 direction;
                     double dragUp = _density != null ? _dragK * Density(_vessel.altitude) * speed * -vertical : 0.0;
-                    _want = Descent.Final(Height, vertical, V(horizontal), V(up), V(nose), gravity, dragUp, accel,
+                    // 2027-01-01, просьба автора: в точку без атмосферы - подойти к ней в спуске, а над ней - отвесно.
+                    Vector3d drift = horizontal;
+                    double height = Height;
+                    if (Aimed)
+                    {
+                        Vector3d offset = PointOffset(up);
+                        PointDistance = offset.magnitude;
+                        drift -= W(Descent.Approach(V(offset)));
+                        if (PointDistance > Descent.ApproachDone && PointDistance <= Descent.ApproachRange
+                            && _held < Descent.HoldTime)
+                        {
+                            _held += TimeWarp.fixedDeltaTime;
+                            height = Math.Max(0.0, height - Descent.HoldHeight);
+                        }
+                    }
+                    _want = Descent.Final(height, vertical, V(drift), V(up), V(nose), gravity, dragUp, accel,
                         _settings.Touchdown, out direction);
                     desired = W(direction);
                     // Нос далеко от нужного: тяга ушла бы вбок (Descent.NoseShare).
@@ -1800,6 +1819,10 @@ namespace KerbNavigator.Maneuvers
                         Vec3 target = TargetAxes();
                         desired = Axes(PointLanding.BrakeDirection(Axes(surface), _stop, _stopPoint, _body.Radius,
                             target / target.Length, Axis(), Rate(), accel));
+                    }
+                    if (Current == Phase.Brake && falling && Aimed)
+                    {
+                        desired = SteerToPoint(desired, horizontal, up, accel);
                     }
                     _want = Current == Phase.Brake && falling
                         ? Burn.AngleShare(Vector3d.Angle(nose, desired), BrakeAngle, BrakeDrift)
@@ -1950,6 +1973,7 @@ namespace KerbNavigator.Maneuvers
                 _brakeWant = Descent.PointBrake(altitude, vertical, speed, _body.Radius, _body.gravParameter, braking, seen, _range,
                     late, Current == Phase.Brake, out aimed);
                 _brakeDistance = aimed.Distance;
+                _brakeTime = aimed.Time;
                 _reserve = aimed.Reserve;
                 Clearance = aimed.Clearance;
                 return;
@@ -2102,10 +2126,29 @@ namespace KerbNavigator.Maneuvers
             return _body.Radius * Math.Atan2(Vector3d.Dot(site, along), Vector3d.Dot(site, up));
         }
 
+        /// <summary>Посадка в точку без атмосферы: тормозить над точкой и садиться отвесно.</summary>
+        private bool Aimed
+        {
+            get { return _settings.ToPoint && !_body.atmosphere; }
+        }
+
+        /// <summary>Наклонить тягу торможения к точке (<see cref="Descent.SideAccel"/>); по дальности целится тяга.</summary>
+        private Vector3d SteerToPoint(Vector3d desired, Vector3d horizontal, Vector3d up, double accel)
+        {
+            if (horizontal.magnitude < Descent.FinalSpeed || _range <= 0.0)
+            {
+                return desired;
+            }
+            Vector3d target = (TargetWorld() - _body.position).normalized;
+            Vector3d aside = Vector3d.Cross(up, horizontal.normalized).normalized;
+            double side = _body.Radius * Math.Asin(Math.Max(-1.0, Math.Min(1.0, Vector3d.Dot(target, aside))));
+            return (desired * accel + aside * Descent.SideAccel(side, _brakeTime, accel)).normalized;
+        }
+
         /// <summary>Аппарат для расчётов - с тем, чем он встанет вертикально.</summary>
         private Lander Craft(double thrust, double mass, double isp, double dragK)
         {
-            return new Lander(thrust, mass, isp, dragK) { TurnAccel = _quiet };
+            return new Lander(thrust, mass, isp, dragK) { TurnAccel = _quiet, Gate = Aimed ? Descent.PointGate : 0.0 };
         }
 
         /// <summary>Торможение считать с воздухом: в точку, и парашюты не раскрыты - их кубы расчёт не знает.</summary>

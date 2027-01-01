@@ -24,6 +24,12 @@ namespace KerbNavigator.Domain.Maneuvers
         /// </summary>
         public double TurnAccel;
 
+        /// <summary>
+        /// Ниже какой высоты над рельефом не должна кончаться остановка, м; ноль - как велит разворот. 2027-01-01, просьба
+        /// автора: в точку - гасить скорость над точкой и спускаться отвесно, <see cref="Descent.PointGate"/>.
+        /// </summary>
+        public double Gate;
+
         public Lander(double thrust, double mass, double isp, double dragK)
         {
             Thrust = thrust;
@@ -31,6 +37,7 @@ namespace KerbNavigator.Domain.Maneuvers
             Isp = isp;
             DragK = dragK;
             TurnAccel = 0.0;
+            Gate = 0.0;
         }
 
         /// <summary>Ускорение полной тяги, м/с²: кН на тонну.</summary>
@@ -433,7 +440,7 @@ namespace KerbNavigator.Domain.Maneuvers
             stop.Time = t;
             stop.Tilt = tilt;
             double end = radius + z;
-            stop.Reserve = TurnReserve(tilt, lander.TurnAccel, mu / (end * end));
+            stop.Reserve = Math.Max(lander.Gate, TurnReserve(tilt, lander.TurnAccel, mu / (end * end)));
             return stop;
         }
 
@@ -671,6 +678,51 @@ namespace KerbNavigator.Domain.Maneuvers
                 }
             }
             return high;
+        }
+
+        /// <summary>Посадка в точку без атмосферы: на этой высоте над рельефом гасится скорость, дальше - отвесно, м.</summary>
+        public const double PointGate = 100.0;
+
+        /// <summary>Наклон тяги к точке в торможении - не больше, °.</summary>
+        public const double SideTilt = 12.0;
+
+        /// <summary>До остановки меньше стольких секунд - вбок уже не рулим.</summary>
+        private const double SideEnd = 4.0;
+
+        /// <summary>Подход к точке над ней: ближе этого, м, наибольшая скорость, м/с, и сколько её на метр расстояния.</summary>
+        public const double ApproachRange = 150.0;
+        private const double ApproachSpeed = 5.0;
+        private const double ApproachGain = 0.3;
+
+        /// <summary>Пока точка дальше, м, ниже <see cref="HoldHeight"/> не спускаться - но не дольше <see cref="HoldTime"/> с.</summary>
+        public const double ApproachDone = 5.0;
+        public const double HoldHeight = 40.0;
+        public const double HoldTime = 25.0;
+
+        /// <summary>
+        /// Боковое ускорение тяги в торможении, чтобы остановка пришлась на точку: <paramref name="side"/> - насколько точка
+        /// в стороне от пути, м, <paramref name="time"/> - сколько до остановки, с. Знак - как у <paramref name="side"/>.
+        /// Прежде торможение в вакууме гасило скорость, где придётся, и промах вбок оставался.
+        /// </summary>
+        public static double SideAccel(double side, double time, double accel)
+        {
+            if (time < SideEnd || accel <= 0.0)
+            {
+                return 0.0;
+            }
+            double limit = accel * Math.Tan(SideTilt * Math.PI / 180.0);
+            return Math.Max(-limit, Math.Min(limit, 4.0 * side / (time * time)));
+        }
+
+        /// <summary>Какой горизонтальной скорости держаться в плавном спуске, чтобы сойтись с точкой в <paramref name="offset"/> от неё, м.</summary>
+        public static Vec3 Approach(Vec3 offset)
+        {
+            double distance = offset.Length;
+            if (distance > ApproachRange || distance < 1e-6)
+            {
+                return new Vec3();
+            }
+            return offset * (Math.Min(ApproachSpeed, ApproachGain * distance) / distance);
         }
 
         /// <summary>

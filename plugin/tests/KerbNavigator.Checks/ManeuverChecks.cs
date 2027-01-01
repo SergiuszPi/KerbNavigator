@@ -2484,6 +2484,31 @@ namespace KerbNavigator.Checks
             True(string.Format("поправка {0:0.00} м/с - промах {1:0.0} м (по её же расчёту {2:0.0})", fix.Length, after,
                 left), after < 50.0 && fix.Length < 5.0);
 
+            // Неточность узла в 0,09 м/с по ходу - сотни метров, и поправка на них слабее прежнего порога 0,1 м/с
+            // (2027-01-01, Муна: промах 544 м остался как был).
+            OrbitShape slight = OrbitShape.Of(rd, vd + plan.DeltaV + Vec3.Cross(planned.Normal / planned.Normal.Length,
+                rd / rd.Length) * 0.09, MunMu, plan.Time);
+            Vec3 rs, vs;
+            slight.StateAt(fixAt, out rs, out vs);
+            double off, rest;
+            Vec3 small = PointLanding.Correction(OrbitShape.Of(rs, vs, MunMu, fixAt), axis, rate, MunRadius, lander, ground,
+                targetThen, out off, out rest);
+            True(string.Format("ошибка 0,09 м/с - промах {0:0} м", off), off > 200.0);
+            True(string.Format("поправка {0:0.000} м/с - выше порога, после неё {1:0} м", small.Length, rest),
+                small.Length >= PointLanding.LeastCorrection && small.Length < 0.1 && rest < 50.0);
+
+            // В точку без атмосферы (2027-01-01): гасить скорость над точкой и спускаться отвесно.
+            var gated = lander;
+            gated.Gate = Descent.PointGate;
+            BrakeStop high = Descent.Brake(10000.0, -20.0, 300.0, MunRadius, MunMu, gated, null, x => 0.0);
+            True(string.Format("остановка не ниже {0:0} м", Descent.PointGate), high.Reserve >= Descent.PointGate);
+            Near("боковое ускорение: 400 м за 40 с", Descent.SideAccel(400.0, 40.0, 8.0), 1.0, 1e-9);
+            Near("наклон не больше 12°", Descent.SideAccel(-5000.0, 10.0, 8.0), -8.0 * Math.Tan(12.0 * Math.PI / 180.0), 1e-9);
+            Near("под конец вбок не рулим", Descent.SideAccel(100.0, 3.0, 8.0), 0.0, 1e-9);
+            Near("подход с 10 м - 3 м/с", Descent.Approach(new Vec3(10.0, 0.0, 0.0)).Length, 3.0, 1e-9);
+            Near("подход с 100 м - не быстрее 5 м/с", Descent.Approach(new Vec3(0.0, 100.0, 0.0)).Length, 5.0, 1e-9);
+            Near("дальше 150 м не летим", Descent.Approach(new Vec3(0.0, 0.0, 300.0)).Length, 0.0, 1e-9);
+
             // Подлёт: остановились в 50 м над грунтом, в 300 м от цели, вбок 2 м/с от неё.
             CheckPointLandingAir();
 
