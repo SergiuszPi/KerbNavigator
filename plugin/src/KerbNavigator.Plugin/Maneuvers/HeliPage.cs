@@ -271,8 +271,9 @@ namespace KerbNavigator.Maneuvers
             }
             DropPassed();
 
-            Vessel target = LandingPage.LandedTarget();
-            _targetName = target != null ? target.GetDisplayName() : null;
+            // Аппарат, флаг или включённая точка навигации - как у ровера и посадки.
+            double targetLatitude, targetLongitude;
+            bool hasTarget = RoverPage.FindTarget(out targetLatitude, out targetLongitude, out _targetName);
             _canPick = SurfacePicker.CanPick;
             _canGround = GroundPicker.CanPick;
             if (_pendingGround)
@@ -300,7 +301,10 @@ namespace KerbNavigator.Maneuvers
             if (_pendingFromTarget)
             {
                 _pendingFromTarget = false;
-                FromTarget(target);
+                if (hasTarget)
+                {
+                    FromTarget(targetLatitude, targetLongitude);
+                }
             }
             SurfaceHit? picked = _picker.Take();
             if (picked.HasValue)
@@ -479,17 +483,17 @@ namespace KerbNavigator.Maneuvers
         }
 
         /// <summary>Координаты цели игры, не долетая до неё <see cref="ShortOfTarget"/> м со своей стороны.</summary>
-        private void FromTarget(Vessel target)
+        private void FromTarget(double targetLatitude, double targetLongitude)
         {
             Vessel vessel = FlightGlobals.ActiveVessel;
-            if (target == null || vessel == null)
+            if (vessel == null)
             {
                 return;
             }
             double latitude, longitude;
-            RoverMath.Ahead(target.latitude, target.longitude,
-                RoverMath.Bearing(target.latitude, target.longitude, vessel.latitude, vessel.longitude), ShortOfTarget,
-                target.mainBody.Radius, out latitude, out longitude);
+            RoverMath.Ahead(targetLatitude, targetLongitude,
+                RoverMath.Bearing(targetLatitude, targetLongitude, vessel.latitude, vessel.longitude), ShortOfTarget,
+                vessel.mainBody.Radius, out latitude, out longitude);
             _latitude = ManeuversTab.Number(latitude, "0.0000");
             _longitude = ManeuversTab.Number(longitude, "0.0000");
         }

@@ -531,7 +531,7 @@ namespace KerbNavigator.Maneuvers
         /// Куда можно поехать по цели: аппарат или флаг на поверхности этого тела (у стыковочного узла -
         /// его аппарат) или включённая точка навигации игры.
         /// </summary>
-        private static bool FindTarget(out double latitude, out double longitude, out string name)
+        internal static bool FindTarget(out double latitude, out double longitude, out string name)
         {
             latitude = 0.0;
             longitude = 0.0;

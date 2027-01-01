@@ -49,7 +49,8 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>Цель игры на поверхности этого тела - её координаты можно взять; <c>null</c> - нет такой.</summary>
         private string _targetName;
-        private Vessel _target;
+        private bool _hasTarget, _waypointFor;
+        private double _targetLatitude, _targetLongitude;
         private ITargetable _targetFor;
 
         /// <summary>Как показать срок - у вкладки: календарь игры.</summary>
@@ -160,22 +161,26 @@ namespace KerbNavigator.Maneuvers
             _duration = duration;
             // Аппарат сел - цель больше не перепроверяем (2026-12-10, решение автора): цель-цилиндр катилась и
             // подпрыгивала, подпись менялась с названия на «цели на поверхности нет», и ряд кнопок прыгал. Сменили
-            // цель в игре - смотрим заново.
+            // цель в игре или точку навигации - смотрим заново.
+            NavWaypoint waypoint = NavWaypoint.fetch;
+            bool navigating = waypoint != null && waypoint.IsActive;
             Vessel active = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
             ITargetable chosen = FlightGlobals.fetch != null ? FlightGlobals.fetch.VesselTarget : null;
-            if (active == null || !active.LandedOrSplashed || _target == null || !ReferenceEquals(chosen, _targetFor))
+            if (active == null || !active.LandedOrSplashed || !_hasTarget || !ReferenceEquals(chosen, _targetFor)
+                || navigating != _waypointFor)
             {
-                _target = LandedTarget();
+                // 2027-01-01: раньше брали только аппарат или флаг, и отмеченное на карте место с включённой
+                // навигацией не бралось: «цели на поверхности нет», хотя ровер по нему ехал.
+                _hasTarget = RoverPage.FindTarget(out _targetLatitude, out _targetLongitude, out _targetName);
                 _targetFor = chosen;
-                _targetName = _target != null ? _target.GetDisplayName() : null;
+                _waypointFor = navigating;
             }
-            Vessel target = _target;
             if (_pendingToPoint.HasValue)
             {
                 _toPoint = _pendingToPoint.Value;
                 _pendingToPoint = null;
                 // Включили, а поля пусты - сразу координаты цели игры, если она на поверхности.
-                if (_toPoint && target != null && string.IsNullOrEmpty(_latitude) && string.IsNullOrEmpty(_longitude))
+                if (_toPoint && _hasTarget && string.IsNullOrEmpty(_latitude) && string.IsNullOrEmpty(_longitude))
                 {
                     _pendingFromTarget = true;
                 }
@@ -183,10 +188,10 @@ namespace KerbNavigator.Maneuvers
             if (_pendingFromTarget)
             {
                 _pendingFromTarget = false;
-                if (target != null)
+                if (_hasTarget)
                 {
-                    _latitude = ManeuversTab.Number(target.latitude, "0.0000");
-                    _longitude = ManeuversTab.Number(target.longitude, "0.0000");
+                    _latitude = ManeuversTab.Number(_targetLatitude, "0.0000");
+                    _longitude = ManeuversTab.Number(_targetLongitude, "0.0000");
                 }
             }
             _canPick = SurfacePicker.CanPick;
@@ -241,25 +246,6 @@ namespace KerbNavigator.Maneuvers
                 Begin(busy);
             }
             Refresh(busy, execStatus);
-        }
-
-        /// <summary>
-        /// Цель игры - аппарат или флаг на поверхности того же тела, что и
-        /// аппарат (у стыковочного узла - его аппарат); иначе <c>null</c>.
-        /// </summary>
-        internal static Vessel LandedTarget()
-        {
-            Vessel active = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
-            ITargetable target = FlightGlobals.fetch != null ? FlightGlobals.fetch.VesselTarget : null;
-            if (active == null || target == null)
-            {
-                return null;
-            }
-            Vessel vessel = target as Vessel ?? target.GetVessel();
-            return vessel != null && vessel != active && vessel.mainBody == active.mainBody
-                   && (vessel.LandedOrSplashed || vessel.situation == Vessel.Situations.PRELAUNCH)
-                ? vessel
-                : null;
         }
 
         /// <summary>Поля и галочки одной строкой: расчёт годится, пока она та же.</summary>
