@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using KerbNavigator.Atlas;
+using KerbNavigator.ContractList;
 using KerbNavigator.Domain.Atlas;
+using KerbNavigator.Domain.ContractList;
 using KerbNavigator.Domain.Launch;
 using KerbNavigator.Domain.Maneuvers;
 using KerbNavigator.Domain.PathFinder;
@@ -114,6 +116,10 @@ namespace KerbNavigator.Launch
         /// <summary>Между названием планеты и пометками в её строке.</summary>
         private const float StatusGap = 14f;
 
+        /// <summary>Значок контрактов с числом: отступ от названия планеты и ширина.</summary>
+        private const float ContractsGap = 8f;
+        private const float ContractsWidth = 38f;
+
         /// <summary>Столбец названий в подробностях окна - как в справочнике.</summary>
         private const float LabelWidth = 200f;
 
@@ -153,6 +159,14 @@ namespace KerbNavigator.Launch
 
             /// <summary>Статус в две строки - строка планеты выше.</summary>
             public bool Tall;
+
+            /// <summary>Сколько принятых контрактов связано с планетой и её спутниками; <c>null</c> - значка нет.</summary>
+            public string Contracts;
+
+            /// <summary>Тела, по которым они посчитаны, - их получает вкладка контрактов.</summary>
+            public List<string> Family;
+
+            public string ContractsTip;
 
             /// <summary>Справа от названия: открытое окно, нехватка запаса, поиск. Обычно <c>null</c>.</summary>
             public string Status;
@@ -307,6 +321,9 @@ namespace KerbNavigator.Launch
         private string _buildHint;
         private bool _pendingBuild;
 
+        /// <summary>Щелчок по значку контрактов у планеты: переключает Update.</summary>
+        private Row _pendingContracts;
+
         /// <summary>Узлы закрыты наукой и курсор над кнопкой: подсказка рисуется после прокрутки, поверх всего.</summary>
         private string _buildTip;
 
@@ -367,6 +384,7 @@ namespace KerbNavigator.Launch
         public override void OnSceneChange(GameScenes scene)
         {
             _pendingBuild = false;
+            _pendingContracts = null;
             _pendingFromHome = null;
             _cheaperClicked = false;
             _form.Refollow();
@@ -472,6 +490,11 @@ namespace KerbNavigator.Launch
             {
                 _pendingBuild = false;
                 HandOver();
+            }
+            if (_pendingContracts != null)
+            {
+                ShowContracts(_pendingContracts);
+                _pendingContracts = null;
             }
 
             var second = (long)Math.Floor(now);
@@ -832,9 +855,11 @@ namespace KerbNavigator.Launch
             }
 
             var windows = new List<LaunchWindow>(_listPairs.Count);
+            List<List<string>> contracts = ContractReader.ActiveBodies();
             foreach (Pair pair in _listPairs)
             {
                 Row row = MakeRow(pair, now);
+                AddContracts(row, contracts);
                 string rowOwner = WindowOwner(pair);
                 if (rowOwner != null && rowOwner != owner)
                 {
@@ -858,6 +883,36 @@ namespace KerbNavigator.Launch
                     : string.Format(T("headerOpen"), _rows[first].Name);
                 _headerLit = _rows[first].Lit;
             }
+        }
+
+        /// <summary>
+        /// Значок контрактов у планеты (2027-01-01, просьба автора): принятые, связанные с ней или с её спутниками -
+        /// лететь к ним по тому же окну.
+        /// </summary>
+        private void AddContracts(Row row, List<List<string>> contracts)
+        {
+            if (contracts.Count == 0)
+            {
+                return;
+            }
+
+            List<string> family = TransferRoute.Family(_bodies, row.Id);
+            int count = 0;
+            foreach (List<string> bodies in contracts)
+            {
+                if (ContractBook.Relates(bodies, family))
+                {
+                    count++;
+                }
+            }
+            if (count == 0)
+            {
+                return;
+            }
+
+            row.Family = family;
+            row.Contracts = count.ToString(CultureInfo.InvariantCulture);
+            row.ContractsTip = ContractsStrings.Current.ShowTip(row.Name, family.Count > 1);
         }
 
         /// <summary>Планета с её тарифами (2026-12-24, <see cref="Tariffs.Lines"/>).</summary>
@@ -1494,6 +1549,18 @@ namespace KerbNavigator.Launch
             Host.Show(maneuvers);
         }
 
+        /// <summary>Открыть вкладку контрактов с фильтром по этой планете.</summary>
+        private void ShowContracts(Row row)
+        {
+            ContractsTab tab = Host.Find<ContractsTab>();
+            if (tab == null)
+            {
+                return;
+            }
+            tab.ShowBody(row.Id, row.Family);
+            Host.Show(tab);
+        }
+
         private void Add(string key, string value, bool lit)
         {
             _details.Add(new Line { Label = T(key), Value = value, Lit = lit });
@@ -1765,6 +1832,10 @@ namespace KerbNavigator.Launch
                 GUI.color = new Color(color.r, color.g, color.b, GreyAlpha * color.a);
             }
             GUILayout.Label(row.Name, _styles.ListLabel, GUILayout.Height(RowHeight - 6f), GUILayout.ExpandWidth(false));
+            if (row.Contracts != null)
+            {
+                DrawContracts(row, color);
+            }
             if (row.Status != null)
             {
                 GUILayout.Space(StatusGap);
@@ -1785,6 +1856,38 @@ namespace KerbNavigator.Launch
                 _form.PickTarget(row.Id);
                 _pendingCheaper = null;
                 _cheaperClicked = true;
+            }
+        }
+
+        /// <summary>
+        /// Значок с числом в строке планеты. Кнопка забирает щелчок себе, поэтому строка планеты под ней цель не
+        /// меняет. У серой строки значок яркий: контракт есть, даже если сейчас туда не долететь.
+        /// </summary>
+        private void DrawContracts(Row row, Color color)
+        {
+            GUILayout.Space(ContractsGap);
+            Rect area = GUILayoutUtility.GetRect(ContractsWidth, RowHeight - 6f,
+                GUILayout.Width(ContractsWidth), GUILayout.Height(RowHeight - 6f));
+            if (GUI.Button(area, GUIContent.none, GUIStyle.none))
+            {
+                _pendingContracts = row;
+            }
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
+            bool over = GUI.enabled && area.Contains(Event.current.mousePosition);
+            Color was = GUI.color;
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(area.x, area.y + (area.height - ContractIcon.Size) / 2f, ContractIcon.Size,
+                ContractIcon.Size), over ? ContractIcon.Hover : ContractIcon.Normal);
+            GUI.Label(new Rect(area.x + ContractIcon.Size + 3f, area.y, area.width - ContractIcon.Size - 3f,
+                area.height), row.Contracts, _styles.TipLabel);
+            GUI.color = was;
+            if (over)
+            {
+                _rowTip = row.ContractsTip;
             }
         }
 

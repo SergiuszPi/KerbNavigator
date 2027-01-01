@@ -76,6 +76,12 @@ namespace KerbNavigator.Domain.ContractList
 
         /// <summary>Когда закончен - по нему сортируется архив.</summary>
         public double Finished;
+
+        /// <summary>Внутренние имена тел, к которым относится контракт, - из самого контракта и всех его задач.</summary>
+        public List<string> Bodies = new List<string>();
+
+        /// <summary>Отмечен звёздочкой. Хранит это сохранение игры, на карточку вкладка ставит перед отбором.</summary>
+        public bool Favorite;
     }
 
     /// <summary>Что показывать в списке и в каком порядке.</summary>
@@ -83,12 +89,16 @@ namespace KerbNavigator.Domain.ContractList
     {
         /// <summary>
         /// Активные - в том порядке, в каком их отдала игра. С <paramref name="archive"/> за ними
-        /// завершённые, свежие первыми. <paramref name="query"/> - слова через пробел, найтись должны
-        /// все, в любом из текстов контракта.
+        /// завершённые, свежие первыми. Отмеченные звёздочкой - первыми в своей части списка: выполненный
+        /// избранный не поднимается над активными. <paramref name="query"/> - слова через пробел, найтись
+        /// должны все, в любом из текстов контракта. <paramref name="bodies"/> - оставить только контракты,
+        /// связанные хотя бы с одним из этих тел (2027-01-01, переход из окон запуска); <c>null</c> - все.
         /// </summary>
-        public static List<ContractCard> Select(IList<ContractCard> cards, string query, bool archive)
+        public static List<ContractCard> Select(IList<ContractCard> cards, string query, bool archive,
+            ICollection<string> bodies = null)
         {
             string[] words = Words(query);
+            var starred = new List<ContractCard>();
             var active = new List<ContractCard>();
             var finished = new List<ContractCard>();
             foreach (ContractCard card in cards)
@@ -98,11 +108,15 @@ namespace KerbNavigator.Domain.ContractList
                 {
                     continue;
                 }
+                if (bodies != null && !Relates(card.Bodies, bodies))
+                {
+                    continue;
+                }
                 if (words.Length > 0 && !Matches(card, words))
                 {
                     continue;
                 }
-                (isActive ? active : finished).Add(card);
+                (!isActive ? finished : card.Favorite ? starred : active).Add(card);
             }
 
             // List.Sort не сохраняет порядок равных, поэтому ничья решается номером в исходном списке.
@@ -113,12 +127,31 @@ namespace KerbNavigator.Domain.ContractList
             }
             finished.Sort((a, b) =>
             {
+                int byStar = b.Favorite.CompareTo(a.Favorite);
+                if (byStar != 0)
+                {
+                    return byStar;
+                }
                 int byTime = b.Finished.CompareTo(a.Finished);
                 return byTime != 0 ? byTime : order[a].CompareTo(order[b]);
             });
 
-            active.AddRange(finished);
-            return active;
+            starred.AddRange(active);
+            starred.AddRange(finished);
+            return starred;
+        }
+
+        /// <summary>Связан ли контракт с этими телами хоть одним своим.</summary>
+        public static bool Relates(IList<string> contractBodies, ICollection<string> wanted)
+        {
+            foreach (string body in contractBodies)
+            {
+                if (wanted.Contains(body))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static string[] Words(string query)

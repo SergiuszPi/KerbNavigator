@@ -21,9 +21,16 @@ namespace KerbNavigator.ContractList
         /// </summary>
         private static readonly Dictionary<Guid, ContractCard> Cache = new Dictionary<Guid, ContractCard>();
 
+        /// <summary>
+        /// Тела контракта: собираются раз - они у контракта не меняются. Окнам запуска они нужны каждую игровую
+        /// секунду, чтобы не обходить поля заново.
+        /// </summary>
+        private static readonly Dictionary<Guid, List<string>> BodyCache = new Dictionary<Guid, List<string>>();
+
         public static void Forget()
         {
             Cache.Clear();
+            BodyCache.Clear();
         }
 
         /// <summary>Контракты есть только в карьере.</summary>
@@ -36,6 +43,37 @@ namespace KerbNavigator.ContractList
         public static bool Ready
         {
             get { return ContractSystem.Instance != null && ContractSystem.loaded; }
+        }
+
+        /// <summary>
+        /// Тела принятых и ещё не законченных контрактов, по списку на контракт, - для значка у планеты в окнах
+        /// запуска (2027-01-01). Не карьера или игра контракты ещё не загрузила - пусто.
+        /// </summary>
+        public static List<List<string>> ActiveBodies()
+        {
+            var result = new List<List<string>>();
+            if (!Career || !Ready || ContractSystem.Instance.Contracts == null)
+            {
+                return result;
+            }
+
+            foreach (Contract contract in ContractSystem.Instance.Contracts)
+            {
+                if (contract == null || contract.ContractState != Contract.State.Active)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    result.Add(Bodies(contract));
+                }
+                catch (Exception e)
+                {
+                    Report(contract, e);
+                }
+            }
+            return result;
         }
 
         public static List<ContractCard> Read(bool archive)
@@ -88,12 +126,42 @@ namespace KerbNavigator.ContractList
                 catch (Exception e)
                 {
                     // Контракты пишут и чужие моды: один сломанный не должен прятать остальные.
-                    if (Broken.Add(contract.ContractGuid))
-                    {
-                        Debug.LogWarning(Tag + " контракт " + contract.GetType().Name + " не прочитан: " + e);
-                    }
+                    Report(contract, e);
                 }
             }
+        }
+
+        private static void Report(Contract contract, Exception e)
+        {
+            if (Broken.Add(contract.ContractGuid))
+            {
+                Debug.LogWarning(Tag + " контракт " + contract.GetType().Name + " не прочитан: " + e);
+            }
+        }
+
+        /// <summary>Внутренние имена тел из самого контракта и из всех его задач.</summary>
+        private static List<string> Bodies(Contract contract)
+        {
+            List<string> names;
+            if (BodyCache.TryGetValue(contract.ContractGuid, out names))
+            {
+                return names;
+            }
+
+            var bodies = new List<CelestialBody>();
+            ReferencedValues<CelestialBody>.Collect(contract, bodies);
+            foreach (ContractParameter parameter in contract.AllParameters)
+            {
+                ReferencedValues<CelestialBody>.Collect(parameter, bodies);
+            }
+
+            names = new List<string>(bodies.Count);
+            foreach (CelestialBody body in bodies)
+            {
+                names.Add(body.bodyName);
+            }
+            BodyCache[contract.ContractGuid] = names;
+            return names;
         }
 
         /// <summary>Предложенные, отклонённые и отозванные игрок не брал - их в списке нет.</summary>
@@ -123,6 +191,7 @@ namespace KerbNavigator.ContractList
                 Notes = contract.Notes ?? "",
                 Deadline = status == ContractStatus.Active ? contract.DateDeadline : 0,
                 Finished = contract.DateFinished,
+                Bodies = Bodies(contract),
             };
 
             CurrencyModifierQuery reward = Reward(contract.FundsCompletion, contract.ScienceCompletion,

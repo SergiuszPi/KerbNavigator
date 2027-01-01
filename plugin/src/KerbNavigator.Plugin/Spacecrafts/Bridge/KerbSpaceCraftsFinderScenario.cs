@@ -5,7 +5,7 @@ using KerbNavigator.Domain.Spacecrafts;
 namespace KerbNavigator.Spacecrafts.Bridge
 {
     /// <summary>
-    /// Данные мода в файле сохранения: избранное и скрытые аппараты, настройка
+    /// Данные мода в файле сохранения: избранные и скрытые аппараты, избранные контракты, настройка
     /// туров, посещённые тела.
     /// <para>
     /// ИМЯ КЛАССА СТАНОВИТСЯ ИМЕНЕМ УЗЛА в сохранении
@@ -46,6 +46,7 @@ namespace KerbNavigator.Spacecrafts.Bridge
     {
         private const string FavoriteKey = "favorite";
         private const string HiddenKey = "hidden";
+        private const string ContractKey = "favoriteContract";
         private const string HomeToursKey = "homeTours";
 
         /// <summary>
@@ -63,6 +64,12 @@ namespace KerbNavigator.Spacecrafts.Bridge
 
         /// <summary>Скрытые из списка аппараты (глаз в строке, 2026-10-27).</summary>
         public readonly VesselMarks Hidden = new VesselMarks();
+
+        /// <summary>
+        /// Контракты со звёздочкой (2027-01-01), по Guid. Не вычищаются: законченные игра держит в архиве, а чистка
+        /// до загрузки списка контрактов стёрла бы все отметки разом.
+        /// </summary>
+        public readonly VesselMarks FavoriteContracts = new VesselMarks();
 
         /// <summary>Туристы только в системе родной планеты. По умолчанию выключено: игра как была.</summary>
         public bool HomeTours;
@@ -92,6 +99,7 @@ namespace KerbNavigator.Spacecrafts.Bridge
             base.OnLoad(node);
             Favorites.Load(node != null ? node.GetValues(FavoriteKey) : null);
             Hidden.Load(node != null ? node.GetValues(HiddenKey) : null);
+            FavoriteContracts.Load(node != null ? node.GetValues(ContractKey) : null);
 
             bool homeTours;
             HomeTours = node != null && bool.TryParse(node.GetValue(HomeToursKey), out homeTours) && homeTours;
@@ -134,6 +142,10 @@ namespace KerbNavigator.Spacecrafts.Bridge
             foreach (string id in Hidden.Save())
             {
                 node.AddValue(HiddenKey, id);
+            }
+            foreach (string id in FavoriteContracts.Save())
+            {
+                node.AddValue(ContractKey, id);
             }
             node.AddValue(HomeToursKey, HomeTours);
 

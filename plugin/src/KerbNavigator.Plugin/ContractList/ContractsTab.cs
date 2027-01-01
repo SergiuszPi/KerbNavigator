@@ -3,8 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using KerbNavigator.Domain.ContractList;
+using KerbNavigator.Domain.Spacecrafts;
+using KerbNavigator.Spacecrafts.Bridge;
 using KerbNavigator.Ui;
 using UnityEngine;
+using StarIcon = KerbNavigator.Spacecrafts.Ui.StarIcon;
+using StarTexts = KerbNavigator.Spacecrafts.Ui.Strings;
 
 namespace KerbNavigator.ContractList
 {
@@ -12,12 +16,18 @@ namespace KerbNavigator.ContractList
     /// Вкладка Contracts - принятые контракты одним списком (2026-12-10, просьба автора: в самой игре
     /// читать их неудобно). Строка - название и награда деньгами, клик разворачивает весь текст.
     /// Поиск по словам и переключатель архива. Только показ: принять или отменить здесь нельзя.
+    /// С 2027-01-01 - звёздочка избранного (такие сверху списка) и отбор по планете, с которым вкладку
+    /// открывают окна запуска (<see cref="ShowBody"/>).
     /// </summary>
     internal sealed class ContractsTab : NavigatorTab
     {
         private const float WindowHeight = 600f;
         private const float PriceWidth = 100f;
         private const int TaskIndent = 4;
+        private const float StarWidth = StarIcon.Size + 6f;
+
+        /// <summary>Высота строки отбора по телу: надпись и кнопка «Все контракты».</summary>
+        private const float FilterHeight = 26f;
 
         private const long SlowReadMs = 20;
 
@@ -40,6 +50,14 @@ namespace KerbNavigator.ContractList
         private Lang _builtLang;
         private Vector2 _scroll;
 
+        /// <summary>Отбор по телу: само тело, оно со спутниками (<c>null</c> - отбора нет) и надпись над списком.</summary>
+        private string _bodyId;
+        private List<string> _family;
+        private string _filterLabel;
+
+        /// <summary>Есть куда записать звёздочку - сохранение загружено.</summary>
+        private bool _stars;
+
         // --- Намерения из отрисовки.
         private string _field = "";
         private string _query = "";
@@ -47,6 +65,9 @@ namespace KerbNavigator.ContractList
         private bool _wantArchive;
         private Guid? _toggle;
         private bool _typing;
+        private Guid? _star;
+        private bool _showAll;
+        private string _tip;
 
         private readonly TabHelp _help = new TabHelp(ContractsHelp.Texts);
 
@@ -76,6 +97,21 @@ namespace KerbNavigator.ContractList
             get { return _typing; }
         }
 
+        /// <summary>
+        /// Оставить только контракты этих тел (2027-01-01, значок у планеты в окнах запуска). Поиск и архив
+        /// сбрасываются: на экране должно быть то, что посчитал значок. Зовётся из <c>Update</c>.
+        /// </summary>
+        internal void ShowBody(string bodyId, IList<string> family)
+        {
+            _bodyId = bodyId;
+            _family = new List<string>(family);
+            _field = _query = "";
+            _archive = _wantArchive = false;
+            _scroll = Vector2.zero;
+            _help.Request(false);
+            _dirty = true;
+        }
+
         /// <summary>Контракты другой игры или другого сохранения - с прежними ничего общего.</summary>
         public override void OnSceneChange(GameScenes scene)
         {
@@ -86,18 +122,25 @@ namespace KerbNavigator.ContractList
             _toggle = null;
             _typing = false;
             ContractReader.Forget();
+            _star = null;
+            _showAll = false;
             _dirty = true;
             if (scene == GameScenes.MAINMENU)
             {
                 _open.Clear();
                 _field = _query = "";
                 _archive = _wantArchive = false;
+                _bodyId = null;
+                _family = null;
+                _filterLabel = null;
             }
         }
 
         public override void OnShow(bool windowOpened)
         {
             ContractReader.Forget();
+            _star = null;
+            _showAll = false;
             _dirty = true;
         }
 
@@ -125,6 +168,26 @@ namespace KerbNavigator.ContractList
                     _open.Add(_toggle.Value);
                 }
                 _toggle = null;
+                select = true;
+            }
+
+            if (_star.HasValue)
+            {
+                VesselMarks marks = Marks;
+                if (marks != null)
+                {
+                    marks.Toggle(_star.Value.ToString());
+                }
+                _star = null;
+                select = true;
+            }
+
+            if (_showAll)
+            {
+                _showAll = false;
+                _bodyId = null;
+                _family = null;
+                _scroll = Vector2.zero;
                 select = true;
             }
 
@@ -202,15 +265,41 @@ namespace KerbNavigator.ContractList
             }
         }
 
+        /// <summary>Избранные контракты этого сохранения; <c>null</c> - записать некуда.</summary>
+        private static VesselMarks Marks
+        {
+            get
+            {
+                KerbSpaceCraftsFinderScenario scenario = KerbSpaceCraftsFinderScenario.Instance;
+                return scenario != null ? scenario.FavoriteContracts : null;
+            }
+        }
+
         private void Select()
         {
-            _shown = ContractBook.Select(_all, _query, _archive);
+            VesselMarks marks = Marks;
+            _stars = marks != null;
+            foreach (ContractCard card in _all)
+            {
+                card.Favorite = marks != null && marks.Contains(card.Id.ToString());
+            }
+            _shown = ContractBook.Select(_all, _query, _archive, _family);
 
             ContractsStrings s = ContractsStrings.Current;
             _message = !ContractReader.Career ? s.CareerOnly
                 : !ContractReader.Ready ? s.Loading
                 : _shown.Count > 0 ? null
-                : _query.Trim().Length > 0 ? s.NothingFound : s.NoActive;
+                : _query.Trim().Length > 0 || _family != null ? s.NothingFound : s.NoActive;
+            _filterLabel = null;
+            if (_family != null)
+            {
+                string name;
+                if (!VesselScan.BodyNames().TryGetValue(_bodyId, out name))
+                {
+                    name = _bodyId;
+                }
+                _filterLabel = s.OnlyBody(name, _family.Count > 1);
+            }
 
             foreach (ContractCard card in _shown)
             {
@@ -258,7 +347,8 @@ namespace KerbNavigator.ContractList
             ContractsStrings s = ContractsStrings.Current;
             RectOffset pad = _styles.Window.padding;
             float width = Host.WindowWidth - pad.left - pad.right - Host.ScrollbarWidth - 2f;
-            float titleWidth = width - PriceWidth - _styles.Row.padding.left - _styles.Row.padding.right;
+            float starWidth = _stars ? StarWidth : 0f;
+            float titleWidth = width - PriceWidth - starWidth - _styles.Row.padding.left - _styles.Row.padding.right;
 
             GUILayout.BeginHorizontal();
             _styles.Caption(s.Search);
@@ -272,8 +362,21 @@ namespace KerbNavigator.ContractList
             _wantArchive = _styles.Check(_wantArchive, s.Archive);
             GUILayout.EndHorizontal();
 
+            if (_filterLabel != null)
+            {
+                GUILayout.BeginHorizontal(GUILayout.Width(width));
+                GUILayout.Label(_filterLabel, _styles.ListLabel, GUILayout.Height(FilterHeight), GUILayout.ExpandWidth(true),
+                    GUILayout.MinWidth(0f));
+                if (GUILayout.Button(s.ShowAll, _styles.Button, GUILayout.Height(FilterHeight),
+                        GUILayout.ExpandWidth(false)))
+                {
+                    _showAll = true;
+                }
+                GUILayout.EndHorizontal();
+            }
+
             GUILayout.BeginHorizontal();
-            GUILayout.Space(_styles.Row.padding.left);
+            GUILayout.Space(_styles.Row.padding.left + starWidth);
             GUILayout.Label(s.Name, _styles.MutedLabel, GUILayout.Width(titleWidth));
             GUILayout.FlexibleSpace();
             GUILayout.Label(s.Reward, _styles.MutedLabel);
@@ -286,11 +389,23 @@ namespace KerbNavigator.ContractList
             {
                 GUILayout.Label(_message, _styles.Paragraph, GUILayout.Width(width));
             }
-            foreach (ContractCard card in _shown)
+            for (int i = 0; i < _shown.Count; i++)
             {
-                DrawCard(card, s, width, titleWidth);
+                // Избранные отделены пустым местом высотой в строку (2027-01-01, просьба автора). Смотрится смена
+                // отметки, а не конец первой группы: в архиве избранные стоят после неизбранных активных.
+                if (i > 0 && _shown[i].Favorite != _shown[i - 1].Favorite)
+                {
+                    GUILayout.Space(_rowTitle.lineHeight);
+                }
+                DrawCard(_shown[i], s, width, titleWidth);
             }
             GUILayout.EndScrollView();
+
+            // Подсказка строки, ушедшей под обрез прокрутки, иначе всплывала бы под списком.
+            if (e.type == EventType.Repaint && !GUILayoutUtility.GetLastRect().Contains(e.mousePosition))
+            {
+                _tip = null;
+            }
 
             // «Закрыть» внизу, как у Kerb Atlas (2026-12-23, просьба автора).
             _styles.DrawSeparator();
@@ -305,6 +420,11 @@ namespace KerbNavigator.ContractList
 
             if (e.type == EventType.Repaint)
             {
+                if (_tip != null && GUI.enabled)
+                {
+                    HoverTip.Draw(_tip, _styles, Host.WindowRect);
+                }
+                _tip = null;
                 _typing = GUI.GetNameOfFocusedControl() == SearchField;
             }
         }
@@ -314,6 +434,10 @@ namespace KerbNavigator.ContractList
             bool open = _open.Contains(card.Id);
 
             GUILayout.BeginHorizontal(open ? _styles.RowActive : _styles.Row, GUILayout.Width(width));
+            if (_stars)
+            {
+                DrawStar(card);
+            }
             string title = (open ? "- " : "+ ") + card.Title;
             if (card.Status != ContractStatus.Active)
             {
@@ -335,6 +459,33 @@ namespace KerbNavigator.ContractList
             if (open && _details.TryGetValue(card.Id, out details))
             {
                 GUILayout.Label(details, _styles.Paragraph, GUILayout.Width(width));
+            }
+        }
+
+        /// <summary>
+        /// Звёздочка в начале строки. Кнопка объявлена раньше кнопки всей строки, поэтому щелчок достаётся ей и
+        /// контракт не разворачивается.
+        /// </summary>
+        private void DrawStar(ContractCard card)
+        {
+            Rect area = GUILayoutUtility.GetRect(StarWidth, StarIcon.Size, GUILayout.Width(StarWidth),
+                GUILayout.Height(StarIcon.Size));
+            if (GUI.Button(area, GUIContent.none, GUIStyle.none))
+            {
+                _star = card.Id;
+                GUIUtility.keyboardControl = 0;
+            }
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
+            bool over = GUI.enabled && area.Contains(Event.current.mousePosition);
+            GUI.DrawTexture(new Rect(area.x, area.y, StarIcon.Size, StarIcon.Size),
+                card.Favorite ? StarIcon.Filled : over ? StarIcon.OutlineHover : StarIcon.Outline);
+            if (over)
+            {
+                _tip = StarTexts.T(card.Favorite ? "rowUnfavorite" : "rowFavorite");
             }
         }
 

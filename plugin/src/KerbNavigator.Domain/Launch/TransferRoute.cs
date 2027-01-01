@@ -153,6 +153,23 @@ namespace KerbNavigator.Domain.Launch
             return result;
         }
 
+        /// <summary>
+        /// Тело вместе со своими спутниками и их спутниками: для Дюны - Дюна и Айк. Так считаются контракты
+        /// строки окна запуска (2027-01-01): окно к планете - это и перелёт к её спутникам.
+        /// </summary>
+        public static List<string> Family(IDictionary<string, LaunchBody> bodies, string id)
+        {
+            var result = new List<string>();
+            foreach (string body in bodies.Keys)
+            {
+                if (Chain(bodies, body).Contains(id))
+                {
+                    result.Add(body);
+                }
+            }
+            return result;
+        }
+
         /// <summary>Тело и все его предки вверх до светила. Замкнутый родитель цепочку обрывает.</summary>
         private static List<string> Chain(IDictionary<string, LaunchBody> bodies, string id)
         {
