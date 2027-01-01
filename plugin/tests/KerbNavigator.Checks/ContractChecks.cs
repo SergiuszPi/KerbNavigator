@@ -31,6 +31,11 @@ namespace KerbNavigator.Checks
                 mun, rescue, fresh, old, sameTime);
             Same("пустой список", new List<ContractCard>(), "муна", true);
 
+            Console.WriteLine("Цена в строке списка:");
+            Price("платят и за контракт, и за задачи - только за контракт", 295775, 571000, 295775);
+            Price("у туристов контракт пуст - сумма задач", 0, 48000, 48000);
+            Price("платят только за контракт", 150000, 0, 150000);
+
             Console.WriteLine("Поиск:");
             Same("по названию, без учёта регистра", all, "МУНУ", false, mun);
             Same("по описанию, «е» находит «ё»", all, "ученые", false, mun);
@@ -51,6 +56,22 @@ namespace KerbNavigator.Checks
         private static ContractCard Card(string title, ContractStatus status, double finished)
         {
             return new ContractCard { Id = Guid.NewGuid(), Title = title, Status = status, Finished = finished };
+        }
+
+        private static void Price(string name, double contract, double tasks, double expected)
+        {
+            var card = new ContractCard { Funds = contract, TaskFunds = tasks };
+            bool ok = Math.Abs(card.ListFunds - expected) < 0.5;
+            if (ok)
+            {
+                _passed++;
+            }
+            else
+            {
+                _failed++;
+            }
+
+            Console.WriteLine((ok ? "  ✓ " : "  ✗ ") + name);
         }
 
         private static void Same(string name, List<ContractCard> cards, string query, bool archive,

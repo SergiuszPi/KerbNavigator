@@ -31,6 +31,11 @@ namespace KerbNavigator.Domain.ContractList
         public TaskMark Mark;
         public int Depth;
         public bool Optional;
+
+        /// <summary>Награда за саму задачу, с поправками стратегий. 0 - за неё отдельно не платят.</summary>
+        public double Funds;
+        public double Science;
+        public double Reputation;
     }
 
     /// <summary>Снимок одного контракта простыми типами - его собирает плагин из игры.</summary>
@@ -45,11 +50,26 @@ namespace KerbNavigator.Domain.ContractList
         public string Notes = "";
         public List<ContractTask> Tasks = new List<ContractTask>();
 
-        /// <summary>Награда за выполнение - уже с поправками стратегий, как её считает игра.</summary>
+        /// <summary>
+        /// Награда за сам контракт - уже с поправками стратегий, как её считает игра. Награды задач отдельно:
+        /// 2027-01-01 их складывали в одно число, а задание, которое закрывает находка, столько не платит никогда, и
+        /// автор не понял, как считать.
+        /// </summary>
         public double Funds;
         public double Advance;
         public double Science;
         public double Reputation;
+
+        /// <summary>Сумма наград всех задач - больше этого за них не получить.</summary>
+        public double TaskFunds;
+        public double TaskScience;
+        public double TaskReputation;
+
+        /// <summary>
+        /// Число в строке списка: награда контракта, как «Выполнение» в Центре управления. У туристов она нулевая и всё
+        /// лежит в задачах (2026-12-15: карточка показывала пустую стоимость) - тогда сумма задач.
+        /// </summary>
+        public double ListFunds => Math.Abs(Funds) >= 0.5 ? Funds : TaskFunds;
 
         /// <summary>Время игры, секунды. 0 - срока нет.</summary>
         public double Deadline;

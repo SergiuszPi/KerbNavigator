@@ -125,29 +125,40 @@ namespace KerbNavigator.ContractList
                 Finished = contract.DateFinished,
             };
 
-            // Как в Центре управления: награда с поправками действующих стратегий.
+            CurrencyModifierQuery reward = Reward(contract.FundsCompletion, contract.ScienceCompletion,
+                contract.ReputationCompletion);
+            card.Funds = reward.GetTotal(Currency.Funds);
+            card.Science = reward.GetTotal(Currency.Science);
+            card.Reputation = reward.GetTotal(Currency.Reputation);
+
             // 2026-12-15: у туристических контрактов награда лежит в параметрах (по одной на туриста), а
-            // в самом контракте 0, поэтому карточка показывала пустую стоимость. Суммируем и параметры:
-            // AllParameters обходит дерево целиком.
-            double funds = contract.FundsCompletion;
-            float science = contract.ScienceCompletion;
-            float reputation = contract.ReputationCompletion;
+            // в самом контракте 0. AllParameters обходит дерево целиком.
+            double funds = 0;
+            float science = 0f;
+            float reputation = 0f;
             foreach (ContractParameter parameter in contract.AllParameters)
             {
                 funds += parameter.FundsCompletion;
                 science += parameter.ScienceCompletion;
                 reputation += parameter.ReputationCompletion;
             }
-            CurrencyModifierQuery reward = CurrencyModifierQuery.RunQuery(TransactionReasons.ContractReward,
-                (float)funds, science, reputation);
-            card.Funds = reward.GetTotal(Currency.Funds);
-            card.Science = reward.GetTotal(Currency.Science);
-            card.Reputation = reward.GetTotal(Currency.Reputation);
+            CurrencyModifierQuery tasks = Reward(funds, science, reputation);
+            card.TaskFunds = tasks.GetTotal(Currency.Funds);
+            card.TaskScience = tasks.GetTotal(Currency.Science);
+            card.TaskReputation = tasks.GetTotal(Currency.Reputation);
+
             card.Advance = CurrencyModifierQuery.RunQuery(TransactionReasons.ContractAdvance,
                 (float)contract.FundsAdvance, 0f, 0f).GetTotal(Currency.Funds);
 
             card.Tasks = Tasks(contract);
             return card;
+        }
+
+        /// <summary>Как в Центре управления: награда с поправками действующих стратегий.</summary>
+        private static CurrencyModifierQuery Reward(double funds, float science, float reputation)
+        {
+            return CurrencyModifierQuery.RunQuery(TransactionReasons.ContractReward, (float)funds, science,
+                reputation);
         }
 
         private static List<ContractTask> Tasks(Contract contract)
@@ -170,8 +181,13 @@ namespace KerbNavigator.ContractList
             // Задача без названия - служебная; её вложенные показываются на её уровне.
             if (!string.IsNullOrEmpty(parameter.Title))
             {
+                CurrencyModifierQuery reward = Reward(parameter.FundsCompletion, parameter.ScienceCompletion,
+                    parameter.ReputationCompletion);
                 tasks.Add(new ContractTask
                 {
+                    Funds = reward.GetTotal(Currency.Funds),
+                    Science = reward.GetTotal(Currency.Science),
+                    Reputation = reward.GetTotal(Currency.Reputation),
                     Title = parameter.Title,
                     Notes = parameter.Notes ?? "",
                     Mark = parameter.State == ParameterState.Complete ? TaskMark.Done

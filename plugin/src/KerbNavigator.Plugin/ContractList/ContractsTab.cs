@@ -321,7 +321,7 @@ namespace KerbNavigator.ContractList
             }
             GUILayout.Label(title, _rowTitle, GUILayout.Width(titleWidth));
             GUILayout.FlexibleSpace();
-            GUILayout.Label(Number(card.Funds), _price, GUILayout.Width(PriceWidth));
+            GUILayout.Label(Number(card.ListFunds), _price, GUILayout.Width(PriceWidth));
             GUILayout.EndHorizontal();
 
             // Кнопка без вида поверх строки: нажимается вся, вместе с ценой.
@@ -363,6 +363,11 @@ namespace KerbNavigator.ContractList
                     {
                         text.Append(" (").Append(s.Optional).Append(')');
                     }
+                    string price = Price(task.Funds, task.Science, task.Reputation, s);
+                    if (price.Length > 0)
+                    {
+                        text.Append("   ").Append(price);
+                    }
                     text.Append('\n');
                     if (task.Notes.Length > 0)
                     {
@@ -374,10 +379,25 @@ namespace KerbNavigator.ContractList
 
             Block(text, card.Notes);
 
-            Line(text, s.Funds, card.Funds);
-            Line(text, s.Advance, card.Advance);
-            Line(text, s.Science, card.Science);
-            Line(text, s.Reputation, card.Reputation);
+            string forTasks = Price(card.TaskFunds, card.TaskScience, card.TaskReputation, s);
+            if (forTasks.Length == 0)
+            {
+                Line(text, s.Funds, card.Funds);
+                Line(text, s.Advance, card.Advance);
+                Line(text, s.Science, card.Science);
+                Line(text, s.Reputation, card.Reputation);
+            }
+            else
+            {
+                // Две суммы, а не одна: за задачи платят по каждой, и не всегда все.
+                string forContract = Price(card.Funds, card.Science, card.Reputation, s);
+                if (forContract.Length > 0)
+                {
+                    text.Append(s.ForContract).Append(": ").Append(forContract).Append('\n');
+                }
+                text.Append(s.ForTasks).Append(": ").Append(forTasks).Append('\n');
+                Line(text, s.Advance, card.Advance);
+            }
             if (card.Deadline > 0)
             {
                 text.Append(s.Deadline).Append(": ").Append(Date(card.Deadline)).Append('\n');
@@ -396,6 +416,30 @@ namespace KerbNavigator.ContractList
             {
                 text.Append(block.Trim()).Append("\n\n");
             }
+        }
+
+        /// <summary>Награда одной строкой: «91,000 · Наука 5 · Репутация 2». Нулевое пропускается.</summary>
+        private static string Price(double funds, double science, double reputation, ContractsStrings s)
+        {
+            var parts = new List<string>(3);
+            if (Math.Abs(funds) >= 0.5)
+            {
+                parts.Add(Colored(funds));
+            }
+            if (Math.Abs(science) >= 0.5)
+            {
+                parts.Add(s.Science + " " + Colored(science));
+            }
+            if (Math.Abs(reputation) >= 0.5)
+            {
+                parts.Add(s.Reputation + " " + Colored(reputation));
+            }
+            return string.Join(" · ", parts.ToArray());
+        }
+
+        private static string Colored(double value)
+        {
+            return "<color=#8CD9FF>" + Number(value) + "</color>";
         }
 
         private static void Line(StringBuilder text, string name, double value)

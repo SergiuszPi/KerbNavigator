@@ -13,7 +13,8 @@ namespace KerbNavigator.ContractList
                     "Ваши принятые контракты одним списком: название и награда деньгами. Клик по строке "
                     + "разворачивает весь текст - заказчика, описание, задачи с отметками, награды и срок; повторный "
                     + "клик сворачивает. Вкладка только показывает: принять или отменить контракт можно, как и "
-                    + "раньше, в Центре управления."),
+                    + "раньше, в Центре управления."
+                    + " Если платят и за отдельные задачи, цена стоит у каждой, а внизу две суммы: за контракт и за все задачи."),
                 new HelpSection("Поиск и архив",
                     "Поиск смотрит в названии, заказчике, описании и задачах. Если слов несколько, должны найтись "
                     + "все. «Показать архив» добавляет под активными выполненные, проваленные, отменённые и "
@@ -27,7 +28,8 @@ namespace KerbNavigator.ContractList
                     "Your accepted contracts in one list: the title and the funds reward. A click on a row unfolds "
                     + "the whole text - the client, the briefing, the objectives with their marks, the rewards and "
                     + "the deadline; another click folds it. The tab only shows contracts: accept or cancel them in "
-                    + "Mission Control, as before."),
+                    + "Mission Control, as before."
+                    + " If single objectives are paid too, each shows its price, and below are two sums: for the contract and for all objectives."),
                 new HelpSection("Search and archive",
                     "The search looks into the title, the client, the text and the objectives. With several words, "
                     + "all of them must be found. \"Show archive\" adds completed, failed, cancelled and expired "
@@ -41,7 +43,8 @@ namespace KerbNavigator.ContractList
                     "Przyjęte kontrakty na jednej liście: nazwa i nagroda w funduszach. Kliknięcie wiersza rozwija "
                     + "cały tekst - zleceniodawcę, opis, zadania z oznaczeniami, nagrody i termin; kolejne kliknięcie "
                     + "zwija. Zakładka tylko pokazuje: kontrakt przyjmuje się i anuluje, jak dotąd, w Centrum "
-                    + "kontroli."),
+                    + "kontroli."
+                    + " Jeśli płacą też za poszczególne zadania, cena stoi przy każdym, a na dole są dwie sumy: za kontrakt i za wszystkie zadania."),
                 new HelpSection("Szukanie i archiwum",
                     "Szukanie obejmuje nazwę, zleceniodawcę, opis i zadania. Przy kilku słowach muszą znaleźć się "
                     + "wszystkie. „Pokaż archiwum” dodaje pod aktywnymi kontrakty wykonane, nieudane, anulowane i "
@@ -55,7 +58,8 @@ namespace KerbNavigator.ContractList
                     "Deine angenommenen Verträge in einer Liste: Titel und Geldprämie. Ein Klick auf eine Zeile "
                     + "klappt den ganzen Text auf - Auftraggeber, Beschreibung, Ziele mit Markierungen, Prämien und "
                     + "Frist; ein weiterer Klick klappt ihn zu. Der Reiter zeigt nur an: Annehmen und Abbrechen wie "
-                    + "bisher in der Missionskontrolle."),
+                    + "bisher in der Missionskontrolle."
+                    + " Werden auch einzelne Ziele bezahlt, steht der Preis bei jedem, und unten stehen zwei Summen: für den Vertrag und für alle Ziele."),
                 new HelpSection("Suche und Archiv",
                     "Die Suche prüft Titel, Auftraggeber, Text und Ziele. Bei mehreren Wörtern müssen alle "
                     + "vorkommen. \"Archiv zeigen\" fügt unter den aktiven die erfüllten, gescheiterten, "
@@ -69,7 +73,8 @@ namespace KerbNavigator.ContractList
                     "Vos contrats acceptés en une seule liste : le titre et la prime en fonds. Un clic sur une ligne "
                     + "déplie tout le texte - client, description, objectifs et leur état, primes et échéance ; un "
                     + "autre clic le replie. L'onglet ne fait qu'afficher : on accepte et on annule les contrats au "
-                    + "centre de contrôle, comme avant."),
+                    + "centre de contrôle, comme avant."
+                    + " Si des objectifs sont payés séparément, chacun affiche son prix, avec en bas deux sommes : pour le contrat et pour tous les objectifs."),
                 new HelpSection("Recherche et archives",
                     "La recherche porte sur le titre, le client, le texte et les objectifs. Avec plusieurs mots, "
                     + "tous doivent être trouvés. « Afficher les archives » ajoute sous les contrats actifs ceux "
@@ -83,7 +88,8 @@ namespace KerbNavigator.ContractList
                     "Tus contratos aceptados en una sola lista: el título y la recompensa en fondos. Un clic en una "
                     + "fila despliega todo el texto: cliente, descripción, objetivos con su estado, recompensas y "
                     + "plazo; otro clic lo pliega. La pestaña solo muestra: los contratos se aceptan y cancelan en "
-                    + "el Control de misión, como antes."),
+                    + "el Control de misión, como antes."
+                    + " Si también se pagan objetivos sueltos, cada uno muestra su precio y abajo hay dos sumas: por el contrato y por todos los objetivos."),
                 new HelpSection("Búsqueda y archivo",
                     "La búsqueda mira el título, el cliente, el texto y los objetivos. Con varias palabras deben "
                     + "aparecer todas. «Ver archivo» añade bajo los activos los contratos cumplidos, fallidos, "
@@ -97,7 +103,8 @@ namespace KerbNavigator.ContractList
                     "I contratti accettati in un unico elenco: titolo e ricompensa in fondi. Un clic su una riga "
                     + "apre tutto il testo: committente, descrizione, obiettivi con il loro stato, ricompense e "
                     + "scadenza; un altro clic lo chiude. La scheda mostra soltanto: i contratti si accettano e si "
-                    + "annullano al Controllo missione, come prima."),
+                    + "annullano al Controllo missione, come prima."
+                    + " Se sono pagati anche i singoli obiettivi, ognuno mostra il suo prezzo e in basso ci sono due somme: per il contratto e per tutti gli obiettivi."),
                 new HelpSection("Ricerca e archivio",
                     "La ricerca guarda titolo, committente, testo e obiettivi. Con più parole devono esserci tutte. "
                     + "\"Mostra archivio\" aggiunge sotto quelli attivi i contratti completati, falliti, annullati e "
@@ -111,7 +118,8 @@ namespace KerbNavigator.ContractList
                     "Os contratos aceitos em uma única lista: título e recompensa em fundos. Um clique na linha abre "
                     + "o texto inteiro: cliente, descrição, objetivos com o estado de cada um, recompensas e prazo; "
                     + "outro clique fecha. A aba apenas mostra: os contratos são aceitos e cancelados no Controle de "
-                    + "Missão, como antes."),
+                    + "Missão, como antes."
+                    + " Se objetivos avulsos também são pagos, cada um mostra seu preço e embaixo há duas somas: pelo contrato e por todos os objetivos."),
                 new HelpSection("Busca e arquivo",
                     "A busca olha o título, o cliente, o texto e os objetivos. Com várias palavras, todas precisam "
                     + "ser encontradas. \"Mostrar arquivo\" acrescenta abaixo dos ativos os contratos cumpridos, "
@@ -124,7 +132,8 @@ namespace KerbNavigator.ContractList
                 new HelpSection("このタブについて",
                     "受注した契約を一覧にします。表示は名称と報酬の資金です。行をクリックすると、依頼主、説明、"
                     + "目標とその状態、報酬、期限まで全文が開き、もう一度クリックすると閉じます。このタブは表示だけで、"
-                    + "契約の受注と取消はこれまで通りミッションコントロールで行います。"),
+                    + "契約の受注と取消はこれまで通りミッションコントロールで行います。"
+                    + "目標ごとの報酬がある場合は各目標に金額が付き、下に契約分と目標分の二つの合計が出ます。"),
                 new HelpSection("検索とアーカイブ",
                     "検索は名称、依頼主、本文、目標が対象です。複数の語を入れると、すべてを含む契約が残ります。"
                     + "「アーカイブも表示」を入れると、進行中の下に達成、失敗、取消、期限切れの契約が新しい順に出ます。"),
@@ -135,7 +144,8 @@ namespace KerbNavigator.ContractList
             { Lang.Chinese, new[] {
                 new HelpSection("这里有什么",
                     "已接受的合同列表：名称和资金奖励。点击一行展开全文：委托方、说明、带状态的目标、奖励和期限；"
-                    + "再次点击收起。此页只用于查看，接受和取消合同仍在任务控制中心进行。"),
+                    + "再次点击收起。此页只用于查看，接受和取消合同仍在任务控制中心进行。"
+                    + "如果单个目标另有报酬，每个目标后会标出金额，下方分别列出合同和全部目标的两个合计。"),
                 new HelpSection("搜索与存档合同",
                     "搜索范围是名称、委托方、正文和目标。输入多个词时，需全部匹配。勾选“显示存档合同”后，"
                     + "进行中的合同下方会列出已完成、已失败、已取消和已过期的合同，最新的在前。"),
