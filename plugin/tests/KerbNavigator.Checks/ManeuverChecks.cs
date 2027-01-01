@@ -2108,7 +2108,7 @@ namespace KerbNavigator.Checks
             {
                 Vec3 direction;
                 double want = Descent.Final(position.Z, velocity.Z, new Vec3(velocity.X, velocity.Y, 0.0), up, nose,
-                    1.62, 0.0, 6.0, 1.0, out direction);
+                    1.62, 0.0, 6.0, 1.0, position.Z, 1.0, throttle * 6.0, out direction);
                 nose = Turn(nose, direction, 20.0 * dt);
                 throttle = Burn.Rise(throttle, want, dt);
                 velocity = velocity + (nose * (throttle * 6.0) + up * -1.62) * dt;
@@ -2152,8 +2152,102 @@ namespace KerbNavigator.Checks
 
             CheckLandingSlope();
             CheckLandingTurn();
+            CheckLandingWobble();
             CheckPointLanding();
             CheckPointBrake();
+        }
+
+        /// <summary>
+        /// Раскачка на последних метрах (2027-01-01): посадка в точку 69-тонного рудовоза на Минмус. Начало - из
+        /// журнала: плавный спуск с 265 м над рельефом, вниз 1,2 м/с, вбок 2,0, нос в 68° от вертикали, до точки 1 м;
+        /// 8 LV-N по 60 кН без подвеса, поворачивают маховики 60,5 кН·м, инерция 664 т·м². Тогда снос не гасили, пока
+        /// падали, аппарат проскочил точку на 50 м и в последних метрах лёг на 25° обратно к ней: в журнале касание
+        /// через 36 с с креном 22°, прежней модели - 39 с и 25°, вбок 2 м/с.
+        /// </summary>
+        private static void CheckLandingWobble()
+        {
+            Console.WriteLine("Посадка: раскачка на последних метрах:");
+            const double deg = 180.0 / Math.PI;
+            const double accel = 60.5 / 664.0;
+            double most = Descent.MaxTilt / deg;
+            Near("наклон, когда времени много, - весь, °", Descent.TiltLimit(100.0, accel) * deg, Descent.MaxTilt, 1e-9);
+            True("за 1 с до касания наклон меньше 2°", Descent.TiltLimit(1.0, accel) * deg < 2.0);
+            double tilt = Descent.TiltLimit(4.0, accel);
+            Near("из этого наклона успевает встать, с", Descent.TiltShare * AttitudeRegulator.TurnTime(tilt, accel), 4.0, 0.01);
+            Near("крутить нечем - наклон как прежде", Descent.TiltLimit(0.0, 0.0), most, 1e-12);
+            Near("у земли по закону спуска времени нет, с", Descent.TimeToGround(0.0, 1.0), 0.0, 1e-12);
+            Near("с 40 м до касания, с", Descent.TimeToGround(40.0, 1.0), 4.0 * Math.Log(11.0), 1e-9);
+            // Падаем с 265 м: через посчитанное время скорость и правда сходится с законом спуска.
+            double wait = Descent.TimeToBrake(1.0 + 0.25 * 265.0 - 1.2, -1.2, 0.491);
+            Near("к началу торможения скорость по закону", 1.2 + 0.491 * wait,
+                1.0 + 0.25 * (265.0 - 1.2 * wait - 0.5 * 0.491 * wait * wait), 1e-9);
+
+            // Нос наклонён против сноса и тяга идёт: при 0,1 м/с пора ставить нос обратно, а не держать.
+            var up = new Vec3(0.0, 0.0, 1.0);
+            var leaning = new Vec3(-Math.Sin(most), 0.0, Math.Cos(most));
+            Vec3 direction;
+            Descent.Final(20.0, -8.0, new Vec3(0.1, 0.0, 0.0), up, leaning, 0.491, 0.0, 6.96, 1.0, 20.0, accel, 3.0, out direction);
+            True(string.Format("наклон гонит вбок - команда уже в обратную сторону ({0:0.000})", direction.X), direction.X > 0.0);
+            // Падаем высоко, быстрее не надо: снос всё равно гасим, малой тягой.
+            double early = Descent.Final(200.0, -10.0, new Vec3(2.0, 0.0, 0.0), up, up, 0.491, 0.0, 6.96, 1.0, 200.0, accel, 0.0,
+                out direction);
+            True(string.Format("в падении снос гасим: тяга {0:0.000}, наклон против сноса", early), early > 0.0 && direction.X < 0.0);
+            Near("под парашютами в падении тяги нет", Descent.Final(200.0, -10.0, new Vec3(2.0, 0.0, 0.0), up, up, 0.491, 0.4,
+                6.96, 1.0, 200.0, accel, 0.0, out direction), 0.0, 1e-12);
+
+            Wobble("RCS выключен", 60.5, 1.0);
+            Wobble("RCS включён", 115.0, 1.0);
+            Wobble("точка позади", 60.5, -1.0);
+        }
+
+        /// <summary>Плавный спуск в точку по шагам в вертикальной плоскости, подход - как в <c>LandingPilot</c>.</summary>
+        private static void Wobble(string title, double wheels, double target)
+        {
+            const double gravity = 0.491, thrust = 480.0, mass = 69.0, inertia = 664.0, dt = 0.02;
+            var up = new Vec3(0.0, 0.0, 1.0);
+            var regulator = new AttitudeRegulator();
+            var torque = new Vec3(wheels, wheels, wheels);
+            var moment = new Vec3(inertia, inertia, inertia);
+            double turn = wheels / inertia, accel = thrust / mass;
+            double z = 265.0, x = 0.0, vz = -1.2, vx = 2.0, throttle = 0.0, rate = 0.0, time = 0.0, held = 0.0;
+            // Наклон носа от вертикали, по ходу - плюс: сначала против движения.
+            double phi = -68.0 * Math.PI / 180.0;
+            double low = 0.0;
+            while (z > 0.0 && time < 200.0)
+            {
+                var offset = new Vec3(target - x, 0.0, 0.0);
+                var drift = new Vec3(vx, 0.0, 0.0) - Descent.Approach(offset, z, turn);
+                double height = z;
+                if (offset.Length > Descent.ApproachDone && offset.Length <= Descent.ApproachRange
+                    && z < 2.0 * Descent.HoldHeight && held < Descent.HoldTime)
+                {
+                    held += dt;
+                    height = Math.Max(0.0, height - Descent.HoldHeight);
+                }
+                Vec3 direction;
+                double want = Descent.Final(height, vz, drift, up, new Vec3(Math.Sin(phi), 0.0, Math.Cos(phi)), gravity, 0.0,
+                    accel, 1.0, z, turn, throttle * accel, out direction);
+                double wanted = Math.Atan2(direction.X, direction.Z);
+                want *= Descent.NoseShare(Math.Abs(wanted - phi) * 180.0 / Math.PI, turn);
+                rate += regulator.Step(new Vec3(wanted - phi, 0.0, 0.0), new Vec3(rate, 0.0, 0.0), torque, moment, dt).X * turn * dt;
+                throttle = Burn.Rise(throttle, Math.Max(0.0, Math.Min(1.0, want)), dt);
+                phi += rate * dt;
+                vx += Math.Sin(phi) * throttle * accel * dt;
+                vz += (Math.Cos(phi) * throttle * accel - gravity) * dt;
+                x += vx * dt;
+                z += vz * dt;
+                time += dt;
+                if (z < 5.0)
+                {
+                    low = Math.Max(low, Math.Abs(phi) * 180.0 / Math.PI);
+                }
+            }
+            double lean = Math.Abs(phi) * 180.0 / Math.PI;
+            True(string.Format("{0}: касание с креном {1:0.0}° - меньше 5", title, lean), lean < 5.0);
+            True(string.Format("{0}: вбок при касании {1:0.00} м/с - меньше 1", title, Math.Abs(vx)), Math.Abs(vx) < 1.0);
+            True(string.Format("{0}: вниз при касании {1:0.00} м/с - около 1", title, -vz), Math.Abs(-vz - 1.0) <= 0.6);
+            True(string.Format("{0}: ниже 5 м нос не дальше {1:0}° от вертикали - меньше 12", title, low), low < 12.0);
+            True(string.Format("{0}: до точки {1:0} м - меньше 20", title, Math.Abs(target - x)), Math.Abs(target - x) < 20.0);
         }
 
         /// <summary>
@@ -2368,7 +2462,7 @@ namespace KerbNavigator.Checks
                 {
                     Vec3 direction;
                     want = Descent.Final(height, vz, new Vec3(vx, 0.0, 0.0), up, new Vec3(Math.Sin(phi), 0.0, Math.Cos(phi)), gravity, 0.0, accel,
-                        1.0, out direction);
+                        1.0, height, quiet, throttle * accel, out direction);
                     wanted = Math.Atan2(direction.X, direction.Z);
                     if (plan)
                     {
@@ -2559,10 +2653,10 @@ namespace KerbNavigator.Checks
             Near("боковое ускорение: 400 м за 40 с", Descent.SideAccel(400.0, 40.0, 8.0), 1.0, 1e-9);
             Near("наклон не больше 12°", Descent.SideAccel(-5000.0, 10.0, 8.0), -8.0 * Math.Tan(12.0 * Math.PI / 180.0), 1e-9);
             Near("под конец вбок не рулим", Descent.SideAccel(100.0, 3.0, 8.0), 0.0, 1e-9);
-            Near("подход с 10 м - 3 м/с", Descent.Approach(new Vec3(10.0, 0.0, 0.0), 50.0).Length, 3.0, 1e-9);
-            Near("подход с 100 м - не быстрее 5 м/с", Descent.Approach(new Vec3(0.0, 100.0, 0.0), 50.0).Length, 5.0, 1e-9);
-            Near("дальше 150 м не летим", Descent.Approach(new Vec3(0.0, 0.0, 300.0), 50.0).Length, 0.0, 1e-9);
-            Near("у самой земли к точке не идём", Descent.Approach(new Vec3(10.0, 0.0, 0.0), 10.0).Length, 0.0, 1e-9);
+            Near("подход с 10 м - 3 м/с", Descent.Approach(new Vec3(10.0, 0.0, 0.0), 50.0, 0.0).Length, 3.0, 1e-9);
+            Near("подход с 100 м - не быстрее 5 м/с", Descent.Approach(new Vec3(0.0, 100.0, 0.0), 50.0, 0.0).Length, 5.0, 1e-9);
+            Near("дальше 150 м не летим", Descent.Approach(new Vec3(0.0, 0.0, 300.0), 50.0, 0.0).Length, 0.0, 1e-9);
+            Near("у самой земли к точке не идём", Descent.Approach(new Vec3(10.0, 0.0, 0.0), 10.0, 0.0).Length, 0.0, 1e-9);
 
             // Гора перед площадкой (2027-01-01, Муна): уровень подхода - по ней, площадка за ней - ниже.
             Near("гора в 20 км перед точкой поднимает уровень", Descent.ApproachTop(1000.0, back => back > 18000.0 && back < 22000.0 ? 2800.0 : 900.0), 2800.0, 1e-9);
@@ -3706,7 +3800,8 @@ namespace KerbNavigator.Checks
                 {
                     double dragUp = truth * model * density * speed * -vz;
                     Vec3 direction;
-                    want = Descent.Final(altitude - AirSite, vz, flat, up, nose, gravity, dragUp, accel, touchdown, out direction);
+                    want = Descent.Final(altitude - AirSite, vz, flat, up, nose, gravity, dragUp, accel, touchdown,
+                        altitude - AirSite, 1.0, throttle * accel, out direction);
                     desired = direction;
                 }
 
@@ -3817,7 +3912,7 @@ namespace KerbNavigator.Checks
                 if (final)
                 {
                     want = Descent.Final(z - ground(x), vz, new Vec3(vx, 0.0, 0.0), up, nose, gravity, 0.0, accel, 1.0,
-                        out direction);
+                        z - ground(x), 1.0, throttle * accel, out direction);
                 }
                 else
                 {

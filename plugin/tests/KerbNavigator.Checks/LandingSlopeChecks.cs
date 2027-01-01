@@ -183,7 +183,7 @@ namespace KerbNavigator.Checks
                 if (final)
                 {
                     want = Descent.Final(z - ground(x), vz, new Vec3(vx, 0.0, 0.0), up, nose, gravity, 0.0, accel, 1.0,
-                        out direction);
+                        z - ground(x), 1.0, throttle * accel, out direction);
                 }
                 else
                 {

@@ -309,6 +309,8 @@ namespace KerbNavigator.Maneuvers
         private bool _warping;
         private float _chutesAt;
         private double _lastSpeed;
+        private double _lastSide;
+        private double _lastLean;
 
         /// <summary>Ускорение вращения без тяги, рад/с² (<see cref="AttitudeHold.QuietAccel"/>).</summary>
         private double _quiet;
@@ -1536,6 +1538,9 @@ namespace KerbNavigator.Maneuvers
             if (_vessel.LandedOrSplashed)
             {
                 TouchdownSpeed = _lastSpeed;
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] посадка: касание на {0:0.0} м/с, вбок {1:0.0} м/с, нос от вертикали {2:0}°",
+                    _lastSpeed, _lastSide, _lastLean));
                 if (_settings.ToPoint)
                 {
                     Vector3d up = (_vessel.CoMD - _body.position).normalized;
@@ -1769,6 +1774,8 @@ namespace KerbNavigator.Maneuvers
             {
                 // Скорость до касания: в шаге касания она уже погашена ударом.
                 _lastSpeed = speed;
+                _lastSide = Horizontal;
+                _lastLean = NoseFromUp();
             }
 
             double mass = _vessel.totalMass;
@@ -1797,12 +1804,14 @@ namespace KerbNavigator.Maneuvers
                     double dragUp = _density != null ? _dragK * Density(_vessel.altitude) * speed * -vertical : 0.0;
                     // 2027-01-01, просьба автора: в точку без атмосферы - подойти к ней в спуске, а над ней - отвесно.
                     Vector3d drift = horizontal;
+                    // Чем поворачивать сейчас: тяга добавляет подвес, без неё - маховики и RCS.
+                    double turn = Math.Max(_quiet, Math.Min(_hold.Accel.X, _hold.Accel.Z));
                     double height = Height;
                     if (Aimed)
                     {
                         Vector3d offset = PointOffset(up);
                         PointDistance = offset.magnitude;
-                        drift -= W(Descent.Approach(V(offset), Height));
+                        drift -= W(Descent.Approach(V(offset), Height, turn));
                         if (PointDistance > Descent.ApproachDone && PointDistance <= Descent.ApproachRange
                             && Height < 2.0 * Descent.HoldHeight && _held < Descent.HoldTime)
                         {
@@ -1811,7 +1820,7 @@ namespace KerbNavigator.Maneuvers
                         }
                     }
                     _want = Descent.Final(height, vertical, V(drift), V(up), V(nose), gravity, dragUp, accel,
-                        _settings.Touchdown, out direction);
+                        _settings.Touchdown, Height, turn, _throttle * accel, out direction);
                     desired = W(direction);
                     // Нос далеко от нужного: тяга ушла бы вбок (Descent.NoseShare).
                     _want *= Descent.NoseShare(Vector3d.Angle(nose, desired), _quiet);

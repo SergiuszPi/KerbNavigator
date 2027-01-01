@@ -155,6 +155,21 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Наклон тяги от вертикали при спуске - не больше, °.</summary>
         public const double MaxTilt = 25.0;
 
+        /// <summary>
+        /// Боковую скорость в плавном спуске считать наперёд: нынешний наклон гонит вбок всё время разворота из него,
+        /// на эту долю этого времени. 2027-01-01, подобрано моделью: без неё касаний с боком больше 1,5 м/с вдвое больше.
+        /// </summary>
+        public const double LeadShare = 0.5;
+
+        /// <summary>Наклон - такой, чтобы эта доля времени разворота из него уложилась в оставшееся (<see cref="TiltLimit"/>).</summary>
+        public const double TiltShare = 0.75;
+
+        /// <summary>Гасить снос, пока падаем без тяги: вертикальная часть тяги - не больше этой доли тяжести.</summary>
+        public const double EarlyShare = 0.75;
+
+        /// <summary>Сопротивление от этой доли тяжести - аппарат на парашютах: заранее не гасим.</summary>
+        private const double ChuteDrag = 0.1;
+
         /// <summary>Ось наклонена сильнее - тяга не растёт: косинус не меньше этого.</summary>
         private const double MinCos = 0.3;
 
@@ -714,6 +729,12 @@ namespace KerbNavigator.Domain.Maneuvers
         private const double ApproachSpeed = 5.0;
         private const double ApproachGain = 0.3;
 
+        /// <summary>У земли к точке - не быстрее стольких м/с на метр высоты над <see cref="ApproachFloor"/>.</summary>
+        private const double ApproachRamp = 0.15;
+
+        /// <summary>...и не быстрее этого, делённого на время разворота из <see cref="MaxTilt"/>, с: остановиться надо успеть.</summary>
+        private const double ApproachAgile = 15.0;
+
         /// <summary>Пока точка дальше, м, ниже <see cref="HoldHeight"/> не спускаться - но не дольше <see cref="HoldTime"/> с.</summary>
         public const double ApproachDone = 5.0;
         public const double HoldHeight = 40.0;
@@ -737,15 +758,26 @@ namespace KerbNavigator.Domain.Maneuvers
             return Math.Max(-limit, Math.Min(limit, 4.0 * side / (time * time)));
         }
 
-        /// <summary>Какой горизонтальной скорости держаться в плавном спуске, чтобы сойтись с точкой в <paramref name="offset"/> от неё, м.</summary>
-        public static Vec3 Approach(Vec3 offset, double height)
+        /// <summary>
+        /// Какой горизонтальной скорости держаться в плавном спуске, чтобы сойтись с точкой в <paramref name="offset"/> от
+        /// неё, м. Не быстрее, чем успеешь остановиться: у земли - по высоте (<see cref="ApproachRamp"/>), а кто
+        /// поворачивается медленно, тот и идёт тише (<see cref="ApproachAgile"/>).
+        /// </summary>
+        /// <param name="height">Настоящая высота над рельефом, м.</param>
+        /// <param name="turnAccel">Наибольшее ускорение вращения поперёк носа, рад/с².</param>
+        public static Vec3 Approach(Vec3 offset, double height, double turnAccel)
         {
             double distance = offset.Length;
             if (distance > ApproachRange || distance < 1e-6 || height < ApproachFloor)
             {
                 return new Vec3();
             }
-            return offset * (Math.Min(ApproachSpeed, ApproachGain * distance) / distance);
+            double speed = Math.Min(Math.Min(ApproachSpeed, ApproachGain * distance), ApproachRamp * (height - ApproachFloor));
+            if (turnAccel >= NoseAccel)
+            {
+                speed = Math.Min(speed, ApproachAgile / AttitudeRegulator.TurnTime(MaxTilt * Math.PI / 180.0, turnAccel));
+            }
+            return offset * (speed / distance);
         }
 
         /// <summary>
@@ -761,37 +793,120 @@ namespace KerbNavigator.Domain.Maneuvers
             return touchdown + Math.Min(DescentRate * h, 0.8 * Math.Sqrt(2.0 * brake * h));
         }
 
+        /// <summary>Сколько секунд до касания по закону спуска v = касание + <see cref="DescentRate"/>·h.</summary>
+        public static double TimeToGround(double height, double touchdown)
+        {
+            return Math.Log(1.0 + DescentRate * Math.Max(0.0, height) / Math.Max(0.1, touchdown)) / DescentRate;
+        }
+
+        /// <summary>
+        /// Сколько секунд падать без тяги, пока скорость дойдёт до закона спуска: там тяга включится в полную силу, и нос
+        /// к тому времени должен стоять. <paramref name="spare"/> - на сколько скорость сейчас меньше нужной, м/с.
+        /// </summary>
+        public static double TimeToBrake(double spare, double vertical, double gravity)
+        {
+            if (spare <= 0.0 || gravity <= 0.0)
+            {
+                return 0.0;
+            }
+            double a = 0.5 * DescentRate * gravity;
+            double b = gravity - DescentRate * vertical;
+            return (-b + Math.Sqrt(b * b + 4.0 * a * spare)) / (2.0 * a);
+        }
+
+        /// <summary>
+        /// Наклон тяги, до которого можно в плавном спуске, рад: не больше <see cref="MaxTilt"/> и не больше того, из
+        /// которого аппарат успеет встать за <paramref name="time"/> секунд (<see cref="TiltShare"/> времени разворота:
+        /// хвост у регулятора долгий, а наклон в градус касанию не помеха). Разворачиваться нечем, кроме подвеса
+        /// (<see cref="NoseAccel"/>), - <see cref="MaxTilt"/>.
+        /// </summary>
+        /// <param name="turnAccel">Наибольшее ускорение вращения поперёк носа, рад/с².</param>
+        public static double TiltLimit(double time, double turnAccel)
+        {
+            double most = MaxTilt * Math.PI / 180.0;
+            if (!(turnAccel >= NoseAccel) || TiltShare * AttitudeRegulator.TurnTime(most, turnAccel) <= time)
+            {
+                return most;
+            }
+            double from = 0.0;
+            double to = most;
+            for (int i = 0; i < 20; i++)
+            {
+                double half = 0.5 * (from + to);
+                if (TiltShare * AttitudeRegulator.TurnTime(half, turnAccel) <= time)
+                {
+                    from = half;
+                }
+                else
+                {
+                    to = half;
+                }
+            }
+            return from;
+        }
+
         /// <summary>
         /// Плавный спуск: куда направить тягу и какую дать долю. По вертикали -
         /// к скорости <see cref="DescentSpeed"/>: нужное ускорение - тяжесть за
         /// вычетом вертикального сопротивления (парашюты) и поправка по
         /// разнице скоростей. По горизонтали - гасить скорость наклоном тяги не
-        /// больше <see cref="MaxTilt"/>. Доля - чтобы при нынешнем наклоне оси
-        /// вертикальная часть тяги дала нужное. Подниматься не нужно - ноль,
-        /// направление - вверх.
+        /// больше <see cref="TiltLimit"/>. Доля - чтобы при нынешнем наклоне оси
+        /// вертикальная часть тяги дала нужное. Подниматься не нужно и сносить
+        /// нечего - ноль, направление - вверх.
+        /// <para>
+        /// 2027-01-01, Минмус: 69 т без подвеса (LV-N), на одних маховиках наклон в 25° снимается 7 с. Пока аппарат
+        /// падал без тяги, снос 2 м/с не гасили вовсе, в последние 50 м клали нос на 25° и вставать не успевали:
+        /// нос ходил из стороны в сторону, касание - с креном 22°. Поэтому у того, кто поворачивает сам: снос гасится
+        /// и в падении, малой тягой (<see cref="EarlyShare"/>); наклон - такой, из которого нос встанет до торможения
+        /// и до касания; боковая скорость берётся наперёд - с тем, что нынешний наклон добавит, пока нос
+        /// разворачивается (<see cref="LeadShare"/>).
+        /// </para>
         /// </summary>
-        /// <param name="horizontal">Горизонтальная скорость относительно поверхности - вектор.</param>
+        /// <param name="height">Высота для скорости спуска, м: пока аппарат идёт к точке, меньше настоящей.</param>
+        /// <param name="horizontal">Горизонтальная скорость относительно поверхности, за вычетом нужной, - вектор.</param>
         /// <param name="up">Вертикаль, единичная.</param>
         /// <param name="nose">Ось аппарата сейчас, единичная.</param>
         /// <param name="dragUp">Вертикальная часть ускорения сопротивления, м/с², вверх - плюс.</param>
         /// <param name="maxAccel">Ускорение полной тяги, м/с².</param>
+        /// <param name="ground">Настоящая высота над рельефом, м.</param>
+        /// <param name="turnAccel">Наибольшее ускорение вращения поперёк носа, рад/с².</param>
+        /// <param name="thrusting">Ускорение тяги сейчас, м/с².</param>
         public static double Final(double height, double vertical, Vec3 horizontal, Vec3 up, Vec3 nose,
-            double gravity, double dragUp, double maxAccel, double touchdown, out Vec3 direction)
+            double gravity, double dragUp, double maxAccel, double touchdown, double ground, double turnAccel,
+            double thrusting, out Vec3 direction)
         {
             direction = up;
             if (maxAccel <= 0.0)
             {
                 return 0.0;
             }
-            double lift = gravity - dragUp + VerticalGain * (-DescentSpeed(height, touchdown, maxAccel, gravity) - vertical);
+            double spare = DescentSpeed(height, touchdown, maxAccel, gravity) + vertical;
+            double lift = gravity - dragUp - VerticalGain * spare;
+
+            Vec3 drift = horizontal;
+            double tilt = MaxTilt * Math.PI / 180.0;
+            bool turns = turnAccel >= NoseAccel;
+            if (turns)
+            {
+                Vec3 flat = nose - up * Vec3.Dot(nose, up);
+                double off = Math.Atan2(flat.Length, Vec3.Dot(nose, up));
+                drift += flat * (thrusting * LeadShare * AttitudeRegulator.TurnTime(off, turnAccel));
+                tilt = TiltLimit(lift <= 0.0 ? TimeToBrake(spare, vertical, gravity) : TimeToGround(ground, touchdown),
+                    turnAccel);
+            }
+            Vec3 side = drift * -HorizontalGain;
+            double length = side.Length;
+            // Под парашютами (сопротивление заметно) аппарат висит на них: их не ломать.
+            if (turns && dragUp < ChuteDrag * gravity && tilt > 1e-3)
+            {
+                lift = Math.Max(lift, Math.Min(EarlyShare * gravity, length / Math.Tan(tilt)));
+            }
             if (lift <= 0.0)
             {
                 return 0.0;
             }
 
-            Vec3 side = horizontal * -HorizontalGain;
-            double room = Math.Tan(MaxTilt * Math.PI / 180.0) * lift;
-            double length = side.Length;
+            double room = Math.Tan(tilt) * lift;
             if (length > room)
             {
                 side = side * (room / length);
