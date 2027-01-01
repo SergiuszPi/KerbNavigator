@@ -453,6 +453,10 @@ namespace KerbNavigator.Maneuvers
         private int _pageRow;
         private Lang _pageLang;
         private WindowStyles _pageStylesFor;
+        private bool _pageGrab;
+
+        /// <summary>Управляют с клешни: у подвкладки «Стыковка» ярлык «Захват» (2027-01-01). Ставит <c>Update</c>.</summary>
+        private bool _grabPage;
 
         public ManeuversTab()
         {
@@ -705,6 +709,7 @@ namespace KerbNavigator.Maneuvers
             _landingPage.Update(Busy(_landingPage), _execStatus, Duration);
             _rendezvousPage.Update(Busy(_rendezvousPage), _execStatus, Duration);
             _dockingPage.Update(Busy(_dockingPage));
+            _grabPage = _dockingPage.Grabbing;
             _roverPage.Update(Busy(_roverPage));
             _heliPage.Update(Busy(_heliPage));
             _planePage.Update(Busy(_planePage));
@@ -2445,7 +2450,7 @@ namespace KerbNavigator.Maneuvers
             }
             if (_dockingPage.Running && except != _dockingPage)
             {
-                return "dckBusy";
+                return _dockingPage.Grabbing ? "grbBusy" : "dckBusy";
             }
             if (_heliProbe.Running && except != _heliProbe)
             {
@@ -4034,6 +4039,11 @@ namespace KerbNavigator.Maneuvers
             GUILayout.EndHorizontal();
         }
 
+        private string PageLabel(int page)
+        {
+            return T(page == (int)Page.Docking && _grabPage ? "pageGrab" : PageKeys[page]);
+        }
+
         /// <summary>
         /// Подвкладки - плашками, как ярлыки окна: по ширине подписей, лишняя
         /// ширина поровну. Подписи - на языке окна, в отличие от ярлыков: это
@@ -4064,7 +4074,7 @@ namespace KerbNavigator.Maneuvers
                     {
                         GUI.contentColor = LockedTab;
                     }
-                    if (GUILayout.Button(T(PageKeys[i]), (int)_page == i ? _styles.TabActive : _styles.Tab,
+                    if (GUILayout.Button(PageLabel(i), (int)_page == i ? _styles.TabActive : _styles.Tab,
                             GUILayout.Width(_pageWidths[i]), GUILayout.Height(PageHeight)) && (int)_page != i)
                     {
                         _pendingPage = (Page)i;
@@ -4087,13 +4097,14 @@ namespace KerbNavigator.Maneuvers
         private void FitPages(float width)
         {
             if (_pageWidths != null && _pageStylesFor == _styles && _pageLang == ModLanguage.Current
-                && Mathf.Approximately(_pageWidthsFor, width))
+                && Mathf.Approximately(_pageWidthsFor, width) && _pageGrab == _grabPage)
             {
                 return;
             }
             _pageStylesFor = _styles;
             _pageLang = ModLanguage.Current;
             _pageWidthsFor = width;
+            _pageGrab = _grabPage;
             _pageWidths = new float[PageKeys.Length];
 
             // Полный размер - как у мелких надписей: у самих Tab он после подгонки
@@ -4124,7 +4135,7 @@ namespace KerbNavigator.Maneuvers
                 float needed = 0f;
                 for (int i = first; i < end; i++)
                 {
-                    _pageWidths[i] = _styles.TabActive.CalcSize(new GUIContent(T(PageKeys[i]))).x;
+                    _pageWidths[i] = _styles.TabActive.CalcSize(new GUIContent(PageLabel(i))).x;
                     needed += _pageWidths[i];
                 }
                 fits &= needed <= available;

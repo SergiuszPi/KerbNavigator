@@ -25,6 +25,9 @@ namespace KerbNavigator.Maneuvers
         private string _status;
         private string _message;
 
+        /// <summary>Управляют с клешни: вместо стыковки - захват (2027-01-01). Меняется только в <see cref="Update"/>.</summary>
+        private bool _grab;
+
         public DockingPage(Action collapse)
         {
             _collapse = collapse;
@@ -40,9 +43,15 @@ namespace KerbNavigator.Maneuvers
             get { return _pilot.Running; }
         }
 
+        /// <summary>Подвкладка сейчас про захват: управляют с клешни, а на ходу - то, что начато.</summary>
+        public bool Grabbing
+        {
+            get { return _pilot.Running ? _pilot.Grabbing : _grab; }
+        }
+
         public string CompactTitle
         {
-            get { return T("dckTitle"); }
+            get { return T(Grabbing ? "grbTitle" : "dckTitle"); }
         }
 
         /// <summary>Настроек нет: вместо них - чей узел, сколько до него и относительная скорость.</summary>
@@ -61,7 +70,7 @@ namespace KerbNavigator.Maneuvers
             if (_pilot.Running)
             {
                 _pilot.Stop();
-                ManeuversTab.StopWarp("стыковка");
+                ManeuversTab.StopWarp(_pilot.Grabbing ? "захват" : "стыковка");
             }
         }
 
@@ -104,7 +113,7 @@ namespace KerbNavigator.Maneuvers
             Refresh(busy);
         }
 
-        /// <summary>Нажата «Стыковаться»: начать.</summary>
+        /// <summary>Нажата «Стыковаться» или «Захватить»: начать.</summary>
         private void Begin(string busy)
         {
             _message = null;
@@ -126,12 +135,26 @@ namespace KerbNavigator.Maneuvers
             _hint = null;
             _target = null;
             Vessel vessel = HighLogic.LoadedSceneIsFlight ? FlightGlobals.ActiveVessel : null;
-            ModuleDockingNode port = DockingPilot.TargetPort();
-            if (vessel != null && port != null && port.vessel != null && port.vessel != vessel && port.nodeTransform != null)
+            _grab = vessel != null && DockingPilot.OwnClaw(vessel) != null;
+            if (Grabbing)
             {
-                _target = string.Format(T("dckInfo"), port.vessel.GetDisplayName(),
-                    Distance((port.nodeTransform.position - vessel.CoMD).magnitude),
-                    Speed((port.vessel.obt_velocity - vessel.obt_velocity).magnitude));
+                Vessel target = DockingPilot.TargetVessel();
+                if (vessel != null && target != null && target != vessel)
+                {
+                    _target = string.Format(T("grbInfo"), target.GetDisplayName(),
+                        Distance((target.CoMD - vessel.CoMD).magnitude),
+                        Speed((target.obt_velocity - vessel.obt_velocity).magnitude));
+                }
+            }
+            else
+            {
+                ModuleDockingNode port = DockingPilot.TargetPort();
+                if (vessel != null && port != null && port.vessel != null && port.vessel != vessel && port.nodeTransform != null)
+                {
+                    _target = string.Format(T("dckInfo"), port.vessel.GetDisplayName(),
+                        Distance((port.nodeTransform.position - vessel.CoMD).magnitude),
+                        Speed((port.vessel.obt_velocity - vessel.obt_velocity).magnitude));
+                }
             }
             if (!_pilot.Running)
             {
@@ -139,7 +162,8 @@ namespace KerbNavigator.Maneuvers
                 _hint = busy != null ? T(busy) : blocker != null ? T(blocker) : null;
             }
             _status = Status();
-            if (_status != null && _hint != null && _hint != _status)
+            // После захвата клешня занята, и «сначала отпустите» сразу под «Объект захвачен» сбивало бы с толку.
+            if (_status != null && _hint != null && _hint != _status && _pilot.Outcome != "grbDone")
             {
                 _status += "\n" + _hint;
             }
@@ -149,26 +173,33 @@ namespace KerbNavigator.Maneuvers
         {
             if (_pilot.Running)
             {
+                bool grab = _pilot.Grabbing;
+                // У захвата «узел» лежит под поверхностью - показываем расстояние до неё самой.
+                double axial = grab ? Grab.ToSurface(_pilot.Axial) : _pilot.Axial;
                 string line;
                 switch (_pilot.Stage)
                 {
                     case DockingStage.Back:
-                        line = string.Format(T("dckBack"), Distance(_pilot.Lateral));
+                        line = string.Format(T(grab ? "grbBack" : "dckBack"), Distance(_pilot.Lateral));
                         break;
                     case DockingStage.Around:
-                        line = string.Format(T("dckAround"), Distance(-_pilot.Axial));
+                        line = string.Format(T(grab ? "grbAround" : "dckAround"), Distance(-_pilot.Axial));
                         break;
                     case DockingStage.Align:
-                        line = string.Format(T("dckAlign"), Distance(_pilot.Lateral), Distance(_pilot.Axial));
+                        line = string.Format(T(grab ? "grbAlign" : "dckAlign"), Distance(_pilot.Lateral), Distance(axial));
                         break;
                     default:
-                        line = string.Format(T("dckApproach"), Distance(_pilot.Axial), Distance(_pilot.Lateral));
+                        line = string.Format(T(grab ? "grbApproach" : "dckApproach"), Distance(axial), Distance(_pilot.Lateral));
                         break;
                 }
                 line += " " + string.Format(T("dckSpeed"), Speed(_pilot.RelativeSpeed));
                 if (_pilot.Angle > 3.0)
                 {
-                    line += " " + string.Format(T("dckTurn"), _pilot.Angle.ToString("0.0", Numbers) + "°");
+                    line += " " + string.Format(T(grab ? "grbTurn" : "dckTurn"), _pilot.Angle.ToString("0.0", Numbers) + "°");
+                }
+                if (grab && _pilot.Arming)
+                {
+                    line += " " + T("grbArming");
                 }
                 return line;
             }
@@ -195,13 +226,19 @@ namespace KerbNavigator.Maneuvers
 
         public void Draw(float width, WindowStyles styles, KerbNavigatorLauncher host)
         {
-            GUILayout.Label(T("dckTitle"), styles.SectionHeader, GUILayout.Width(width));
+            bool grab = Grabbing;
+            GUILayout.Label(T(grab ? "grbTitle" : "dckTitle"), styles.SectionHeader, GUILayout.Width(width));
+            if (grab)
+            {
+                // Просьба автора (2027-01-01): окно само говорит, что режим сменился.
+                GUILayout.Label(T("grbMode"), styles.Paragraph, GUILayout.Width(width));
+            }
             if (_target != null)
             {
                 GUILayout.Label(_target, styles.Paragraph, GUILayout.Width(width));
             }
             GUILayout.Space(4f);
-            GUILayout.Label(T("dckNote"), styles.MutedLabel, GUILayout.Width(width));
+            GUILayout.Label(T(grab ? "grbNote" : "dckNote"), styles.MutedLabel, GUILayout.Width(width));
 
             string line = _status ?? (_pilot.Running ? null : _hint);
             if (line != null)
@@ -222,7 +259,7 @@ namespace KerbNavigator.Maneuvers
             styles.DrawSeparator();
             GUILayout.BeginHorizontal(GUILayout.Width(width));
             GUI.enabled = was && PilotButtons.CanStart(Underway, _hint);
-            if (GUILayout.Button(T("dckGo"), styles.FooterButton))
+            if (GUILayout.Button(T(Grabbing ? "grbGo" : "dckGo"), styles.FooterButton))
             {
                 _buttons.PressStart();
             }

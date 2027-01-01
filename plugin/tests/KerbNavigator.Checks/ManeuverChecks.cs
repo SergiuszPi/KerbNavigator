@@ -58,6 +58,7 @@ namespace KerbNavigator.Checks
             CheckLandingLevel();
             CheckRendezvous();
             CheckDocking();
+            CheckGrab();
             CheckLongBurn();
             CheckCapture();
             CheckPlaneBurn();
@@ -4555,6 +4556,44 @@ namespace KerbNavigator.Checks
 
             CheckDockingSpin();
             CheckDockingRcs();
+        }
+
+        /// <summary>
+        /// Захват клешнёй (2027-01-01) - стыковка к «узлу» под поверхностью цели: откуда подходить и что на подходе
+        /// игра захватит. Её условия (<c>ModuleGrappleNode</c>): поверхность ближе 0,1 м по оси клешни, нормаль не дальше
+        /// 43° от оси (косинус 0,733), относительная скорость меньше 1 м/с.
+        /// </summary>
+        private static void CheckGrab()
+        {
+            Console.WriteLine("Захват объекта:");
+
+            var back = new Vec3(0.0, 0.0, 1.0);
+            var side = new Vec3(1.0, 0.0, 0.0);
+            Near("поверхность прямо - подход по лучу к центру масс", (Grab.Facing(back, back) - back).Length, 0.0, 1e-9);
+            Near("поверхность в 20° от луча - тоже по лучу", (Grab.Facing(back, Turned(back, side, 20.0)) - back).Length, 0.0, 1e-9);
+            Vec3 slant = Turned(back, side, 45.0);
+            Near("поверхность в 45° - по нормали: по лучу клешня не захватила бы", (Grab.Facing(back, slant) - slant).Length, 0.0, 1e-9);
+            Vec3 along = Turned(back, side, 80.0);
+            Near("бок бака, увиденный под 80° - по нормали", (Grab.Facing(back, along) - along).Length, 0.0, 1e-9);
+            Near("нормаль смотрит от нас (пластина с изнанки) - по лучу",
+                (Grab.Facing(back, Turned(back, side, 180.0)) - back).Length, 0.0, 1e-9);
+            True("предел прицела с допуском оси 3° - внутри 43° игры",
+                Math.Cos((Grab.AimLimit + 3.0) * Math.PI / 180.0) > 0.733);
+
+            Near("до поверхности: «узел» лежит на 0,3 м под ней", Grab.ToSurface(5.3), 5.0, 1e-9);
+            Near("до поверхности: у самой неё - ноль, не меньше", Grab.ToSurface(0.1), 0.0, 1e-9);
+            // Игра захватывает, когда до поверхности 0,1 м, то есть «узел» ещё в 0,4 м: это уже участок касания.
+            Near("скорость в миг захвата - скорость касания, м/с", Docking.ApproachSpeed(Grab.Depth + 0.1, 1.0), 0.1, 1e-9);
+            Near("поверхность на 0,3 м дальше прицела - клешня всё ещё идёт вперёд, м/с",
+                Docking.ApproachSpeed(0.0, 1.0), 0.1, 1e-9);
+            DockingStage stage;
+            double axial, lateral;
+            Docking.Desired(new Vec3(0.1, 0.0, -0.2), back, 10.0, 20.0, 1.0, out stage, out axial, out lateral);
+            Same("прошли «узел» на 0,2 м - всё ещё подход, а не отход", stage, DockingStage.Approach);
+
+            // Астероид: габарит 20 м от оси, подход сбоку и издалека - на ось и по ней, в поверхность сбоку не идёт.
+            Docking.Desired(new Vec3(8.0, 0.0, 60.0), back, 10.0, 20.0, 1.0, out stage, out axial, out lateral);
+            Same("астероид: перед точкой в 60 м - выход на ось", stage, DockingStage.Align);
         }
 
         /// <summary>

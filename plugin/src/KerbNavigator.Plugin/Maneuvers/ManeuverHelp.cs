@@ -353,6 +353,14 @@ namespace KerbNavigator.Maneuvers
                     + "автопилот включает сам, а кончится у них топливо - остановится и скажет об этом. "
                     + "Крен держится тот, что был при нажатии, - вращение вокруг оси автопилот гасит. Q и E его меняют: "
                     + "отпустите, и держится новый."),
+                new HelpSection("Захват объекта",
+                    "Выберите «Управлять отсюда» на устройстве захвата («Клешне») - и подвкладка «Стыковка» станет «Захватом». "
+                    + "Целью («Сделать целью») берётся то, что захватить: другой аппарат, обломок или астероид. Автопилот сам "
+                    + "раскрывает захват, выбирает место на поверхности - по линии к центру масс цели, чтобы тяга после захвата "
+                    + "шла через него, а где поверхность там смотрит косо, прямо на неё - и подходит так же, как при стыковке, "
+                    + "касаясь на 0,1 м/с. Ограничения те же: не дальше 500 м, относительная скорость до 5 м/с, нужны двигатели "
+                    + "ориентации (RCS). Астероид или обломок, который быстро кувыркается, захватить может не выйти: точка "
+                    + "захвата вертится вместе с ним."),
                 new HelpSection("Транспорт",
                     "Подвкладка для аппаратов, что ездят и летают над поверхностью. Сверху переключатель «Ровер», «Вертолёт», «Самолёт»: что выбрано, то и показано ниже."),
                 new HelpSection("Ровер",
@@ -774,6 +782,14 @@ namespace KerbNavigator.Maneuvers
                     + "first. Enabled RCS thrusters are needed; the autopilot switches the RCS group on itself, and if they run out of fuel it stops and says so. "
                     + "The roll stays as it was when you pressed the button - the autopilot stops any spin around the axis. Q and "
                     + "E change it: let go, and the new roll is held."),
+                new HelpSection("Grabbing an object",
+                    "Choose “Control From Here” on a grabbing unit (the Klaw) and the “Docking” tab turns into “Grab”. The target "
+                    + "(“Set as Target”) is what to grab: another vessel, debris or an asteroid. The autopilot arms the unit "
+                    + "itself, picks a spot on the surface - along the line to the target's centre of mass, so that thrust goes "
+                    + "through it afterwards, or square to the surface where that line meets it at a slant - and approaches it "
+                    + "as in docking, touching at 0.1 m/s. The limits are the same: within 500 m, relative speed up to 5 m/s, "
+                    + "RCS thrusters needed. Debris or an asteroid that tumbles fast may not be caught: the grab point turns "
+                    + "with it."),
                 new HelpSection("Transport",
                     "The sub-tab for vessels that drive over the surface or fly above it. The switch at the top picks “Rover”, “Helicopter” or “Airplane”, and the view below follows it."),
                 new HelpSection("Rover",
@@ -1198,6 +1214,14 @@ namespace KerbNavigator.Maneuvers
                     + "Potrzebne są włączone silniki manewrowe; grupę RCS autopilot włącza sam, a gdy skończy się w nich paliwo, zatrzyma się i o tym powie. "
                     + "Przechył pozostaje taki jak w chwili naciśnięcia - autopilot gasi obrót wokół osi. Q i E go zmieniają: "
                     + "po puszczeniu utrzymywany jest nowy."),
+                new HelpSection("Chwytanie obiektu",
+                    "Wybierz „Steruj stąd” na chwytaku („Klaw”), a podkarta „Dokowanie” zmieni się w „Chwytanie”. Celem "
+                    + "(„Ustaw jako cel”) jest to, co chwycić: inny statek, szczątek albo asteroida. Autopilot sam uzbraja "
+                    + "chwytak, wybiera miejsce na powierzchni - wzdłuż linii do środka masy celu, żeby po chwycie ciąg szedł "
+                    + "przez ten środek, a gdzie powierzchnia leży tam ukośnie, prostopadle do niej - i podchodzi jak przy "
+                    + "dokowaniu, dotykając przy 0,1 m/s. Ograniczenia te same: nie dalej niż 500 m, prędkość względna do "
+                    + "5 m/s, potrzebne silniki manewrowe (RCS). Szczątka albo asteroidy, które szybko koziołkują, może nie "
+                    + "udać się złapać: punkt chwytu obraca się razem z nimi."),
                 new HelpSection("Transport",
                     "Podkarta dla statków, które jeżdżą po powierzchni lub latają nad nią. Przełącznik u góry wybiera „Łazik”, „Śmigłowiec” albo „Samolot”, a widok poniżej zależy od wyboru."),
                 new HelpSection("Łazik",
@@ -1659,6 +1683,15 @@ namespace KerbNavigator.Maneuvers
                     + "selbst ein; geht ihnen der Treibstoff aus, hält er an und meldet es. "
                     + "Die Rollage bleibt wie beim Drücken - der Autopilot stoppt jede Drehung um die Achse. Q und E ändern sie: "
                     + "Beim Loslassen wird die neue gehalten."),
+                new HelpSection("Objekt greifen",
+                    "„Von hier aus steuern“ an einer Greifeinheit (Klaw) wählen, und aus dem Reiter „Andocken“ wird „Greifen“. "
+                    + "Ziel („Als Ziel setzen“) ist das, was gegriffen werden soll: ein anderes Schiff, ein Trümmerteil oder "
+                    + "ein Asteroid. Der Autopilot schaltet die Greifeinheit selbst scharf, wählt eine Stelle auf der "
+                    + "Oberfläche - entlang der Linie zum Massenschwerpunkt des Ziels, damit der Schub danach durch ihn geht, "
+                    + "und wo die Fläche dort schräg liegt, senkrecht zu ihr - und fliegt sie an wie beim Andocken, Berührung "
+                    + "bei 0,1 m/s. Dieselben Grenzen: höchstens 500 m, Relativgeschwindigkeit bis 5 m/s, Steuerdüsen (RCS) "
+                    + "nötig. Ein schnell taumelndes Trümmerteil oder Asteroid lässt sich eventuell nicht fassen: Der "
+                    + "Greifpunkt dreht sich mit."),
                 new HelpSection("Transport",
                     "Die Unterkarte für Fahrzeuge, die über die Oberfläche fahren oder über ihr fliegen. Der Schalter oben wählt „Rover“, „Hubschrauber“ oder „Flugzeug“, und darunter erscheint die passende Ansicht."),
                 new HelpSection("Rover",
@@ -2126,6 +2159,14 @@ namespace KerbNavigator.Maneuvers
                     + "Il faut des propulseurs RCS activés ; le pilote active lui-même le groupe RCS et, s'ils n'ont plus de carburant, il s'arrête et le signale. "
                     + "Le roulis reste celui du moment de l'appui - le pilote arrête toute rotation autour de l'axe. Q et E "
                     + "le changent : au relâchement, le nouveau est tenu."),
+                new HelpSection("Saisie d'un objet",
+                    "Choisissez « Contrôler d'ici » sur un grappin (la « Klaw ») et l'onglet « Amarrage » devient « Saisie ». La "
+                    + "cible (« Définir comme cible ») est ce qu'il faut saisir : un autre vaisseau, un débris ou un astéroïde. "
+                    + "Le pilote automatique arme lui-même le grappin, choisit un endroit sur la surface - le long de la ligne "
+                    + "vers le centre de masse de la cible, pour que la poussée passe ensuite par lui, ou perpendiculairement "
+                    + "à la surface là où elle est de biais - et l'aborde comme pour un amarrage, contact à 0,1 m/s. Mêmes "
+                    + "limites : à moins de 500 m, vitesse relative jusqu'à 5 m/s, propulseurs RCS nécessaires. Un débris ou un "
+                    + "astéroïde qui culbute vite peut échapper : le point de saisie tourne avec lui."),
                 new HelpSection("Transport",
                     "Le sous-onglet des véhicules qui roulent à la surface ou volent au-dessus. Le sélecteur en haut choisit « Rover », « Hélicoptère » ou « Avion », et la vue au-dessous suit ce choix."),
                 new HelpSection("Rover",
@@ -2577,6 +2618,14 @@ namespace KerbNavigator.Maneuvers
                     + "propulsores RCS activos; el grupo RCS lo activa el propio piloto y, si se quedan sin combustible, se detiene y lo avisa. "
                     + "El alabeo se mantiene como estaba al pulsar: el piloto detiene cualquier giro alrededor del eje. Q y "
                     + "E lo cambian: al soltar, se mantiene el nuevo."),
+                new HelpSection("Agarre de un objeto",
+                    "Elija «Controlar desde aquí» en una unidad de agarre (la «Klaw») y la pestaña «Acoplamiento» pasa a ser "
+                    + "«Agarre». El objetivo («Fijar como objetivo») es lo que se quiere agarrar: otra nave, un resto o un "
+                    + "asteroide. El piloto automático arma él mismo la unidad, elige un punto de la superficie - por la línea "
+                    + "al centro de masas del objetivo, para que el empuje pase después por él, o de frente a la superficie "
+                    + "donde allí está en sesgo - y se acerca como en el acoplamiento, tocando a 0,1 m/s. Los límites son los "
+                    + "mismos: a menos de 500 m, velocidad relativa hasta 5 m/s, hacen falta propulsores RCS. Un resto o un "
+                    + "asteroide que dé volteretas deprisa puede escaparse: el punto de agarre gira con él."),
                 new HelpSection("Transporte",
                     "La subpestaña para las naves que ruedan por la superficie o vuelan sobre ella. El selector de arriba elige «Róver», «Helicóptero» o «Avión», y la vista de abajo cambia con él."),
                 new HelpSection("Róver",
@@ -3025,6 +3074,14 @@ namespace KerbNavigator.Maneuvers
                     + "RCS attivi; il gruppo RCS lo accende il pilota stesso e, se restano senza carburante, si ferma e lo segnala. "
                     + "Il rollio resta quello del momento della pressione: il pilota ferma ogni rotazione attorno all'asse. "
                     + "Q ed E lo cambiano: al rilascio viene mantenuto il nuovo."),
+                new HelpSection("Presa di un oggetto",
+                    "Scegli «Controlla da qui» su un'unità di presa (la «Klaw») e la scheda «Aggancio» diventa «Presa». Il "
+                    + "bersaglio («Imposta come bersaglio») è ciò che si vuole afferrare: un altro veicolo, un detrito o un "
+                    + "asteroide. Il pilota automatico arma da sé l'unità, sceglie un punto della superficie - lungo la linea "
+                    + "verso il centro di massa del bersaglio, così dopo la spinta passa da lì, oppure di fronte alla "
+                    + "superficie dove lì è di sbieco - e si avvicina come nell'aggancio, toccando a 0,1 m/s. I limiti sono "
+                    + "gli stessi: entro 500 m, velocità relativa fino a 5 m/s, servono i propulsori RCS. Un detrito o un "
+                    + "asteroide che ruzzola in fretta può sfuggire: il punto di presa gira con lui."),
                 new HelpSection("Trasporto",
                     "La sottoscheda per i veicoli che si muovono sulla superficie o volano sopra di essa. Il selettore in alto sceglie «Rover», «Elicottero» o «Aereo», e la vista sotto lo segue."),
                 new HelpSection("Rover",
@@ -3450,6 +3507,14 @@ namespace KerbNavigator.Maneuvers
                     + "liga e, se ficarem sem combustível, para e avisa. "
                     + "A rolagem fica como estava ao apertar o botão: o piloto para qualquer giro em torno do eixo. Q e E a "
                     + "mudam: ao soltar, a nova é mantida."),
+                new HelpSection("Captura de um objeto",
+                    "Escolha “Controlar daqui” numa unidade de captura (a “Klaw”) e a aba “Acoplagem” vira “Captura”. O alvo "
+                    + "(“Definir como alvo”) é o que capturar: outra nave, um detrito ou um asteroide. O piloto automático "
+                    + "arma a unidade sozinho, escolhe um ponto da superfície - pela linha até o centro de massa do alvo, para "
+                    + "que depois o empuxo passe por ele, ou de frente para a superfície onde ali ela está de viés - e se "
+                    + "aproxima como na acoplagem, tocando a 0,1 m/s. Os limites são os mesmos: a menos de 500 m, velocidade "
+                    + "relativa até 5 m/s, são precisos propulsores RCS. Um detrito ou asteroide que gira descontrolado pode "
+                    + "escapar: o ponto de captura gira junto."),
                 new HelpSection("Transporte",
                     "A subaba das naves que andam pela superfície ou voam acima dela. A chave no alto escolhe “Rover”, “Helicóptero” ou “Avião”, e a visão abaixo acompanha."),
                 new HelpSection("Rover",
@@ -3822,6 +3887,12 @@ namespace KerbNavigator.Maneuvers
                     + "」。有効な RCS スラスターが必要です。RCS グループはオートパイロットが自分でオンにします。燃料が尽きると停止してそれを知らせます。"
                     + "ロールはボタンを押したときのまま保たれ、軸まわりの回転はオートパイロットが止めます。Q と E で変えられ、"
                     + "離すと新しいロールを保ちます。"),
+                new HelpSection("物体の捕獲",
+                    "把持ユニット（「クロー」）で「ここから操作」を選ぶと、「ドッキング」タブは「捕獲」に変わります。目標（「ターゲットに設定」）"
+                    + "には捕獲するもの（別の機体、デブリ、小惑星）を選びます。オートパイロットは自分で把持ユニットを展開し、表面の一点を選びます。"
+                    + "目標の質量中心へ向かう線に沿うので、捕獲後の推力は中心を通ります。その線が表面に斜めに当たる所では表面に正対します。"
+                    + "接近はドッキングと同じで、0.1 m/s で接触します。制限も同じです：500 m 以内、相対速度 5 m/s まで、RCS スラスターが必要です。"
+                    + "速く回転しているデブリや小惑星は、捕獲点も一緒に回るため、掴めないことがあります。"),
                 new HelpSection("乗り物",
                     "地表を走る、またはその上を飛ぶ機体のサブタブです。上の切り替えで「ローバー」「ヘリコプター」「飛行機」を選ぶと、下の表示が変わります。"),
                 new HelpSection("ローバー",
@@ -4118,6 +4189,11 @@ namespace KerbNavigator.Maneuvers
                     + "请在 500 m 以内、相对速度不超过 5 m/s 时开始：先进行“交会"
                     + "”。需要已启用的 RCS 推进器；RCS 组由自动驾驶自行打开。燃料耗尽时会停止并告知。"
                     + "滚转保持按下按钮时的状态，自动驾驶会止住绕轴的旋转；Q 和 E 可以改变它，松开后保持新的滚转。"),
+                new HelpSection("抓取物体",
+                    "在抓取装置（“机械爪”）上选择“从此处控制”，“对接”标签页就会变成“抓取”。把要抓取的东西设为目标（“设为目标”）：另一艘载具、"
+                    + "残骸或小行星。自动驾驶自己展开抓取装置，在表面上选一个点：沿指向目标质心的连线，这样抓住后推力会通过质心；"
+                    + "连线斜着碰到表面的地方，则正对表面。接近方式与对接相同，以 0.1 m/s 接触。限制也相同：500 m 以内、相对速度不超过 5 m/s、"
+                    + "需要 RCS 推进器。快速翻滚的残骸或小行星可能抓不住：抓取点会随它一起转动。"),
                 new HelpSection("载具",
                     "用于在地表行驶或在其上方飞行的载具的子标签页。上方的切换开关可选“漫游车”“直升机”或“飞机”，下方内容随之变化。"),
                 new HelpSection("漫游车",

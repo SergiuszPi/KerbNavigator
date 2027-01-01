@@ -93,6 +93,12 @@ namespace KerbNavigator.Maneuvers
                 best.partInfo != null ? best.partInfo.name : "?", bestAngle));
         }
 
+        /// <summary>Деталь, с которой управляли до того, как ось взяли на время разгона; не брали - <c>null</c>.</summary>
+        public static Part Original(Vessel vessel)
+        {
+            return vessel != null && _vessel == vessel ? _original : null;
+        }
+
         /// <summary>Отдать: последний владелец возвращает прежнюю ось управления.</summary>
         public static void Give(object owner)
         {

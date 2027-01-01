@@ -33,6 +33,8 @@ namespace KerbNavigator.Maneuvers
     /// держит нынешнее положение. У двигателей ориентации кончилось топливо (2026-11-04) - тоже конец: дальше аппарат
     /// только летел бы, куда летел, а автопилот делал бы вид, что ведёт его.</item>
     /// </list>
+    /// Захват (2027-01-01): управляют с клешни, а не со стыковочного узла (<see cref="OwnClaw"/>), - тот же подход, но к
+    /// точке на поверхности аппарата, выбранного целью (<see cref="Grab"/>, <see cref="Aim"/>). Клешню раскрывает сам.
     /// С отладкой (<see cref="DebugMode"/>) в журнал идёт строка раз в секунду игрового времени.
     /// Работает и при закрытом окне - вкладка зовёт его каждый кадр.
     /// </summary>
@@ -64,8 +66,22 @@ namespace KerbNavigator.Maneuvers
 
         private Vessel _vessel;
         private Vessel _targetVessel;
-        private ModuleDockingNode _own;
-        private ModuleDockingNode _target;
+
+        /// <summary>Что с чем сводим: свой узел и узел цели, а при захвате - клешня и точка на поверхности (<see cref="Aim"/>).</summary>
+        private Part _ownPart;
+        private Transform _ownNode;
+        private Part _targetPart;
+        private Transform _targetNode;
+
+        /// <summary>Узел цели при стыковке: сменили цель - прерваться.</summary>
+        private ModuleDockingNode _port;
+
+        /// <summary>Клешня при захвате; при стыковке - <c>null</c>.</summary>
+        private ModuleGrappleNode _claw;
+
+        /// <summary>Точка захвата - свой пустой объект внутри детали цели: едет и вертится вместе с ней.</summary>
+        private GameObject _point;
+
         private double _standoff;
         private double _clear;
         private double _authority;
@@ -96,6 +112,12 @@ namespace KerbNavigator.Maneuvers
         }
 
         public DockingStage Stage { get; private set; }
+
+        /// <summary>Идёт (или кончился) захват, а не стыковка.</summary>
+        public bool Grabbing { get; private set; }
+
+        /// <summary>Клешня ещё раскрывается.</summary>
+        public bool Arming { get; private set; }
 
         /// <summary>Чем кончилась последняя стыковка - ключ строки; <c>null</c> - не было.</summary>
         public string Outcome { get; private set; }
@@ -143,10 +165,32 @@ namespace KerbNavigator.Maneuvers
             return free;
         }
 
+        /// <summary>Аппарат, выбранный целью игры (или аппарат выбранного узла); не аппарат - <c>null</c>.</summary>
+        public static Vessel TargetVessel()
+        {
+            ITargetable target = FlightGlobals.fetch != null ? FlightGlobals.fetch.VesselTarget : null;
+            return target != null ? target.GetVessel() : null;
+        }
+
         /// <summary>
-        /// Почему стыковку сейчас не начать - ключ строки; <c>null</c> - можно:
+        /// Клешня, с которой управляют («Управлять отсюда»): тогда вместо стыковки - захват (2027-01-01); иначе <c>null</c>.
+        /// Пока ось на время разгона взята у командной детали (<see cref="ThrustReference"/>), смотрим на ту, что была.
+        /// </summary>
+        public static ModuleGrappleNode OwnClaw(Vessel vessel)
+        {
+            Part reference = ThrustReference.Original(vessel);
+            if (reference == null)
+            {
+                reference = vessel.GetReferenceTransformPart();
+            }
+            return reference != null && reference.FindModuleImplementing<ModuleDockingNode>() == null
+                ? reference.FindModuleImplementing<ModuleGrappleNode>() : null;
+        }
+
+        /// <summary>
+        /// Почему стыковку или захват сейчас не начать - ключ строки; <c>null</c> - можно:
         /// в полёте, аппарат управляем, есть двигатели ориентации, цель -
-        /// узел другого аппарата не дальше 500 м, скорости почти уравнены, свой
+        /// узел другого аппарата (для захвата - аппарат) не дальше 500 м, скорости почти уравнены, свой
         /// узел ясен.
         /// </summary>
         public static string Blocker()
@@ -159,6 +203,11 @@ namespace KerbNavigator.Maneuvers
             if (!vessel.IsControllable)
             {
                 return "execNoControl";
+            }
+            ModuleGrappleNode claw = OwnClaw(vessel);
+            if (claw != null)
+            {
+                return GrabBlocker(vessel, claw);
             }
             ModuleDockingNode target = TargetPort();
             if (target == null || target.vessel == null || target.vessel == vessel || target.nodeTransform == null)
@@ -185,6 +234,130 @@ namespace KerbNavigator.Maneuvers
             return null;
         }
 
+        /// <summary>Почему захват сейчас не начать - ключ строки; <c>null</c> - можно.</summary>
+        private static string GrabBlocker(Vessel vessel, ModuleGrappleNode claw)
+        {
+            if (Holds(claw))
+            {
+                return "grbHolds";
+            }
+            Vessel target = TargetVessel();
+            if (target == null || target == vessel || claw.nodeTransform == null)
+            {
+                return "grbNoTarget";
+            }
+            // Только что отпустил: пока не отойдут, захват игры не сработает (состояние «Disengage»).
+            if (claw.state == "Disengage")
+            {
+                return "grbDisengage";
+            }
+            if (claw.part.ShieldedFromAirstream)
+            {
+                return "grbShielded";
+            }
+            if (Authority(vessel) <= 0.0)
+            {
+                return "grbNoRcs";
+            }
+            if (!target.loaded || (target.CoMD - (Vector3d)claw.nodeTransform.position).magnitude > MaxDistance)
+            {
+                return "grbFar";
+            }
+            if ((target.obt_velocity - vessel.obt_velocity).magnitude > MaxSpeed)
+            {
+                return "dckFast";
+            }
+            return null;
+        }
+
+        /// <summary>Клешня уже что-то держит.</summary>
+        private static bool Holds(ModuleGrappleNode claw)
+        {
+            return claw.state != null && claw.state.StartsWith("Grappled", StringComparison.Ordinal);
+        }
+
+        /// <summary>Раскрытие клешни - её модуль анимации, как его находит сама игра.</summary>
+        private static ModuleAnimateGeneric Arm(ModuleGrappleNode claw)
+        {
+            int index = claw.deployAnimationController;
+            return index >= 0 && index < claw.part.Modules.Count ? claw.part.Modules[index] as ModuleAnimateGeneric : null;
+        }
+
+        /// <summary>Свёрнутая клешня не захватывает - раскрыть (в меню детали это «Arm»).</summary>
+        private void Deploy()
+        {
+            ModuleAnimateGeneric arm = Arm(_claw);
+            Arming = arm != null && arm.Progress < 0.99f;
+            if (arm != null && arm.Progress < 0.5f && !arm.IsMoving())
+            {
+                arm.Toggle();
+            }
+        }
+
+        /// <summary>
+        /// Точка на поверхности цели, к которой подходить: луч из клешни к центру масс цели, а не достал (ферма, кольцо -
+        /// центр масс в пустоте) - к её деталям, начиная с ближней. Там внутри задетой детали ставится свой объект, и дальше
+        /// всё как у стыковки: подход по его оси (<see cref="Grab"/>).
+        /// </summary>
+        private bool Aim(ModuleGrappleNode claw, Vessel target)
+        {
+            Vector3 from = claw.nodeTransform.position;
+            var aims = new List<Vector3>();
+            foreach (Part part in target.parts)
+            {
+                aims.Add(part.transform.position);
+            }
+            aims.Sort((a, b) => (a - from).sqrMagnitude.CompareTo((b - from).sqrMagnitude));
+            aims.Insert(0, (Vector3)target.CoMD);
+            foreach (Vector3 aim in aims)
+            {
+                Part part;
+                RaycastHit hit;
+                if (!Probe(target, from, aim, out part, out hit))
+                {
+                    continue;
+                }
+                Vector3 back = (from - aim).normalized;
+                Vec3 facing = Grab.Facing(V(back), V(hit.normal));
+                var axis = new Vector3((float)facing.X, (float)facing.Y, (float)facing.Z);
+                _point = new GameObject("KerbNavigatorGrabPoint");
+                _point.transform.SetParent(part.transform, true);
+                _point.transform.position = hit.point - axis * (float)Grab.Depth;
+                _point.transform.rotation = Quaternion.LookRotation(axis);
+                _targetPart = part;
+                _targetNode = _point.transform;
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[KerbNavigator] захват: точка на «{0}», деталь {1}; поверхность {2:0}° к лучу, подход {3}; клешня {4}",
+                    target.GetDisplayName(), part.partInfo != null ? part.partInfo.name : "?", Vector3.Angle(back, hit.normal),
+                    Vector3.Angle(axis, back) < 1f ? "по лучу" : "по нормали", claw.state));
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Ближайшая деталь цели на луче из <paramref name="from"/> к <paramref name="aim"/>; свой аппарат и прочее - мимо.</summary>
+        private static bool Probe(Vessel target, Vector3 from, Vector3 aim, out Part part, out RaycastHit found)
+        {
+            part = null;
+            found = default(RaycastHit);
+            Vector3 way = aim - from;
+            if (way.sqrMagnitude < 1e-4f)
+            {
+                return false;
+            }
+            foreach (RaycastHit hit in Physics.RaycastAll(from, way.normalized, way.magnitude + 1f,
+                         LayerUtil.DefaultEquivalent, QueryTriggerInteraction.Ignore))
+            {
+                Part at = FlightGlobals.GetPartUpwardsCached(hit.collider.gameObject);
+                if (at != null && at.vessel == target && (part == null || hit.distance < found.distance))
+                {
+                    part = at;
+                    found = hit;
+                }
+            }
+            return part != null;
+        }
+
         /// <summary>Начать; <c>null</c> - начали, иначе ключ строки, почему нет.</summary>
         public string Start()
         {
@@ -193,10 +366,34 @@ namespace KerbNavigator.Maneuvers
             {
                 return blocker;
             }
-            _vessel = FlightGlobals.ActiveVessel;
-            _target = TargetPort();
-            _targetVessel = _target.vessel;
-            _own = OwnPort(_vessel);
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            ModuleGrappleNode claw = OwnClaw(vessel);
+            if (claw != null)
+            {
+                Vessel target = TargetVessel();
+                if (!Aim(claw, target))
+                {
+                    return "grbNoSurface";
+                }
+                _port = null;
+                _ownPart = claw.part;
+                _ownNode = claw.nodeTransform;
+                _targetVessel = target;
+            }
+            else
+            {
+                ModuleDockingNode own = OwnPort(vessel);
+                _port = TargetPort();
+                _ownPart = own.part;
+                _ownNode = own.nodeTransform;
+                _targetPart = _port.part;
+                _targetNode = _port.nodeTransform;
+                _targetVessel = _port.vessel;
+            }
+            _vessel = vessel;
+            _claw = claw;
+            Grabbing = claw != null;
+            Arming = false;
             _authority = Authority(_vessel);
             _standoff = 0.0;
             _clear = 0.0;
@@ -216,16 +413,17 @@ namespace KerbNavigator.Maneuvers
             _hold.Reset();
             _vessel.OnFlyByWire += Drive;
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                "[KerbNavigator] стыковка с «{0}»: до узла {1:0.0} м вдоль оси и {2:0.0} поперёк, ожидание {3:0.0} м, "
+                "[KerbNavigator] {8} «{0}»: до узла {1:0.0} м вдоль оси и {2:0.0} поперёк, ожидание {3:0.0} м, "
                 + "габарит {4:0.0} м, RCS {5:0.00} м/с², ось {6:0.0}° от нужной, монотопливо {7:0.0}",
-                _targetVessel.GetDisplayName(), Axial, Lateral, _standoff, _clear, _authority, Angle, _fuelWas));
+                _targetVessel.GetDisplayName(), Axial, Lateral, _standoff, _clear, _authority, Angle, _fuelWas,
+                Grabbing ? "захват (узел под поверхностью):" : "стыковка с"));
             return null;
         }
 
         /// <summary>Остановить по кнопке: сдвига нет, рычаг в нуле, SAS держит нынешнее положение.</summary>
         public void Stop()
         {
-            Finish("dckStopped");
+            Finish(Grabbing ? "grbStopped" : "dckStopped");
         }
 
         /// <summary>Смена сцены: аппарата больше нет, только отцепиться.</summary>
@@ -236,6 +434,7 @@ namespace KerbNavigator.Maneuvers
                 Detach();
             }
             _vessel = null;
+            DropPoint();
             Outcome = null;
         }
 
@@ -256,16 +455,23 @@ namespace KerbNavigator.Maneuvers
             {
                 return;
             }
-            if (_own != null && _target != null && _own.vessel != null && _own.vessel == _target.vessel)
+            if (_ownPart != null && _targetPart != null && _ownPart.vessel != null && _ownPart.vessel == _targetPart.vessel)
             {
-                Finish("dckDone");
+                Finish(Grabbing ? "grbDone" : "dckDone");
                 return;
             }
-            if (!HighLogic.LoadedSceneIsFlight || FlightGlobals.ActiveVessel != _vessel || TargetPort() != _target
-                || _own == null || _own.vessel != _vessel || _target.nodeTransform == null)
+            // Клешня держит, а это не цель (по пути попалось другое, сцепляет игра сразу) - тоже конец.
+            if (!HighLogic.LoadedSceneIsFlight || FlightGlobals.ActiveVessel != _vessel
+                || (Grabbing ? TargetVessel() != _targetVessel : TargetPort() != _port)
+                || _ownPart == null || _ownNode == null || _ownPart.vessel != _vessel || _targetNode == null
+                || (Grabbing && (_claw == null || Holds(_claw))))
             {
-                Finish("dckLost");
+                Finish(Grabbing ? "grbLost" : "dckLost");
                 return;
+            }
+            if (Grabbing)
+            {
+                Deploy();
             }
             // SAS выключен, пока идёт стыковка: его могли включить, а ось ведёт регулятор.
             if (_vessel.ActionGroups[KSPActionGroup.SAS])
@@ -287,7 +493,7 @@ namespace KerbNavigator.Maneuvers
                 _fuelAt = Time.realtimeSinceStartup;
                 if (RcsEmpty(_vessel))
                 {
-                    Finish("dckNoFuel");
+                    Finish(Grabbing ? "grbNoFuel" : "dckNoFuel");
                 }
             }
         }
@@ -298,15 +504,14 @@ namespace KerbNavigator.Maneuvers
         /// </summary>
         private void Steer(FlightCtrlState state)
         {
-            if (_own == null || _target == null || _own.nodeTransform == null
-                || _target.nodeTransform == null || _vessel.ReferenceTransform == null)
+            if (_ownNode == null || _targetNode == null || _vessel.ReferenceTransform == null)
             {
                 return;
             }
 
             Transform reference = _vessel.ReferenceTransform;
-            Vector3 facing = _target.nodeTransform.forward;
-            Vector3 ownFacing = _own.nodeTransform.forward;
+            Vector3 facing = _targetNode.forward;
+            Vector3 ownFacing = _ownNode.forward;
             Quaternion attitude = Attitude(reference, facing, ownFacing);
             Vec3 nose = V(attitude * Vector3.up);
             Vec3 belly = V(attitude * Vector3.forward);
@@ -316,7 +521,7 @@ namespace KerbNavigator.Maneuvers
             Measure();
             DockingStage stage;
             double axial, lateral;
-            Vector3d offset = _own.nodeTransform.position - _target.nodeTransform.position;
+            Vector3d offset = _ownNode.position - _targetNode.position;
             Vec3 desired = Docking.Desired(V(offset), V(facing), _standoff, _clear, _authority, out stage, out axial, out lateral);
             Stage = stage;
             Vector3d want = new Vector3d(desired.X, desired.Y, desired.Z);
@@ -342,7 +547,7 @@ namespace KerbNavigator.Maneuvers
         /// </summary>
         private Quaternion Attitude(Transform reference, Vector3 facing, Vector3 ownFacing)
         {
-            Quaternion port = _target.nodeTransform.rotation;
+            Quaternion port = _targetNode.rotation;
             if (_attitudeFor != reference || Rolling())
             {
                 _attitudeFor = reference;
@@ -405,7 +610,7 @@ namespace KerbNavigator.Maneuvers
                 Monopropellant(), _vessel.totalMass,
             };
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                "[KerbNavigator] стыковка: t={0:0.0} {1} вдоль={2:0.00} поперёк={3:0.00} скорость={4:0.00} ось={5:0.0} крен={6:0.0} "
+                "[KerbNavigator] " + Work + ": t={0:0.0} {1} вдоль={2:0.00} поперёк={3:0.00} скорость={4:0.00} ось={5:0.0} крен={6:0.0} "
                 + "ε={7:0.00}/{8:0.00}/{9:0.00} доля={10:0.00}/{11:0.00}/{12:0.00} ω={13:0.00}/{14:0.00}/{15:0.00} "
                 + "сдвиг={16:0.00}/{17:0.00}/{18:0.00} топливо={19:0.0} масса={20:0.00}", values));
         }
@@ -445,15 +650,21 @@ namespace KerbNavigator.Maneuvers
             return any;
         }
 
+        /// <summary>Имя работы для журнала.</summary>
+        private string Work
+        {
+            get { return Grabbing ? "захват" : "стыковка"; }
+        }
+
         /// <summary>Где свой узел относительно узла цели и как быстро сближаются.</summary>
         private void Measure()
         {
-            Vector3d facing = ((Vector3d)_target.nodeTransform.forward).normalized;
-            Vector3d offset = _own.nodeTransform.position - _target.nodeTransform.position;
+            Vector3d facing = ((Vector3d)_targetNode.forward).normalized;
+            Vector3d offset = _ownNode.position - _targetNode.position;
             Axial = Vector3d.Dot(offset, facing);
             Lateral = (offset - facing * Axial).magnitude;
             RelativeSpeed = (_vessel.obt_velocity - _targetVessel.obt_velocity).magnitude;
-            Angle = Vector3.Angle(_own.nodeTransform.forward, -_target.nodeTransform.forward);
+            Angle = Vector3.Angle(_ownNode.forward, -_targetNode.forward);
             if (_standoff <= 0.0 || _clear <= 0.0)
             {
                 Sizes(facing);
@@ -467,14 +678,29 @@ namespace KerbNavigator.Maneuvers
         /// </summary>
         private void Sizes(Vector3d facing)
         {
-            Vector3d port = _target.nodeTransform.position;
+            Vector3d port = _targetNode.position;
             double extent = 0.0;
             foreach (Part part in _targetVessel.parts)
             {
-                Vector3d d = (Vector3d)part.transform.position - port;
-                extent = Math.Max(extent, (d - facing * Vector3d.Dot(d, facing)).magnitude);
+                if (!Grabbing)
+                {
+                    Vector3d d = (Vector3d)part.transform.position - port;
+                    extent = Math.Max(extent, (d - facing * Vector3d.Dot(d, facing)).magnitude);
+                    continue;
+                }
+                // Астероид - одна деталь в двадцать метров: по положениям деталей вышел бы габарит ноль, и обход шёл бы
+                // сквозь него. Поэтому по оболочкам.
+                foreach (Collider shell in part.GetComponentsInChildren<Collider>())
+                {
+                    if (!shell.isTrigger)
+                    {
+                        Bounds bounds = shell.bounds;
+                        Vector3d d = (Vector3d)bounds.center - port;
+                        extent = Math.Max(extent, (d - facing * Vector3d.Dot(d, facing)).magnitude + bounds.extents.magnitude);
+                    }
+                }
             }
-            Vector3d own = _own.nodeTransform.position;
+            Vector3d own = _ownNode.position;
             double radius = 0.0;
             foreach (Part part in _vessel.parts)
             {
@@ -520,17 +746,29 @@ namespace KerbNavigator.Maneuvers
                 }
             }
             Debug.Log(string.Format(CultureInfo.InvariantCulture,
-                "[KerbNavigator] стыковка: {0}; вдоль оси {1:0.00} м, поперёк {2:0.00} м, скорость {3:0.00} м/с, "
+                "[KerbNavigator] {7}: {0}; вдоль оси {1:0.00} м, поперёк {2:0.00} м, скорость {3:0.00} м/с, "
                 + "вращение вокруг носа до {4:0.0}°/с, монотопливо {5:0.0} → {6:0.0}",
-                outcome, Axial, Lateral, RelativeSpeed, _rollRate, _fuelWas, Monopropellant()));
+                outcome, Axial, Lateral, RelativeSpeed, _rollRate, _fuelWas, Monopropellant(), Work));
             Outcome = outcome;
             _vessel = null;
             _translate = Vector3.zero;
+            Arming = false;
+            DropPoint();
         }
 
         private void Detach()
         {
             _vessel.OnFlyByWire -= Drive;
+        }
+
+        /// <summary>Убрать свою точку захвата из чужой детали.</summary>
+        private void DropPoint()
+        {
+            if (_point != null)
+            {
+                UnityEngine.Object.Destroy(_point);
+            }
+            _point = null;
         }
 
         private static Vec3 V(Vector3d v)
