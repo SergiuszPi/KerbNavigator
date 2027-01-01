@@ -44,6 +44,7 @@ namespace KerbNavigator.Checks
             CheckHeightsFromApsides();
             CheckHeightsAtMoment();
             CheckHeightsNearApsis();
+            CheckHeightsJustPassed();
             CheckCircularize();
             CheckInclination();
             CheckAltitude();
@@ -260,7 +261,9 @@ namespace KerbNavigator.Checks
             Near("перицентр прежний, м", done.Periapsis - ground, 30000.0, 0.01);
 
             plan = OrbitBurn.Heights(oval, none, 100.0, up, none);
-            Near("перицентр уже прошли - следующий, через виток, с", plan.First.Time, oval.Period, 1e-6);
+            Near("перицентр только что прошли: не ждать виток, с", plan.First.Time, 100.0, 1e-6);
+            plan = OrbitBurn.Heights(oval, none, 0.45 * oval.Period, up, none);
+            Near("у апоцентра сразу намного дороже - следующий перицентр, с", plan.First.Time, oval.Period, 1e-6);
 
             // Только перицентр - узел в апоцентре, апоцентр на месте.
             double high = ground + 60000.0;
@@ -505,6 +508,57 @@ namespace KerbNavigator.Checks
         /// 4 ч 20 мин на 0,07 м/с и через 8 ч 4 мин на 298,23. Теперь один, через 34 мин 52 с, на 298,01, и
         /// круговая на 62,4 км. Импульсы ожидаются по vis-viva, сроки - от перицентра и полупериода.
         /// </summary>
+        private static void CheckHeightsJustPassed()
+        {
+            Console.WriteLine("Высота орбиты, лучшую апсиду только что прошли:");
+            // Случай автора 2027-01-01: после возврата с Муны, 100 × 11 367,8 км у Кербина, перицентр на 38 км.
+            const double mu = 3.5316e12;
+            const double ground = 600000.0;
+            const double rp = ground + 100000.0;
+            const double ra = ground + 11367800.0;
+            const double low = ground + 38000.0;
+            const double air = ground + 70000.0;
+            double none = double.NaN;
+            // Время 0 - апоцентр.
+            OrbitShape orbit = OrbitShape.Of(new Vec3(-ra, 0.0, 0.0), new Vec3(0.0, -VisViva(mu, ra, ra, rp), 0.0), mu, 0.0);
+            Near("период из журнала: до апоцентра 52 986 с, прошло 311, с", orbit.Period, 53297.0, 2.0);
+
+            HeightsPlan plan = OrbitBurn.Heights(orbit, none, 371.0, none, low, air);
+            Same("прошли апоцентр: узел сразу", plan.Way, HeightsWay.Soon);
+            True("один", plan.Trouble == PlanTrouble.None && !plan.Both);
+            Near("через минуту, а не через виток, с", plan.First.Time, 371.0, 1e-9);
+            Near("столько же, сколько в апоцентре, м/с", plan.Cost, 7.76, 0.02);
+            OrbitShape done = AfterPlan(orbit, plan);
+            Near("вышло: перицентр 38 км, м", done.Periapsis - ground, 38000.0, 0.5);
+            Near("вышло: апоцентр прежний, м", done.Apoapsis - ground, 11367800.0, 5.0);
+
+            // Семь часов после апоцентра: перицентр рядом, сразу - в шесть раз дороже.
+            plan = OrbitBurn.Heights(orbit, none, 25200.0, none, low, air);
+            Same("у перицентра: ждать апоцентр", plan.Way, HeightsWay.AtApoapsis);
+            True("и предупредить: виток впереди", plan.NextOrbit);
+            True("сразу - впятеро дороже", plan.NowCost > 5.0 * plan.Cost);
+            Near("следующий апоцентр, с", plan.First.Time, orbit.Period, 1e-3);
+            plan = OrbitBurn.Heights(orbit, none, orbit.Period - 900.0, none, low, air);
+            Same("перед апоцентром: в нём", plan.Way, HeightsWay.AtApoapsis);
+            True("ждать меньше полувитка: без предупреждения", !plan.NextOrbit);
+            // Перед перицентром на 100 км поднимают его до 500 км: сразу нельзя, апоцентр - через полвитка с лишним.
+            plan = OrbitBurn.Heights(orbit, none, 0.5 * orbit.Period - 60.0, none, ground + 500000.0, air);
+            True("сразу нельзя: только предупреждение", plan.NextOrbit && double.IsNaN(plan.NowCost));
+
+            // Где точку выбирают клик или Гоман: апоцентр только что прошли - он на следующем витке, перицентр - нет.
+            NodePlan first, second;
+            bool both;
+            Hohmann.ToAltitude(orbit, low, 371.0, out first, out second, out both);
+            True("гоман вниз после апоцентра: виток впереди", OrbitBurn.NextOrbit(orbit, first.Time, 371.0));
+            True("скругление в апоцентре: виток впереди", OrbitBurn.NextOrbit(orbit, orbit.NextApoapsis(371.0), 371.0));
+            True("в перицентре: раньше полувитка", !OrbitBurn.NextOrbit(orbit, orbit.NextPeriapsis(371.0), 371.0));
+
+            // Зеркально: прошли перицентр и поднимают апоцентр.
+            plan = OrbitBurn.Heights(orbit, none, 0.5 * orbit.Period + 60.0, ra + 100000.0, none, air);
+            Same("прошли перицентр: узел сразу", plan.Way, HeightsWay.Soon);
+            Near("вышло: апоцентр выше на 100 км, м", AfterPlan(orbit, plan).Apoapsis - ra, 100000.0, 5.0);
+        }
+
         private static void CheckHeightsNearApsis()
         {
             Console.WriteLine("Высота орбиты, чуть за апсидой:");

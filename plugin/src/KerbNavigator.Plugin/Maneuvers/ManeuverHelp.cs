@@ -58,7 +58,7 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Высота орбиты, скругление",
                     "«Изменить высоту орбиты» - два поля, апоцентр и перицентр, с числами этой орбиты. Что в них поправите, "
                     + "такая орбита и выйдет; что не трогали, останется как есть. Поправили одну высоту - один узел в "
-                    + "противоположной апсиде: там вторая не сдвигается. Обе - два узла: порядок выбирается сам, дешевле, а при "
+                    + "противоположной апсиде: там вторая не сдвигается. Если эту апсиду только что прошли, а прожечь сразу почти не дороже, узел ставится сразу, а не через виток. Когда прожиг всё же выходит на следующий виток, окно предупреждает и называет цену прожига сразу. Такое же предупреждение есть у скругления, у наклонения «где дешевле» и у гомановского перехода «на высоту». Обе - два узла: порядок выбирается сам, дешевле, а при "
                     + "почти равной цене - раньше; первый вариант «Когда» называет эту точку. «Через N с» - после последнего "
                     + "узла, а без узлов - от «сейчас»: если аппарат тогда между новыми высотами, один узел в этот момент даст "
                     + "ровно такую орбиту. Если нет, кнопка ставит узлы, как пилот: вторая высота и так нужная - узел в "
@@ -464,7 +464,7 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Orbit altitude, circularize",
                     "“Change orbit altitude” has two fields, apoapsis and periapsis, showing this orbit's numbers. The orbit "
                     + "becomes what you put there; what you leave alone stays as it is. One altitude changed means one node at "
-                    + "the opposite apsis, where the other does not move. Both changed means two nodes: the order is chosen for "
+                    + "the opposite apsis, where the other does not move. If you have only just passed that apsis and burning right away costs almost the same, the node is placed right away, not an orbit later. When the burn still falls on the next orbit, the window warns you and names the price of burning right away. Circularizing, inclination “cheaper node” and the Hohmann transfer “to altitude” warn the same way. Both changed means two nodes: the order is chosen for "
                     + "you, the cheaper one, or the earlier one if the prices are nearly equal; the first “When” option names the "
                     + "point. “In N s” counts from the last node, or from now if there are none: if the vessel is then between "
                     + "the new altitudes, one node at that moment gives exactly this orbit. If not, the button places nodes as a "
@@ -887,7 +887,7 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Wysokość orbity, zaokrąglenie",
                     "„Zmień wysokość orbity” ma dwa pola, apocentrum i perycentrum, z liczbami tej orbity. Co w nich wpiszesz, "
                     + "taka orbita wyjdzie; czego nie ruszysz, zostanie bez zmian. Jedna wysokość - jeden węzeł w przeciwnej "
-                    + "apsydzie: tam druga się nie przesuwa. Obie - dwa węzły: kolejność wybiera się sama, tańsza, a przy prawie "
+                    + "apsydzie: tam druga się nie przesuwa. Jeśli tę apsydę właśnie minięto, a odpalenie od razu jest niewiele droższe, węzeł staje od razu, a nie po okrążeniu. Gdy odpalenie i tak wypada na następnym okrążeniu, okno ostrzega i podaje cenę odpalenia od razu. Tak samo ostrzegają: ukołowienie, inklinacja „gdzie taniej” i transfer Hohmanna „na wysokość”. Obie - dwa węzły: kolejność wybiera się sama, tańsza, a przy prawie "
                     + "równej cenie wcześniejsza; pierwsza opcja „Kiedy” nazywa ten punkt. „Za N s” liczy się od ostatniego węzła, "
                     + "a bez węzłów od teraz: jeśli statek będzie wtedy między nowymi wysokościami, jeden węzeł w tej chwili da "
                     + "dokładnie taką orbitę. Jeśli nie, przycisk stawia węzły jak pilot: druga wysokość już właściwa - węzeł w "
@@ -1312,7 +1312,7 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Orbithöhe, Zirkularisieren",
                     "„Orbithöhe ändern“ hat zwei Felder, Apoapsis und Periapsis, mit den Zahlen dieses Orbits. Der Orbit wird so, "
                     + "wie es dort steht; was man nicht anfasst, bleibt, wie es ist. Eine Höhe geändert - ein Knoten in der "
-                    + "gegenüberliegenden Apsis, dort verschiebt sich die andere nicht. Beide - zwei Knoten: die Reihenfolge ergibt "
+                    + "gegenüberliegenden Apsis, dort verschiebt sich die andere nicht. Ist diese Apsis gerade erst vorbei und kostet sofortiges Zünden fast dasselbe, kommt der Knoten sofort und nicht erst eine Runde später. Fällt die Zündung dennoch in die nächste Runde, warnt das Fenster und nennt den Preis einer sofortigen Zündung. Genauso warnen das Zirkularisieren, die Neigung „wo billiger“ und der Hohmann-Transfer „auf Höhe“. Beide - zwei Knoten: die Reihenfolge ergibt "
                     + "sich von selbst, die billigere, bei fast gleichem Preis die frühere; die erste Option unter „Wann“ nennt den "
                     + "Punkt. „In N s“ zählt ab dem letzten Knoten, ohne Knoten ab jetzt: liegt das Fahrzeug dann zwischen den neuen "
                     + "Höhen, ergibt ein Knoten in diesem Moment genau diesen Orbit. Sonst setzt der Knopf die Knoten wie ein Pilot: "
@@ -1779,7 +1779,7 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Altitude de l'orbite, circularisation",
                     "« Changer l'altitude de l'orbite » a deux champs, apoapside et périapside, avec les valeurs de cette orbite. "
                     + "L'orbite sera celle que vous y mettez ; ce que vous ne touchez pas reste tel quel. Une altitude changée - un "
-                    + "nœud à l'apside opposée, où l'autre ne bouge pas. Les deux - deux nœuds : l'ordre se choisit seul, le moins "
+                    + "nœud à l'apside opposée, où l'autre ne bouge pas. Si l'on vient de passer cette apside et qu'allumer tout de suite coûte presque autant, le nœud est placé tout de suite, pas un tour plus tard. Quand l'allumage tombe quand même au tour suivant, la fenêtre prévient et indique le prix d'un allumage immédiat. La circularisation, l'inclinaison « moins cher » et le transfert de Hohmann « à une altitude » préviennent de la même façon. Les deux - deux nœuds : l'ordre se choisit seul, le moins "
                     + "cher, ou le plus tôt si les prix sont presque égaux ; la première option de « Quand » nomme ce point. « Dans "
                     + "N s » compte depuis le dernier nœud, ou depuis maintenant s'il n'y en a pas : si le véhicule est alors entre "
                     + "les nouvelles altitudes, un nœud à ce moment donne exactement cette orbite. Sinon le bouton place les nœuds "
@@ -2245,7 +2245,7 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Altitud de la órbita, circularización",
                     "«Cambiar la altitud de la órbita» tiene dos campos, apoapsis y periapsis, con las cifras de esta órbita. La "
                     + "órbita será la que ponga ahí; lo que no toque queda como está. Una altitud cambiada: un nodo en el ápside "
-                    + "opuesto, donde la otra no se mueve. Las dos: dos nodos; el orden se elige solo, el más barato, o el más "
+                    + "opuesto, donde la otra no se mueve. Si acaba de pasar ese ápside y encender ya cuesta casi lo mismo, el nodo se pone enseguida, no una vuelta después. Cuando el encendido cae de todos modos en la vuelta siguiente, la ventana avisa y dice cuánto cuesta encender ya. Avisan igual la circularización, la inclinación «donde sea más barato» y la transferencia de Hohmann «a una altitud». Las dos: dos nodos; el orden se elige solo, el más barato, o el más "
                     + "temprano si el precio es casi igual; la primera opción de «Cuándo» nombra ese punto. «En N s» cuenta desde el "
                     + "último nodo, o desde ahora si no los hay: si la nave está entonces entre las nuevas altitudes, un nodo en ese "
                     + "momento da justo esa órbita. Si no, el botón pone los nodos como un piloto: la otra altitud ya correcta, nodo "
@@ -2692,7 +2692,7 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Quota dell'orbita, circolarizzazione",
                     "«Cambia la quota dell'orbita» ha due campi, apoasse e periasse, con i valori di quest'orbita. L'orbita sarà "
                     + "quella che ci metti; ciò che non tocchi resta com'è. Una quota cambiata: un nodo all'apside opposto, dove "
-                    + "l'altra non si sposta. Entrambe: due nodi; l'ordine si sceglie da solo, il più economico, o il più vicino se "
+                    + "l'altra non si sposta. Se quell'apside è appena passato e accendere subito costa quasi uguale, il nodo va subito, non un giro dopo. Quando l'accensione cade comunque al giro successivo, la finestra avvisa e dice quanto costa accendere subito. Avvisano allo stesso modo la circolarizzazione, l'inclinazione «dove costa meno» e il trasferimento di Hohmann «a una quota». Entrambe: due nodi; l'ordine si sceglie da solo, il più economico, o il più vicino se "
                     + "il costo è quasi uguale; la prima opzione di «Quando» nomina quel punto. «Tra N s» conta dall'ultimo nodo, o "
                     + "da adesso se non ce ne sono: se il veicolo è allora tra le nuove quote, un nodo in quel momento dà esattamente "
                     + "quest'orbita. Altrimenti il pulsante mette i nodi come un pilota: l'altra quota già giusta - nodo all'apside "
@@ -3137,7 +3137,7 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("Altitude da órbita, circularização",
                     "“Mudar a altitude da órbita” tem dois campos, apoastro e periastro, com os números desta órbita. A órbita será "
                     + "a que você puser ali; o que não tocar fica como está. Uma altitude mudada: um nó na ápside oposta, onde a "
-                    + "outra não se move. As duas: dois nós; a ordem se escolhe sozinha, a mais barata, ou a mais cedo se o preço "
+                    + "outra não se move. Se essa ápside acabou de passar e acender já custa quase o mesmo, o nó fica logo, não uma volta depois. Quando a queima ainda assim cai na volta seguinte, a janela avisa e diz quanto custa acender já. Avisam do mesmo jeito a circularização, a inclinação “onde for mais barato” e a transferência de Hohmann “até uma altitude”. As duas: dois nós; a ordem se escolhe sozinha, a mais barata, ou a mais cedo se o preço "
                     + "for quase igual; a primeira opção de “Quando” nomeia esse ponto. “Em N s” conta do último nó, ou de agora se "
                     + "não houver nós: se a nave estiver então entre as novas altitudes, um nó nesse momento dá exatamente essa "
                     + "órbita. Se não, o botão põe os nós como um piloto: a outra altitude já certa - nó na ápside oposta; senão, dois "
@@ -3556,7 +3556,7 @@ namespace KerbNavigator.Maneuvers
                 new HelpSection("軌道高度・円軌道化",
                     "「軌道高度を変更」には遠点と近点の2つの欄があり、この軌道の値が入っています。入れたとおりの軌道になり、"
                     + "変えなかった値はそのままです。片方だけ変えると、反対側の端点にノードが1つ置かれ、そこではもう片方は"
-                    + "動きません。両方変えるとノードは2つで、順序は自動で決まります：安いほう、ほぼ同じなら早いほうです。"
+                    + "動きません。その端点を通過した直後で、すぐに噴射してもほぼ同じ量で済むなら、一周後ではなくすぐにノードを置きます。それでも噴射が次の周回になる場合は、ウィンドウが警告し、すぐに噴射する場合の費用を示します。円軌道化、軌道傾斜角の「安い方のノード」、ホーマン遷移の「高度へ」でも同じように警告します。両方変えるとノードは2つで、順序は自動で決まります：安いほう、ほぼ同じなら早いほうです。"
                     + "「タイミング」の最初の項目がその点を示します。「N秒後」は最後のノードから、ノードがなければ今から数え"
                     + "ます。そのとき機体が新しい高度の間にあれば、その時刻のノード1つでちょうどこの軌道になります。そうで"
                     + "なければボタンはパイロットのようにノードを置きます：もう片方の高度がすでに正しければ反対側の端点に、"
@@ -3911,7 +3911,7 @@ namespace KerbNavigator.Maneuvers
                     + "新的远拱点圆化；低于近拱点时则反过来，经由远拱点。从行星附近的双曲线轨道出发，这样用两个节点进入圆轨道。"),
                 new HelpSection("轨道高度、圆化",
                     "“修改轨道高度”有两个栏：远拱点和近拱点，显示这条轨道的数值。你填什么，轨道就变成什么；没动的保持不变。"
-                    + "只改一个高度时，在对侧拱点放一个节点，那里另一个高度不会移动。两个都改时放两个节点，顺序自动选择：更省的，"
+                    + "只改一个高度时，在对侧拱点放一个节点，那里另一个高度不会移动。如果刚刚经过那个拱点，而立即点火花费几乎相同，节点就立即放置，而不是等一圈。如果点火仍要等到下一圈，窗口会提醒，并给出立即点火的花费。圆化轨道、“更省的节点”的倾角调整和“到高度”的霍曼转移也会这样提醒。两个都改时放两个节点，顺序自动选择：更省的，"
                     + "价格几乎相同时更早的；“时机”的第一个选项会写明该点。“N 秒后”从最后一个节点算起，没有节点则从现在算起："
                     + "如果那时载具在新高度之间，该时刻的一个节点就能得到这条轨道。否则按钮会像驾驶员那样放节点：另一个高度已经"
                     + "合适时，节点放在对侧拱点，否则放两个节点。只指定一个高度而整条轨道都在它的另一侧时，轨道会变成该高度的圆"

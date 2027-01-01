@@ -80,6 +80,9 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Два узла: в апоцентре - перицентр, затем в нём - апоцентр.</summary>
         ApoapsisFirst,
 
+        /// <summary>Один узел сразу: апсиду, где дешевле всего, только что прошли, а сразу выходит почти так же.</summary>
+        Soon,
+
         /// <summary>Один узел в выбранный момент.</summary>
         Direct,
 
@@ -104,6 +107,15 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Задана одна высота, а вся орбита по ту сторону от неё: станет круговой на этой высоте.</summary>
         public bool Rounded;
+
+        /// <summary>
+        /// Узел лучшей точки дальше чем через полвитка: прежде аппарат пройдёт другую апсиду. Окно предупреждает об этом
+        /// (2027-01-01, просьба автора): ждать почти виток или жечь сразу - выбирает пилот.
+        /// </summary>
+        public bool NextOrbit;
+
+        /// <summary>При <see cref="NextOrbit"/> - сколько стоит прожиг сразу, м/с; <c>NaN</c> - сразу одним узлом нельзя.</summary>
+        public double NowCost = double.NaN;
 
         /// <summary>
         /// Заданная высота лишь чуть за апсидой и считается той же (2026-11-04): круговая встанет на высоте
@@ -161,6 +173,13 @@ namespace KerbNavigator.Domain.Maneuvers
 
         /// <summary>Доля цены: один порядок узлов дешевле другого меньше чем на столько - берётся тот, что раньше.</summary>
         private const double CheaperBy = 0.01;
+
+        /// <summary>
+        /// Насколько прожиг сразу может быть дороже прожига в только что пройденной апсиде, чтобы не ждать её виток:
+        /// большее из доли цены и м/с.
+        /// </summary>
+        private const double LateBy = 0.1;
+        private const double LateSpare = 5.0;
 
         /// <summary>
         /// Горизонтальный импульс в точке (<paramref name="r"/>, <paramref name="v"/>),
@@ -338,6 +357,7 @@ namespace KerbNavigator.Domain.Maneuvers
             if (double.IsNaN(time))
             {
                 FromApsides(orbit, earliest, plan);
+                Late(orbit, earliest, plan);
             }
             else
             {
@@ -391,6 +411,45 @@ namespace KerbNavigator.Domain.Maneuvers
             plan.Way = peFirst
                 ? pick.Both ? HeightsWay.PeriapsisFirst : HeightsWay.AtPeriapsis
                 : pick.Both ? HeightsWay.ApoapsisFirst : HeightsWay.AtApoapsis;
+
+            // 2027-01-01, случай автора: после возврата с Муны апоцентр 11 368 км прошли 5 минут назад и опустили перицентр -
+            // узел встал на следующий апоцентр, через 14,7 часа и через тот самый перицентр. Прожечь сразу стоило те же 7,8 м/с.
+            double best = samePe ? atPe : atAp;
+            double moved = samePe ? atAp : atPe;
+            if (samePe != sameAp && plan.Trouble == PlanTrouble.None && !plan.Both && moved < best)
+            {
+                Vec3 r, v, dv;
+                orbit.StateAt(earliest, out r, out v);
+                if (ToShape(r, v, orbit.Mu, plan.Apoapsis, plan.Periapsis, out dv) == PlanTrouble.None
+                    && dv.Length <= pick.Cost + Math.Max(LateBy * pick.Cost, LateSpare))
+                {
+                    plan.First = new NodePlan(earliest, r, v, dv);
+                    plan.Way = HeightsWay.Soon;
+                }
+            }
+        }
+
+        /// <summary>Узел дальше чем через полвитка: прежде аппарат пройдёт другую апсиду или узел.</summary>
+        public static bool NextOrbit(OrbitShape orbit, double time, double earliest)
+        {
+            // У незамкнутой витка нет: период у неё не число, и сравнение ложно.
+            return time - earliest > 0.5 * orbit.Period;
+        }
+
+        /// <summary><see cref="HeightsPlan.NextOrbit"/> и цена прожига сразу.</summary>
+        private static void Late(OrbitShape orbit, double earliest, HeightsPlan plan)
+        {
+            plan.NextOrbit = plan.Trouble == PlanTrouble.None && NextOrbit(orbit, plan.First.Time, earliest);
+            if (!plan.NextOrbit)
+            {
+                return;
+            }
+            Vec3 r, v, dv;
+            orbit.StateAt(earliest, out r, out v);
+            if (ToShape(r, v, orbit.Mu, plan.Apoapsis, plan.Periapsis, out dv) == PlanTrouble.None)
+            {
+                plan.NowCost = dv.Length;
+            }
         }
 
         /// <summary>

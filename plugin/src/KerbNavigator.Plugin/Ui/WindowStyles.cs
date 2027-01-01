@@ -65,6 +65,7 @@ namespace KerbNavigator.Ui
         public GUIStyle WindowTitle { get; private set; }
         public GUIStyle Label { get; private set; }
         public GUIStyle MutedLabel { get; private set; }
+        public GUIStyle WarningNote { get; private set; }
         public GUIStyle Panel { get; private set; }
         public GUIStyle Separator { get; private set; }
         public GUIStyle CloseButton { get; private set; }
@@ -253,6 +254,9 @@ namespace KerbNavigator.Ui
             MutedLabel.fontSize = SmallSize;
             MutedLabel.normal.textColor = Muted;
             MutedLabel.wordWrap = true;
+
+            WarningNote = new GUIStyle(MutedLabel);
+            WarningNote.normal.textColor = Header;
 
             Panel = new GUIStyle(HighLogic.Skin.box);
             Panel.normal.background = panel;

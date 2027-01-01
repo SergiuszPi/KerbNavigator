@@ -412,6 +412,7 @@ namespace KerbNavigator.Maneuvers
         private string _orbitLine;
         private string _targetLine;
         private string _note;
+        private string _warning;
         private readonly List<Line> _details = new List<Line>();
         private readonly List<string> _transferNotes = new List<string>();
         private string _transferMessage;
@@ -1676,6 +1677,8 @@ namespace KerbNavigator.Maneuvers
                     return "atPeAp";
                 case HeightsWay.ApoapsisFirst:
                     return "atApPe";
+                case HeightsWay.Soon:
+                    return "atSoon";
                 default:
                     return "atBest";
             }
@@ -2700,6 +2703,7 @@ namespace KerbNavigator.Maneuvers
             _orbitLine = null;
             _targetLine = null;
             _note = null;
+            _warning = null;
             _heightsBest = null;
             _createHint = null;
             _correctHint = null;
@@ -2792,6 +2796,70 @@ namespace KerbNavigator.Maneuvers
                     _built.Nodes.Add(node);
                 }
             }
+        }
+
+        /// <summary>
+        /// Узел дальше чем через полвитка там, где точку называет клик или сам плагин: скругление, наклонение «где дешевле»,
+        /// переход на высоту (2027-01-01, просьба автора, как у новых высот). Узлы считаются так же, как по кнопке.
+        /// </summary>
+        private void RefreshWait(Orbit orbit, double earliest)
+        {
+            bool hohmann = _op == Operation.Hohmann && !_toTarget;
+            bool circ = _op == Operation.Circularize && _circWhen != Moment.After;
+            bool inc = _op == Operation.Inclination && _incWhere == NodeChoice.Cheapest;
+            if (inc && _incToTarget)
+            {
+                // Над целью на поверхности момент задаёт вращение тела: ждать - часть манёвра.
+                string none;
+                ITargetable target = PlaneTarget(orbit, out none);
+                inc = target != null && !OnSurface(target);
+            }
+            if (!hohmann && !circ && !inc)
+            {
+                return;
+            }
+
+            Vessel vessel = FlightGlobals.ActiveVessel;
+            OrbitShape shape = NodePlanner.Shape(orbit, earliest);
+            var plans = new List<NodePlan>();
+            if (Plan(vessel, orbit, shape, earliest, double.NaN, plans, new Built()) != null || plans.Count == 0
+                || !OrbitBurn.NextOrbit(shape, plans[0].Time, earliest))
+            {
+                return;
+            }
+
+            double now = Planetarium.GetUniversalTime();
+            double cost = 0.0;
+            foreach (NodePlan plan in plans)
+            {
+                cost += plan.DeltaV.Length;
+            }
+            string warning = string.Format(T("nextOrbit"), Duration(plans[0].Time - now), FineDv(cost));
+            if (circ)
+            {
+                Vec3 r, v, dv;
+                shape.StateAt(earliest, out r, out v);
+                if (OrbitBurn.Circularize(r, v, shape.Mu, out dv) == PlanTrouble.None)
+                {
+                    warning += " " + string.Format(T("nextOrbitCirc"), FineDv(dv.Length),
+                        NodePlanner.Lead.ToString("0", CultureInfo.InvariantCulture), Km(r.Length - orbit.referenceBody.Radius));
+                }
+            }
+            else if (inc)
+            {
+                var nearest = new List<NodePlan>();
+                _incWhere = NodeChoice.Nearest;
+                string error = Plan(vessel, orbit, shape, earliest, double.NaN, nearest, new Built());
+                _incWhere = NodeChoice.Cheapest;
+                // Дешёвый узел и есть ближайший: раньше всё равно нечем, предупреждать не о чем.
+                if (error != null || nearest.Count == 0 || plans[0].Time - nearest[0].Time < 1.0)
+                {
+                    return;
+                }
+                warning += " " + string.Format(T("nextOrbitNode"), T("nodeNearest"), Duration(nearest[0].Time - now),
+                    FineDv(nearest[0].DeltaV.Length));
+            }
+            _warning = warning;
         }
 
         /// <summary>Пояснение к операции и почему узел не построить - до нажатия, по полям.</summary>
@@ -2894,6 +2962,10 @@ namespace KerbNavigator.Maneuvers
                     error = orbit != null ? RefreshHome(orbit) : null;
                     break;
             }
+            if (error == null && orbit != null)
+            {
+                RefreshWait(orbit, earliest);
+            }
             _createHint = _createHint ?? error;
         }
 
@@ -2934,6 +3006,16 @@ namespace KerbNavigator.Maneuvers
                     // перицентр в поле оставался прежним. Что изменится и он, было видно только после постройки.
                     _note = string.Format(T(double.IsNaN(periapsis) ? "heightsAlsoPe" : "heightsAlsoAp"),
                         Km(best.Periapsis - radius));
+                }
+                if (_heightsWhen == Moment.Best && best.NextOrbit)
+                {
+                    _warning = string.Format(T("nextOrbit"),
+                        Duration(best.First.Time - Planetarium.GetUniversalTime()), FineDv(best.Cost));
+                    if (!double.IsNaN(best.NowCost))
+                    {
+                        _warning += " " + string.Format(T("nextOrbitNow"), FineDv(best.NowCost),
+                            NodePlanner.Lead.ToString("0", CultureInfo.InvariantCulture));
+                    }
                 }
                 return null;
             }
@@ -4257,6 +4339,11 @@ namespace KerbNavigator.Maneuvers
             {
                 GUILayout.Space(4f);
                 GUILayout.Label(_note, _styles.MutedLabel, GUILayout.Width(width));
+            }
+            if (_warning != null)
+            {
+                GUILayout.Space(4f);
+                GUILayout.Label(_warning, _styles.WarningNote, GUILayout.Width(width));
             }
         }
 
