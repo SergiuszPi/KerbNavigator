@@ -683,6 +683,26 @@ namespace KerbNavigator.Domain.Maneuvers
         /// <summary>Посадка в точку без атмосферы: на этой высоте над рельефом гасится скорость, дальше - отвесно, м.</summary>
         public const double PointGate = 100.0;
 
+        /// <summary>Насколько перед точкой смотреть рельеф и с каким шагом, м: тормозной путь и снижение перед ним.</summary>
+        public const double TopRange = 40000.0;
+        private const double TopStep = 250.0;
+
+        /// <summary>
+        /// Выше какого уровня идти к точке, м над морем: наибольшая из площадки и рельефа перед ней. 2027-01-01, Муна:
+        /// расчёт считал местность ровной на высоте площадки, перед точкой оказалась гора на полтора километра выше,
+        /// торможение из-за неё началось на 20 км раньше, и аппарат сел с недолётом. Скорость гасится над этим уровнем,
+        /// вниз - отвесно. <paramref name="before"/> - высота рельефа в стольких метрах перед точкой.
+        /// </summary>
+        public static double ApproachTop(double site, Func<double, double> before)
+        {
+            double top = site;
+            for (double back = TopStep; back <= TopRange; back += TopStep)
+            {
+                top = Math.Max(top, before(back));
+            }
+            return top;
+        }
+
         /// <summary>Наклон тяги к точке в торможении - не больше, °.</summary>
         public const double SideTilt = 12.0;
 
@@ -698,6 +718,9 @@ namespace KerbNavigator.Domain.Maneuvers
         public const double ApproachDone = 5.0;
         public const double HoldHeight = 40.0;
         public const double HoldTime = 25.0;
+
+        /// <summary>Ниже этой высоты к точке не идём: касание с боковой скоростью опрокидывает (модель: 4,8 м/с).</summary>
+        public const double ApproachFloor = 15.0;
 
         /// <summary>
         /// Боковое ускорение тяги в торможении, чтобы остановка пришлась на точку: <paramref name="side"/> - насколько точка
@@ -715,10 +738,10 @@ namespace KerbNavigator.Domain.Maneuvers
         }
 
         /// <summary>Какой горизонтальной скорости держаться в плавном спуске, чтобы сойтись с точкой в <paramref name="offset"/> от неё, м.</summary>
-        public static Vec3 Approach(Vec3 offset)
+        public static Vec3 Approach(Vec3 offset, double height)
         {
             double distance = offset.Length;
-            if (distance > ApproachRange || distance < 1e-6)
+            if (distance > ApproachRange || distance < 1e-6 || height < ApproachFloor)
             {
                 return new Vec3();
             }

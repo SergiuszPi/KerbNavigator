@@ -290,6 +290,8 @@ namespace KerbNavigator.Maneuvers
         private double _brakeTime;
         /// <summary>Когда начнётся торможение, по расчёту (время игры); <c>NaN</c> - неизвестно. И когда считать снова.</summary>
         private double _brakeAt = double.NaN;
+        /// <summary>Уровень, над которым идти к точке без атмосферы, м: <see cref="Descent.ApproachTop"/>.</summary>
+        private double _top;
         private float _brakeAtNext;
         /// <summary>Сколько плавный спуск уже держит высоту, подходя к точке, с.</summary>
         private double _held;
@@ -643,6 +645,7 @@ namespace KerbNavigator.Maneuvers
             if (settings.ToPoint)
             {
                 Aside(shape);
+                LookBefore();
             }
             double radius = _body.Radius;
             double gravity = _body.gravParameter / (radius * radius);
@@ -854,6 +857,7 @@ namespace KerbNavigator.Maneuvers
             double now = Planetarium.GetUniversalTime();
             OrbitShape shape = NodePlanner.Shape(_vessel.orbit, now);
             Aside(shape);
+            LookBefore();
             if (_body.atmosphere)
             {
                 _atmosphere = new LandingAtmosphere(_body, Density);
@@ -1052,6 +1056,8 @@ namespace KerbNavigator.Maneuvers
         {
             Current = Phase.Coast;
             Correcting = false;
+            // Сход с боком повернул путь: рельеф перед точкой - по настоящей орбите, а не по той, что была до схода.
+            LookBefore();
             double now = Planetarium.GetUniversalTime();
             double at = now + NodeLead;
             Vec3 axis = Axis();
@@ -1218,6 +1224,33 @@ namespace KerbNavigator.Maneuvers
             return new Vec3(w.x, w.z, w.y);
         }
 
+        /// <summary>Рельеф перед точкой по ходу орбиты - для расчёта без атмосферы; иначе уровень площадки.</summary>
+        private void LookBefore()
+        {
+            _top = _siteHeight;
+            if (!_settings.ToPoint || _body.atmosphere)
+            {
+                return;
+            }
+            Vector3d radial = _vessel.CoMD - _body.position;
+            Vector3d up = (TargetWorld() - _body.position).normalized;
+            Vector3d forward = Vector3d.Cross(Vector3d.Cross(radial, _vessel.obt_velocity), up).normalized;
+            _top = Descent.ApproachTop(_siteHeight, back =>
+            {
+                double angle = back / _body.Radius;
+                Vector3d point = _body.position + (up * Math.Cos(angle) - forward * Math.Sin(angle)) * _body.Radius;
+                return _body.TerrainAltitude(_body.GetLatitude(point, false), _body.GetLongitude(point, false), !_body.ocean);
+            });
+            // Уже ниже этого уровня - подниматься над ним нечем: рельеф по пути торможение видит и так.
+            if (_vessel.altitude < _top)
+            {
+                _top = _siteHeight;
+            }
+            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                "[KerbNavigator] посадка в точку: площадка {0:0} м, рельеф перед ней до {1:0} м - скорость гашу над ним",
+                _siteHeight, _top));
+        }
+
         /// <summary>Площадка цели в мировых осях.</summary>
         private Vector3d TargetWorld()
         {
@@ -1227,7 +1260,7 @@ namespace KerbNavigator.Maneuvers
         /// <summary>Высота центра масс при касании площадки, м над уровнем моря.</summary>
         private double Ground()
         {
-            return _siteHeight + _bottom;
+            return Math.Max(_siteHeight, _top) + _bottom;
         }
 
         /// <summary>
@@ -1769,9 +1802,9 @@ namespace KerbNavigator.Maneuvers
                     {
                         Vector3d offset = PointOffset(up);
                         PointDistance = offset.magnitude;
-                        drift -= W(Descent.Approach(V(offset)));
+                        drift -= W(Descent.Approach(V(offset), Height));
                         if (PointDistance > Descent.ApproachDone && PointDistance <= Descent.ApproachRange
-                            && _held < Descent.HoldTime)
+                            && Height < 2.0 * Descent.HoldHeight && _held < Descent.HoldTime)
                         {
                             _held += TimeWarp.fixedDeltaTime;
                             height = Math.Max(0.0, height - Descent.HoldHeight);
@@ -1961,6 +1994,11 @@ namespace KerbNavigator.Maneuvers
             // Место сдвинуто: за ним стена в рельефе, позже - и тормозить сильнее (LandingSlope, 2026-12-08).
             Func<double, double> seen = terrain;
             Lander braking = craft;
+            if (Aimed)
+            {
+                // Тот же уровень, что в расчёте места: иначе торможение начнётся не там.
+                seen = x => Math.Max(terrain(x), _top);
+            }
             if (sideways && _site.Found && !_settings.ToPoint)
             {
                 seen = LandingSlope.Walled(terrain, SiteAlong(up, along));
