@@ -76,6 +76,7 @@ namespace KerbNavigator.Checks
             CheckWarpOver();
             CheckCoastFirst();
             CheckLastWarp();
+            CheckAlarmBreak();
             CheckWarpNeighbours();
             CheckSasModes();
             CheckLongVessel();
@@ -5843,6 +5844,65 @@ namespace KerbNavigator.Checks
             LastWarpAt(watch, ref left, usual, 2.0, true, 0.0, 3.0);
             at = LastWarpAt(watch, ref left, usual, 10.0, true, 0.0, 0.0);
             True("гнулся на 3° и стих - окно 5 с, через него ускоряет", !double.IsNaN(at) && at >= 27.5 && at <= 28.5);
+        }
+
+        /// <summary>
+        /// Будильник посреди ускорения (2027-01-02). Числа - журнал 2027-01-01: станция у Евы, начало разгона
+        /// UT 31 101 647, «Напомнить» на UT 31 101 348, ускорение встало за 3 с до паузы, и за оставшиеся 5 минут мод
+        /// не ускорил ни разу.
+        /// </summary>
+        private static void CheckAlarmBreak()
+        {
+            Console.WriteLine("Будильник посреди ускорения:");
+            const double alarm = 31101348.5;
+            const double start = 31101647.4;
+            const double lead = 35.0;
+            double now = alarm - 3.0;
+
+            True("второе ускорение тут не берётся - прежде ждал все 5 минут", !LastWarpWatch.Fits(start - now, lead));
+
+            var brk = new AlarmBreak();
+            brk.See(alarm);
+            brk.See(double.NaN);
+            True("будильник отзвонил и удалён - помнится", brk.Ended(now, start - now, lead) && brk.Pending);
+            True("на паузе не ускоряет", !brk.Step(true, alarm, start - alarm, lead, 0.02));
+            double at = BreakResumeAt(brk, ref now, start, lead, 10.0);
+            Near("после будильника 3 с покоя - ускоряет снова, с после него", at - alarm, 3.0, 0.05);
+            True("один раз на один будильник", !brk.Pending && double.IsNaN(BreakResumeAt(brk, ref now, start, lead, 10.0)));
+
+            brk.Reset();
+            brk.See(alarm);
+            True("остановил игрок за полчаса до будильника - не повторяем",
+                !brk.Ended(alarm - 1800.0, start - alarm + 1800.0, lead) && !brk.Pending);
+            True("дошло до цели - повторять нечего", !brk.Ended(start - lead, lead, lead));
+            brk.Reset();
+            True("новое ускорение будильник прошлого не помнит", !brk.Ended(alarm, start - alarm, lead));
+            brk.See(double.NaN);
+            True("на пути нет будильника - не повторяем", !brk.Ended(alarm, start - alarm, lead));
+
+            brk.See(alarm + 100.0);
+            brk.See(alarm);
+            True("из двух будильников первым прерывает ближний", brk.Ended(alarm - 3.0, start - alarm + 3.0, lead));
+            True("паузу прокрутили вручную до начала - уже не ускоряет",
+                !brk.Step(false, start - 30.0, 30.0, lead, 0.02) && !brk.Pending);
+        }
+
+        /// <summary>
+        /// Кадры ожидания после будильника по 0,02 с: на каком UT пора ускорять снова; <c>NaN</c> - не пора. Аппарат стоит.
+        /// </summary>
+        private static double BreakResumeAt(AlarmBreak brk, ref double now, double start, double lead, double seconds)
+        {
+            int steps = (int)Math.Round(seconds / 0.02);
+            for (int i = 0; i < steps; i++)
+            {
+                now += 0.02;
+                Feed(brk.Calm, Sway(0.0, 2.0, now), Sway(0.0, 2.0, now));
+                if (brk.Step(false, now, start - now, lead, 0.02))
+                {
+                    return now;
+                }
+            }
+            return double.NaN;
         }
 
         /// <summary>

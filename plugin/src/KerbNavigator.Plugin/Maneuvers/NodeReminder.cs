@@ -99,6 +99,30 @@ namespace KerbNavigator.Maneuvers
             return null;
         }
 
+        /// <summary>
+        /// UT первого будильника аппарата с паузой или остановкой ускорения после <paramref name="from"/> и не позже
+        /// <paramref name="to"/> - свой или поставленный игрой; такой снимает ускорение исполнителя. <c>NaN</c> - нет.
+        /// </summary>
+        public static double FirstStop(Vessel vessel, double from, double to)
+        {
+            AlarmClockScenario scenario = AlarmClockScenario.Instance;
+            double first = double.NaN;
+            if (vessel == null || scenario == null || scenario.alarms == null)
+            {
+                return first;
+            }
+            for (int i = 0; i < scenario.alarms.Count; i++)
+            {
+                AlarmTypeBase alarm = scenario.alarms.At(i);
+                if (alarm != null && alarm.vesselId == vessel.persistentId && (alarm.PauseGame || alarm.HaltWarp)
+                    && alarm.ut > from && alarm.ut <= to && (double.IsNaN(first) || alarm.ut < first))
+                {
+                    first = alarm.ut;
+                }
+            }
+            return first;
+        }
+
         /// <summary>Свой будильник к узлу, ещё не сработавший. <c>null</c> - нет.</summary>
         public static AlarmTypeManeuver Mine(ManeuverNode node)
         {

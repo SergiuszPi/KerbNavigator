@@ -74,6 +74,8 @@ namespace KerbNavigator.Maneuvers
     /// <item>Будильник-пауза (2026-11-06) - с 2026-11-10 только кнопкой «Напомнить» (просьба автора): сам исполнитель
     /// будильников не ставит. Пока он ждёт узел, своё напоминание к этому узлу идёт за его началом разгона
     /// (<see cref="NodeReminder.Watch"/> по <see cref="Node"/> и <see cref="BurnStart"/>).</item>
+    /// <item>Будильник посреди ускорения (2027-01-02, <see cref="AlarmBreak"/>): подойдя к нему, игра сама снимает
+    /// ускорение и ставит паузу. Будильник этого аппарата остаётся, а после паузы исполнитель ускоряет снова.</item>
     /// </list>
     /// Работает и при закрытом окне - вкладка зовёт его каждый кадр.
     /// </summary>
@@ -139,6 +141,9 @@ namespace KerbNavigator.Maneuvers
 
         /// <summary>До какого UT просили ускорить последним <c>WarpTo</c> (<see cref="GuardWarp"/>).</summary>
         private double _warpTarget = double.NaN;
+
+        /// <summary>С какого UT начато это ускорение: будильники раньше ему не помеха.</summary>
+        private double _warpFrom;
 
         /// <summary>Когда <see cref="GuardWarp"/> может снова просить ускорение заново, время с запуска игры: не чаще раза в секунду.</summary>
         private float _guardAt;
@@ -222,6 +227,7 @@ namespace KerbNavigator.Maneuvers
 
         private readonly CalmWatch _calm = new CalmWatch();
         private readonly LastWarpWatch _lastWarp = new LastWarpWatch();
+        private readonly AlarmBreak _alarmBreak = new AlarmBreak();
 
         /// <summary>Когда писать следующую строку о размахе, с реального времени (с отладкой).</summary>
         private float _swingRecordAt;
@@ -481,6 +487,7 @@ namespace KerbNavigator.Maneuvers
             // Не встанет на цель до ожидания - запас так и останется таким, без ухода.
             _lead = Burn.WarpLead(0.0, double.NaN);
             _lastWarp.Reset();
+            _alarmBreak.Reset();
             _calm.Reset();
             _settleUntil = 0.0;
             _steerAim = Vector3d.zero;
@@ -734,9 +741,7 @@ namespace KerbNavigator.Maneuvers
                             "[KerbNavigator] до начала разгона {0:0} с - ускоряю до часа без разворота, просьба {1}: ось {2:0.00}°, изгиб {3:0.00}°",
                             BurnStart - now, _coastTries, _calm.QuietAxis, _calm.QuietBend));
                         Calming = false;
-                        _warpTarget = BurnStart - Burn.TurnLead;
-                        TimeWarp.fetch.WarpTo(_warpTarget, 8.0, 2.5);
-                        _warpAt = Time.realtimeSinceStartup;
+                        StartWarp(BurnStart - Burn.TurnLead, now);
                         _coastWarping = true;
                     }
                     else
@@ -789,9 +794,7 @@ namespace KerbNavigator.Maneuvers
                             }
                             else
                             {
-                                _warpTarget = BurnStart - _lead;
-                                TimeWarp.fetch.WarpTo(_warpTarget, 8.0, 2.5);
-                                _warpAt = Time.realtimeSinceStartup;
+                                StartWarp(BurnStart - _lead, now);
                                 Current = Phase.Warp;
                             }
                         }
@@ -817,6 +820,7 @@ namespace KerbNavigator.Maneuvers
 
                 case Phase.Warp:
                     GuardWarp(now);
+                    _alarmBreak.See(NodeReminder.FirstStop(_vessel, _warpFrom, _warpTarget));
                     if (Burn.WarpOver(Time.realtimeSinceStartup - _warpAt, TimeWarp.CurrentRateIndex == 0, _vessel.packed,
                         now >= BurnStart))
                     {
@@ -824,6 +828,12 @@ namespace KerbNavigator.Maneuvers
                         // улягутся, потом доворачивать (Settle).
                         Unpacked(now);
                         Current = Phase.Wait;
+                        if (_alarmBreak.Ended(now, BurnStart - now, _lead))
+                        {
+                            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                                "[KerbNavigator] ускорение остановил будильник, до разгона {0:0} с - после него ускорю снова",
+                                BurnStart - now));
+                        }
                     }
                     break;
 
@@ -856,6 +866,25 @@ namespace KerbNavigator.Maneuvers
                         WarpHeldBy = null;
                         Current = Phase.Burn;
                     }
+                    else if (_alarmBreak.Pending)
+                    {
+                        // Будильник снял ускорение. Второе тем временем не спрашивать: оно сочло бы первое отменённым и
+                        // больше не пробовало бы.
+                        if (AlarmBreakOver(now))
+                        {
+                            Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                                "[KerbNavigator] будильник отзвонил - ускоряю снова, до разгона {0:0} с", BurnStart - now));
+                            if (AltitudeBlocks())
+                            {
+                                _altitudeWait = true;
+                            }
+                            else
+                            {
+                                StartWarp(BurnStart - _lead, now);
+                                Current = Phase.Warp;
+                            }
+                        }
+                    }
                     else if (_altitudeWait && !_longVessel && !WarpHeld() && BurnStart - now > _lead + Burn.WarpMinRun
                         && TimeWarp.fetch.GetMaxRateForAltitude(_vessel.altitude, _vessel.mainBody) > 0)
                     {
@@ -863,9 +892,7 @@ namespace KerbNavigator.Maneuvers
                         Debug.Log(string.Format(CultureInfo.InvariantCulture,
                             "[KerbNavigator] высота {0:0.0} км позволяет ускорение - ускоряю, до разгона {1:0} с",
                             _vessel.altitude / 1000.0, BurnStart - now));
-                        _warpTarget = BurnStart - _lead;
-                        TimeWarp.fetch.WarpTo(_warpTarget, 8.0, 2.5);
-                        _warpAt = Time.realtimeSinceStartup;
+                        StartWarp(BurnStart - _lead, now);
                         Current = Phase.Warp;
                     }
                     else if (!_longVessel && !WarpHeld() && LastWarpDue(now))
@@ -873,9 +900,7 @@ namespace KerbNavigator.Maneuvers
                         Debug.Log(string.Format(CultureInfo.InvariantCulture,
                             "[KerbNavigator] развёрнут и спокоен за {0:0} с до разгона - ускоряю ещё раз, до {1:0} с: ось {2:0.00}°, изгиб {3:0.00}°",
                             BurnStart - now, LastWarpWatch.Lead, _lastWarp.Calm.QuietAxis, _lastWarp.Calm.QuietBend));
-                        _warpTarget = BurnStart - LastWarpWatch.Lead;
-                        TimeWarp.fetch.WarpTo(_warpTarget, 8.0, 2.5);
-                        _warpAt = Time.realtimeSinceStartup;
+                        StartWarp(BurnStart - LastWarpWatch.Lead, now);
                         Current = Phase.Warp;
                     }
                     break;
@@ -1208,6 +1233,31 @@ namespace KerbNavigator.Maneuvers
                     left));
                 TimeWarp.fetch.WarpTo(_warpTarget, 8.0, 2.5);
             }
+        }
+
+        /// <summary>Попросить игру ускорить время до <paramref name="target"/> (UT).</summary>
+        private void StartWarp(double target, double now)
+        {
+            _warpFrom = now;
+            _warpTarget = target;
+            _alarmBreak.Reset();
+            TimeWarp.fetch.WarpTo(target, 8.0, 2.5);
+            _warpAt = Time.realtimeSinceStartup;
+        }
+
+        /// <summary>
+        /// Пора ли ускорить снова после будильника (<see cref="AlarmBreak"/>): пауза снята, аппарат на узле и спокоен, -
+        /// те же условия, что у первого ускорения.
+        /// </summary>
+        private bool AlarmBreakOver(double now)
+        {
+            bool busy = FlightDriver.Pause || _vessel.packed || TimeWarp.CurrentRateIndex != 0 || _holdCalm
+                        || Angle >= AlignedAngle || _vessel.angularVelocity.magnitude >= 0.05f || WarpHeld();
+            if (!busy)
+            {
+                SwingProbe.Feed(_vessel, _alarmBreak.Calm);
+            }
+            return _alarmBreak.Step(busy, now, BurnStart - now, _lead, Time.deltaTime);
         }
 
         /// <summary>
