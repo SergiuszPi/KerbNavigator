@@ -1351,10 +1351,40 @@ namespace KerbNavigator
                 var rect = new Rect(left, 10f, right - 8f - left, 26f);
                 if (rect.width > 40f)
                 {
-                    GUI.Label(rect, note, tab.HeaderNoteLit ? _styles.TitleNoteLit : _styles.TitleNote);
+                    GUIStyle style = tab.HeaderNoteLit ? _styles.TitleNoteLit : _styles.TitleNote;
+                    string contracts = tab.HeaderNoteContracts;
+                    if (contracts == null)
+                    {
+                        GUI.Label(rect, note, style);
+                    }
+                    else
+                    {
+                        DrawHeaderContracts(rect, note, style, contracts);
+                    }
                 }
                 return;
             }
+        }
+
+        /// <summary>
+        /// Строка заголовка со значком контрактов: вместе они стоят посередине, а когда места мало, обрезается
+        /// строка, значок остаётся. Не кнопка, как и сама строка: за заголовок таскают окно.
+        /// </summary>
+        private void DrawHeaderContracts(Rect rect, string note, GUIStyle style, string contracts)
+        {
+            const float gap = 8f;
+            const float numberGap = 3f;
+            float number = _styles.TipLabel.CalcSize(new GUIContent(contracts)).x;
+            float badge = ContractIcon.Size + numberGap + number;
+            float text = Mathf.Max(0f, Mathf.Min(style.CalcSize(new GUIContent(note)).x, rect.width - gap - badge));
+            float x = rect.x + Mathf.Max(0f, (rect.width - text - gap - badge) / 2f);
+
+            GUI.Label(new Rect(x, rect.y, text, rect.height), note, style);
+            x += text + gap;
+            GUI.DrawTexture(new Rect(x, rect.y + (rect.height - ContractIcon.Size) / 2f, ContractIcon.Size,
+                ContractIcon.Size), ContractIcon.Normal);
+            GUI.Label(new Rect(x + ContractIcon.Size + numberGap, rect.y, number, rect.height), contracts,
+                _styles.TipLabel);
         }
 
         /// <summary>

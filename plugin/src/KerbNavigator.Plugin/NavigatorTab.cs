@@ -80,6 +80,15 @@ namespace KerbNavigator
             get { return null; }
         }
 
+        /// <summary>
+        /// Число принятых контрактов у того, о чём строка заголовка: за ней рисуется значок листа с этим числом
+        /// (2027-01-02, просьба автора). <c>null</c> - значка нет.
+        /// </summary>
+        public virtual string HeaderNoteContracts
+        {
+            get { return null; }
+        }
+
         /// <summary>Строка заголовка - зелёным: например, пусковое окно уже открыто.</summary>
         public virtual bool HeaderNoteLit
         {

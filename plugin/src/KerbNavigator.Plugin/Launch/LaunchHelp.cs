@@ -36,7 +36,8 @@ namespace KerbNavigator.Launch
                 new HelpSection("Контракты у планеты",
                     "Значок листа с числом рядом с названием - принятые контракты, связанные с этой планетой или с её "
                     + "спутниками. Щелчок по нему открывает вкладку «Контракты» только с ними. Значка нет - таких "
-                    + "контрактов нет; есть они только в карьере."),
+                    + "контрактов нет; есть они только в карьере."
+                    + " Если контракты есть у планеты из строки в заголовке окна, тот же значок стоит и там; щёлкать - по значку в списке."),
                 new HelpSection("Как считается",
                     "Старт - круговая орбита с наклонением 0° на высоте низкой орбиты тела отлёта: у Кербина "
                     + "80 км. Цена - разгон вместе с поворотом плоскости к направлению на цель и торможение на "
@@ -102,7 +103,8 @@ namespace KerbNavigator.Launch
                 new HelpSection("Contracts at a planet",
                     "The sheet icon with a number next to a name means accepted contracts tied to that planet or to its "
                     + "moons. Click it to open the \"Contracts\" tab with just those. No icon means there are none; "
-                    + "contracts exist only in career mode."),
+                    + "contracts exist only in career mode."
+                    + " When the planet in the window title line has contracts, the same icon is shown there; click the one in the list."),
                 new HelpSection("How it is counted",
                     "The start is a circular orbit inclined 0° at the low orbit altitude of the departure body: "
                     + "80 km for Kerbin. The cost is the ejection burn together with the plane change toward the "
@@ -172,7 +174,8 @@ namespace KerbNavigator.Launch
                 new HelpSection("Kontrakty przy planecie",
                     "Ikona kartki z liczbą obok nazwy to przyjęte kontrakty związane z tą planetą lub z jej księżycami. "
                     + "Kliknięcie otwiera kartę „Kontrakty” tylko z nimi. Brak ikony - nie ma takich kontraktów; "
-                    + "kontrakty są tylko w trybie kariery."),
+                    + "kontrakty są tylko w trybie kariery."
+                    + " Jeśli planeta z wiersza w tytule okna ma kontrakty, ta sama ikona jest i tam; klika się tę na liście."),
                 new HelpSection("Jak to liczymy",
                     "Start z orbity kołowej o nachyleniu 0° na wysokości niskiej orbity ciała startowego: dla "
                     + "Kerbinu 80 km. Koszt to ucieczka razem ze zmianą płaszczyzny w stronę celu plus hamowanie "
@@ -242,7 +245,8 @@ namespace KerbNavigator.Launch
                 new HelpSection("Verträge am Planeten",
                     "Das Blattsymbol mit Zahl neben einem Namen steht für angenommene Verträge zu diesem Planeten oder "
                     + "seinen Monden. Ein Klick öffnet den Reiter \"Verträge\" nur mit diesen. Kein Symbol - es gibt "
-                    + "keine; Verträge gibt es nur im Karrieremodus."),
+                    + "keine; Verträge gibt es nur im Karrieremodus."
+                    + " Hat der Planet in der Titelzeile des Fensters Verträge, steht dasselbe Symbol auch dort; geklickt wird das in der Liste."),
                 new HelpSection("Wie gerechnet wird",
                     "Start aus einer Kreisbahn mit 0° Inklination in der Höhe des niedrigen Orbits des "
                     + "Startkörpers: 80 km bei Kerbin. Die Kosten sind das Fluchtmanöver samt Ebenenwechsel in "
@@ -316,7 +320,8 @@ namespace KerbNavigator.Launch
                 new HelpSection("Contrats d'une planète",
                     "L'icône de feuille avec un nombre à côté d'un nom signale les contrats acceptés liés à cette planète "
                     + "ou à ses lunes. Un clic ouvre l'onglet « Contrats » avec ceux-là seulement. Pas d'icône : il n'y "
-                    + "en a pas ; les contrats n'existent qu'en mode carrière."),
+                    + "en a pas ; les contrats n'existent qu'en mode carrière."
+                    + " Si la planète de la ligne dans le titre de la fenêtre a des contrats, la même icône y figure aussi ; on clique sur celle de la liste."),
                 new HelpSection("Comment c'est calculé",
                     "Le départ se fait d'une orbite circulaire inclinée de 0° à l'altitude d'orbite basse du corps "
                     + "de départ : 80 km pour Kerbin. Le coût est l'éjection avec le changement de plan vers la "
@@ -393,7 +398,8 @@ namespace KerbNavigator.Launch
                 new HelpSection("Contratos del planeta",
                     "El icono de hoja con un número junto a un nombre indica contratos aceptados relacionados con ese "
                     + "planeta o con sus lunas. Un clic abre la pestaña «Contratos» solo con ellos. Si no hay icono, no "
-                    + "hay ninguno; los contratos solo existen en el modo carrera."),
+                    + "hay ninguno; los contratos solo existen en el modo carrera."
+                    + " Si el planeta de la línea en el título de la ventana tiene contratos, el mismo icono aparece también allí; se pulsa el de la lista."),
                 new HelpSection("Cómo se calcula",
                     "La salida es desde una órbita circular con inclinación 0° a la altura de la órbita baja del "
                     + "cuerpo de salida: 80 km en Kerbin. El coste es la eyección junto con el cambio de plano "
@@ -465,7 +471,8 @@ namespace KerbNavigator.Launch
                 new HelpSection("Contratti del pianeta",
                     "L'icona del foglio con un numero accanto a un nome indica i contratti accettati legati a quel "
                     + "pianeta o alle sue lune. Un clic apre la scheda «Contratti» solo con quelli. Nessuna icona: non "
-                    + "ce ne sono; i contratti esistono solo in modalità carriera."),
+                    + "ce ne sono; i contratti esistono solo in modalità carriera."
+                    + " Se il pianeta della riga nel titolo della finestra ha contratti, la stessa icona compare anche lì; si clicca quella nell'elenco."),
                 new HelpSection("Come si calcola",
                     "La partenza è da un'orbita circolare con inclinazione 0° alla quota dell'orbita bassa del "
                     + "corpo di partenza: 80 km per Kerbin. Il costo è l'eiezione insieme al cambio di piano verso "
@@ -537,7 +544,8 @@ namespace KerbNavigator.Launch
                 new HelpSection("Contratos do planeta",
                     "O ícone de folha com um número ao lado de um nome indica contratos aceitos ligados a esse planeta ou "
                     + "às luas dele. Um clique abre a aba \"Contratos\" só com eles. Sem ícone, não há nenhum; "
-                    + "contratos só existem no modo carreira."),
+                    + "contratos só existem no modo carreira."
+                    + " Se o planeta da linha no título da janela tiver contratos, o mesmo ícone aparece lá também; clica-se no da lista."),
                 new HelpSection("Como é calculado",
                     "A partida é de uma órbita circular com inclinação 0° na altitude da órbita baixa do corpo de "
                     + "partida: 80 km em Kerbin. O custo é a ejeção junto com a mudança de plano rumo ao destino, "
@@ -605,7 +613,8 @@ namespace KerbNavigator.Launch
                 new HelpSection("惑星の契約",
                     "名前の横にある紙のアイコンと数字は、その惑星や衛星に関係する受注済みの契約です。クリックすると、"
                     + "その契約だけを「契約」タブに表示します。アイコンがなければ該当する契約はありません。"
-                    + "契約があるのはキャリアモードだけです。"),
+                    + "契約があるのはキャリアモードだけです。"
+                    + "ウィンドウのタイトル行にある惑星に契約がある場合、同じアイコンがそこにも表示されます。クリックするのは一覧のアイコンです。"),
                 new HelpSection("計算の条件",
                     "出発は、出発天体の低軌道の高度にある傾斜角0°の円軌道からです：Kerbinなら80 km。コストは"
                     + "目的地方向への軌道面変更を含む離脱噴射と、目的地の低軌道への減速です。リストのΔvはその"
@@ -665,7 +674,8 @@ namespace KerbNavigator.Launch
                     "如果一年内有比最近窗口至少省 300 m/s 的窗口（逃逸与减速合计），行星下方会出现“穷游”一行：何时出发、飞行时间和花费。点击它，“出发 - 到达”中显示该窗口，“创建机动”按它放置节点；点击行星行则回到最近的窗口。这一行多见于 Moho。更省的窗口在最近的窗口之后计算，所以出现得稍晚。"),
                 new HelpSection("行星的合同",
                     "名称旁带数字的纸张图标，表示与该行星或其卫星有关的已接受合同。点击它会打开“合同”页，只显示这些"
-                    + "合同。没有图标就是没有这类合同；只有生涯模式才有合同。"),
+                    + "合同。没有图标就是没有这类合同；只有生涯模式才有合同。"
+                    + "如果窗口标题行中的行星有合同，那里也会显示同样的图标；要点击请点列表中的图标。"),
                 new HelpSection("计算条件",
                     "出发轨道为出发天体低轨道高度上倾角0°的圆轨道：Kerbin 为80 km。代价是包含转向目标的轨道面"
                     + "变更的逃逸点火，加上进入目标低轨道的减速。列表中的Δv是两者之和。目标有大气时，气动减速"

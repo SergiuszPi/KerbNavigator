@@ -308,6 +308,7 @@ namespace KerbNavigator.Launch
         private string _formMessage;
         private string _headerNote;
         private bool _headerLit;
+        private string _headerContracts;
 
         // --- Цена через спутник посчитана маршрутом карты Δv (Chain): какие у
         // него концы - для пометок под подробностями.
@@ -359,6 +360,11 @@ namespace KerbNavigator.Launch
             set { _help.Request(value); }
         }
 
+        public override string HeaderNoteContracts
+        {
+            get { return _headerContracts; }
+        }
+
         public override bool HeaderNoteLit
         {
             get { return _headerLit; }
@@ -408,6 +414,7 @@ namespace KerbNavigator.Launch
             _formPair = null;
             _rows.Clear();
             _headerNote = null;
+            _headerContracts = null;
             _headerLit = false;
             _dirty = true;
         }
@@ -825,6 +832,7 @@ namespace KerbNavigator.Launch
             _listNote = null;
             _startLine = null;
             _headerNote = null;
+            _headerContracts = null;
             _headerLit = false;
             _fromHomeLabel = _homeId != null ? LaunchStrings.FromHome(Name(_homeId)) : null;
 
@@ -882,6 +890,7 @@ namespace KerbNavigator.Launch
                     ? string.Format(T("headerWait"), _rows[first].Name, Countdown(wait))
                     : string.Format(T("headerOpen"), _rows[first].Name);
                 _headerLit = _rows[first].Lit;
+                _headerContracts = _rows[first].Contracts;
             }
         }
 

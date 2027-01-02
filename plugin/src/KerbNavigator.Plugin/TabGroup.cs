@@ -138,6 +138,11 @@ namespace KerbNavigator
             get { return Noted != null ? Noted.HeaderNote : null; }
         }
 
+        public override string HeaderNoteContracts
+        {
+            get { return Noted != null ? Noted.HeaderNoteContracts : null; }
+        }
+
         public override bool HeaderNoteLit
         {
             get { return Noted != null && Noted.HeaderNoteLit; }
