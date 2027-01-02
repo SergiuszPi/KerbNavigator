@@ -10,7 +10,7 @@ namespace KerbNavigator.Ui
     /// <summary>
     /// Настройки под шестерёнкой в заголовке окна: «туристы только в системе родной планеты»
     /// (<see cref="TourPatch"/>, <see cref="TourFilter"/>), с пояснением и счётчиком снятых туров; место окон
-    /// (<see cref="WindowPlace"/>); «Включить отладку» (<see cref="DebugMode"/>) и «Скачать логи»
+    /// (<see cref="WindowPlace"/>); «Скрыть шапку Деда Мороза» (<see cref="HatHidden"/>); «Включить отладку» (<see cref="DebugMode"/>) и «Скачать логи»
     /// (<see cref="LogDownload"/>); «Сообщить о проблеме» и отзыв - своей страницей (<see cref="FeedbackPage"/>); внизу - «Поддержать автора» (<see cref="SupportLink"/>).
     /// <para>
     /// С 2026-12-10 это панель вместо содержимого вкладки, как «ИИ» и справка (просьба автора): выпадающее меню
@@ -30,6 +30,8 @@ namespace KerbNavigator.Ui
         private const float TextIndent = 33f;
 
         private const string PlaceKey = "windowPlace";
+
+        private const string HatKey = "hatHidden";
 
         private const float PageHeight = 30f;
 
@@ -57,6 +59,7 @@ namespace KerbNavigator.Ui
 
         // --- Клики в отрисовке; применяет Update.
         private bool _toggleTours;
+        private bool _toggleHat;
         private bool _toggleDebug;
         private bool _downloadLogs;
         private bool _report;
@@ -77,6 +80,15 @@ namespace KerbNavigator.Ui
         public static WindowPlace WindowPlace
         {
             get { return WindowPlaces.From(LocalSettings.GetInt(PlaceKey)); }
+        }
+
+        /// <summary>
+        /// Колпак убран игроком (2027-01-02, просьба автора): праздники у всех кончаются в разные дни, а даты
+        /// <see cref="HolidayHat"/> общие.
+        /// </summary>
+        public static bool HatHidden
+        {
+            get { return LocalSettings.Get(HatKey); }
         }
 
         public bool Open
@@ -140,6 +152,11 @@ namespace KerbNavigator.Ui
             {
                 _toggleTours = false;
                 TourFilter.On = !TourFilter.On;
+            }
+            if (_toggleHat)
+            {
+                _toggleHat = false;
+                LocalSettings.Set(HatKey, !HatHidden);
             }
             if (_toggleDebug)
             {
@@ -293,6 +310,14 @@ namespace KerbNavigator.Ui
                 }
                 GUILayout.EndHorizontal();
             }
+
+            // Не только в дни колпака: из «Что нового» за настройкой могут прийти и после них.
+            styles.DrawSeparator();
+            if (styles.Check(HatHidden, SettingsStrings.T("hatHide"), width) != HatHidden)
+            {
+                _toggleHat = true;
+            }
+            Note(styles, SettingsStrings.T("hatHideHint"), width);
 
             // Не под отладкой: лишнюю кнопку убирает обычный игрок.
             if (_igniButton)

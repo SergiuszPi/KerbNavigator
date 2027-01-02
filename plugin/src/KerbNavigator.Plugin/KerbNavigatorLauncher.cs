@@ -977,7 +977,7 @@ namespace KerbNavigator
 
             // Праздничный колпак (2026-12-30) торчит за край окна, а окно всё за своим краем обрезает: поэтому это
             // второе окно, без фона, всегда над основным.
-            bool hat = HolidayHat.Shows(DateTime.Now);
+            bool hat = HolidayHat.Shows(DateTime.Now) && !SettingsMenu.HatHidden;
             var hatArea = new Rect(_windowRect.position + SantaHat.Offset, new Vector2(SantaHat.Width, SantaHat.Height));
             bool overWindow = _windowRect.Contains(MouseGui()) || (hat && hatArea.Contains(MouseGui()));
 
