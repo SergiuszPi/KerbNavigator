@@ -1137,7 +1137,10 @@ namespace KerbNavigator.PathFinder
             {
                 return;
             }
-            maneuvers.OpenFor(_nextManeuver);
+            // Окно участка - то, что выбрано тарифом: без него «Манёвры» брали ближайшее, и после «Бомж-тура» цена
+            // выходила дороже показанной (2027-01-02, замечание автора).
+            WindowLeg leg = _windowLegs.Find(l => l.Window != null && _nextManeuver.Serves(l.FromId, l.ToId, _bodies));
+            maneuvers.OpenFor(_nextManeuver, leg != null ? leg.Window : null);
             Host.Show(maneuvers);
         }
 

@@ -342,6 +342,33 @@ namespace KerbNavigator.Launch
         }
 
         /// <summary>
+        /// Ключ, под которым лежит это окно перелёта <paramref name="route"/>; <c>null</c> - окно ближайшее или его тут нет.
+        /// Сравниваются отлёт и срок, а не сам объект: быстрый тариф маршрута держит прежнее окно, пока ищется новое.
+        /// </summary>
+        public static string KeyOf(TransferRoute route, LaunchWindow window)
+        {
+            string nearest = route.From.Id + ">" + route.To.Id;
+            string found = null;
+            foreach (KeyValuePair<string, Entry> pair in Windows)
+            {
+                LaunchWindow other = pair.Value.Window;
+                if (other == null || !pair.Key.StartsWith(nearest, StringComparison.Ordinal)
+                    || pair.Key.Length > nearest.Length && pair.Key[nearest.Length] != '@' && pair.Key[nearest.Length] != '~'
+                    || Math.Abs(other.Departure - window.Departure) > 1.0
+                    || Math.Abs(other.FlightTime - window.FlightTime) > 1.0)
+                {
+                    continue;
+                }
+                if (pair.Key == nearest)
+                {
+                    return null;
+                }
+                found = pair.Key;
+            }
+            return found;
+        }
+
+        /// <summary>
         /// Окна пары на год вперёд по порядку, начиная с ближайшего (ключ <paramref name="key"/>), и их ключи.
         /// <c>true</c> - найдены все. <paramref name="want"/> - первое недостающее просить у поиска.
         /// </summary>

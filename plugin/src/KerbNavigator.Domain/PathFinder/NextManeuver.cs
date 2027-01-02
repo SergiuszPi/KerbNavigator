@@ -135,6 +135,15 @@ namespace KerbNavigator.Domain.PathFinder
             return body != null && body.ParentId != null ? body.Id : null;
         }
 
+        /// <summary>
+        /// Этот ли участок по окну (<paramref name="fromId"/> → <paramref name="toId"/>, планеты) ведёт отлёт кнопки:
+        /// его окно уходит в «Манёвры». У отлёта со спутника окно - от его планеты.
+        /// </summary>
+        public bool Serves(string fromId, string toId, IBodySet bodies)
+        {
+            return To != null && PlanetOf(bodies, From) == fromId && PlanetOf(bodies, To) == toId;
+        }
+
         private static ManeuverAction DepartureTo(IBodySet bodies, string from, string to)
         {
             IBodyData origin = bodies.ById(from);

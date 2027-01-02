@@ -236,6 +236,16 @@ namespace KerbNavigator.Checks
                 Steps("Ejection:minmus", "Capture:kerbin", "Descent:kerbin", "Ascent:kerbin", "TransferBurn:kerbin",
                     "Capture:duna"), 0, bodies, ManeuverAction.Return, "kerbin");
 
+            NextManeuver fromMinmus = NextManeuver.Of(viaPlanet, 0, bodies);
+            if (fromMinmus.Serves("kerbin", "duna", bodies) && !fromMinmus.Serves("duna", "kerbin", bodies))
+            {
+                Pass("окно для отлёта с Минмуса - участок Кербин - Дюна, а не обратный");
+            }
+            else
+            {
+                Fail("отлёт с Минмуса не нашёл окно участка Кербин - Дюна");
+            }
+
             if (NextManeuver.Of(route, route.Count, bodies) == null)
             {
                 Pass("всё пройдено - кнопки нет");

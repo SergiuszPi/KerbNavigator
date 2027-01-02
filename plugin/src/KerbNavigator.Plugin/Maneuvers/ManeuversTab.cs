@@ -350,7 +350,6 @@ namespace KerbNavigator.Maneuvers
         // Без этого «Построить манёвр» у дешёвого окна ставил бы узел в ближайшее. Действует, пока пара та же и
         // окно не закрылось; дальше - снова ближайшее.
         private string _pickedKey;
-        private string _pickedFor;
         private int _storeVersion = -1;
 
         // --- Цепочка отлёта (2026-10-30): после каждого её узла остальные строятся
@@ -523,13 +522,12 @@ namespace KerbNavigator.Maneuvers
         public void OpenTransfer(string origin, string target, string windowKey = null)
         {
             _pickedKey = windowKey;
-            _pickedFor = origin + "|" + target;
             _page = Page.Build;
             _op = Operation.Transfer;
             _form.Choose(origin, target);
             _routeFor = null;
             _pendingCreate = true;
-            _createPair = _pickedFor;
+            _createPair = origin + "|" + target;
             _dirty = true;
         }
 
@@ -538,7 +536,7 @@ namespace KerbNavigator.Maneuvers
         /// так же, как <see cref="OpenTransfer"/> из «Окон запуска». Взлёт и посадка узлов не имеют,
         /// кнопка на них бледная.
         /// </summary>
-        public void OpenFor(NextManeuver next)
+        public void OpenFor(NextManeuver next, LaunchWindow window = null)
         {
             // Маршрут называет тела по-своему (kerbin), форма и игра - по-своему (Kerbin).
             List<string> names = FlightGlobals.Bodies.ConvertAll(b => b.bodyName);
@@ -549,7 +547,9 @@ namespace KerbNavigator.Maneuvers
             {
                 if (from != null && to != null)
                 {
-                    OpenTransfer(from, to);
+                    TransferRoute route = window != null ? TransferRoute.Resolve(_bodies ?? WindowStore.Bodies(), from, to) : null;
+                    OpenTransfer(from, to, route != null && route.Kind == RouteKind.Transfer
+                        ? WindowStore.KeyOf(route, window) : null);
                 }
                 return;
             }
@@ -1170,13 +1170,17 @@ namespace KerbNavigator.Maneuvers
                 ? TransferRoute.Resolve(_bodies, _form.Origin, _form.Target)
                 : null;
             _routeKey = _route != null && _route.Kind == RouteKind.Transfer ? _route.From.Id + ">" + _route.To.Id : null;
-            if (key != _pickedFor)
-            {
-                _pickedKey = null;
-            }
-            else if (_routeKey != null && _pickedKey != null)
+            // Выбранное окно держится, пока пара планет та же: «Откуда» сменили с планеты на её спутник - окно прежнее.
+            // Раньше оно забывалось при любой смене формы, и вместо «Бомж-тура» выходило ближайшее, дороже (2027-01-02).
+            if (_pickedKey != null && _routeKey != null
+                && (_pickedKey.StartsWith(_routeKey + "@", StringComparison.Ordinal)
+                    || _pickedKey.StartsWith(_routeKey + "~", StringComparison.Ordinal)))
             {
                 _routeKey = _pickedKey;
+            }
+            else
+            {
+                _pickedKey = null;
             }
             if (_built != null && (_built.Plan != null || _built.Moon != null))
             {
