@@ -187,7 +187,7 @@ namespace KerbNavigator.Checks
             Console.WriteLine("Построить манёвр по маршруту:");
 
             var tree = new JArray();
-            foreach (string pair in new[] { "sun:", "kerbin:sun", "mun:kerbin", "minmus:kerbin", "duna:sun" })
+            foreach (string pair in new[] { "sun:", "kerbin:sun", "mun:kerbin", "minmus:kerbin", "duna:sun", "ike:duna" })
             {
                 string[] parts = pair.Split(':');
                 var body = new JObject { { "id", parts[0] } };
@@ -224,6 +224,17 @@ namespace KerbNavigator.Checks
             Next("с Дюны домой - переход, а не возврат с луны", duna, 3, bodies, ManeuverAction.Transfer, "kerbin");
             Next("с Муны к другой планете", Steps("Ejection:mun", "Capture:duna"), 0, bodies,
                 ManeuverAction.Transfer, "duna");
+
+            // 2027-01-02, снимок автора: с Минмуса к другой планете маршрут идёт через Кербин, а кнопка открывала возврат.
+            List<Step> viaPlanet = Steps("Ejection:minmus", "Capture:kerbin", "TransferBurn:kerbin", "Capture:duna");
+            Next("с Минмуса к другой планете через Кербин - переход", viaPlanet, 0, bodies,
+                ManeuverAction.Transfer, "duna");
+            Next("к спутнику другой планеты - цель он, а не планета",
+                Steps("TransferBurn:kerbin", "Capture:duna", "Capture:ike", "Descent:ike"), 0, bodies,
+                ManeuverAction.Transfer, "ike");
+            Next("с посадкой на Кербине - сперва возврат",
+                Steps("Ejection:minmus", "Capture:kerbin", "Descent:kerbin", "Ascent:kerbin", "TransferBurn:kerbin",
+                    "Capture:duna"), 0, bodies, ManeuverAction.Return, "kerbin");
 
             if (NextManeuver.Of(route, route.Count, bodies) == null)
             {

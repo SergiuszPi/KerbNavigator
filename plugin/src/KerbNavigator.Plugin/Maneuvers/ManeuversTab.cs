@@ -3311,8 +3311,33 @@ namespace KerbNavigator.Maneuvers
             }
 
             Entry entry = WindowStore.Find(_routeKey);
+            string body;
+            MoonFormView moon = WatchMoon(now, out body);
+
+            // С орбиты спутника сверху его числа - те, по которым встанет узел, - а окно планеты ниже под своей
+            // подписью (2027-01-02, снимок автора: Минмус, а в таблице «Кербин → Игни» и его 3 828 м/с главными).
+            // Числа - самого плана: у стоящего узла заново не считаются (2026-11-04, MoonForm).
+            if (moon.Lines)
+            {
+                MoonDeparturePlan plan = moon.Plan;
+                Add("dRoute", Name(body) + " → " + Name(_route.To.Id), false);
+                if (moon.NodeIn)
+                {
+                    _details.Add(new Line { Label = T("dMoonIn"), Value = Duration(plan.BurnTime - now) });
+                }
+                Add("dEject", plan.TwoNodes
+                    ? string.Format(T("moonTwo"), Dv(plan.DeltaV.Length), Dv(plan.SecondDv))
+                    : string.Format(T("moonOne"), Dv(plan.DeltaV.Length)), false);
+                Add("dCapture", Dv(plan.CaptureDv), false);
+                Add("dTotal", Dv(plan.Total), false);
+                _details.Add(new Line { Label = string.Format(T("dLowOrbit"), Name(_route.From.Id)) });
+            }
+            else
+            {
+                Add("dRoute", Name(_route.From.Id) + " → " + Name(_route.To.Id), false);
+            }
+
             bool lit;
-            Add("dRoute", Name(_route.From.Id) + " → " + Name(_route.To.Id), false);
             Add("dIn", When(entry, now, out lit), lit);
             if (Usable(entry, now))
             {
@@ -3322,27 +3347,6 @@ namespace KerbNavigator.Maneuvers
                 Add("dTotal", Dv(w.Cost), false);
             }
 
-            string body;
-            MoonFormView moon = WatchMoon(now, out body);
-
-            // С орбиты спутника: цена окна выше - с низкой орбиты планеты, а настоящая - у плана.
-            // Числа - самого плана: у стоящего узла заново не считаются (2026-11-04, MoonForm).
-            if (moon.Lines)
-            {
-                MoonDeparturePlan plan = moon.Plan;
-                _details.Add(new Line
-                {
-                    Label = T("dMoonPlan"),
-                    Value = plan.TwoNodes
-                        ? string.Format(T("moonTwo"), Dv(plan.DeltaV.Length), Dv(plan.SecondDv))
-                        : string.Format(T("moonOne"), Dv(plan.DeltaV.Length)),
-                });
-                if (moon.NodeIn)
-                {
-                    _details.Add(new Line { Label = T("dMoonIn"), Value = Duration(plan.BurnTime - now) });
-                }
-                _details.Add(new Line { Label = T("dMoonTotal"), Value = Dv(plan.Total) });
-            }
             _createHint = moon.Blocker != null ? string.Format(T(moon.Blocker), Name(body)) : null;
             string target;
             string correct = ManeuverBuilder.CorrectBlocker(_route, out target);
@@ -4668,6 +4672,13 @@ namespace KerbNavigator.Maneuvers
             GUILayout.BeginVertical(_styles.Panel, GUILayout.Width(width));
             foreach (Line line in _details)
             {
+                // Подзаголовок без значения - во всю ширину: в колонке названий он переносился бы.
+                if (line.Value == null)
+                {
+                    GUILayout.Space(6f);
+                    GUILayout.Label(line.Label, _styles.MutedLabel, GUILayout.Width(width - _styles.Panel.padding.horizontal));
+                    continue;
+                }
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(line.Label, _styles.FactLabel, GUILayout.Width(LabelWidth));
                 GUILayout.Label(line.Value, line.Lit ? _styles.FactValueLit : _styles.FactValue,

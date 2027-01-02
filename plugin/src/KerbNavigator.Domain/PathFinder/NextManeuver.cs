@@ -81,6 +81,7 @@ namespace KerbNavigator.Domain.PathFinder
                             string to = steps[next].BodyId;
                             if (to != body && bodies.ById(to) != null)
                             {
+                                to = Destination(steps, next, bodies, to);
                                 // Отлетать аппарату оттуда, где он сейчас: после возврата с луны это уже планета.
                                 string origin = at != null && at != to ? at : body;
                                 return new NextManeuver(DepartureTo(bodies, origin, to), origin, to);
@@ -90,6 +91,48 @@ namespace KerbNavigator.Domain.PathFinder
                 }
             }
             return null;
+        }
+
+        /// <summary>
+        /// Конец отлёта, а не первая пересадка. 2027-01-02, снимок автора: маршрут Минмус - Игни начинается уходом
+        /// к Кербину, и кнопка открывала «Возврат с луны» вместо перехода к Игни. Поэтому до посадки или взлёта ищем
+        /// тело чужой системы планеты, а в ней берём последнее: к спутнику другой планеты цель - он.
+        /// </summary>
+        private static string Destination(IReadOnlyList<Step> steps, int first, IBodySet bodies, string fallback)
+        {
+            string home = PlanetOf(bodies, steps[first - 1].BodyId);
+            string system = null;
+            string found = null;
+            for (int i = first; i < steps.Count; i++)
+            {
+                if (steps[i].Kind == ManeuverKind.Ascent || steps[i].Kind == ManeuverKind.Descent)
+                {
+                    break;
+                }
+                string planet = PlanetOf(bodies, steps[i].BodyId);
+                if (planet == null || planet == home)
+                {
+                    continue;
+                }
+                if (system != null && planet != system)
+                {
+                    break;
+                }
+                system = planet;
+                found = steps[i].BodyId;
+            }
+            return found ?? fallback;
+        }
+
+        /// <summary>Планета, в системе которой тело (сама планета - она же); <c>null</c> - светило или тело неизвестно.</summary>
+        private static string PlanetOf(IBodySet bodies, string id)
+        {
+            IBodyData body = bodies.ById(id);
+            while (body != null && body.ParentId != null && body.ParentId != bodies.Root.Id)
+            {
+                body = bodies.ById(body.ParentId);
+            }
+            return body != null && body.ParentId != null ? body.Id : null;
         }
 
         private static ManeuverAction DepartureTo(IBodySet bodies, string from, string to)
